@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Hide the compact Discover panel on non-scripture playlist steps",
+  "summary": "When the Discover pane is closed, the reader shows a small Discover panel with discovered content (like **Cross references**) for the chapter you're reading. On a phone it sits under the chapter text; on a computer it sits beside the reader. While a playlist plays, that panel used to keep showing the tab's chapter even on Note, Question, Video, Link and Compare steps, where what's on screen isn't that chapter. Now the panel only shows on plain scripture steps.",
+  "generatedAt": "2026-11-21T19:53:31Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2228,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2228",
+    "branch": "ccr-ce11e078-hppdka",
+    "commit": "36d5468f92eda64969f45d2aec830fc86500d6a8"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/ccr-ce11e078-hppdka/36d5468f92eda64969f45d2aec830fc86500d6a8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the window at full width. Open the preview link above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old Seed Bible, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email: Seed Bible emails you a code, so you need an inbox you can check. Making a playlist needs an account. Use the same account on your phone later."
+    },
+    {
+      "title": "Check discovered content is turned on",
+      "body": "Open **Settings**. Under **Discovered Content**, make sure **Show discovered content** is switched on. (It's on unless you've turned it off.)"
+    },
+    {
+      "title": "Make a test playlist with one step of each kind",
+      "body": "Open **Discover** from the app's menu, choose **+ Create**, then **Playlist**. Type `Discover panel test` as the title and choose **Next**. Then use **Add step** to add these steps, in this order: (1) **Scripture**: `John 1:1-5`. (2) **Note**: any short text, like `A note between steps`. (3) **Question**: `What stands out?`. (4) **Video**: `https://www.youtube.com/watch?v=dQw4w9WgXcQ`. (5) **Link**: `https://example.com`. (6) **Compare**: `John 1:1` compared to `John 1:2`. (7) **Scripture**: `Genesis 1:1-3`. Then choose **Review & publish** and **Publish**. **Only me** is fine for who can open it."
+    },
+    {
+      "title": "Get your phone ready",
+      "body": "Open the same preview link on a phone and sign in with the same account. The tests marked \"on a phone\" use it. If the page looks out of date, close the tab and open the link again."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Playing on a phone",
+      "intro": "On a phone the Discover panel sits under the chapter text, so you have to scroll to the bottom of the step to see it.",
+      "setup": [
+        {
+          "title": "Start the playlist on your phone",
+          "body": "On the phone, open **Discover**, find `Discover panel test` and choose **Play playlist**. The playlist should start on step 1, John 1:1-5, and the Discover list should get out of the way so you see the reader."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The panel still shows under a scripture step",
+          "why": "Scripture steps show the tab's own chapter, so the panel belongs there. This checks the change didn't hide it everywhere.",
+          "before": "You're on step 1 (John 1:1-5).",
+          "steps": [
+            "Scroll down past the end of the chapter text."
+          ],
+          "expected": [
+            "Under the chapter, you see the Discover panel: a row of filter chips (like **Cross references**) and a list of discovered content for John 1."
+          ]
+        },
+        {
+          "title": "No panel on a Note step",
+          "steps": [
+            "Move to step 2, the Note step.",
+            "Scroll all the way to the bottom of the screen."
+          ],
+          "expected": [
+            "The note fills the reader.",
+            "There's no Discover panel or filter chips under it. Before this change the John 1 panel showed here."
+          ]
+        },
+        {
+          "title": "No panel on a Question step",
+          "steps": [
+            "Move to step 3, the Question step.",
+            "Scroll all the way to the bottom."
+          ],
+          "expected": [
+            "The question `What stands out?` fills the reader, with no Discover panel under it."
+          ]
+        },
+        {
+          "title": "No panel on a Video step",
+          "steps": [
+            "Move to step 4, the Video step.",
+            "Scroll all the way to the bottom."
+          ],
+          "expected": [
+            "The video player fills the reader, with no Discover panel under it."
+          ]
+        },
+        {
+          "title": "No panel on a Link step",
+          "steps": [
+            "Move to step 5, the Link step.",
+            "Scroll all the way to the bottom."
+          ],
+          "expected": [
+            "The link's card fills the reader, with no Discover panel under it."
+          ]
+        },
+        {
+          "title": "No panel on a Compare step",
+          "why": "A Compare step shows two passages side by side, so a panel for just one chapter would be misleading.",
+          "steps": [
+            "Move to step 6, the Compare step (John 1:1 and John 1:2).",
+            "Wait for both passages to load, then scroll all the way to the bottom."
+          ],
+          "expected": [
+            "The two passages show together, with no Discover panel under them."
+          ]
+        },
+        {
+          "title": "The panel comes back on the next scripture step",
+          "steps": [
+            "Move to step 7, Genesis 1:1-3.",
+            "Scroll down past the end of the chapter text."
+          ],
+          "expected": [
+            "The Discover panel is back under the chapter, now showing discovered content for Genesis 1 (not John 1)."
+          ]
+        },
+        {
+          "title": "The panel comes back after leaving the playlist",
+          "steps": [
+            "Leave the playlist (use the back button on the list of steps, or finish the playlist and choose **Done**).",
+            "In the reader, scroll to the bottom of the chapter."
+          ],
+          "expected": [
+            "The Discover panel shows under the chapter as usual."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playing on a computer",
+      "intro": "On a computer the panel only appears when the Discover pane is closed, so these tests close it while the playlist keeps playing.",
+      "tests": [
+        {
+          "title": "With the Discover pane closed, the panel shows on scripture steps only",
+          "why": "On a computer, playing a playlist opens the Discover pane, which hides the small panel anyway. Closing the pane mid-playlist is where the old behavior could still show up.",
+          "steps": [
+            "On the computer, open **Discover**, find `Discover panel test` and choose **Play playlist**. Go to step 1 (John 1:1-5).",
+            "Close the Discover pane (choose **Discover** in the app's menu again, or the pane's close button). If closing the pane also stops the playlist, mark this test **Skip** and say so in the notes.",
+            "Look beside (or under) the chapter text for the Discover panel.",
+            "Move through steps 2 to 6 (Note, Question, Video, Link, Compare) using the playlist's next-step control in the reader, checking each one.",
+            "Move to step 7 (Genesis 1:1-3)."
+          ],
+          "expected": [
+            "On step 1, the Discover panel shows next to the reader with John 1's discovered content.",
+            "On steps 2 to 6, there's no Discover panel anywhere next to or under the step.",
+            "On step 7, the panel shows again, with Genesis 1's content."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The panel still shows when just reading",
+          "steps": [
+            "Without a playlist playing, open **John 3** in the reader (on the computer, close the Discover pane first).",
+            "Look beside the reader on the computer, or scroll to the bottom on the phone."
+          ],
+          "expected": [
+            "The Discover panel shows with John 3's discovered content, as before."
+          ]
+        },
+        {
+          "title": "Turning off discovered content still hides the panel",
+          "steps": [
+            "Open **Settings** and switch off **Show discovered content**.",
+            "Go back to the reader on John 3 and look for the panel.",
+            "Switch **Show discovered content** back on when you're done."
+          ],
+          "expected": [
+            "With the setting off, there's no Discover panel. With it back on, the panel returns."
+          ]
+        },
+        {
+          "title": "Dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode and play `Discover panel test` on the phone again, looking at step 1 and step 2."
+          ],
+          "expected": [
+            "Step 1 shows the panel under the chapter and step 2 shows none, and both are easy to read in dark mode."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Audio steps: the code hides the panel on them too, the same way as video steps, but the PR doesn't mention them, so there's no separate test.",
+    "Visiting a different passage from inside a step and coming back: the panel follows the same rule there, but reaching that state takes steps outside this change.",
+    "The automated tests added in this PR check the same steps as this plan."
+  ]
+}
