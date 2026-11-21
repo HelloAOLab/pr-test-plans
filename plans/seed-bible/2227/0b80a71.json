@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Let the Apologist agent choose its own model by default",
+  "summary": "Before, when nobody picked an AI model for the Apologist AI, Seed Bible told it to use `openai/gpt/5-mini`. Now Seed Bible says nothing about the model in that case, so the Apologist agent uses whatever model it's set up with on its own side. A model typed in the **AI model** setting, or given in the link, is still used as before. These tests check that chats still get answers with no model picked, and that picking a model still has an effect.",
+  "generatedAt": "2026-11-21T19:53:47Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2227,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2227",
+    "branch": "ccr-838231f0-j74fg6",
+    "commit": "0b80a71b51981babf67c56accce8ca95a1b11dbc"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/ccr-838231f0-j74fg6/0b80a71b51981babf67c56accce8ca95a1b11dbc?autoinstall-ext_Apologist=true",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop. Open the **Open the preview build** link at the top of this page. It ends in `?autoinstall-ext_Apologist=true`, which installs the Apologist AI for you; if Seed Bible asks whether to install it, say yes. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. Seed Bible emails you a code, so use an address whose inbox you can check."
+    },
+    {
+      "title": "Know how to find the AI model setting",
+      "body": "Open **Settings**, then **Extensions**, then click **Apologist** and choose its **Settings** tab. The field you need is called **AI model**. Changes save on their own; if you see **Couldn't save your settings.**, mark the test **Blocked** and say so in your notes."
+    },
+    {
+      "title": "Know how to start an AI chat",
+      "body": "Open **John 3**, click **John 3:16** so it's selected, then click **Ask AI** in the toolbar. If a menu of AIs opens, pick **Apologist**. If a **Before you chat with AI** box appears, tick its checkbox. You can clear the text Ask AI put in the message box and type your own message instead. To start a fresh chat later, use the **+** button in the chat panel."
+    }
+  ],
+  "sections": [
+    {
+      "title": "No model picked",
+      "tests": [
+        {
+          "title": "With the AI model setting blank, Apologist still answers",
+          "why": "This is the main change: with no model picked, Seed Bible no longer names one, and the agent has to fall back to its own model. If that fallback didn't work, every chat would fail for everyone who never set a model.",
+          "steps": [
+            "Open the Apologist **Settings** tab (see setup) and make sure **AI model** is empty. If something is in it, delete it.",
+            "Start a new AI chat with Apologist.",
+            "Type `In two sentences, what does John 3:16 mean?` and send it."
+          ],
+          "expected": [
+            "Apologist replies with a normal answer about the verse within about a minute.",
+            "No error message appears in the chat."
+          ]
+        },
+        {
+          "title": "A follow-up message in the same chat also gets an answer",
+          "before": "Use the chat from the previous test.",
+          "steps": [
+            "In the same chat, type `Which verse comes right after it?` and send it."
+          ],
+          "expected": [
+            "Apologist replies with a normal answer (it should mention John 3:17).",
+            "No error message appears in the chat."
+          ]
+        },
+        {
+          "title": "Spaces only in the AI model setting count as blank",
+          "why": "Seed Bible ignores a setting that's only spaces, so this should behave exactly like an empty field.",
+          "steps": [
+            "In the Apologist **Settings** tab, click into **AI model** and type three spaces, nothing else.",
+            "Start a new AI chat with Apologist.",
+            "Type `What is the shortest verse in the Bible?` and send it."
+          ],
+          "expected": [
+            "Apologist replies with a normal answer.",
+            "No error message appears in the chat."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A picked model is still used",
+      "intro": "These check the setting still reaches the agent. A made-up model name is the easiest way to see that, because the agent can't use it.",
+      "tests": [
+        {
+          "title": "A made-up model in the AI model setting stops Apologist from answering normally",
+          "why": "If Seed Bible ignored the setting, the made-up name would make no difference and Apologist would answer as usual.",
+          "steps": [
+            "In the Apologist **Settings** tab, type `not-a-real/model` into **AI model**.",
+            "Start a new AI chat with Apologist.",
+            "Type `Hello` and send it, then wait about a minute."
+          ],
+          "expected": [
+            "Apologist does **not** give a normal answer: you see an error message, or no reply arrives. Write down in your notes exactly what the chat showed.",
+            "If Apologist answers normally anyway, mark this test **Fail**."
+          ]
+        },
+        {
+          "title": "A real model in the AI model setting works",
+          "steps": [
+            "In the Apologist **Settings** tab, replace what's in **AI model** with `openai/gpt/5-mini`.",
+            "Start a new AI chat with Apologist.",
+            "Type `In one sentence, who was Nicodemus?` and send it."
+          ],
+          "expected": [
+            "Apologist replies with a normal answer.",
+            "No error message appears in the chat."
+          ]
+        },
+        {
+          "title": "A model in the link wins over the setting",
+          "why": "A model given in the link (`apologistModel`) is meant to take priority over the saved setting.",
+          "before": "Leave `openai/gpt/5-mini` in the **AI model** setting from the previous test.",
+          "steps": [
+            "Click in your browser's address bar, go to the very end of the address, and add `&apologistModel=not-a-real/model`. Press **Enter**.",
+            "Start a new AI chat with Apologist.",
+            "Type `Hello` and send it, then wait about a minute."
+          ],
+          "expected": [
+            "Apologist does **not** give a normal answer: you see an error message, or no reply arrives. This shows the link's made-up model was used instead of the working one in the setting.",
+            "If Apologist answers normally, mark this test **Fail**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Clean up",
+      "tests": [
+        {
+          "title": "Clearing the setting brings normal answers back",
+          "steps": [
+            "Open the preview build link from the top of this page again, so the address no longer has `apologistModel` in it.",
+            "In the Apologist **Settings** tab, delete everything in **AI model** so it's empty.",
+            "Start a new AI chat with Apologist.",
+            "Type `In one sentence, what is grace?` and send it."
+          ],
+          "expected": [
+            "Apologist replies with a normal answer.",
+            "No error message appears in the chat."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Which model the Apologist agent actually picks when none is given. That's set up on the Apologist side, and Seed Bible doesn't show the model name anywhere.",
+    "The Custom Branding feature that suggests categories and passages for a content library also talks to Apologist and got the same change. It needs a Custom Branding setup to reach, so it isn't tested by hand here.",
+    "The wording change in the Apologist developer guide (CUSTOMIZING.md), which isn't shown in the app."
+  ]
+}
