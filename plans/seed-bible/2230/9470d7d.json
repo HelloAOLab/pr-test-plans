@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Styled tooltips on icon buttons, with press and hold on phones",
+  "summary": "Buttons that show only an icon (no words) now explain themselves with a small styled label. On a computer it appears when you rest the mouse on the button for half a second or reach it with the Tab key. On a phone or tablet it appears when you hold a finger on the button for half a second, without pressing it. Before, these buttons used the browser's plain grey tooltip, which was slow, unstyled, and never appeared on phones.",
+  "generatedAt": "2026-11-22T04:48:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2230,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2230",
+    "branch": "refactor/ui-tooltip",
+    "commit": "9470d7d4d7903dea6043522291df9fed99dbbbc1"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/refactor_ui-tooltip/9470d7d4d7903dea6043522291df9fed99dbbbc1",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Have a computer with a mouse or trackpad, and a phone or tablet",
+      "body": "The computer is for the mouse and keyboard tests. The phone or tablet is for the press-and-hold tests. Any modern browser works (Chrome, Safari, Firefox, Edge). If you only have one of the two devices, mark the other section's tests **Blocked**."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button at the top of this page. If the preview shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the buttons still show the old plain grey browser tooltip, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac). The app caches itself, so this happens often."
+    },
+    {
+      "title": "Open a chapter",
+      "body": "Open **John 3** in the reader. You don't need to sign in for these tests."
+    },
+    {
+      "title": "What counts as an icon button",
+      "body": "A small button that shows only a symbol and no words: for example the **X** that closes a panel, the **⋮** (three dots) menu button, and the round buttons in the toolbar that appears when you select a verse."
+    }
+  ],
+  "sections": [
+    {
+      "title": "On a computer, with the mouse",
+      "intro": "Use a regular-size browser window (not phone width).",
+      "tests": [
+        {
+          "title": "Resting the mouse on an icon button shows a styled label after about half a second",
+          "why": "This is the main change: a themed label replaces the browser's own tooltip.",
+          "steps": [
+            "Click verse 16 in **John 3** so the verse toolbar appears.",
+            "Move the mouse onto one of the round icon buttons in that toolbar (for example the eraser button) and keep it still.",
+            "Count about half a second.",
+            "Move the mouse away from the button."
+          ],
+          "expected": [
+            "After about half a second, a small rounded label with the button's name (for example **Clear**) appears just above or below the button.",
+            "The label matches the app's colors, not the browser's plain grey tooltip box.",
+            "Only one label shows. You don't also see the browser's own tooltip appear a second later.",
+            "The label disappears as soon as the mouse leaves the button."
+          ]
+        },
+        {
+          "title": "Moving along a row of icon buttons shows each label straight away",
+          "steps": [
+            "With the verse toolbar still showing, rest the mouse on the first icon button until its label appears.",
+            "Slide the mouse directly onto the next icon button, then the next."
+          ],
+          "expected": [
+            "The first label takes about half a second.",
+            "Each following button's label appears straight away, without another wait."
+          ]
+        },
+        {
+          "title": "Clicking an icon button hides its label and still does what the button does",
+          "steps": [
+            "Rest the mouse on an icon button until its label appears (the **X** that closes a panel or the eraser button both work).",
+            "Click it."
+          ],
+          "expected": [
+            "The label disappears when you click.",
+            "The button does its normal job (the panel closes, the selection clears, and so on).",
+            "No label reappears while the mouse stays on the button after the click."
+          ]
+        },
+        {
+          "title": "The label appears above an open dialog",
+          "why": "Labels now sit on the very top layer, above dialogs and pop-up messages. Before, a label could have been hidden behind a dialog.",
+          "steps": [
+            "Open **Settings**.",
+            "Rest the mouse on the **X** (close) button of the Settings window, or any other icon-only button inside it."
+          ],
+          "expected": [
+            "The label appears in full, in front of the Settings window. No part of it is cut off or hidden behind the window."
+          ]
+        },
+        {
+          "title": "The label is easy to read in dark mode",
+          "steps": [
+            "In **Settings**, switch the theme to dark.",
+            "Close Settings and rest the mouse on any icon button until its label appears."
+          ],
+          "expected": [
+            "The label's text and background contrast clearly, and the label still stands out from the dark page around it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a computer, with the keyboard",
+      "tests": [
+        {
+          "title": "Reaching an icon button with the Tab key shows its label, and Escape hides it",
+          "why": "Before, keyboard users got no label at all.",
+          "steps": [
+            "Click on an empty part of the page, then press **Tab** repeatedly until the focus outline lands on an icon-only button.",
+            "Wait about half a second.",
+            "Press **Escape**."
+          ],
+          "expected": [
+            "About half a second after the focus outline lands on the icon button, its label appears.",
+            "Pressing **Escape** hides the label.",
+            "Pressing **Tab** again moves on to the next control, and the old label is gone."
+          ]
+        },
+        {
+          "title": "Clicking a button with the mouse doesn't leave a label stuck on it",
+          "steps": [
+            "Click an icon button that stays on screen after you click it (for example the eraser button in the verse toolbar, after selecting a verse again), then move the mouse well away from it."
+          ],
+          "expected": [
+            "No label is left showing next to the button after the mouse has moved away."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone or tablet",
+      "setup": [
+        {
+          "title": "Open the preview on your phone or tablet",
+          "body": "Open the same preview link on the phone or tablet and go to **John 3**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Holding a finger on an icon button shows its label without pressing the button",
+          "why": "Before, nothing told a phone user what an icon did.",
+          "steps": [
+            "Tap verse 16 so the verse toolbar appears.",
+            "Press and hold one finger on one of the round icon buttons, keeping it still, for about one second.",
+            "Lift your finger."
+          ],
+          "expected": [
+            "About half a second into the hold, the button's name appears in a small label next to it.",
+            "After you lift your finger, the label stays for about a second and a half, then disappears by itself.",
+            "The button did **not** do its action (for example, the selection was not cleared and no menu or panel opened).",
+            "No phone menu pops up (such as Copy, Share, Open in new tab, or a text-selection handle)."
+          ]
+        },
+        {
+          "title": "A quick tap still presses the button, with no label",
+          "steps": [
+            "Tap verse 16 again so the verse toolbar appears.",
+            "Tap the eraser (**Clear**) button quickly, as you normally would."
+          ],
+          "expected": [
+            "The button works as usual on the first tap.",
+            "No label appears."
+          ]
+        },
+        {
+          "title": "Scrolling with a finger that starts on a button doesn't show a label",
+          "steps": [
+            "Find an icon button inside an area that scrolls (for example a toolbar button over the reader, or a list in a panel).",
+            "Put your finger on the button and immediately drag to scroll the page."
+          ],
+          "expected": [
+            "The page scrolls normally.",
+            "No label appears, and the button is not pressed."
+          ]
+        },
+        {
+          "title": "A label disappears when the page scrolls or the phone is rotated",
+          "steps": [
+            "Hold a finger on an icon button until its label appears, then lift it.",
+            "While the label is still showing, scroll the page with another swipe (or rotate the phone)."
+          ],
+          "expected": [
+            "The label disappears straight away instead of floating in the wrong place."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "About 40 buttons across the app were moved onto the new label. These check that they still work.",
+      "tests": [
+        {
+          "title": "Buttons that were moved onto the new label still work",
+          "steps": [
+            "On a computer, open the Bible translation picker (tap the translation name at the top of the reader). Rest the mouse on a download or **Available offline** icon next to a translation, then click it.",
+            "Select a verse and use the **Highlight** and **Save** buttons in the verse toolbar.",
+            "In the search box, type `love`, then use the small clear (**X**) button inside the box.",
+            "If you have the **Compare** or **References** panel available, open it and use its icon buttons (for example the previous/next arrows or **Filter translations**)."
+          ],
+          "expected": [
+            "Each button shows its label when the mouse rests on it.",
+            "Each button still does its normal job when clicked (downloads or removes the offline copy, highlights, saves, clears the search, moves to the previous/next item)."
+          ]
+        },
+        {
+          "title": "Buttons with words on them are unchanged",
+          "steps": [
+            "Rest the mouse on a few buttons that show text (for example **Save** or **Cancel** in a dialog, or a button that shows a count)."
+          ],
+          "expected": [
+            "No new styled label appears on them. They look and behave as before."
+          ]
+        },
+        {
+          "title": "Other existing pop-up labels still appear",
+          "why": "The existing larger tooltips (the Today page reading history, and the **Verified** badge on an extension's details) share the same building block and moved to the same top layer.",
+          "steps": [
+            "Open the **Today** page and rest the mouse on (or tap) a day in your reading history, if one is shown.",
+            "If you can reach an extension's details page (from the extensions list in Settings), rest the mouse on its **Verified** badge."
+          ],
+          "expected": [
+            "Each pop-up appears in full, the same size and style as before, and isn't hidden behind anything.",
+            "If you couldn't find either one, mark this test **Skip** and say which you couldn't find."
+          ]
+        },
+        {
+          "title": "Labels are translated in another language",
+          "steps": [
+            "In **Settings**, switch the app's language to another language you can read (for example Spanish).",
+            "Rest the mouse on a few icon buttons.",
+            "Switch the language back when you're done."
+          ],
+          "expected": [
+            "The labels appear in the chosen language (or in English for any button whose name hasn't been translated yet, the same as before this change)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Screen readers (VoiceOver, TalkBack, NVDA): the label is hidden from them on purpose so the button's name isn't read twice. The automated tests check this.",
+    "Exact timings (half a second, the short window where the next label shows at once, the 10-pixel scroll limit) are checked by automated tests. Testers only need to judge that they feel right.",
+    "Whether extensions that run in their own frame load a little more code because of this change. The PR notes this wasn't measured."
+  ]
+}
