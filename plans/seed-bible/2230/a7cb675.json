@@ -138,7 +138,7 @@
           "title": "Clicking a button with the mouse doesn't leave a label stuck on it",
           "why": "Changed since commit `9470d7d`: no longer uses the eraser button as the example.",
           "steps": [
-            "Click the **⋮** (three dots) menu button on a tab or panel, then press **Escape** to close the menu it opens.",
+            "With the mouse, click the **⋮** (three dots) menu button on the John 3 tab, then click an empty part of the page to close the menu it opens. (Don't use **Escape** here: that sends keyboard focus back to the ⋮ button, which correctly shows its label.)",
             "Move the mouse well away from the button."
           ],
           "expected": [
