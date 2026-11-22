@@ -30,7 +30,7 @@
     },
     {
       "title": "What counts as an icon button",
-      "body": "A small button that shows only a symbol and no words: for example the **X** that closes a panel, the **⋮** (three dots) menu button, and the **star** (Save chapter) and **bookmark** buttons at the top of the reader, next to the chapter name. The round buttons in the toolbar that appears when you select a verse are **not** icon buttons: they show a word under the icon."
+      "body": "A small button that shows only a symbol and no words: for example the **X** that closes a panel, the **⋮** (three dots) menu button, and the **star** (Save chapter) button. On a computer the star is on the tab you're reading, in the list of open tabs at the side of the page; on a phone it's at the top of the reader, next to the chapter name. The round buttons in the toolbar that appears when you select a verse are **not** icon buttons: they show a word under the icon."
     }
   ],
   "sections": [
@@ -42,7 +42,8 @@
           "title": "Resting the mouse on an icon button shows a styled label after about half a second",
           "why": "This is the main change: a themed label replaces the browser's own tooltip. Changed since commit `9470d7d`: the verse toolbar's eraser button now keeps the browser's own tooltip, so this test uses the star button instead.",
           "steps": [
-            "At the top of the reader, next to **John 3**, move the mouse onto the **star** button and keep it still.",
+            "In the list of open tabs at the side of the page, the tab you're reading (**John 3**) shows a **star** button and a **⋮** button. If the list is collapsed or hidden, open it first.",
+            "Move the mouse onto the **star** button on that tab and keep it still.",
             "Count about half a second.",
             "Move the mouse away from the button."
           ],
@@ -55,10 +56,10 @@
         },
         {
           "title": "Moving along a row of icon buttons shows each label straight away",
-          "why": "Changed since commit `9470d7d`: uses the buttons at the top of the reader instead of the verse toolbar.",
+          "why": "Changed since commit `9470d7d`: uses the buttons on the current tab instead of the verse toolbar.",
           "steps": [
-            "Rest the mouse on the **star** button at the top of the reader until its label appears.",
-            "Slide the mouse directly onto the **bookmark** button next to it, then back to the star."
+            "Rest the mouse on the **star** button on the John 3 tab until its label appears.",
+            "Slide the mouse directly onto the **⋮** button next to it, then back to the star."
           ],
           "expected": [
             "The first label takes about half a second.",
@@ -85,7 +86,7 @@
           "why": "New since commit `9470d7d`: a new label now takes down the one already showing, and no longer skips its half-second wait just because another label is up.",
           "steps": [
             "Click on an empty part of the page, then press **Tab** until the focus outline lands on an icon-only button, and wait for its label to appear.",
-            "Without pressing any key, move the mouse onto a different icon button somewhere else on the page (for example the **star** at the top of the reader) and keep it still."
+            "Without pressing any key, move the mouse onto a different icon button somewhere else on the page (for example the **star** on the John 3 tab) and keep it still."
           ],
           "expected": [
             "The keyboard label stays up until the new one appears.",
@@ -151,7 +152,7 @@
       "setup": [
         {
           "title": "Open the preview on your phone or tablet",
-          "body": "Open the same preview link on the phone or tablet and go to **John 3**."
+          "body": "Open the same preview link on the phone or tablet and go to **John 3**. At this size the **star** (Save chapter) and **bookmark** buttons are at the top of the reader, next to the chapter name."
         }
       ],
       "tests": [
