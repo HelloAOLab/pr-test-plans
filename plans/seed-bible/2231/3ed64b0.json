@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Shared EmptyState for the app's \"nothing here yet\" notes",
+  "summary": "The messages the app shows when something is empty (\"No bookmarks yet.\", \"Start a conversation\", \"No extensions match …\") used to be drawn separately on every screen, in about 16 slightly different styles. Now they all use one shared design in two sizes: a quiet grey sentence inside a list, and a centered icon-plus-title layout for a whole empty screen. The words haven't changed; these tests check that each empty message still appears, looks tidy, and goes away once there's something to show.",
+  "generatedAt": "2026-11-22T06:20:28Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2231,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2231",
+    "branch": "refactor/ui-empty-state",
+    "commit": "3ed64b000f1b7f08df19cc80a07427c878f3fdbd"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/refactor_ui-empty-state/3ed64b000f1b7f08df19cc80a07427c878f3fdbd",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window",
+      "body": "Open a private/incognito window in Chrome, Safari or Firefox and open the preview link above. A private window starts with no bookmarks, saves or translations added, which is what most tests need. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in with an account that has little or nothing in it",
+      "body": "Some empty messages (Friends, Reading plans) only show for a signed-in account that has none yet. Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. A brand-new account (a fresh email address) is best. If your account already has friends or reading plans, those tests will show your lists instead; mark them **Skip** and say so in the note."
+    },
+    {
+      "title": "Use a wide window and the light theme to start",
+      "body": "Start on a computer with a maximized window and the app's light theme. A later section switches to dark mode and a phone-sized window."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Whole empty screens",
+      "intro": "These screens show a centered message, usually with a faint icon above a bold title and a lighter hint.",
+      "tests": [
+        {
+          "title": "Compare shows a centered message when there's nothing to compare with",
+          "why": "Compare was moved onto the new centered layout.",
+          "steps": [
+            "Open **John 3**.",
+            "Click verse **16** to select it, then choose **Compare** in the verse toolbar."
+          ],
+          "expected": [
+            "The Compare panel shows John 3:16 in the translation you're reading.",
+            "Below it, centered, there's a large faint icon, then the bold title **No translations to compare yet**, then a lighter line **Add translations to compare the selected verses with**.",
+            "The title is darker than the line under it, and nothing overlaps or is cut off.",
+            "The add-translation button is still at the bottom of the panel."
+          ],
+          "before": "If Compare already lists other translations under the verse (for example from an earlier visit), this message won't appear. Mark the test **Skip** with a note."
+        },
+        {
+          "title": "Adding a translation to Compare replaces the message",
+          "before": "Continue from the previous test, with the Compare panel open.",
+          "steps": [
+            "Click the add-translation button at the bottom of the Compare panel.",
+            "Pick any other translation from the list."
+          ],
+          "expected": [
+            "The panel shows John 3:16 in both translations.",
+            "The **No translations to compare yet** message is gone."
+          ]
+        },
+        {
+          "title": "Chat shows \"Start a conversation\" when there are no messages",
+          "why": "The Chat screen's empty message was moved onto the new centered layout.",
+          "steps": [
+            "Click **Chat** in the toolbar at the top."
+          ],
+          "expected": [
+            "Before any message is sent, the middle of the chat area shows an icon above **Start a conversation**, centered.",
+            "The icon is about the size of two lines of text, not tiny and not huge."
+          ],
+          "before": "If Chat opens straight into an earlier conversation, start a new one if you can; otherwise mark **Skip**."
+        },
+        {
+          "title": "Reading plans shows a centered message when you have none",
+          "steps": [
+            "Open **Your content** and choose **Reading plans**."
+          ],
+          "expected": [
+            "The panel shows **You don't have any reading plans yet. Create one to get started.**, centered, in grey.",
+            "The text wraps neatly if the panel is narrow, and doesn't run into the panel's edges."
+          ],
+          "before": "Needs a signed-in account with no reading plans."
+        },
+        {
+          "title": "A new, empty playlist shows its message and an \"Add a step\" button that works",
+          "why": "This is the one empty screen with a button inside it, so it checks that the button still does its job.",
+          "steps": [
+            "Create a new playlist (for example from **Playlists** in **Your content**) and open it in the playlist editor without adding anything."
+          ],
+          "expected": [
+            "The editor shows, centered: a list icon, the bold title **This playlist is empty**, the line **Add scripture, notes, questions or videos to get started.**, and an **Add a step** button.",
+            "Clicking **Add a step** opens the menu of step types (Scripture, Note, Video and so on)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quiet notes inside lists",
+      "intro": "These are a single grey sentence inside a list or panel. They should all look alike: the same grey, about the same size, lined up with the list around them.",
+      "tests": [
+        {
+          "title": "Bookmarks says there are none yet, then goes away when you add one",
+          "steps": [
+            "Open the Tabs list and click the **Bookmarks** button at its top.",
+            "Read the message, then close the bookmarks list.",
+            "Open **John 3** and use the bookmark button above the chapter (**Bookmark chapter**) to place a bookmark.",
+            "Open the bookmarks list again."
+          ],
+          "expected": [
+            "At first the list shows **No bookmarks yet. Use the bookmark button above a chapter to place one.** in grey, with a little space around it (not jammed against the edge).",
+            "After placing a bookmark, the list shows the John 3 bookmark and the message is gone."
+          ]
+        },
+        {
+          "title": "Friends says you have none yet",
+          "before": "Needs a signed-in account with no friends.",
+          "steps": [
+            "Open **Profile**, then **Friends**."
+          ],
+          "expected": [
+            "The list briefly shows **Loading…**, then **No friends yet. Share your friend link, or add someone by their user ID.** in grey.",
+            "The friend link and add-by-ID options are still there and usable."
+          ]
+        },
+        {
+          "title": "Discover's notes section offers a working \"Create a note\" link",
+          "why": "This note has a link inside the sentence, which the new design has to keep clickable and on the same line.",
+          "steps": [
+            "Open **Genesis 10** and open **Discover** (the compass button in the reader's toolbar).",
+            "Find the section for your notes. It should say you have no notes for this chapter.",
+            "Click **Create a note** at the end of that sentence."
+          ],
+          "expected": [
+            "The section shows **You don't have any notes for this chapter. Create a note** as one sentence, with **Create a note** looking like a link.",
+            "Clicking **Create a note** starts a new note, as it did before this change."
+          ],
+          "before": "Use a chapter you have no notes on. Genesis 10 is a good pick in a private window."
+        },
+        {
+          "title": "An empty Saves folder says so",
+          "steps": [
+            "Open **Saves** (from the **More** menu in the toolbar, or the star button at the top of the tabs list).",
+            "Look at a folder that has nothing in it."
+          ],
+          "expected": [
+            "The folder shows **No saves here yet.** in small grey text, lined up with the folder's other content."
+          ],
+          "before": "If every folder already has saves in it, mark **Skip**."
+        }
+      ]
+    },
+    {
+      "title": "Settings messages",
+      "intro": "In Settings, the empty message sits in a light box with a thin border. It should look the same as before.",
+      "tests": [
+        {
+          "title": "Searching extensions for something that doesn't exist shows a boxed message",
+          "steps": [
+            "Open **Settings**, then **Extensions**.",
+            "In the search box, type `zzzz`."
+          ],
+          "expected": [
+            "The list is replaced by **No extensions match “zzzz”.** inside a lightly shaded box with a thin border and rounded corners, with some room between the text and the border.",
+            "Clearing the search box brings the full list of extensions back."
+          ]
+        },
+        {
+          "title": "Searching for a language that doesn't exist shows a quiet note",
+          "steps": [
+            "In **Settings**, find the **Language** picker and open it.",
+            "In its search box, type `zzzz`."
+          ],
+          "expected": [
+            "The dropdown shows **No languages found** in small grey text, with a little space around it.",
+            "Clearing the search brings the languages back, and the app's language hasn't changed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dark mode and phone size",
+      "tests": [
+        {
+          "title": "Empty messages are readable in dark mode",
+          "steps": [
+            "Open **Settings**, then **Display & Theme**, and switch to the dark theme.",
+            "Repeat the look at three messages: the **Reading plans** message (or **Start a conversation** in **Chat**), the bookmarks list message, and the **Settings** → **Extensions** search for `zzzz`."
+          ],
+          "expected": [
+            "All the text is light on the dark background and easy to read. The grey notes are dimmer than normal text but not hard to read.",
+            "The Settings message's box is visible against the dark background, with no bright white box or black text."
+          ]
+        },
+        {
+          "title": "Empty screens fit on a phone-sized screen",
+          "steps": [
+            "Open the preview on a phone (or make the browser window as narrow as a phone).",
+            "Open **Chat** (or **Your content** → **Reading plans**) so its empty message shows."
+          ],
+          "expected": [
+            "The message is centered and wraps onto several lines if needed. Nothing runs off the side of the screen and you don't have to scroll sideways."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Some empty messages are hard to reach by hand and are covered by automated tests or by reading the code: the floating chat's \"no chats\" and \"no chat providers\" messages, the AI chat (MCP) settings window, the Customization editor's messages, an extension with no settings, the chat's @-mention picker, the photo chooser, question answers, a reading plan with no readings, Playlist history, the Today feed, the Compare settings list, and the References panel's \"No cross references for this verse.\" If you happen to see any of them, they should look like the quiet grey notes or centered screens above.",
+    "The new shared component is also offered to extensions; that's a code change with nothing extra to see in the app.",
+    "Small size shifts the PR mentions on purpose (some grey notes move by a pixel or two, the floating chat title is a little smaller) are expected and shouldn't be marked as failures."
+  ]
+}
