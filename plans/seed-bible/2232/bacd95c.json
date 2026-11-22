@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Shared Popover for the ⋮ menus and the pane layout picker",
+  "summary": "The pane layout picker (the dashboard-shaped button at the top of the sidebar that chooses how many reading panes you see) now behaves like a proper pop-up: Escape and Tab close it, keyboard focus moves into it when it opens and back to its button when it closes, and it can no longer be cut off by the sidebar. The ⋮ (three dots) menus across the app were moved onto the same shared code and should look and behave exactly as before, with one deliberate change: pressing Tab inside an open ⋮ menu now closes it.",
+  "generatedAt": "2026-11-22T06:41:18Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2232,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2232",
+    "branch": "refactor/ui-popover",
+    "commit": "bacd95c80bf04a2b1f08ec9dcd89cbcb6e0938db"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/refactor_ui-popover/bacd95c80bf04a2b1f08ec9dcd89cbcb6e0938db",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "Most tests need a laptop or desktop computer with a physical keyboard, in Chrome, Edge, Firefox or Safari. Make the browser window wide (full screen is best). One section at the end uses a phone."
+    },
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link at the top of this page. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like an older version, do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. You don't need to sign in for these tests."
+    },
+    {
+      "title": "Go to John 3",
+      "body": "Open **John 3** in the reader (use the book and chapter picker, or search for `John 3`). Make sure the sidebar on the left is open (expanded), so you can see the row of small buttons along its top. If it's collapsed to a thin strip, click the button at its top to expand it."
+    },
+    {
+      "title": "Find the pane layout button",
+      "body": "At the top of the sidebar there's a small button with a dashboard icon (four rectangles). Hovering over it shows **Select pane layout**. This is the \"pane layout picker\" the tests below talk about. If you can't find it, your window is probably too narrow (it's hidden on phone-sized windows), or panels are turned off in settings."
+    },
+    {
+      "title": "About the first-time tip",
+      "body": "The very first time you open the pane layout picker, a tip titled **Arrange your panes** may appear next to it. While that tip is showing, the picker deliberately stays open. Close the tip with its **Done** button before carrying on; the tests below assume it's gone."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Pane layout picker: with the mouse",
+      "tests": [
+        {
+          "title": "The picker opens next to its button and nothing cuts it off",
+          "why": "The picker is now drawn over the whole page and placed from its button's position, rather than drawn inside the sidebar.",
+          "steps": [
+            "Click the **Select pane layout** button (the dashboard icon) at the top of the sidebar."
+          ],
+          "expected": [
+            "A panel titled **Panels** opens just below the button, lined up with the button's left edge, and stretches out over the reader to the right.",
+            "The whole panel is visible: no edge is cut off by the sidebar's border.",
+            "It shows four layout pictures (one pane, two side by side, one plus two stacked, three side by side), and the one you're currently using is highlighted.",
+            "It opens with a quick grow-and-fade animation, starting from the corner by the button, like the ⋮ menus."
+          ]
+        },
+        {
+          "title": "Choosing a layout changes the panes and closes the picker",
+          "before": "The picker is open from the previous test.",
+          "steps": [
+            "Click the picture of **two side-by-side panes**."
+          ],
+          "expected": [
+            "The picker closes.",
+            "The reader now shows two panes side by side.",
+            "Opening the picker again shows the two-pane picture highlighted."
+          ]
+        },
+        {
+          "title": "Clicking outside, or on the button again, closes the picker",
+          "steps": [
+            "Open the picker.",
+            "Click somewhere in the Bible text, away from the picker.",
+            "Open the picker again.",
+            "Click the **Select pane layout** button again."
+          ],
+          "expected": [
+            "After step 2 the picker closes, and the layout doesn't change.",
+            "After step 4 the picker closes (it doesn't close and immediately reopen)."
+          ]
+        },
+        {
+          "title": "Opening a ⋮ menu closes the picker",
+          "steps": [
+            "Open the picker.",
+            "Hover over a tab in the sidebar's tab list and click its ⋮ button (**Open tab menu**)."
+          ],
+          "expected": [
+            "The picker closes and the tab's menu opens. Only one of them is ever showing at a time."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pane layout picker: with the keyboard",
+      "intro": "These tests use only the keyboard after the first click. A highlighted outline (a \"focus ring\") shows which control the keyboard is on.",
+      "tests": [
+        {
+          "title": "Opening with the keyboard puts focus on the layout you're using",
+          "why": "Before this change, focus stayed on the button when the picker opened.",
+          "steps": [
+            "Click once on an empty spot of the sidebar, then press **Tab** until the focus ring is on the **Select pane layout** button.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The picker opens.",
+            "The focus ring is on the layout picture you're currently using (not on the button, and not on the first picture unless that's the one in use)."
+          ]
+        },
+        {
+          "title": "Arrow keys move between layouts, and Enter picks one",
+          "before": "The picker is open from the previous test.",
+          "steps": [
+            "Press the **arrow keys** a few times.",
+            "Press **Enter** on the **single pane** picture."
+          ],
+          "expected": [
+            "The focus ring moves from picture to picture.",
+            "After Enter, the picker closes and the reader goes back to one pane."
+          ]
+        },
+        {
+          "title": "Escape closes the picker and puts focus back on its button",
+          "why": "Before this change, Escape did nothing in the picker.",
+          "steps": [
+            "Using the keyboard, open the picker again (focus on the button, press **Enter**).",
+            "Press **Escape**.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "After Escape, the picker closes and the focus ring is back on the **Select pane layout** button.",
+            "After pressing Enter again, the picker reopens (showing that focus really was on the button)."
+          ]
+        },
+        {
+          "title": "Tab closes the picker and moves on to the next button",
+          "why": "Before this change, Tab walked into the picker from the button.",
+          "steps": [
+            "With the picker open and the focus ring on one of the layout pictures, press **Tab**."
+          ],
+          "expected": [
+            "The picker closes.",
+            "The focus ring moves to the next button along the top of the sidebar after the pane layout button (the ⋮ **More** button), not to the browser's address bar or somewhere far down the page."
+          ]
+        },
+        {
+          "title": "Optional: a screen reader announces the picker as a pop-up",
+          "why": "The button now tells screen readers it opens a pop-up and whether it's open, the picker is named \"Panels\", and each layout says whether it's the chosen one. Skip this test if you don't use a screen reader.",
+          "steps": [
+            "Turn on your screen reader (VoiceOver on Mac: **Cmd+F5**; Narrator on Windows: **Ctrl+Windows key+Enter**).",
+            "Move to the **Select pane layout** button, then press **Enter** to open the picker.",
+            "Move between the layout pictures with the arrow keys.",
+            "Turn the screen reader off again the same way."
+          ],
+          "expected": [
+            "On the button, it says something like \"Select pane layout, button, collapsed\" (the exact words vary by screen reader), and \"expanded\" once it's open.",
+            "When the picker opens it announces a dialog called **Panels**.",
+            "Each layout is read as a radio button with its name (for example \"Single pane\"), and the one in use is read as selected or checked."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pane layout picker: other screen setups",
+      "tests": [
+        {
+          "title": "The picker follows its button when the window is resized",
+          "steps": [
+            "Open the picker.",
+            "Make the browser window narrower and wider by dragging its edge (or, on Windows, double-click the title bar to un-maximize it)."
+          ],
+          "expected": [
+            "The picker stays attached just below its button the whole time instead of floating away or staying behind.",
+            "If the window gets narrow enough that the sidebar floats over the reader, the picker is still fully visible and still on top, and you can still click a layout in it."
+          ]
+        },
+        {
+          "title": "The picker looks right in dark mode",
+          "before": "Turn on dark mode: ⋮ **More** at the top of the sidebar → **Go to all settings**, then change the theme to dark. Close settings.",
+          "steps": [
+            "Open the picker.",
+            "Open the ⋮ **More** menu next to it."
+          ],
+          "expected": [
+            "Both have a dark background with readable text, a thin border and a soft shadow, matching the rest of the dark theme. Nothing is a bright white box."
+          ]
+        },
+        {
+          "title": "In a right-to-left language the picker opens toward the reader",
+          "why": "In right-to-left languages the sidebar sits on the right side of the screen, so the picker has to open toward the left.",
+          "before": "Switch the app to Arabic: ⋮ **More** → **Go to all settings**, find the language setting and choose **العربية** (Arabic). The sidebar moves to the right side of the screen. Close settings.",
+          "steps": [
+            "Click the dashboard-icon button at the top of the sidebar (now on the right).",
+            "Press **Escape**.",
+            "When done, switch the language back to **English** in settings the same way."
+          ],
+          "expected": [
+            "The picker opens below the button, lined up with the button's right edge, and stretches out over the reader to the left. It isn't pushed off the edge of the screen.",
+            "Escape closes it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "⋮ menus",
+      "intro": "The ⋮ (three dots) menus were moved onto the same shared code as the picker. They should look and behave the same as before, except that Tab now closes them.",
+      "tests": [
+        {
+          "title": "A ⋮ menu opens next to its button and closes on a click outside",
+          "steps": [
+            "Click the ⋮ **More** button at the top of the sidebar.",
+            "Click somewhere in the Bible text."
+          ],
+          "expected": [
+            "The menu opens right next to the button with its usual items (**Share**, **Report a bug**, **Keep screen awake**, **Go to all settings**, **Close sidebar**) and looks the same as on the live site.",
+            "Clicking in the text closes it."
+          ]
+        },
+        {
+          "title": "Escape closes a ⋮ menu and puts focus back on its button",
+          "steps": [
+            "Using the keyboard, move focus to the ⋮ **More** button and press **Enter**.",
+            "Press the **down arrow** once or twice to move through the items.",
+            "Press **Escape**."
+          ],
+          "expected": [
+            "The arrow keys move a highlight through the menu items.",
+            "Escape closes the menu and the focus ring is back on the ⋮ **More** button."
+          ]
+        },
+        {
+          "title": "Tab closes a ⋮ menu and carries on from its button",
+          "why": "This is a deliberate change: before, Tab inside a ⋮ menu moved focus on from the bottom of the page.",
+          "steps": [
+            "Using the keyboard, open the ⋮ **More** menu again (focus on the button, press **Enter**).",
+            "Press **Tab**."
+          ],
+          "expected": [
+            "The menu closes.",
+            "The focus ring moves to the next control after the ⋮ **More** button, not to the browser's address bar or somewhere far down the page."
+          ]
+        },
+        {
+          "title": "Clicking a ⋮ menu item still does its job",
+          "steps": [
+            "Hover over a tab in the sidebar's tab list and click its ⋮ button (**Open tab menu**).",
+            "Click any harmless item in it (for example one that opens settings or a share window), then close whatever it opened."
+          ],
+          "expected": [
+            "The menu opens beside the tab's ⋮ button and isn't cut off by the sidebar.",
+            "Clicking an item does what it says and the menu closes."
+          ]
+        },
+        {
+          "title": "A ⋮ menu near the bottom of the screen opens upward",
+          "steps": [
+            "Make the browser window short (drag its bottom edge up) so a ⋮ button in the sidebar's tab list is in the lower half of the window. Opening more tabs also pushes tabs further down.",
+            "Click that ⋮ button."
+          ],
+          "expected": [
+            "The menu opens **above** the button so all of it is visible, instead of running off the bottom of the window."
+          ]
+        },
+        {
+          "title": "A ⋮ menu stays attached while the page scrolls",
+          "steps": [
+            "Open a tab's ⋮ menu in the sidebar.",
+            "Scroll the mouse wheel over the sidebar's tab list (if it's long enough to scroll), or resize the window."
+          ],
+          "expected": [
+            "The menu either stays attached to its button as it moves, or closes. It never floats in the wrong place, detached from its button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The first-time \"Arrange your panes\" tip still works",
+          "why": "The tip keeps the picker open on purpose while it's showing; that's unchanged.",
+          "before": "Open the preview in a new private/incognito window (Chrome/Edge: **Ctrl+Shift+N**, Cmd+Shift+N on Mac; Firefox: **Ctrl+Shift+P**; Safari: **Cmd+Shift+N**), go to **John 3**, and close any welcome tour that appears.",
+          "steps": [
+            "Click the **Select pane layout** button.",
+            "While the tip is showing, press **Escape** and click in the Bible text.",
+            "Click **Done** on the tip."
+          ],
+          "expected": [
+            "The picker opens with a tip titled **Arrange your panes** pointing at it, and the tip's highlight surrounds the picker.",
+            "While the tip is showing, the picker stays open.",
+            "After **Done**, the tip goes away. Escape or a click outside then closes the picker as normal."
+          ]
+        },
+        {
+          "title": "On a phone, ⋮ menus still open and close",
+          "before": "Open the preview link on a phone. The pane layout button isn't shown on phones; that's expected.",
+          "steps": [
+            "Find any ⋮ button (for example next to a tab in the tabs list, or in **Your content**) and tap it.",
+            "Tap somewhere outside the menu.",
+            "Open it again and tap one of its items."
+          ],
+          "expected": [
+            "The menu opens fully on screen next to its button.",
+            "Tapping outside closes it.",
+            "Tapping an item does what it says and closes the menu."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new pop-up building block is also offered to extensions. No extension uses it yet, so there's nothing to see in the app.",
+    "Two pop-ups open at once (for example a ⋮ menu opened from inside a pop-up), where only the newest should react to Escape. Nothing in the app does this yet; it's covered by automated tests.",
+    "A pop-up opened from inside a dialog window. The PR says this hasn't been tried, and no screen in the app does it yet."
+  ]
+}
