@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Shared LoadingStatus, and the leftover loading states moved onto the shared pieces",
+  "summary": "Several places in the app that showed only the word \"Loading…\" or \"Searching...\" (or a still hourglass icon) while waiting now show a small spinning circle next to the words, the same one used elsewhere in the app. The Custom Branding **Content library** screen now shows a grey placeholder block while it loads, like the screens beside it. Nothing about what loads, or how fast, should have changed: only what you see during the wait.",
+  "generatedAt": "2026-11-22T07:06:24Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2233,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2233",
+    "branch": "refactor/ui-loading",
+    "commit": "712e322b6a6a3fbdc72b7f509e468efd09754ca8"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/refactor_ui-loading/712e322b6a6a3fbdc72b7f509e468efd09754ca8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Safari, Edge or Firefox. If the preview shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If the page still looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Use a private window for a clean start",
+      "body": "A private (incognito) window starts with nothing saved, so lists like the Bible translations load from scratch and you get a better chance to see the loading state."
+    },
+    {
+      "title": "About seeing loading states",
+      "body": "Most of these loading states show for only a moment. To make them last longer, use a slower connection: for example, test on a phone with Wi-Fi turned off, using mobile data. If a screen loads too fast to see anything, mark that test **Skip** with the note \"too fast to see\", not Fail. Only mark Fail if you saw something wrong."
+    },
+    {
+      "title": "Sign in (for the Friends, Reading plans and Custom Branding tests)",
+      "body": "Sign in with your email: Seed Bible sends a code to your inbox, so use an address you can check. The Searching and Bible selector tests work signed out."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Searching",
+      "tests": [
+        {
+          "title": "The Today search shows a spinner while it searches",
+          "steps": [
+            "Open the **Today** screen.",
+            "Click the search box that says **Search books, chapters, verses...**.",
+            "Type `love one another` and watch the dropdown under the box."
+          ],
+          "expected": [
+            "While it searches, the dropdown shows a small spinning circle next to the word **Searching...**, on one line.",
+            "Results then replace it, as before."
+          ]
+        },
+        {
+          "title": "The reader's Search panel shows a spinner while it searches",
+          "steps": [
+            "Open any chapter, for example **John 3**.",
+            "Click **Search** in the reader toolbar (the magnifying glass).",
+            "Type `faith` and watch the panel."
+          ],
+          "expected": [
+            "While it searches, the panel shows a small spinning circle next to **Searching...**.",
+            "Results then appear, as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Bible selector",
+      "intro": "The Bible selector is the menu you open by clicking the book and chapter name (or the translation name) at the top of the reader.",
+      "tests": [
+        {
+          "title": "The translation list's loading line looks right",
+          "why": "This line already had a spinner; it was moved onto the new shared piece, so it should look the same as before.",
+          "before": "Use a fresh private window so the list isn't saved yet.",
+          "steps": [
+            "Open the Bible selector.",
+            "Switch to the list of translations and watch it as it opens."
+          ],
+          "expected": [
+            "While the list loads, a spinning circle and **Loading translations…** appear side by side, centered in the box, in slightly faded text.",
+            "The list of translations then replaces it."
+          ]
+        },
+        {
+          "title": "The book list's loading line looks right",
+          "steps": [
+            "In the Bible selector, choose a translation you haven't used yet in this window.",
+            "Watch the list of books as it loads."
+          ],
+          "expected": [
+            "While the books load, a spinning circle and **Loading books…** (or **Loading <translation name>…**) appear side by side, centered.",
+            "The books then appear."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signed-in screens",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "Make sure you're signed in before these tests."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Friends list shows a spinner while it loads",
+          "why": "Before this change, \"Loading…\" looked exactly like the \"No friends yet\" note.",
+          "steps": [
+            "Open your profile and choose **Friends**.",
+            "Watch the list as the screen opens."
+          ],
+          "expected": [
+            "While it loads, a small spinning circle and **Loading…** appear, in the same grey as the rest of the Friends text.",
+            "Then either your friends appear, or, if you have none, the note **No friends yet. Share your friend link, or add someone by their user ID.** (with no spinner)."
+          ]
+        },
+        {
+          "title": "Opening a reading plan shows a spinner instead of an hourglass",
+          "before": "You need at least one reading plan. If you have none, open **Reading plans**, pick any plan and choose **Start plan**.",
+          "steps": [
+            "Open **Reading plans**.",
+            "Click a plan card (or the \"today\" card at the top) and watch the arrow at its right edge."
+          ],
+          "expected": [
+            "While the plan opens, the arrow turns into a small spinning circle. There is no hourglass icon.",
+            "The plan then opens as before."
+          ]
+        },
+        {
+          "title": "A reading's preview shows a spinner while the verses load",
+          "before": "You need a reading plan you can edit (one you created) with at least one reading in it.",
+          "steps": [
+            "Open the plan in the editor.",
+            "Click the down arrow next to a reading to preview it."
+          ],
+          "expected": [
+            "While the verses load, a small spinning circle and **Loading…** appear where the preview opens.",
+            "The verses then appear."
+          ]
+        },
+        {
+          "title": "The Custom Branding Content library shows a placeholder while it loads",
+          "before": "You need a Custom Branding you can edit. Open the Custom Branding editor (create one if you need to).",
+          "steps": [
+            "In the Custom Branding editor, choose **Content library**.",
+            "Watch the screen as it opens."
+          ],
+          "expected": [
+            "While it loads, a large grey rounded block shows where the content will be, instead of the word **Loading…**.",
+            "The Content library screen then appears as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dark mode and phone width",
+      "tests": [
+        {
+          "title": "Spinners and their words are easy to read in dark mode",
+          "steps": [
+            "Switch Seed Bible to the dark theme.",
+            "Repeat the Today search test (type `love one another`) and open the Bible selector's translation list in a fresh private window."
+          ],
+          "expected": [
+            "The spinning circle and the words are clearly visible against the dark background, not dark-on-dark."
+          ]
+        },
+        {
+          "title": "Loading lines fit on a phone-width screen",
+          "steps": [
+            "Use a phone, or make the browser window as narrow as it goes.",
+            "Repeat the reader **Search** test and the Bible selector translation-list test."
+          ],
+          "expected": [
+            "The spinner and words sit on one line and nothing is cut off or overlaps."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Downloading a translation for offline use still shows its progress ring",
+          "why": "The PR says this ring was left as it was on purpose, since it shows real progress.",
+          "steps": [
+            "In the Bible selector's translation list, choose the download option for a translation you haven't downloaded."
+          ],
+          "expected": [
+            "The download shows the same progress ring as before, filling as it downloads."
+          ]
+        },
+        {
+          "title": "Search with no results still says so",
+          "steps": [
+            "In the Today search box, type `zzqqxx`."
+          ],
+          "expected": [
+            "After the spinner, the dropdown shows the usual no-results message, and the spinner goes away."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Twitch extensions (Twitch login button now shows a spinner instead of the text \"Loading...\", and the waiting screen's spinner). Reaching them needs a configured Twitch connection, so they're left to developer review.",
+    "The playlist editor's \"compare\" step, which uses the same loading line as the reading preview above but is hard to reach and shows only for a moment.",
+    "Screen reader announcements of the new loading lines (covered by automated tests).",
+    "That extensions can use the new shared loading piece (an internal change)."
+  ]
+}
