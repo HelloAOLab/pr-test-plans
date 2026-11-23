@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Show bookmarks in a 2-column grid on phones instead of horizontal scroll",
+  "summary": "On a phone, the **BOOKMARKS** row on the Today screen used to be a single sideways-scrolling strip, so you saw about one bookmark at a time. Now the bookmarks sit in two equal columns, so all of them (up to five) are visible at once with no sideways scrolling. On a computer nothing should look different.",
+  "generatedAt": "2026-11-23T22:10:14Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2246,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2246",
+    "branch": "claude/pensive-noether-exe6aj",
+    "commit": "21d56af4684793a6b5e25438f7df96b80029b2de"
+  },
+  "links": [
+    {
+      "label": "Issue 2245: Display bookmarks on the mobile today screen in vertical orientation",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2245"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_pensive-noether-exe6aj/21d56af4684793a6b5e25438f7df96b80029b2de",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on your phone",
+      "body": "Open the **Open the preview build** link above on a phone (iPhone or Android, any browser). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. No phone? On a computer, make the browser window very narrow (480 pixels wide or less, about the width of a phone) and reload; the app then uses its phone layout."
+    },
+    {
+      "title": "Make sure you have the newest version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Reload the page once. On a computer, do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. A private/incognito window also gives you a clean start."
+    },
+    {
+      "title": "Sign in",
+      "body": "Bookmarks need an account. Sign in with your email; you'll get a code by email to type in, so have your inbox handy."
+    },
+    {
+      "title": "How to make, move and delete a bookmark",
+      "body": "Open any chapter and tap the bookmark button above the chapter text. A **Bookmark chapter** sheet opens. To make one, choose **New bookmark** (or keep the suggested **My bookmark**), type a name in **Bookmark name**, pick a color and tap **Save**. To move an existing bookmark to the chapter you're on, tap it in that sheet. To rename or delete one, open the **Bookmarks** panel (the bookmark icon labelled **Bookmarks** in the app's top bar), tap the options button next to the bookmark and choose **Edit bookmark** or **Delete bookmark**. You can have at most 5 bookmarks."
+    },
+    {
+      "title": "How to reach the Today screen",
+      "body": "Tap **Today** in the app's top bar or menu. The bookmarks show there under the **BOOKMARKS** heading, between the reading/verse cards and the search box."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Bookmarks on a phone",
+      "intro": "All on the phone (or the narrow window).",
+      "tests": [
+        {
+          "title": "One bookmark takes the left half of the row",
+          "before": "You have exactly **one** bookmark. Delete any extras first (see setup), or make one called `Reading plan` on **John 3**.",
+          "steps": [
+            "Open the **Today** screen.",
+            "Look at the **BOOKMARKS** section."
+          ],
+          "expected": [
+            "One bookmark card shows its name and its chapter (for example `Reading plan` and `John 3`).",
+            "The card fills about the left half of the row; the right half is empty.",
+            "Nothing is cut off at the right edge of the screen."
+          ]
+        },
+        {
+          "title": "Three bookmarks fill two columns",
+          "before": "Make two more bookmarks so you have **three**, each on a different chapter (for example `Psalms` on **Psalm 23** and `Study` on **Romans 8**).",
+          "steps": [
+            "Open the **Today** screen.",
+            "Look at the **BOOKMARKS** section."
+          ],
+          "expected": [
+            "The bookmarks sit in two equal columns: two side by side on the first row, the third on its own in the left column of the second row.",
+            "All three are fully visible at once."
+          ]
+        },
+        {
+          "title": "All five bookmarks are visible at once, with no sideways scrolling",
+          "why": "This is the main point of the change (issue 2245): before, only about one bookmark showed and you had to swipe sideways for the rest.",
+          "before": "Make two more bookmarks so you have **five** (the most allowed).",
+          "steps": [
+            "Open the **Today** screen.",
+            "Look at the **BOOKMARKS** section without scrolling it.",
+            "Put your finger on a bookmark and swipe left, then right."
+          ],
+          "expected": [
+            "All five bookmarks are visible: three rows, two on each of the first two rows and the fifth on its own in the left column.",
+            "Both columns are the same width.",
+            "Swiping sideways does not slide the bookmarks along, and the page itself doesn't scroll sideways."
+          ]
+        },
+        {
+          "title": "A long name wraps inside its column",
+          "before": "Rename one bookmark to something long (in the **Bookmarks** panel, open its options and choose **Edit bookmark**), for example `Sermon prep for Sunday morning series`. Move another to a chapter with a long book name, such as **1 Thessalonians 5** or **Song of Solomon 2**.",
+          "steps": [
+            "Open the **Today** screen.",
+            "Look at the two bookmarks you changed."
+          ],
+          "expected": [
+            "The long name wraps onto two or more lines inside its card, and the whole name can be read.",
+            "The long chapter name also wraps or fits inside its card.",
+            "Both columns stay the same width: the card next to the long one is not squeezed, and nothing sticks out past the right edge of the screen."
+          ]
+        },
+        {
+          "title": "A one-word name with no spaces still fits",
+          "before": "Rename a bookmark to `Supercalifragilisticexpialidocious`.",
+          "steps": [
+            "Open the **Today** screen."
+          ],
+          "expected": [
+            "The name breaks onto more than one line inside its card instead of making the card wider.",
+            "The two columns stay the same width and the page doesn't scroll sideways."
+          ]
+        },
+        {
+          "title": "Tapping a bookmark opens its chapter",
+          "steps": [
+            "On the **Today** screen, tap any bookmark in the right-hand column.",
+            "Go back to **Today** and tap one in the left-hand column."
+          ],
+          "expected": [
+            "Each tap opens the chapter shown on that bookmark (for example **Psalm 23**)."
+          ]
+        },
+        {
+          "title": "Turning the phone sideways keeps the two columns",
+          "before": "Phone only. Turn off rotation lock if it's on.",
+          "steps": [
+            "Open the **Today** screen.",
+            "Turn the phone sideways (landscape)."
+          ],
+          "expected": [
+            "The bookmarks are still in two equal columns, all visible, with no sideways scrolling.",
+            "Turning the phone back upright looks the same as before."
+          ]
+        },
+        {
+          "title": "The grid looks right in dark mode",
+          "steps": [
+            "Switch the app (or the phone) to dark mode.",
+            "Open the **Today** screen."
+          ],
+          "expected": [
+            "The bookmark cards are still in two columns and their names and chapters are easy to read against the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "On a computer, bookmarks still flow across the row",
+          "before": "Use a computer with a normal-sized browser window (wider than a phone), signed in to the same account.",
+          "steps": [
+            "Open the **Today** screen.",
+            "Look at the **BOOKMARKS** section."
+          ],
+          "expected": [
+            "The bookmarks look as they did before this change: cards side by side across the width, wrapping onto another row when they don't fit, not a fixed two-column grid.",
+            "Hovering over a card still changes its background slightly."
+          ]
+        },
+        {
+          "title": "The bookmark you moved last comes first",
+          "steps": [
+            "Open a chapter that has none of your bookmarks, for example **Genesis 1**.",
+            "Tap the bookmark button above the chapter and tap your last bookmark in the list to move it here.",
+            "Open the **Today** screen on the phone."
+          ],
+          "expected": [
+            "The bookmark you just moved is now the first card (top-left) and shows **Genesis 1**.",
+            "The others follow in the same order as before."
+          ]
+        },
+        {
+          "title": "No empty bookmarks area when you have none",
+          "before": "Sign out, or use a private/incognito window where you're not signed in.",
+          "steps": [
+            "Open the **Today** screen."
+          ],
+          "expected": [
+            "There is no **BOOKMARKS** heading and no empty space where it would be."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Whether the text on a bookmark card can be selected and copied. The PR description says it now can, but the cards are buttons and the app still blocks selecting text on buttons on the Today screen, so a tester shouldn't expect to be able to select it. This is left to the code review.",
+    "Removing the old sideways-scroll code is internal; the tests above only check what you can see."
+  ]
+}
