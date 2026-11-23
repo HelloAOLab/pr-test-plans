@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Share one FilterPills component for the scrolling filter pill rows",
+  "summary": "The rows of filter pills on the Discover panel, the **Your content** page and the Today page's activity feed (All / Notes / Reading) now all use one shared version. Your content and Today gain the left/right scroll arrows that only Discover had, all three rows get keyboard navigation with the arrow keys, and Discover's selected pill now looks like the other two (solid orange with white text instead of a pale orange tint). Everything else about the rows should look and behave as before.",
+  "generatedAt": "2026-11-23T20:15:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2242,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2242",
+    "branch": "claude/relaxed-hamilton-zl2uou",
+    "commit": "df710d94f27cd7c8a77c8e8d493b8648446a3a06"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_relaxed-hamilton-zl2uou/df710d94f27cd7c8a77c8e8d493b8648446a3a06",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a mouse or trackpad",
+      "body": "Most tests need a desktop or laptop browser (Chrome, Edge, Firefox or Safari). The scroll arrows only appear on devices with a mouse or trackpad. The last section needs a phone or tablet."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button at the top of this page. If the preview shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the page still looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email (you'll get a code by email, so have your inbox open). The **Your content** page and the Today activity feed need a signed-in account."
+    },
+    {
+      "title": "Have some content of your own",
+      "body": "So the **Your content** filters have something to show, make sure your account has at least one highlight and one bookmark. If not: open **John 3**, select verse 16, highlight it with any colour, and bookmark the chapter."
+    },
+    {
+      "title": "How to make the window narrow",
+      "body": "Several tests need a narrow window. Drag the edge of the browser window to make it narrower (about half your screen or less), or make a side panel narrower by dragging its edge. Making the window narrower is not the same as phone mode: you're still using a mouse."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Discover panel",
+      "intro": "The filter pills at the top of the Discover panel beside a chapter (All, Notes, Cross Refs, Study Notes, and so on).",
+      "setup": [
+        {
+          "title": "Open Discover on Genesis 1",
+          "body": "Open **Genesis 1** and open the **Discover** panel beside it. You should see a row of filter pills at the top of the panel, starting with **All**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Picking a Discover filter shows only that kind of content",
+          "steps": [
+            "Click **Cross Refs** (or any filter other than **All**).",
+            "Look at the list under the pills.",
+            "Click **All**."
+          ],
+          "expected": [
+            "After clicking **Cross Refs**, only cross references are listed.",
+            "After clicking **All**, everything is listed again.",
+            "Exactly one pill looks selected at a time: the one you clicked."
+          ]
+        },
+        {
+          "title": "The selected Discover pill is now solid orange with white text",
+          "why": "This is an intended look change: Discover used to show the selected pill as a pale orange tint with a border. It now matches Your content and Today.",
+          "steps": [
+            "Look at the selected pill in the Discover row.",
+            "Hover the mouse over an unselected pill."
+          ],
+          "expected": [
+            "The selected pill has a solid orange background with white text, and no separate border.",
+            "Unselected pills have a light grey background that gets a little darker under the mouse.",
+            "The pill text is about the same size as before this change (small)."
+          ]
+        },
+        {
+          "title": "Arrows appear when the Discover pills don't fit",
+          "steps": [
+            "Make the Discover panel (or the whole window) narrow until not all the pills fit on one line.",
+            "Look at both ends of the pill row.",
+            "Make it wide again so all the pills fit."
+          ],
+          "expected": [
+            "While the pills don't fit, a small arrow button appears at each end of the row, and the pills stay on one line (they don't wrap onto a second line).",
+            "Where pills are cut off, that edge of the row fades out.",
+            "Once everything fits, the arrows disappear and neither edge fades."
+          ]
+        },
+        {
+          "title": "The Discover arrows step one pill at a time and stop at each end",
+          "before": "Keep the panel narrow, so the arrows show.",
+          "steps": [
+            "Click the right arrow once.",
+            "Keep clicking the right arrow until it stops moving the row.",
+            "Click the left arrow repeatedly until it stops moving the row.",
+            "Click the right arrow several times quickly."
+          ],
+          "expected": [
+            "Each click on the right arrow brings the next hidden pill fully into view.",
+            "At the end of the row the right arrow looks greyed out and clicking it does nothing; the right edge stops fading.",
+            "At the start of the row the left arrow looks greyed out and does nothing; the left edge stops fading.",
+            "Quick clicks move one more pill each, not just one pill in total."
+          ]
+        },
+        {
+          "title": "The mouse wheel scrolls the Discover row sideways",
+          "before": "Keep the panel narrow, so the arrows show.",
+          "steps": [
+            "Hover the mouse over the pill row.",
+            "Scroll the mouse wheel down, then up (or swipe sideways on a trackpad)."
+          ],
+          "expected": [
+            "The pill row scrolls sideways instead of the page scrolling up and down."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Your content page",
+      "intro": "The filter pills at the top of the **Your content** page (All, Annotations, Highlights, Bookmarks, Saves, Playlists, Reading plans, Branding, Images).",
+      "setup": [
+        {
+          "title": "Open Your content",
+          "body": "Open the **Your content** page from the app's menu or sidebar."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Picking a Your content filter shows only that kind of content",
+          "steps": [
+            "Click **Highlights**.",
+            "Click **Bookmarks**.",
+            "Click **All**."
+          ],
+          "expected": [
+            "**Highlights** shows only your highlights (including the John 3:16 one from setup).",
+            "**Bookmarks** shows only your bookmarks.",
+            "**All** shows everything again.",
+            "The selected pill is solid orange with white text, and the pills are the same size as before this change."
+          ]
+        },
+        {
+          "title": "Your content gets scroll arrows when the pills don't fit",
+          "why": "New with this change: before, only Discover had arrows.",
+          "steps": [
+            "With the window at full width, look at the pill row.",
+            "Make the window narrow until not all the pills fit.",
+            "Click the right arrow a few times, then the left arrow.",
+            "Hover over the row and scroll the mouse wheel."
+          ],
+          "expected": [
+            "At full width (if all pills fit) there are no arrows.",
+            "In a narrow window an arrow appears at each end, and the cut-off edge fades.",
+            "Each arrow click brings the next hidden pill into view; an arrow greys out and does nothing at its end of the row.",
+            "The mouse wheel scrolls the row sideways."
+          ]
+        },
+        {
+          "title": "The selected pill stays in view",
+          "before": "Keep the window narrow, so the arrows show.",
+          "steps": [
+            "Scroll the row to the end and click **Images**.",
+            "Close the **Your content** page and open it again."
+          ],
+          "expected": [
+            "**Images** is still selected and is visible in the row without having to scroll to find it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Today activity feed",
+      "intro": "The **All / Notes / Reading** pills on the Today page's community activity feed.",
+      "setup": [
+        {
+          "title": "Open Today",
+          "body": "Open the **Today** page and scroll down to the **COMMUNITY** section. The **All / Notes / Reading** pills are at the top of the activity feed card."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Switching between All, Notes and Reading still filters the feed",
+          "steps": [
+            "Click **Notes**.",
+            "Click **Reading**.",
+            "Click **All**."
+          ],
+          "expected": [
+            "**Notes** shows only note activity, **Reading** shows only reading activity, and **All** shows both (if the feed is empty, it stays empty without errors).",
+            "The selected pill is solid orange with white text; the others have a light background.",
+            "The history button next to the pills is still there and still works."
+          ]
+        },
+        {
+          "title": "The Today pills still look right at phone width",
+          "steps": [
+            "Make the browser window very narrow (like a phone), or open the preview on a phone.",
+            "Go to the **COMMUNITY** section on **Today**.",
+            "Switch between **All**, **Notes** and **Reading**."
+          ],
+          "expected": [
+            "The pills are smaller than on a wide screen but still readable, and fit on one line next to the history button.",
+            "Switching still works."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keyboard",
+      "intro": "All three rows now work like a row of tabs: Tab lands only on the selected pill, and the arrow keys move between pills.",
+      "tests": [
+        {
+          "title": "Tab lands on the selected pill and the arrow keys move between pills",
+          "why": "New with this change: before, Tab stopped on every pill in turn.",
+          "before": "Use the **Your content** page with **All** selected.",
+          "steps": [
+            "Click somewhere just above the pill row, then press Tab until the focus outline lands on a pill.",
+            "Press the Right arrow key twice.",
+            "Press Enter.",
+            "Press End, then Home.",
+            "Press Left arrow while on the first pill.",
+            "Press Tab once more."
+          ],
+          "expected": [
+            "Tab first lands on the selected pill (**All**), shown by a visible outline.",
+            "Right arrow moves the outline one pill to the right each time, without selecting anything.",
+            "Enter selects the outlined pill and the list changes to match.",
+            "End jumps to the last pill, and Home to the first.",
+            "Left arrow on the first pill wraps round to the last pill.",
+            "The next Tab leaves the pill row (it doesn't step through the other pills). If the row was scrolled, the outlined pill is visible."
+          ]
+        },
+        {
+          "title": "Keyboard works the same on Discover and Today",
+          "steps": [
+            "On the Discover panel, Tab into the pill row, use the arrow keys to move, and press Space to pick a pill.",
+            "On Today's activity feed, Tab into the pill row, use the arrow keys to move, and press Enter to pick a pill."
+          ],
+          "expected": [
+            "In both rows Tab lands on the selected pill, the arrow keys move between pills, and Enter or Space selects the outlined pill."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Right-to-left language",
+      "setup": [
+        {
+          "title": "Switch to Arabic",
+          "body": "Open **Settings**, find **Language**, and choose Arabic (العربية). The page should flip so text reads from right to left. Switch back to English when you're done with this section."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Pill rows read right to left, and the arrows and keys follow",
+          "steps": [
+            "Open **Genesis 1** with the Discover panel, and make it narrow so the scroll arrows show.",
+            "Click each arrow a few times.",
+            "Tab into the pill row and press the Left arrow key a few times."
+          ],
+          "expected": [
+            "The first pill (All) is at the right end of the row.",
+            "Each arrow points the way it moves the row: the arrow on the left points left and reveals pills further left; the one on the right points right and goes back toward the start.",
+            "Each arrow greys out at its end of the row, and the edge fades only where pills are cut off.",
+            "The Left arrow key moves to the next pill on the left (the next pill in reading order)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Touch screens",
+      "setup": [
+        {
+          "title": "Use a phone or tablet",
+          "body": "Open the preview link on a phone or tablet and sign in."
+        }
+      ],
+      "tests": [
+        {
+          "title": "No arrows on touch screens; the rows swipe instead",
+          "steps": [
+            "Open **Your content**.",
+            "Swipe the pill row left and right with your finger.",
+            "Tap a pill.",
+            "Do the same on the Discover panel for **Genesis 1** and on the Today activity feed."
+          ],
+          "expected": [
+            "No arrow buttons appear at the ends of any of the rows, and no empty space is left where they would be.",
+            "Swiping scrolls each row sideways, and cut-off edges fade.",
+            "Tapping a pill selects it and filters the content."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The pill rows look right in dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode in **Settings**.",
+            "Look at the pill rows on Discover, **Your content** and Today."
+          ],
+          "expected": [
+            "Unselected pills have a visible, slightly lighter background with readable light text.",
+            "The selected pill is solid orange with readable text.",
+            "The arrow buttons (in a narrow window) are visible against the background."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Extensions can now use the same filter pill row. No extension uses it yet, so there's nothing to see in the app.",
+    "The new screen reader labels for each row (\"Filter discovered content\", \"Filter your content\", \"Filter activity\") need a screen reader to hear; they're checked by the automated tests.",
+    "Other languages show these labels in English until translators update them."
+  ]
+}
