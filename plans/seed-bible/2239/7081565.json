@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: show the full book name in a tooltip on collapsed sidebar tabs",
+  "summary": "When the sidebar is collapsed into a narrow strip, each tab shows only a short label like **GEN 1**. Hovering one now shows Seed Bible's own styled tooltip with the full book name and chapter (**Genesis 1**). Before, it showed the browser's plain grey hover text instead. These tests check the new tooltip on hover, keyboard focus and touch, and that the tabs otherwise look and work as before.",
+  "generatedAt": "2026-11-23T18:22:32Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2239,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2239",
+    "branch": "claude/hopeful-ride-84ou31",
+    "commit": "7081565980e64293bfbfb094288afb0963c4287e"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_hopeful-ride-84ou31/7081565980e64293bfbfb094288afb0963c4287e",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use a desktop or laptop browser (Chrome, Edge, Firefox or Safari) with the window at least about 1000 pixels wide, so the sidebar of tabs shows on the left. Open the preview link above. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app caches itself, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Open a few tabs",
+      "body": "You don't need to sign in. Make sure you have at least three tabs open in the sidebar, for example **Genesis 1**, **John 3** and **Psalms 23**. Use the **+** button in the sidebar to add a tab, then pick the book and chapter at the top of the reader."
+    },
+    {
+      "title": "Collapse the sidebar",
+      "body": "Click the panel button at the top-left of the sidebar (its tooltip says **Collapse sidebar**). The sidebar shrinks to a narrow strip on the left, and each tab shows as a small tile with a short label like **GEN 1** or **JHN 3**. Every test below looks at these tiles unless it says otherwise."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The new tooltip",
+      "tests": [
+        {
+          "title": "Hovering a collapsed tab shows the full book name in a styled tooltip",
+          "steps": [
+            "Move the mouse over the **GEN 1** tile and hold it still.",
+            "Wait about one second."
+          ],
+          "expected": [
+            "After about half a second, a small tooltip appears next to the tile reading **Genesis 1**.",
+            "The tooltip looks like the other tooltips in Seed Bible (for example the one on the **Expand sidebar** button), not like the browser's plain grey or yellow hover box.",
+            "Only one label appears. There is no second, plain browser hover box showing on top of or under the styled one, even if you keep the mouse still for several seconds."
+          ]
+        },
+        {
+          "title": "The tooltip names the right book for every tab",
+          "steps": [
+            "Hover the **JHN 3** tile and wait for the tooltip.",
+            "Hover the **PSA 23** tile (or whichever third tab you opened) and wait for the tooltip."
+          ],
+          "expected": [
+            "The tooltips read **John 3** and **Psalms 23** (or the full name of the book you opened).",
+            "Moving quickly from one tile to the next shows the next tile's tooltip almost at once, without waiting again, and the previous tooltip goes away."
+          ]
+        },
+        {
+          "title": "The tooltip goes away and the tile still works when clicked",
+          "steps": [
+            "Hover the **JHN 3** tile until its tooltip shows.",
+            "Move the mouse away from the tile.",
+            "Hover it again, then click it."
+          ],
+          "expected": [
+            "The tooltip disappears when the mouse leaves the tile.",
+            "Clicking the tile opens **John 3** in the reader and the tile shows as selected, just like before."
+          ]
+        },
+        {
+          "title": "The tooltip shows when you reach a tile with the keyboard",
+          "steps": [
+            "Click somewhere empty in the reader, then press **Tab** repeatedly until the focus outline lands on one of the collapsed tab tiles.",
+            "Keep pressing **Tab** to move to the next tile."
+          ],
+          "expected": [
+            "When a tile gets the focus outline, its tooltip shows the full book name and chapter (for example **Genesis 1**).",
+            "Moving the focus to the next tile shows that tile's book name instead.",
+            "Pressing **Enter** on a focused tile opens that chapter."
+          ]
+        },
+        {
+          "title": "The tooltip stays fully on screen",
+          "before": "If you can, open enough tabs (about 10 or more) that the strip of tiles reaches the bottom of the window, or make the window shorter.",
+          "steps": [
+            "Hover the tile nearest the top of the strip and wait for its tooltip.",
+            "Hover the tile nearest the bottom of the window and wait for its tooltip."
+          ],
+          "expected": [
+            "Both tooltips are fully visible. None is cut off by the left edge, the top, or the bottom of the window.",
+            "The tooltip appears over the reader rather than hidden behind it."
+          ]
+        },
+        {
+          "title": "Pressing and holding a tile on a touch screen shows the tooltip",
+          "why": "Touch screens have no hover, so the shared tooltip shows after a press-and-hold instead.",
+          "before": "Needs a touch screen that shows the collapsed sidebar: a tablet such as an iPad in landscape, or a touch-screen laptop. Mark this test **Skip** if you don't have one.",
+          "steps": [
+            "Open the preview link on the touch device and collapse the sidebar as in setup.",
+            "Hold your finger on a tab tile for about one second without moving it, then lift it.",
+            "Separately, tap a different tile quickly."
+          ],
+          "expected": [
+            "While holding, a tooltip shows the full book name and chapter, and it stays up briefly after you lift your finger.",
+            "A quick tap switches the reader to that tab without getting in the way."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Tabs with extra indicators",
+      "intro": "Some tiles show extra icons. The tooltip should still say just the book and chapter.",
+      "tests": [
+        {
+          "title": "A tab playing audio keeps its speaker icon, and the tooltip names just the chapter",
+          "before": "Turn your volume up or use headphones.",
+          "steps": [
+            "Click the **JHN 3** tile to open John 3.",
+            "Click **Listen** in the bottom toolbar so the chapter starts playing.",
+            "Look at the **JHN 3** tile, then hover it and wait for the tooltip.",
+            "Stop the audio when you're done."
+          ],
+          "expected": [
+            "While it plays, the **JHN 3** tile shows a small speaker icon, as before.",
+            "The tooltip reads just **John 3**, with nothing added about audio."
+          ]
+        },
+        {
+          "title": "A tab in a shared session keeps its coloured dots, and the tooltip names just the chapter",
+          "before": "Needs a second browser window, for example a private/incognito window, as a guest. The host may need to be signed in to start a session; signing in uses a code sent to your email.",
+          "steps": [
+            "Expand the sidebar (tooltip **Expand sidebar**). In the host window, open **John 3** in a tab, click **Share**, then **Start and share session**. A link is copied to your clipboard.",
+            "Paste the link into the second window and open it, doing a hard refresh there once if the page looks old.",
+            "Back in the host window, collapse the sidebar again and look at the **JHN 3** tile.",
+            "Hover the **JHN 3** tile and wait for the tooltip."
+          ],
+          "expected": [
+            "The tile shows small coloured dots for the people in the session, as before.",
+            "The tooltip reads just **John 3**, with nothing added about the session or how many people are in it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The expanded sidebar looks and works as before",
+          "steps": [
+            "Click the panel button at the top-left (tooltip **Expand sidebar**).",
+            "Look at the list of tabs, then click a different tab and hover over a few of them."
+          ],
+          "expected": [
+            "The tabs show their full names in the wide list, as before.",
+            "Clicking a tab switches the reader to it.",
+            "Nothing new pops up over the tabs in the expanded list."
+          ]
+        },
+        {
+          "title": "The collapsed tiles look the same in light and dark mode",
+          "steps": [
+            "Collapse the sidebar again.",
+            "Switch the app to dark mode (open **Settings**, go to **Theme & text**, and choose **Dark**), then hover a tile.",
+            "Switch back to light mode."
+          ],
+          "expected": [
+            "The tiles are laid out as before: same size and spacing, the selected tile still highlighted, no gaps or jumps.",
+            "The tooltip is easy to read in both light and dark mode."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What screen readers announce for each tile. The PR says it is unchanged (for example \"Genesis 1 — playing audio\"), and the automated tests check it; a tester with a screen reader is welcome to confirm.",
+    "Phones. On phone-width screens the sidebar opens as a full drawer and never shows the collapsed strip, so this change shouldn't appear there."
+  ]
+}
