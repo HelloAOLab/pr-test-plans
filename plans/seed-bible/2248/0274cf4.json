@@ -1,0 +1,260 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Feature/2180",
+  "summary": "In the note editor, the row of seven formatting buttons (Bold, Italic, Underline, Align left, Align center, Align right, Justify) used to take seven presses of the Tab key to get past before you could reach the text. Now the whole row is a single Tab stop: one Tab lands on one button, the Left and Right arrow keys move between the buttons, and the next Tab goes straight into the text. These tests are for people who use a keyboard, so you'll need a computer with a physical keyboard.",
+  "generatedAt": "2026-11-24T12:08:38Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2248,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2248",
+    "branch": "feature/2180",
+    "commit": "0274cf48be116c0749a9f8abb034ca45e408cae9"
+  },
+  "links": [
+    {
+      "label": "Issue 2180: Note editor: Tab goes through all seven formatting buttons before reaching the text",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2180"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2180/0274cf48be116c0749a9f8abb034ca45e408cae9",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, on a computer with a keyboard (not a phone or tablet). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Mac only: let Tab reach buttons",
+      "body": "Safari on a Mac skips buttons when you press Tab unless you change a setting. Either use Chrome or Firefox, or in Safari open **Settings → Advanced** and turn on **Press Tab to highlight each item on a webpage**. On a Mac, also make sure **System Settings → Keyboard → Keyboard navigation** is turned on."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll need to check your inbox for the sign-in code. Signing in lets you save notes. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Open John 3",
+      "body": "Open **John 3** in the reader. Every test starts from the note editor for a verse there."
+    },
+    {
+      "title": "How to tell where the keyboard is",
+      "body": "When you press Tab, the item that has the keyboard's attention (its \"focus\") gets an outline or ring around it. If the outline is on the text box, a blinking cursor shows in it instead. Watch for that outline in every test."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Getting past the formatting buttons",
+      "intro": "The main change: the seven formatting buttons now take one Tab press, not seven.",
+      "tests": [
+        {
+          "title": "Tabbing forward reaches the text after one stop on the formatting buttons",
+          "why": "Issue 2180's main ask: from the control before the editor, at most two Tab presses reach the text when the buttons stay above it.",
+          "steps": [
+            "Click verse **16** of John 3 to select it and choose **Note** in the verse toolbar. The note screen opens with the title **Annotate John 3:16**, and the cursor is already blinking in the text box.",
+            "Hold Shift and press Tab until the outline is on the **Back** arrow at the top left of the note screen (next to the **Annotate** title).",
+            "Press Tab once and look where the outline is.",
+            "Press Tab one more time."
+          ],
+          "expected": [
+            "After the first Tab, the outline is on the **Bold** button (the first of the formatting buttons).",
+            "After the second Tab, the cursor is blinking in the note's text box. The outline never visited Italic, Underline or the alignment buttons on the way."
+          ]
+        },
+        {
+          "title": "Tab leaves the formatting buttons in one press, going either way",
+          "why": "Issue 2180 asks that Tab leaves the button row in one press, and that getting back out with Shift+Tab doesn't take seven presses either.",
+          "before": "Keep the note screen from the previous test open.",
+          "steps": [
+            "Click in the note's text box.",
+            "Hold Shift and press Tab once.",
+            "Hold Shift and press Tab once more."
+          ],
+          "expected": [
+            "After the first Shift+Tab, the outline is on one formatting button (**Bold**, unless you've moved it).",
+            "After the second Shift+Tab, the outline has left the formatting buttons entirely (for example it's on the **Back** arrow). It did not step through the other buttons."
+          ]
+        },
+        {
+          "title": "Typing a note and saving it still works from the keyboard",
+          "why": "Makes sure the change didn't break the normal way of writing a note.",
+          "before": "Keep the note screen open.",
+          "steps": [
+            "Click in the note's text box and type `Keyboard test note`.",
+            "Press Tab until the outline reaches the **Save** button, and press Enter."
+          ],
+          "expected": [
+            "On the way to **Save**, Tab visits **Cancel** and then **Save**. It doesn't go back to the formatting buttons.",
+            "The note saves and the note screen closes. Verse 16 now shows it has a note."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Moving between the formatting buttons with the arrow keys",
+      "intro": "Once the outline is on a formatting button, the Left and Right arrow keys (and Home and End) move between the buttons.",
+      "setup": [
+        {
+          "title": "Open a new note",
+          "body": "Click verse **17** of John 3 and choose **Note** in the verse toolbar. A new note screen always starts with **Bold** as the button Tab lands on."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Right and Left arrows move between the seven buttons",
+          "why": "Issue 2180 asks that arrow keys move between the formatting buttons.",
+          "steps": [
+            "Click in the text box, then hold Shift and press Tab once. The outline should be on **Bold**.",
+            "Press the Right arrow key six times, watching the outline each time.",
+            "Press the Left arrow key once."
+          ],
+          "expected": [
+            "Each Right arrow moves the outline one button to the right, in this order: **Italic**, **Underline**, **Align left**, **Align center**, **Align right**, **Justify**.",
+            "The Left arrow moves it back one, to **Align right**."
+          ]
+        },
+        {
+          "title": "The arrows wrap around at either end",
+          "why": "The arrow keys loop around the row (the code uses the app's shared keyboard helper, which wraps). Neither the PR nor the issue says whether it should wrap, so this checks what the code does.",
+          "steps": [
+            "With the outline on a formatting button, press End.",
+            "Press the Right arrow key once.",
+            "Press the Left arrow key once."
+          ],
+          "expected": [
+            "End moves the outline to **Justify**, the last button.",
+            "Right arrow from **Justify** wraps around to **Bold**.",
+            "Left arrow from **Bold** wraps around to **Justify**."
+          ]
+        },
+        {
+          "title": "Home jumps to the first button",
+          "steps": [
+            "With the outline on **Justify**, press Home."
+          ],
+          "expected": [
+            "The outline jumps to **Bold**."
+          ]
+        },
+        {
+          "title": "Arrow keys on the buttons don't change the chapter",
+          "why": "In the reader, Left and Right arrows normally go to the previous or next chapter. While the outline is on a formatting button, they should only move between buttons.",
+          "steps": [
+            "With the outline on a formatting button, press the Right arrow key a few times, then the Left arrow key a few times.",
+            "Look at the chapter shown in the reader behind or beside the note screen."
+          ],
+          "expected": [
+            "The reader still shows **John 3**. It didn't jump to John 2 or John 4.",
+            "Only the outline moved, between the formatting buttons."
+          ]
+        },
+        {
+          "title": "Tabbing back to the buttons returns to the last one you used",
+          "why": "The single Tab stop moves with you: after arrowing to a button, coming back with Tab lands on that button rather than always on Bold.",
+          "steps": [
+            "Put the outline on **Bold**, then press the Right arrow key twice so it's on **Underline**.",
+            "Press Tab once. The cursor should now be in the text box.",
+            "Hold Shift and press Tab once."
+          ],
+          "expected": [
+            "Tab from **Underline** goes straight into the text box.",
+            "Shift+Tab comes back to **Underline**, not to **Bold**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Using the formatting buttons",
+      "intro": "The buttons should still apply formatting, whether you use the keyboard or the mouse.",
+      "setup": [
+        {
+          "title": "Have a note open with some text",
+          "body": "Click verse **18** of John 3, choose **Note**, and type `Hello world` in the text box."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Pressing Enter on a formatting button formats the selected text",
+          "steps": [
+            "Double-click the word `world` to select it.",
+            "Hold Shift and press Tab once so the outline is on a formatting button. Use the arrow keys to move it to **Bold**.",
+            "Press Enter."
+          ],
+          "expected": [
+            "The word **world** turns bold. `Hello` stays normal.",
+            "The **Bold** button looks pressed (highlighted) while the cursor is in the bold word."
+          ]
+        },
+        {
+          "title": "Clicking a formatting button with the mouse keeps your selection",
+          "why": "Issue 2180 asks that clicking a toolbar button still keeps the text selection, as it did before.",
+          "steps": [
+            "Double-click the word `Hello` to select it.",
+            "Click the **Italic** button with the mouse.",
+            "Without clicking anywhere else, click the **Underline** button."
+          ],
+          "expected": [
+            "`Hello` becomes italic, then also underlined.",
+            "`Hello` stays selected (highlighted) after each click, so you can click several buttons in a row."
+          ]
+        },
+        {
+          "title": "After clicking a button, Tab and arrows start from that button",
+          "steps": [
+            "Click the **Align center** button with the mouse.",
+            "Press Tab once, then hold Shift and press Tab once."
+          ],
+          "expected": [
+            "The text lines up in the center.",
+            "Tab goes into the text box, and Shift+Tab comes back to **Align center**."
+          ]
+        },
+        {
+          "title": "Keyboard shortcuts for bold, italic and underline still work in the text",
+          "steps": [
+            "Click at the end of the text and select it all (Ctrl+A on Windows, Cmd+A on Mac).",
+            "Press Ctrl+B (Cmd+B on Mac), then Ctrl+I (Cmd+I on Mac), then Ctrl+U (Cmd+U on Mac)."
+          ],
+          "expected": [
+            "Each shortcut switches bold, italic or underline on or off for the selected text, as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Arrow keys inside the text still move the cursor",
+          "steps": [
+            "In any open note, click in the middle of the text.",
+            "Press the Left and Right arrow keys a few times."
+          ],
+          "expected": [
+            "The blinking cursor moves one letter at a time through the text.",
+            "The outline doesn't jump to the formatting buttons, and the reader stays on **John 3**."
+          ]
+        },
+        {
+          "title": "The playlist text editor's formatting buttons also take one Tab stop",
+          "why": "Issue 2180 says the same editor is used in playlists, so the fix should reach there too.",
+          "steps": [
+            "Open **Your content** (or the Discover panel), choose **+ Create**, then **Playlist**, and give it any title.",
+            "Add a step or note that has a text box with the same **Bold / Italic / Underline / alignment** buttons above it. If you can't find one, mark this test **Skip** and say so in the note.",
+            "Click in that text box, hold Shift and press Tab once, then once more."
+          ],
+          "expected": [
+            "The first Shift+Tab lands on one formatting button.",
+            "The second Shift+Tab leaves the formatting buttons; it doesn't step through all seven."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The buttons now have the name \"Formatting\" for screen readers. A screen reader user can check it's announced as a \"Formatting toolbar\", but this plan doesn't require a screen reader.",
+    "Issue 2180's request for an automated test of the Tab order: the PR adds automated tests for this, which run separately.",
+    "Moving the formatting buttons below the text (one option in the issue). The PR keeps them above, which the issue allows as long as it's at most two Tab presses to the text."
+  ]
+}
