@@ -1,0 +1,363 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Feature/2181",
+  "summary": "Verses can now be selected with the keyboard: Tab into the chapter once, move between verses with the Up and Down arrow keys, and press Enter or Space to select a verse and open the verse toolbar. Shift with Up or Down marks several verses, which Enter then selects together. Escape closes the toolbar and clears the selection. Before this change, every verse was its own Tab stop and Enter/Space did nothing, so keyboard users couldn't highlight, take notes, save or share verses.",
+  "generatedAt": "2026-11-24T13:26:44Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2249,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2249",
+    "branch": "feature/2181",
+    "commit": "623b810ee2906ba34e75085213426e058450422b"
+  },
+  "links": [
+    {
+      "label": "Issue 2181: Verses can be focused with Tab but not selected, so verse actions are unreachable by keyboard",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2181"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2181/623b810ee2906ba34e75085213426e058450422b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "These tests are about using Seed Bible with the keyboard only, so you need a desktop or laptop computer and a recent Chrome, Edge, Firefox or Safari. On a Mac with Safari, first turn on **Safari → Settings → Advanced → Press Tab to highlight each item on a webpage**, or Tab will skip the verses."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link at the top of this page. If it shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If the page looks like an older version of Seed Bible, do a hard refresh: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac)."
+    },
+    {
+      "title": "Open John 1",
+      "body": "Use the book and chapter picker to open **John 1**. Keep the browser window wide (full screen) unless a test says otherwise. Signing in isn't needed for most tests; the save and note tests say when it is."
+    },
+    {
+      "title": "Put away the mouse",
+      "body": "Once the page is open, click once on an empty area near the top of the page (not on a verse), then do everything else with the keyboard unless a step says otherwise. A visible outline (a 'focus box') shows which item the keyboard is on."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Getting into and past the chapter",
+      "tests": [
+        {
+          "title": "The whole chapter is one Tab stop",
+          "why": "Issue 2181: 'Tabbing past the chapter takes one press, not one per verse.' Before this change, John 1 needed about 51 Tab presses to get through.",
+          "steps": [
+            "Press Tab repeatedly until the focus box lands on a verse of John 1.",
+            "Note which verse it is.",
+            "Press Tab once more."
+          ],
+          "expected": [
+            "The first verse the focus box lands on is **verse 1**.",
+            "The next Tab press leaves the Bible text entirely (it moves to a footnote marker, note icon, or a button outside the text), instead of moving to verse 2."
+          ]
+        },
+        {
+          "title": "Up and Down arrows move between verses",
+          "steps": [
+            "Tab until the focus box is on verse 1 of John 1.",
+            "Press the Down arrow three times.",
+            "Press the Up arrow once."
+          ],
+          "expected": [
+            "The focus box moves verse 1 → 2 → 3 → 4, then back to verse 3.",
+            "The page scrolls as needed so the verse with the focus box stays on screen.",
+            "Nothing gets selected or highlighted, and no toolbar appears."
+          ]
+        },
+        {
+          "title": "Tab comes back to the last verse you were on",
+          "before": "Continue from the previous test, with the focus box on verse 3.",
+          "steps": [
+            "Press Tab until focus leaves the Bible text.",
+            "Press Shift+Tab until the focus box is back in the Bible text."
+          ],
+          "expected": [
+            "The focus box returns to **verse 3**, not verse 1."
+          ]
+        },
+        {
+          "title": "A new chapter starts again at verse 1",
+          "steps": [
+            "With the focus box on a verse in John 1, press the Right arrow to go to John 2 (or use the chapter picker).",
+            "Click once on an empty area near the top of the page, then press Tab until the focus box lands on a verse."
+          ],
+          "expected": [
+            "John 2 opens.",
+            "The first verse the focus box lands on is **verse 1 of John 2**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Selecting verses with the keyboard",
+      "tests": [
+        {
+          "title": "Enter selects a verse and opens the verse toolbar",
+          "why": "The main bug in issue 2181: Enter and Space did nothing on a focused verse.",
+          "steps": [
+            "Open **John 1** and Tab to verse 1.",
+            "Press the Down arrow twice so the focus box is on verse 3.",
+            "Press Enter."
+          ],
+          "expected": [
+            "Verse 3 is selected (it gets the same selected look as when you click it).",
+            "The verse toolbar appears next to verse 3, just like after a mouse click.",
+            "The focus box is now on the first button of the verse toolbar."
+          ]
+        },
+        {
+          "title": "Space selects a verse too",
+          "steps": [
+            "Press Escape to close the toolbar from the previous test (if it's still open).",
+            "Press the Down arrow so the focus box is on verse 4.",
+            "Press Space."
+          ],
+          "expected": [
+            "Verse 4 is selected and the verse toolbar appears.",
+            "The page does **not** jump down a screen (Space normally scrolls the page)."
+          ]
+        },
+        {
+          "title": "Left and Right arrows move along the toolbar buttons",
+          "before": "The verse toolbar is open from the previous test, with focus on its first button.",
+          "steps": [
+            "Press the Right arrow a few times.",
+            "Press the Left arrow once.",
+            "Press the Up and Down arrows."
+          ],
+          "expected": [
+            "The focus box moves from button to button along the toolbar.",
+            "The chapter does **not** change (outside the toolbar, Left/Right change the chapter).",
+            "Up and Down do nothing: the page doesn't scroll and focus stays on the same button."
+          ]
+        },
+        {
+          "title": "Tab stays inside the open toolbar",
+          "why": "While the toolbar is open, Tab and Shift+Tab loop through its buttons instead of moving into the page behind it.",
+          "before": "The verse toolbar is open.",
+          "steps": [
+            "Press Tab repeatedly, more times than there are buttons.",
+            "Press Shift+Tab repeatedly."
+          ],
+          "expected": [
+            "The focus box cycles through the toolbar's buttons and wraps around from the last back to the first (and the other way with Shift+Tab).",
+            "It never lands on the Bible text or other parts of the app while the toolbar is open."
+          ]
+        },
+        {
+          "title": "Every verse action can be reached and used by keyboard",
+          "why": "Issue 2181: 'A keyboard user can select one or more verses and reach every verse action.'",
+          "before": "Sign in for this test (Save and notes need an account). If the toolbar has a 'Show more verse actions' button, open it with Enter to reach the rest.",
+          "steps": [
+            "Select verse 5 of John 1 with Enter.",
+            "Use Left/Right or Tab to reach **Highlight**, press Enter, choose a color with the keyboard and press Enter.",
+            "Select verse 5 again and use the keyboard to reach and press **Copy**.",
+            "Repeat for each other action in the toolbar (for example Note, Save, Share, Ask AI), pressing Escape or Cancel to back out of each one."
+          ],
+          "expected": [
+            "Every button in the verse toolbar, including the ones under 'Show more verse actions', can be reached with the keyboard and does the same thing it does with a mouse click.",
+            "Verse 5 is highlighted in the color you picked.",
+            "Copy puts the verse text on the clipboard (paste it somewhere to check)."
+          ]
+        },
+        {
+          "title": "Shift+Down selects several verses at once",
+          "why": "Issue 2181 asks that keyboard users can select **one or more** verses.",
+          "steps": [
+            "Press Escape until no verse is selected.",
+            "Tab to the chapter and use the arrows to put the focus box on verse 6 of John 1.",
+            "Hold Shift and press the Down arrow three times.",
+            "Look at the page, then press Enter."
+          ],
+          "expected": [
+            "While you hold Shift and press Down, verses 6 to 9 get the selected look one by one, but **no toolbar appears yet**.",
+            "After Enter, verses 6, 7, 8 and 9 are all selected and the verse toolbar appears for all of them (its reference shows the range, e.g. John 1:6-9).",
+            "Focus moves to the first toolbar button."
+          ]
+        },
+        {
+          "title": "A plain arrow press drops an unfinished multi-verse selection",
+          "steps": [
+            "Press Escape until no verse is selected.",
+            "Put the focus box on verse 10, then press Shift+Down twice so verses 10 to 12 look selected.",
+            "Press the Down arrow without Shift."
+          ],
+          "expected": [
+            "Verses 10 to 12 lose their selected look.",
+            "The focus box moves on to verse 13, and no toolbar appears."
+          ]
+        },
+        {
+          "title": "Escape closes the toolbar and puts focus back on the verse",
+          "why": "Issue 2181: 'Escape clears the selection and leaves focus on the verse.'",
+          "steps": [
+            "Put the focus box on verse 14 and press Enter.",
+            "With focus on the toolbar, press Escape.",
+            "Press the Down arrow."
+          ],
+          "expected": [
+            "After Escape, the toolbar closes and verse 14 is no longer selected.",
+            "The focus box is back on **verse 14** (not at the top of the page).",
+            "The Down arrow moves the focus box to verse 15."
+          ]
+        },
+        {
+          "title": "Escape inside the color picker goes back one step",
+          "steps": [
+            "Put the focus box on verse 16 and press Enter.",
+            "Reach **Highlight** and press Enter so the color choices appear.",
+            "Press Escape once.",
+            "Press Escape again."
+          ],
+          "expected": [
+            "The first Escape closes the color choices but keeps verse 16 selected with the toolbar open.",
+            "The second Escape closes the toolbar, clears the selection, and the focus box is on verse 16."
+          ]
+        },
+        {
+          "title": "Cancel in the toolbar puts focus back on the verse",
+          "steps": [
+            "Put the focus box on verse 17 and press Enter.",
+            "Reach the **Cancel** button in the toolbar and press Enter."
+          ],
+          "expected": [
+            "The toolbar closes and verse 17 is no longer selected.",
+            "The focus box is on verse 17."
+          ]
+        },
+        {
+          "title": "Poetry verses can be selected by keyboard",
+          "why": "Issue 2181 notes poetry verses (laid out as indented lines) needed a separate fix.",
+          "steps": [
+            "Open **Psalm 23**.",
+            "Tab into the text, then press the Down arrow to reach verse 3.",
+            "Press Enter.",
+            "Press Escape, then press Shift+Down twice and Enter."
+          ],
+          "expected": [
+            "Enter selects verse 3 and opens the toolbar, just like in John 1.",
+            "Escape clears it and leaves the focus box on verse 3.",
+            "Shift+Down then Enter selects verses 3 to 5 together."
+          ]
+        },
+        {
+          "title": "Long chapter: Tab gets past Psalm 119 in one press",
+          "steps": [
+            "Open **Psalm 119**.",
+            "Click once on an empty area near the top of the page, then Tab until the focus box is on verse 1.",
+            "Press Tab once more."
+          ],
+          "expected": [
+            "The focus box leaves the Bible text after one press, instead of going through all 176 verses."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-width layout",
+      "setup": [
+        {
+          "title": "Make the window narrow",
+          "body": "Make the browser window as narrow as it will go (drag its edge), so Seed Bible switches to its phone layout, where the verse toolbar opens as a panel from the bottom of the screen. Reload the page and open **John 1**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Keyboard selection works in the phone layout",
+          "why": "Issue 2181 asks for keyboard selection 'on desktop and mobile layouts'.",
+          "steps": [
+            "Tab into the Bible text and use the Down arrow to reach verse 3.",
+            "Press Enter.",
+            "Press Tab and Shift+Tab a few times, pressing Enter on one action (for example **Copy**).",
+            "Select another verse with Enter, then press Escape."
+          ],
+          "expected": [
+            "Enter opens the verse panel at the bottom of the screen for verse 3.",
+            "The focus box moves into the panel, and every action in it can be reached and used with the keyboard.",
+            "Escape closes the panel and clears the selection."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Arrow keys outside the verses",
+      "intro": "This PR also changes what the arrow keys do when the keyboard isn't on a verse.",
+      "tests": [
+        {
+          "title": "Up and Down now scroll the page instead of opening search",
+          "why": "Before this PR, pressing Up anywhere on the reading page opened the search panel. The PR changes Up and Down to scroll the reader. Neither the PR nor issue 2181 describes this change, so please flag it if it seems unwanted.",
+          "steps": [
+            "Open **John 1** and click once on an empty area near the top of the page (not on a verse).",
+            "Press the Down arrow a few times, then the Up arrow a few times."
+          ],
+          "expected": [
+            "The Bible text scrolls down a little with each Down press and back up with each Up press.",
+            "The search panel does **not** open."
+          ]
+        },
+        {
+          "title": "Left and Right still change chapters",
+          "steps": [
+            "With focus on the page (not in a text field), press the Right arrow.",
+            "Press the Left arrow."
+          ],
+          "expected": [
+            "Right goes to the next chapter (John 2); Left goes back to John 1."
+          ]
+        },
+        {
+          "title": "Arrow keys don't change the chapter while a menu or dialog is open",
+          "steps": [
+            "Open any menu or dialog in the app with the keyboard or mouse (for example the translation picker or the settings).",
+            "Press the Left and Right arrows, and Up and Down."
+          ],
+          "expected": [
+            "The arrows only move around inside the menu or dialog (or do nothing).",
+            "The chapter behind it does not change and the page behind it doesn't scroll."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Selecting verses with the mouse or touch works as before",
+          "steps": [
+            "In a full-width window, click verse 2 of John 1, then click verse 3.",
+            "Click a highlight color, then click verse 2 and 3 again to clear them.",
+            "Click and drag across a few words of text."
+          ],
+          "expected": [
+            "Clicking selects and unselects verses, and the toolbar opens and closes as before.",
+            "Highlighting with the mouse still works.",
+            "Dragging over text still selects the verses it covers, as before."
+          ]
+        },
+        {
+          "title": "Footnotes and note icons can still be reached with Tab",
+          "before": "Sign in, and add a note to verse 1 of John 1 if it doesn't have one.",
+          "steps": [
+            "Open **John 1** and Tab through the page.",
+            "When the focus box reaches the note icon by verse 1, press Enter."
+          ],
+          "expected": [
+            "Footnote markers and the note icon still get the focus box as separate Tab stops.",
+            "Enter on the note icon opens the note, as clicking it does."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Screen reader announcements (VoiceOver, NVDA): the plan checks keyboard behavior only.",
+    "Shift+Enter to extend a selection, which issue 2181 suggests as an option: the PR uses Shift+Up/Down instead.",
+    "Phones with a real touch screen: selecting by touch isn't changed by this PR beyond what the mouse test covers.",
+    "The new automated tests in BibleReader.test.tsx, which run in CI."
+  ]
+}
