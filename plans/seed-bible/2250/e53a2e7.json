@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Lock new shared sessions to host-only navigation",
+  "summary": "When you start a new shared reading session, the **Only host can navigate** setting is now turned on from the start. Before, everyone in a new session could change the passage for the whole group until the host turned that off; now participants follow the host, and the host can switch it off in **Session settings** to let everyone lead.",
+  "generatedAt": "2026-11-24T17:16:18Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2250,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2250",
+    "branch": "claude/cool-bardeen-dut7ah",
+    "commit": "e53a2e76ef86f597af552b391b0f6396518e64a1"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_cool-bardeen-dut7ah/e53a2e76ef86f597af552b391b0f6396518e64a1",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in two windows",
+      "body": "You'll play two people: the **host** (who starts the session) and a **participant** (who joins it). Open the preview link in a normal browser window for the host, and in a private/incognito window (or a different browser) for the participant. Put the two windows side by side so you can watch both. Signing in isn't required for these tests."
+    },
+    {
+      "title": "If the page looks old or doesn't load",
+      "body": "A brand-new preview can take a few minutes to finish deploying. If you see an error or a blank page, wait a few minutes and reload. If it loads but looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Start a session as the host",
+      "body": "In the **host** window, open **John 3**. Choose the **Share** button, then **Start and share session**. A link to join is copied to your clipboard. Paste that link into the address bar of the **participant** window and open it. Both windows should now show John 3 in a shared session tab."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A new session starts host-only",
+      "tests": [
+        {
+          "title": "A new session shows \"Only host can navigate\" turned on",
+          "steps": [
+            "In the **host** window, open the menu on the shared session's tab (the three-dot button on the tab).",
+            "Choose **Session settings**.",
+            "Look at the **Navigation** section."
+          ],
+          "expected": [
+            "The **Only host can navigate** switch is **on**.",
+            "The text under it reads \"Only the host can change the passage for everyone.\""
+          ]
+        },
+        {
+          "title": "The participant follows when the host changes the passage",
+          "before": "Close the Session settings window in the host window.",
+          "steps": [
+            "In the **host** window, go to **John 4**.",
+            "Watch the **participant** window."
+          ],
+          "expected": [
+            "Within a few seconds, the participant window also moves to John 4."
+          ]
+        },
+        {
+          "title": "The participant changing the passage does not move the host",
+          "why": "This is the main change: before this PR, a participant moving to another chapter in a new session would move everyone.",
+          "steps": [
+            "In the **participant** window, go to **Romans 8**.",
+            "Wait about 5 seconds and watch the **host** window."
+          ],
+          "expected": [
+            "The participant's own reader shows Romans 8.",
+            "The host window stays on **John 4**; it does not jump to Romans 8.",
+            "The participant window shows a bar saying the group is on John 4, with a **Rejoin** button."
+          ]
+        },
+        {
+          "title": "The participant can rejoin the group",
+          "before": "The participant is still on Romans 8 from the previous test.",
+          "steps": [
+            "In the **participant** window, choose **Rejoin** on the bar."
+          ],
+          "expected": [
+            "The participant window goes back to John 4, the same passage as the host.",
+            "The bar about the group disappears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The host can let everyone navigate",
+      "tests": [
+        {
+          "title": "Turning the switch off lets everyone change the passage",
+          "steps": [
+            "In the **host** window, open the tab menu and choose **Session settings**.",
+            "Turn **Only host can navigate** off.",
+            "Close the Session settings window.",
+            "In the **participant** window, go to **Psalm 23**.",
+            "Watch the **host** window."
+          ],
+          "expected": [
+            "After you turn the switch off, the text under it reads \"Everyone in the session can change the passage.\"",
+            "Within a few seconds, the host window also moves to Psalm 23."
+          ]
+        },
+        {
+          "title": "The host's choice survives the participant reloading",
+          "why": "Only a brand-new session should get the host-only default. Someone rejoining an existing session must not switch it back on.",
+          "before": "**Only host can navigate** is still off from the previous test.",
+          "steps": [
+            "Reload the **participant** window (F5, or Cmd+R on Mac) and wait for it to rejoin the session.",
+            "In the **host** window, open the tab menu and choose **Session settings**."
+          ],
+          "expected": [
+            "**Only host can navigate** is still **off**.",
+            "If the participant now goes to another chapter (for example **Genesis 1**), the host window follows."
+          ]
+        },
+        {
+          "title": "Turning the switch back on stops the participant from leading again",
+          "steps": [
+            "In the **host** window's Session settings, turn **Only host can navigate** back on and close the window.",
+            "In the **participant** window, go to **Mark 1**.",
+            "Wait about 5 seconds and watch the **host** window."
+          ],
+          "expected": [
+            "The host window does not move to Mark 1.",
+            "The participant window shows the bar with a **Rejoin** button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "\"Only host can highlight\" still starts off in a new session",
+          "why": "The PR changes only the navigation default; highlighting should still be open to everyone at the start.",
+          "steps": [
+            "In the **host** window, close the session tab (end the session if asked).",
+            "Start a new session again: **Share**, then **Start and share session**.",
+            "Open the new session's tab menu and choose **Session settings**."
+          ],
+          "expected": [
+            "**Only host can navigate** is **on** (the new default).",
+            "**Only host can highlight** is **off**, and the text under it reads \"Everyone in the session can highlight.\""
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Sessions that were started before this change keep whatever setting they already had; this only affects sessions started after it. There's no easy way to make an older session to check this in the preview.",
+    "The exact value saved for a new session is checked by the updated automated test."
+  ]
+}
