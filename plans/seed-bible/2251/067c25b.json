@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Fix playlist player sizing on desktop reader layout",
+  "summary": "When a playlist plays on a computer, a Video step shows its player in the reader where the chapter text would be. Before this change, if the step had a short title or none, the player shrank to a small box about 300 pixels wide. Now it should fill the reading area at a video's usual shape, still get smaller in a narrow or short window so it stays fully in view, and look the same on a phone as before. Only the player's size changed; nothing else about playlists should look or work differently.",
+  "generatedAt": "2026-11-24T21:41:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2251,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2251",
+    "branch": "claude/brave-edison-6og6mt",
+    "commit": "067c25b6326b0cbd4e97376c0d3b1b62d0df8fc3"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_brave-edison-6og6mt/067c25b6326b0cbd4e97376c0d3b1b62d0df8fc3",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the browser window at full size. Open the preview link above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old Seed Bible, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email: Seed Bible emails you a code, so you need an inbox you can check. Making a playlist needs an account."
+    },
+    {
+      "title": "Make a test playlist",
+      "body": "Open **Discover** from the app's menu, choose **+ Create**, then **Playlist**. Type `Player size test` as the title and choose **Next**. Then use **Add step** to add these steps, in this order: (1) **Video**: link `https://www.youtube.com/watch?v=dQw4w9WgXcQ`, title `Hi`. (2) **Video**: the same link, with the title left empty. (3) **Video**: the same link, title `A much longer title for this video step to see whether the player size changes`. (4) **Link**: `https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4` (a plain video file), title `Flower`. (5) **Link**: `https://example.com`, title `Page`, with **Embed this link** ticked if that option is there. (6) **Note**: `A note after the videos`. (7) **Scripture**: `John 1:1-5`. Then choose **Review & publish** and **Publish**. **Only me** is fine for who can open it. If a step's title box is named differently, it's the one that says **Title (optional)**."
+    },
+    {
+      "title": "Start the playlist",
+      "body": "Open **Discover**, find `Player size test` and choose **Play playlist**. Close the Discover pane if it covers the reader, as long as the playlist keeps playing. Use the playlist's next/previous controls to move between steps."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Video steps on a computer",
+      "intro": "Keep the browser window at full size for this section.",
+      "tests": [
+        {
+          "title": "A video step with a short title fills the reading area",
+          "why": "This is the case the PR fixes: a short title used to shrink the player to about 300 pixels wide.",
+          "steps": [
+            "Go to step 1, the Video step titled `Hi`.",
+            "Look at the size of the video player."
+          ],
+          "expected": [
+            "The player spans the reading area, about as wide as a chapter's text would be, with the video's usual wide shape (16:9). It is **not** a small box about 300 pixels wide (roughly the size of a playing card held sideways).",
+            "Nothing on the page scrolls sideways."
+          ]
+        },
+        {
+          "title": "A video step with no title fills the reading area too",
+          "steps": [
+            "Go to step 2, the Video step with no title."
+          ],
+          "expected": [
+            "The player is the same size as on step 1: it spans the reading area at a video's wide shape, not a small box."
+          ]
+        },
+        {
+          "title": "A long title doesn't change the player's size",
+          "steps": [
+            "Go to step 3, the Video step with the long title.",
+            "Go back to step 1, then forward to step 3 again, watching the player."
+          ],
+          "expected": [
+            "The player is the same width on step 1 and step 3. It doesn't jump between sizes as you move between them."
+          ]
+        },
+        {
+          "title": "The video plays, and full screen works",
+          "steps": [
+            "On step 1, press play on the video.",
+            "Use the player's full screen button, then press **Esc** to leave full screen."
+          ],
+          "expected": [
+            "The video plays inside the player.",
+            "Full screen fills the screen, and after Esc the player is back at its full size in the reading area."
+          ]
+        },
+        {
+          "title": "A plain video file link fills the reading area",
+          "why": "A link straight to a video file plays in a different kind of player, which this PR also sizes.",
+          "steps": [
+            "Go to step 4, `Flower`.",
+            "Press play."
+          ],
+          "expected": [
+            "The player spans the reading area, about as wide as a chapter's text would be, with the video's usual wide shape (16:9). It is **not** a small box about 300 pixels wide (roughly the size of a playing card held sideways).",
+            "A short video of a flower plays, with play/pause and volume controls."
+          ]
+        },
+        {
+          "title": "An embedded web page fills the reading area",
+          "before": "If step 5 shows the address with an **Open** button instead of the page inside Seed Bible, **Embed this link** wasn't ticked: mark this test **Skip** and say so in the notes.",
+          "steps": [
+            "Go to step 5, `Page`."
+          ],
+          "expected": [
+            "The Example Domain web page shows inside a box that spans the reading area at a video's wide shape, not a small box about 300 pixels wide."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Smaller spaces",
+      "tests": [
+        {
+          "title": "In a narrow window the player shrinks to fit",
+          "steps": [
+            "Go to step 1.",
+            "Drag the browser window's edge to make it narrower, a bit at a time, down to about half the screen's width.",
+            "Watch the player as you go."
+          ],
+          "expected": [
+            "The player gets narrower with the window and keeps its wide video shape (it doesn't get squashed or stretched).",
+            "It never pokes out past the side of the reading area, and the page never scrolls sideways."
+          ]
+        },
+        {
+          "title": "In a short window the whole player stays in view",
+          "steps": [
+            "Put the window back to full width.",
+            "Drag the window's bottom edge up so the window is short, about half the screen's height.",
+            "Look at step 1 again."
+          ],
+          "expected": [
+            "The player gets smaller so all of it, including its bottom edge and controls, fits in the window, and it stays centred in the reading area.",
+            "It keeps its wide video shape."
+          ]
+        },
+        {
+          "title": "On a phone the player fills the screen's width",
+          "steps": [
+            "Open the same preview link on a phone and sign in with the same account.",
+            "Open **Discover**, find `Player size test`, choose **Play playlist**, and go to step 1.",
+            "Turn the phone sideways, then back upright."
+          ],
+          "expected": [
+            "Upright, the player fills the width of the screen (with a small margin) at a video's wide shape, with the step's title `Hi` above it.",
+            "Sideways, the whole player stays in view and doesn't run off the side of the screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Note and scripture steps look as before",
+          "steps": [
+            "On the computer at full size, go to step 6, the Note step.",
+            "Go to step 7, John 1:1-5."
+          ],
+          "expected": [
+            "The note's text reads normally, the same as before this change.",
+            "John 1:1-5 shows as scripture, the same as before."
+          ]
+        },
+        {
+          "title": "Dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode (Settings › Display & Theme › Themes).",
+            "Go back to step 1 of the playlist."
+          ],
+          "expected": [
+            "The player is the same full size as in light mode, with rounded corners and nothing looking out of place around it."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "This change is only to how the player is sized on the page. Videos opened in a pop-up window elsewhere in the app use different sizing rules that this PR doesn't touch."
+  ]
+}
