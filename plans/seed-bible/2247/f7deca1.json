@@ -141,13 +141,13 @@
         {
           "title": "A signed-out person with nothing saved sees a short empty message",
           "steps": [
-            "Open a **second, separate** private window (close any other private windows first so it starts empty) and open the preview link in it.",
+            "Open a private window in a **different browser** from the one you've been using (for example Firefox if you've been using Chrome) and open the preview link in it. Don't close your first private window: in most browsers, closing every private window erases what was saved in them, and the later tests need your highlights and note. If you only have one browser, mark this test **Skip**.",
             "Open **Profile**, then **Your content**."
           ],
           "expected": [
             "The \"Saved on this device only\" card is shown, followed by **Notes and highlights you make will show up here.**",
             "It does not mention bookmarks, saves, playlists or reading plans in the empty message.",
-            "Close this second window afterwards and go back to the first one."
+            "Close the other browser afterwards and go back to your first private window."
           ]
         }
       ]
