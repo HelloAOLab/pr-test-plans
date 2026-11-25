@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Fix reading note editor layout and scrolling issues",
+  "summary": "The box where you write a note on a verse now stays the same size: a long note scrolls inside the box instead of making it grow, and on a narrow screen a long verse preview above the box scrolls on its own instead of pushing the box down. The **Cancel** and **Save** buttons below the box also get a clear gap between them.",
+  "generatedAt": "2026-11-25T14:05:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2255,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2255",
+    "branch": "feature/#2254",
+    "commit": "9c123651571ef34d1ed8caabfe5b16348745d085"
+  },
+  "links": [
+    {
+      "label": "Issue 2254: Fix reading note editor layout and scrolling issues",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2254"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature__2254/9c123651571ef34d1ed8caabfe5b16348745d085",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above. The first two sections use a computer; the phone section says when to switch to a phone. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll need to check your inbox for the sign-in code. Signing in lets you save notes. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Open John 3",
+      "body": "Open **John 3** in the reader. To open the note editor for a verse, click (or tap) the verse to select it and choose **Note** in the toolbar that appears. The note screen opens with a title like **Annotate John 3:16**, a row of formatting buttons, a text box, and **Cancel** and **Save** buttons underneath."
+    },
+    {
+      "title": "Have some long text ready to paste",
+      "body": "Several tests need a long note. Copy this sentence and paste it 15 times or more in a row so it fills many lines: `This is a long test note to check that the note box scrolls instead of growing. `"
+    }
+  ],
+  "sections": [
+    {
+      "title": "The note box keeps its size",
+      "intro": "On a computer, with the browser window at its normal size.",
+      "tests": [
+        {
+          "title": "A long note scrolls inside the box instead of making it taller",
+          "why": "Issue 2254 asks that long notes stay inside the text box and can be reached by scrolling, and that the editor doesn't overflow the panel it sits in.",
+          "steps": [
+            "Click verse **16** of John 3 and choose **Note**.",
+            "Notice how tall the text box is and where the **Cancel** and **Save** buttons are.",
+            "Click in the text box and paste your long text (Ctrl+V on Windows, Cmd+V on Mac).",
+            "Scroll up and down inside the text box with your mouse wheel or trackpad."
+          ],
+          "expected": [
+            "After pasting, the text box is the same height as before. It does not grow to fit the text.",
+            "**Cancel** and **Save** stay in the same place just below the box and are visible without scrolling the side panel.",
+            "Scrolling inside the box moves through the note text, so you can reach the first and last lines.",
+            "The formatting buttons (Bold, Italic and so on) stay at the top of the box while the text scrolls under them."
+          ]
+        },
+        {
+          "title": "Scrolling past the end of the note doesn't scroll the page behind it",
+          "why": "The PR stops scrolling from \"leaking\" out of the note box once it reaches the top or bottom.",
+          "before": "Keep the note screen from the previous test open, with the long text in it.",
+          "steps": [
+            "Point at the text box and scroll all the way to the bottom of the note.",
+            "Keep scrolling down a few more times."
+          ],
+          "expected": [
+            "Once the note reaches its last line it stops. The side panel and the Bible text behind it don't start scrolling instead."
+          ]
+        },
+        {
+          "title": "A very long word or web address wraps instead of widening the box",
+          "why": "The PR makes long unbroken text wrap onto the next line so it can't push the editor wider than the panel.",
+          "before": "Keep the note screen open.",
+          "steps": [
+            "Click at the end of the note text and press Enter to start a new line.",
+            "Type or paste this without spaces: `https://example.com/a-very-long-address-with-no-spaces-at-all-that-keeps-going-and-going-and-going`"
+          ],
+          "expected": [
+            "The address breaks onto more than one line inside the box.",
+            "The box doesn't get wider, and no sideways scroll bar appears on the side panel."
+          ]
+        },
+        {
+          "title": "Cancel and Save have a clear gap between them",
+          "why": "Issue 2254 asks for clear visual separation between the two buttons.",
+          "before": "Keep the note screen open.",
+          "steps": ["Look at the **Cancel** and **Save** buttons under the text box."],
+          "expected": [
+            "There's a visible gap between **Cancel** and **Save**; they don't touch or look crowded.",
+            "**Cancel** looks like an ordinary button and **Save** is the highlighted (main) button."
+          ]
+        },
+        {
+          "title": "Clicking the empty part of a short note's box still puts the cursor in it",
+          "why": "The PR makes the typing area fill the whole box, so a click anywhere in the blank space should start typing.",
+          "steps": [
+            "Choose **Cancel** to close the note screen without saving.",
+            "Click verse **17** of John 3 and choose **Note**.",
+            "Click somewhere else on the page (not in the note screen) so the cursor leaves the box.",
+            "Click near the bottom of the empty text box, well below the first line, and type `Hello`."
+          ],
+          "expected": ["`Hello` appears on the first line of the box."]
+        }
+      ]
+    },
+    {
+      "title": "On a phone: the verse preview above the box",
+      "intro": "The verse preview (the reference and verse text shown above the note box) only appears on narrow screens, so these tests use a phone.",
+      "setup": [
+        {
+          "title": "Open the preview on a phone",
+          "body": "Open the same preview link on a phone, sign in, and open **John 3**. If you don't have a phone handy, make your computer's browser window as narrow as it goes; if the verse preview doesn't appear above the note box, mark these tests **Blocked** and say so in the note."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A note on one verse shows a short preview above the box",
+          "steps": ["Tap verse **16** of John 3 and choose **Note**."],
+          "expected": [
+            "Above the text box there's a framed preview with **John 3:16** in bold and the verse text underneath.",
+            "The text box, **Cancel** and **Save** are all visible below it."
+          ]
+        },
+        {
+          "title": "A note on many verses doesn't push the note box down",
+          "why": "Issue 2254's main ask: the editor layout shouldn't shift or resize based on how long the verse preview is.",
+          "before": "Note where the top of the text box was in the previous test. Then tap **Cancel**.",
+          "steps": [
+            "Tap verses **1** to **12** of John 3 one after another so all twelve are selected.",
+            "Choose **Note**.",
+            "Swipe up and down inside the verse text in the preview."
+          ],
+          "expected": [
+            "The preview shows **John 3:1-12** (or similar) and only about four lines of verse text, not all twelve verses.",
+            "Swiping inside the preview scrolls through the rest of the verse text.",
+            "The text box starts at roughly the same place as with one verse, and is the same height. **Cancel** and **Save** are visible without scrolling the screen."
+          ]
+        },
+        {
+          "title": "A long note scrolls inside the box on a phone",
+          "why": "Issue 2254 asks for the layout to be checked on mobile with long note content.",
+          "before": "Keep the note screen from the previous test open.",
+          "steps": [
+            "Tap in the text box and paste your long text (press and hold, then choose **Paste**).",
+            "Close the on-screen keyboard and swipe up and down inside the text box."
+          ],
+          "expected": [
+            "The text box stays the same height, and swiping inside it scrolls through the note.",
+            "**Cancel** and **Save** stay just below the box and have a clear gap between them."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Back on a computer.",
+      "tests": [
+        {
+          "title": "Saving a new note still works, by button and by keyboard",
+          "steps": [
+            "Click verse **16** of John 3 and choose **Note**.",
+            "Type `Layout test note` and choose **Save**.",
+            "Click verse **18** and choose **Note**, type `Shortcut test`, and press Ctrl+Enter (Cmd+Enter on Mac)."
+          ],
+          "expected": [
+            "Each time, the note screen closes and a message says **Annotation saved**.",
+            "Verses 16 and 18 now show that they have a note."
+          ]
+        },
+        {
+          "title": "Editing a saved note shows its text and saves the change",
+          "before": "Needs the note on verse 16 from the previous test.",
+          "steps": [
+            "Find the note on verse 16 (for example in the **Annotations** list in the side panel), open its **Annotation options** menu and choose **Edit**.",
+            "Add ` edited` to the end of the text and choose **Save**."
+          ],
+          "expected": [
+            "The note screen opens with `Layout test note` already in the box.",
+            "After saving, the note reads `Layout test note edited`."
+          ]
+        },
+        {
+          "title": "Cancel closes the note screen without saving",
+          "steps": [
+            "Click verse **20** of John 3 and choose **Note**.",
+            "Type `Should not be saved` and choose **Cancel**."
+          ],
+          "expected": [
+            "The note screen closes without the **Annotation saved** message.",
+            "Verse 20 doesn't show a note."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The plain text box that replaces the formatting editor when it can't load (for example offline before the app has been cached) got the same fixed size and scrolling. It's hard to trigger on purpose, so it isn't tested here.",
+    "Code blocks scrolling sideways inside a note: the formatting buttons don't offer a way to add one.",
+    "The change to the automated test that finds the Cancel button."
+  ]
+}
