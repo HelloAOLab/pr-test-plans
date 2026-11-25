@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Spacing of note verse number markers outlines is poor",
+  "summary": "When a verse has a note, its verse number gets a thin rounded outline. Before, that outline pressed right up against the Bible text beside it. This change redraws the outline so there should be a little breathing room between it and the text, without the text moving when a note is added or removed (issue 2234). The tests compare an outlined number with a plain one, in normal paragraphs and in poetry (like the Psalms).",
+  "generatedAt": "2026-11-25T09:34:29Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2253,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2253",
+    "branch": "feature/#2234",
+    "commit": "717b3d17734bbd7eabde949885ed5416d2e6001f"
+  },
+  "links": [
+    {
+      "label": "Issue 2234: Spacing of note verse number markers outlines is poor",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2234"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature__2234/717b3d17734bbd7eabde949885ed5416d2e6001f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link above in Chrome, Edge, Firefox or Safari on a computer. If the preview shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). You don't need to sign in: notes save on this device either way."
+    },
+    {
+      "title": "Make sure verse numbers are showing",
+      "body": "Open **Settings** > **Display & Theme** and check that **Show verse numbers** is on."
+    },
+    {
+      "title": "Zoom in so the outline is easy to see",
+      "body": "The spacing is only a few pixels, so zoom the browser in to about 200% (press Ctrl and + a few times, or Cmd and + on Mac). Press Ctrl+0 (Cmd+0 on Mac) to go back to normal size when you're done. Taking a screenshot before and after adding a note makes the movement tests much easier to judge."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The outline around a note's verse number",
+      "tests": [
+        {
+          "title": "There is visible space between the outline and the text around it",
+          "why": "The main ask of issue 2234: the outline used to touch the scripture text next to it, which looked cramped.",
+          "steps": [
+            "Open **John 3**.",
+            "Add a note to **John 3:16** (select the verse and add a note with any text, like `Testing`), then close the note.",
+            "Look closely at the small number **16** at the start of the verse, and at the end of verse 15 just before it."
+          ],
+          "expected": [
+            "The **16** has a thin rounded outline around it.",
+            "There is a clear gap between the outline and the last word of verse 15 on one side, and between the outline and the first word of verse 16 on the other. The outline doesn't touch or overlap either word.",
+            "The outline doesn't touch or cut into the number **16** itself."
+          ]
+        },
+        {
+          "title": "Adding a note doesn't move the text",
+          "why": "Issue 2234 says the fix must not add space that makes the scripture text shift when someone saves a note.",
+          "before": "Use a verse that doesn't have a note yet.",
+          "steps": [
+            "Still in **John 3**, look at **John 3:17** and the lines just below it. Note (or screenshot) which word each line ends with.",
+            "Add a note to **John 3:17** and close it.",
+            "Compare the lines again."
+          ],
+          "expected": [
+            "The **17** gets its outline.",
+            "No words move: each line still ends with the same word as before, and the words beside the **17** stay exactly where they were."
+          ]
+        },
+        {
+          "title": "Removing a note doesn't move the text",
+          "before": "Uses the note on John 3:17 from the previous test.",
+          "steps": [
+            "Screenshot or note where the lines around **John 3:17** end.",
+            "Open the note on **John 3:17** and delete it.",
+            "Compare the lines again."
+          ],
+          "expected": [
+            "The outline around **17** disappears.",
+            "No words move."
+          ]
+        },
+        {
+          "title": "Clicking the outlined number still opens its note",
+          "steps": [
+            "Click the outlined **16** in **John 3**. Try clicking near the edge of the outline too, not just the middle of the number."
+          ],
+          "expected": [
+            "The note for verse 16 opens (or is shown in the notes panel), the same as clicking an outlined number did before this change.",
+            "The mouse pointer turns into a pointing hand over the number."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Poetry (Psalms)",
+      "intro": "In poetry, each line starts on its own row and the verse number sits out in the left margin, which uses a separate rule.",
+      "tests": [
+        {
+          "title": "In poetry, the outlined number doesn't shift compared with plain numbers",
+          "why": "The PR changed how the outline takes up room but left the poetry spacing rule as it was, so check the number lines up with the other numbers.",
+          "steps": [
+            "Open **Psalm 23**.",
+            "Look at the verse numbers down the left side, and screenshot where **3** sits.",
+            "Add a note to **Psalm 23:3** and close it.",
+            "Compare where the **3** sits now with the numbers **2** and **4** above and below it, and with your screenshot."
+          ],
+          "expected": [
+            "The **3** gets its outline.",
+            "The number **3** itself stays lined up with **2** and **4**. It doesn't move left or right when the note is added.",
+            "The text of the verse doesn't move.",
+            "The outline doesn't touch the first word of the verse."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Different sizes and themes",
+      "tests": [
+        {
+          "title": "The spacing still looks right with a larger and smaller text size",
+          "before": "John 3:16 has a note from the first test.",
+          "steps": [
+            "Press Ctrl+0 (Cmd+0 on Mac) to go back to normal browser zoom.",
+            "In **Settings** > **Display & Theme**, make the reader text much larger, then look at **John 3:16**.",
+            "Make the reader text much smaller, then look again. Set it back to how it was afterwards."
+          ],
+          "expected": [
+            "At both sizes the outline surrounds the **16** neatly and doesn't touch the words on either side.",
+            "At the smallest size, a very slight overlap with a neighbouring word is acceptable, but the text shouldn't jump or re-wrap."
+          ]
+        },
+        {
+          "title": "The outline is visible in dark mode",
+          "steps": [
+            "In **Settings** > **Display & Theme**, switch to the dark theme.",
+            "Look at the outlined **16** in **John 3**. Switch back afterwards if you like."
+          ],
+          "expected": [
+            "The outline is clearly visible in the same light color as the verse text, with the same gap around it as in the light theme."
+          ]
+        },
+        {
+          "title": "The spacing looks right on a phone-width screen",
+          "steps": [
+            "Make the browser window very narrow, about the width of a phone, until Seed Bible switches to its phone layout (or open the preview on a phone).",
+            "Open **John 3** and look at the outlined **16**."
+          ],
+          "expected": [
+            "The outline has a gap between it and the words on either side, like on the computer.",
+            "The note marker at the right edge of the reader still appears next to verse 16."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Verse numbers without notes look the same as before",
+          "steps": [
+            "Look at several verse numbers in **John 3** that have no note (for example **1**, **2** and **10**)."
+          ],
+          "expected": [
+            "They have no outline, and the spacing between them and the surrounding text looks normal: there's a small gap before and after each number."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The automated check that reads the stylesheet was updated to match the new rules; that's for developers and isn't something to check in the app."
+  ]
+}
