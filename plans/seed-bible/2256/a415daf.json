@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Keep followers who break off from a session's group apart until they rejoin",
+  "summary": "In a shared session where only the host can change the passage, a participant who turned to another chapter on their own used to be pulled back every time the host moved, and the \"Group is on …\" bar vanished as soon as they happened to land on the group's chapter. Now breaking off sticks: the host's moves no longer carry that participant along, and the bar stays until they press **Rejoin**. After rejoining, they follow the host again as before.",
+  "generatedAt": "2026-11-25T14:41:23Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2256,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2256",
+    "branch": "claude/gracious-einstein-q6hfgr",
+    "commit": "a415daf88c3ad9cbc1331343a855a00602c71a93"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_gracious-einstein-q6hfgr/a415daf88c3ad9cbc1331343a855a00602c71a93",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in two windows",
+      "body": "You'll play two people: the **host** (who starts the session) and a **participant** (who joins it). Open the preview link in a normal browser window for the host, and in a private/incognito window (Ctrl+Shift+N in Chrome/Edge, Ctrl+Shift+P in Firefox; Cmd instead of Ctrl on Mac) or a different browser for the participant. Put the two windows side by side so you can watch both. Signing in isn't required."
+    },
+    {
+      "title": "If the page looks old or doesn't load",
+      "body": "A brand-new preview can take a few minutes to finish deploying. If you see an error or a blank page, wait a few minutes and reload. If it loads but looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. Always start from the preview link on this page, not the main Seed Bible site."
+    },
+    {
+      "title": "Start a session as the host",
+      "body": "In the **host** window, open **John 3**. Choose the **Share** button, then **Start and share session**. A link to join is copied to your clipboard. Paste it into the address bar of the **participant** window and open it. Both windows should now show John 3 in a shared session tab."
+    },
+    {
+      "title": "Check that only the host can change the passage",
+      "body": "New sessions start with this on. To confirm, in the **host** window open the menu on the session's tab (the three-dot button on the tab), choose **Session settings**, and check that **Only host can navigate** is **on** in the Navigation section. Close the settings window."
+    },
+    {
+      "title": "How to change chapter",
+      "body": "In these tests, \"go to\" a chapter means using the reader's book and chapter picker (or the next/previous chapter arrows) to open it, the same way you'd normally move around the Bible."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Breaking off from the group",
+      "intro": "The tests in this section run in order, each starting where the previous one ended.",
+      "tests": [
+        {
+          "title": "A participant who is with the group still follows the host",
+          "why": "Checks the normal case still works before testing breaking off.",
+          "before": "Both windows are on John 3.",
+          "steps": [
+            "In the **host** window, go to **John 4**.",
+            "Watch the **participant** window."
+          ],
+          "expected": [
+            "Within a few seconds, the participant window also moves to John 4.",
+            "No \"Group is on …\" bar appears in the participant window."
+          ]
+        },
+        {
+          "title": "Going to another chapter yourself shows the group bar",
+          "steps": [
+            "In the **participant** window, go to **Romans 8**.",
+            "Look at the top of the reader toolbar in the participant window."
+          ],
+          "expected": [
+            "The participant window stays on Romans 8.",
+            "A bar appears reading **Group is on John 4**, with a **Rejoin** button.",
+            "The host window stays on John 4."
+          ]
+        },
+        {
+          "title": "The host's moves no longer pull the participant back",
+          "why": "This is the main fix. Before, each host move snapped the participant back to the group's chapter.",
+          "steps": [
+            "In the **host** window, go to **John 5**.",
+            "Wait about 5 seconds and watch the **participant** window.",
+            "In the **host** window, go to **John 6**, and wait again."
+          ],
+          "expected": [
+            "The participant window stays on **Romans 8** the whole time.",
+            "The participant's bar updates to **Group is on John 5**, then **Group is on John 6**."
+          ]
+        },
+        {
+          "title": "Finding your own way back to the group's chapter keeps the bar",
+          "why": "Before, the bar disappeared as soon as the participant happened to land on the group's chapter.",
+          "steps": [
+            "In the **participant** window, go to **John 6** (the chapter the group is on)."
+          ],
+          "expected": [
+            "The participant window shows John 6.",
+            "The bar still shows **Group is on John 6** with the **Rejoin** button. It does not disappear."
+          ]
+        },
+        {
+          "title": "On the group's chapter but not rejoined, the host's moves still don't carry you",
+          "steps": [
+            "In the **host** window, go to **John 7**.",
+            "Wait about 5 seconds and watch the **participant** window."
+          ],
+          "expected": [
+            "The participant window stays on **John 6**.",
+            "The bar updates to **Group is on John 7**."
+          ]
+        },
+        {
+          "title": "Rejoin takes you to the group and you follow the host again",
+          "steps": [
+            "In the **participant** window, choose **Rejoin** on the bar.",
+            "Then, in the **host** window, go to **John 8**."
+          ],
+          "expected": [
+            "After **Rejoin**, the participant window moves to John 7 and the bar disappears.",
+            "When the host goes to John 8, the participant window also moves to John 8 within a few seconds, with no bar."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When the host asks you to come back",
+      "setup": [
+        {
+          "title": "Show the participants list in the host window",
+          "body": "In the **host** window, find the participants list under the session's tab (it reads **Participants · 2**). If it's folded, choose the small arrow beside it to open it. On a phone-sized window, tap the small stack of avatars near the top of the reader instead."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The host can ask a participant who broke off to come back",
+          "before": "Both windows are on John 8 from the previous section.",
+          "steps": [
+            "In the **participant** window, go to **Romans 8**.",
+            "In the **host** window, look at the participants list.",
+            "Choose **Ask to come back** next to the participant."
+          ],
+          "expected": [
+            "In the host's list, the participant is under **Reading elsewhere**, with an **Ask to come back** button. After choosing it, the button changes to **Asked**.",
+            "In the participant window, the bar grows into a request: \"<host name> asked you to come back\" and \"The group is reading John 8\", with **Not now** and **Rejoin group** buttons."
+          ]
+        },
+        {
+          "title": "Not now keeps the participant apart from the group",
+          "steps": [
+            "In the **participant** window, choose **Not now**.",
+            "In the **host** window, go to **John 9** and wait about 5 seconds."
+          ],
+          "expected": [
+            "The request goes back to the smaller bar: **Group is on John 8** with **Rejoin**, then **Group is on John 9** after the host moves.",
+            "The participant window stays on **Romans 8**."
+          ]
+        },
+        {
+          "title": "Rejoin group from the request takes you back and you follow again",
+          "before": "If the host's button still says **Asked**, wait until it turns back into **Ask to come back** (about 30 seconds).",
+          "steps": [
+            "In the **host** window, choose **Ask to come back** next to the participant again.",
+            "In the **participant** window, choose **Rejoin group**.",
+            "In the **host** window, go to **John 10**."
+          ],
+          "expected": [
+            "After **Rejoin group**, the participant window moves to John 9 and the bar disappears.",
+            "When the host goes to John 10, the participant follows to John 10."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Host settings",
+      "tests": [
+        {
+          "title": "Letting everyone navigate removes the bar, and turning it back on restores following",
+          "why": "Once a participant is allowed to change the passage themselves they aren't a follower, so the break-off is forgotten. The PR doesn't say what should happen when the host switches host-only back on; this checks what the code does.",
+          "steps": [
+            "In the **participant** window, go to **Romans 8** so the **Group is on …** bar appears.",
+            "In the **host** window, open the tab menu, choose **Session settings**, and turn **Only host can navigate** off.",
+            "Look at the participant window.",
+            "In the **host** window, turn **Only host can navigate** back on and close the settings window.",
+            "In the **host** window, go to **John 11**."
+          ],
+          "expected": [
+            "When the switch is turned off, the participant's bar disappears.",
+            "After the switch is back on and the host goes to John 11, the participant window moves to John 11 too."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The host never sees the group bar",
+          "steps": [
+            "In the **host** window, go to a few different chapters (for example **Psalm 23**, then **John 3**)."
+          ],
+          "expected": [
+            "No **Group is on …** bar appears in the host window at any point."
+          ]
+        },
+        {
+          "title": "The bar fits and works on a phone-width screen",
+          "before": "Make the **participant** window narrow, about the width of a phone (or open the session link on a real phone).",
+          "steps": [
+            "In the **participant** window, go to **Romans 8**.",
+            "In the **host** window, go to **John 4**.",
+            "In the **participant** window, choose **Rejoin**."
+          ],
+          "expected": [
+            "The **Group is on John 4** bar fits on screen without text cut off, and the participant stays on Romans 8 when the host moves.",
+            "After **Rejoin**, the participant is on John 4 and the bar is gone."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A chapter that fails to load for the participant (for example a dropped connection while the host moves) shouldn't count as breaking off. That's hard to cause on purpose and is covered by the PR's automated tests.",
+    "The break-off isn't remembered if the participant reloads the page; this PR doesn't change what happens on reload.",
+    "If a participant who broke off finds their own way back to the group's chapter, the host's list shows them under \"With the group\" even though they aren't following. The PR doesn't change the host's list, so this isn't tested."
+  ]
+}
