@@ -21,11 +21,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
 
@@ -49,5 +46,16 @@ jobs:
         with:
           path: _site
 
+  # A separate job, not a step after the upload: GitHub's artifact list can take
+  # a moment to show a just-uploaded artifact, and deploy-pages doesn't retry.
+  # Run in the same job it looked about half a second after the upload and often
+  # failed with 'No artifacts named "github-pages" were found'.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4

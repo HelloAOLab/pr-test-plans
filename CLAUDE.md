@@ -51,7 +51,7 @@ The page uses `fetch` and ES modules, so it must be served over HTTP; opening `i
 - **Saved results are keyed by the full revision id (`storageKey`).** Changing its shape silently wipes every tester's in-progress results. Test ids come from reading order, which is safe only because revisions aren't edited.
 - **"Newest" is decided by `generatedAt`** (a full timestamp with a time zone) via `sortRevisions`, not by file name, since commit shas don't sort.
 - **A plan stored somewhere that doesn't match its own `pr` details** (`locationMismatches`) is a warning, not an error: it still publishes.
-- **One bad plan must not block the deploy.** The workflow validates while indexing and skips invalid plans with a warning. Don't make validation failures fail the deploy job.
+- **One bad plan must not block the deploy.** The workflow validates while indexing and skips invalid plans with a warning. Don't make validation failures fail the workflow.
 - **No build step, no dependencies, no frameworks.** The site is the files as committed. Fonts come from Google Fonts; nothing else loads from other hosts.
 
 ## Commits to this repo
