@@ -1,0 +1,324 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add a Developer page in Settings with a shared-component outliner",
+  "summary": "Since the plan for commit `48ca9fb`, the hover label now stays inside the screen near the right edge, and the Developer page shows a short message instead of breaking Settings when its code can't be downloaded (two new tests). Everything else is as before. Settings gets a hidden **Developer** page for the team. On the preview and the live site it stays hidden until you tap the version number at the bottom of Settings seven times quickly, or open a page with `?devTools` at the end of its address. Its first tool, **Show shared components**, draws a green outline around every part of the screen built from Seed Bible's shared building blocks, and shows the block's name when you hover it. **Hide developer settings** turns everything off and hides the page again.",
+  "generatedAt": "2026-11-25T20:01:52Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2258,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2258",
+    "branch": "feature/show-shared-components",
+    "commit": "b7d71d4207a8b2726ebcca2361bf7e5508bf5e72"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_show-shared-components/b7d71d4207a8b2726ebcca2361bf7e5508bf5e72",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a private window on a computer",
+      "body": "Open the preview link in a private/incognito window (Ctrl+Shift+N in Chrome/Edge, Ctrl+Shift+P in Firefox; Cmd instead of Ctrl on Mac). This gives you a clean start, so the Developer page begins hidden. Keep using this same window for every test until a test says otherwise. Signing in isn't needed. A mouse or trackpad helps, because some tests hover over things."
+    },
+    {
+      "title": "If the page looks old or doesn't load",
+      "body": "A brand-new preview can take a few minutes to finish deploying. If you see an error or a blank page, wait a few minutes and reload. If it loads but looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. Always start from the preview link on this page, not the main Seed Bible site."
+    },
+    {
+      "title": "How to open Settings",
+      "body": "Choose **Settings** in the sidebar (on a phone-width screen, open the sidebar menu first). Scroll to the very bottom of Settings: the small grey text there, like `v1.2.3 · abc1234`, is the **version number** these tests tap."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Showing and hiding the Developer page",
+      "tests": [
+        {
+          "title": "The Developer page is hidden to start with",
+          "steps": [
+            "Open **Settings**.",
+            "Look through the list of settings pages (the rows with an arrow on the right, like **Display & Theme** and **Extensions**)."
+          ],
+          "expected": [
+            "There is no **Developer** row anywhere in Settings."
+          ]
+        },
+        {
+          "title": "Opening the Developer page's address directly doesn't get around the lock",
+          "steps": [
+            "In the address bar, add `?settingsView=developer` to the end of the preview address (if the address already has a `?`, add `&settingsView=developer` instead) and press Enter."
+          ],
+          "expected": [
+            "Settings opens on its normal main list, not a Developer page.",
+            "There is still no **Developer** row."
+          ]
+        },
+        {
+          "title": "Slow taps on the version number don't unlock it",
+          "why": "The taps must come quickly: a pause longer than about a second and a half starts the count again.",
+          "steps": [
+            "In **Settings**, scroll to the bottom.",
+            "Tap the version number **3 times** quickly.",
+            "Wait **3 seconds**.",
+            "Tap it **4 more times** quickly."
+          ],
+          "expected": [
+            "Each tap briefly changes the text to **Copied**, then back to the version number.",
+            "No **Developer** row appears in Settings (scroll back up to check)."
+          ]
+        },
+        {
+          "title": "Seven quick taps on the version number show the Developer page",
+          "steps": [
+            "Wait a few seconds after the previous test.",
+            "Tap the version number **7 times** quickly (about one tap every half second or faster).",
+            "Scroll up through the Settings list."
+          ],
+          "expected": [
+            "A new **Developer** row appears in the list of settings pages, with a `</>` code icon and an arrow on the right."
+          ]
+        },
+        {
+          "title": "The Developer page stays unlocked after a reload",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Open **Settings** again."
+          ],
+          "expected": [
+            "The **Developer** row is still there, without tapping again."
+          ]
+        },
+        {
+          "title": "The Developer page shows its tool and controls",
+          "steps": [
+            "In **Settings**, choose **Developer**."
+          ],
+          "expected": [
+            "At the top, a back arrow and the path **Page settings › Developer**.",
+            "A heading **Developer** with the text \"Tools for working on Seed Bible. Switches are saved in this browser only.\"",
+            "A row **Show shared components** with the description \"Outlines everything drawn by a component from components/index.tsx. Hover one to see its name.\" and a switch, which is **off**.",
+            "A **Hide developer settings** button.",
+            "The Developer page's text is in English even if the app is set to another language. That's on purpose: it's only for the team.",
+            "Choosing the back arrow returns to the main Settings list."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Show shared components",
+      "intro": "The outlines mark parts of the screen built from Seed Bible's shared building blocks (buttons, switches, dialogs and so on). Parts without an outline were built by hand. That's what the tool is for, so a mix of outlined and plain parts is expected.",
+      "tests": [
+        {
+          "title": "Switching the tool on outlines shared parts of the screen",
+          "before": "You're on the **Developer** page from the last test.",
+          "steps": [
+            "Turn on **Show shared components**.",
+            "Look around the Developer page, then close Settings and look at the reader and sidebar."
+          ],
+          "expected": [
+            "Right away, without a reload, thin **green outlines** appear around many controls, for example the switch itself and the **Hide developer settings** button.",
+            "Outlines also appear around controls elsewhere in the app, while some other parts have no outline.",
+            "Nothing else about the page changes: things don't move, resize, or stop working."
+          ]
+        },
+        {
+          "title": "Hovering an outlined part shows its name",
+          "steps": [
+            "Move the mouse over a green-outlined button.",
+            "Move it over a few other outlined parts, then onto a part with no outline.",
+            "Hover an outlined part, then scroll the page."
+          ],
+          "expected": [
+            "A small dark green label with white text appears just above the outlined part (or just below it, if it's at the very top of the screen), showing a name like `Button` or `Switch`.",
+            "Some parts show more than one name joined by `›`, like `CloseButton › IconButton`.",
+            "The label changes as you move between outlined parts, and disappears over a part with no outline.",
+            "Scrolling hides the label until you hover again."
+          ]
+        },
+        {
+          "title": "A dialog is outlined, not the dimmed screen behind it",
+          "steps": [
+            "With the tool still on, open your profile from the sidebar and choose **Log in** (or anything else that opens a pop-up window over the page).",
+            "Look at the pop-up and the dimmed area around it.",
+            "Hover the pop-up's edge."
+          ],
+          "expected": [
+            "The pop-up box itself has a green outline. The dimmed full-screen area around it does **not**.",
+            "Controls inside the pop-up (buttons, text boxes) are outlined too.",
+            "Hovering the pop-up's edge shows `Dialog`.",
+            "The pop-up still works normally. Close it when you're done."
+          ]
+        },
+        {
+          "title": "A name label near the right edge stays on screen",
+          "why": "New since commit `48ca9fb`: the label used to be cut off when the outlined part sat at the right edge of the screen.",
+          "before": "The tool is on. If you need to, make the browser window wide enough that the sidebar and reader are both showing.",
+          "steps": [
+            "Open your profile from the sidebar and choose **Log in** again, so the pop-up opens.",
+            "Hover the **close button** (the ✕) in the pop-up's top-right corner.",
+            "Close the pop-up. Then hover any outlined control that sits right against the right-hand edge of the browser window (for example a button at the top-right of the reader)."
+          ],
+          "expected": [
+            "The whole label is readable, for example `CloseButton › IconButton`, with none of its text cut off by the right edge of the window.",
+            "Near the right edge, the label's right end lines up with the edge of the window instead of running past it."
+          ]
+        },
+        {
+          "title": "The tool stays on after a reload",
+          "steps": [
+            "Reload the page.",
+            "Look at the page without opening Settings, then open **Settings › Developer**."
+          ],
+          "expected": [
+            "The green outlines come back on their own after the page loads.",
+            "The **Show shared components** switch is still **on**."
+          ]
+        },
+        {
+          "title": "Switching the tool off removes every outline",
+          "steps": [
+            "On the **Developer** page, turn off **Show shared components**.",
+            "Hover over a few buttons.",
+            "Reload the page."
+          ],
+          "expected": [
+            "All green outlines disappear right away, without a reload.",
+            "No name label appears when hovering.",
+            "After the reload there are still no outlines, and the switch is still off."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Hiding the Developer page again",
+      "tests": [
+        {
+          "title": "Hide developer settings turns the tool off and hides the page",
+          "steps": [
+            "Open **Settings › Developer** and turn on **Show shared components** (outlines appear).",
+            "Choose **Hide developer settings**.",
+            "Reload the page and open **Settings** again."
+          ],
+          "expected": [
+            "You're taken back to the main Settings list.",
+            "The green outlines are gone straight away.",
+            "The **Developer** row is gone, and it's still gone after the reload, with no outlines."
+          ]
+        },
+        {
+          "title": "Unlocking again starts with the tool off",
+          "steps": [
+            "Tap the version number **7 times** quickly again.",
+            "Open **Settings › Developer**."
+          ],
+          "expected": [
+            "The **Developer** row comes back.",
+            "**Show shared components** is **off**, and there are no outlines."
+          ]
+        },
+        {
+          "title": "Adding ?devTools to the address unlocks it, then disappears from the address",
+          "steps": [
+            "Choose **Hide developer settings** so the page is hidden again.",
+            "Close the private window and open a **new** private window.",
+            "Paste the preview link into the address bar, add `?devTools` to the end, and press Enter.",
+            "Once the page has loaded, look at the address bar.",
+            "Open **Settings**."
+          ],
+          "expected": [
+            "After the page loads, `devTools` is no longer in the address bar, so a link copied from here won't unlock it for anyone else.",
+            "The **Developer** row is in Settings."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When the Developer page can't download",
+      "intro": "The Developer page is downloaded only when someone first opens it. These steps make that download fail on purpose by going offline.",
+      "setup": [
+        {
+          "title": "Start a fresh private window",
+          "body": "Close **every** private/incognito window, so the browser forgets what it downloaded, then open a new private window and go to the preview link. Don't open the Developer page until the test says to. This test needs a computer or phone whose Wi-Fi you can turn off."
+        }
+      ],
+      "tests": [
+        {
+          "title": "If the Developer page can't download, Settings shows a message and keeps working",
+          "why": "New since commit `48ca9fb`: before, a failed download could leave Settings blank.",
+          "steps": [
+            "Open **Settings**, tap the version number **7 times** quickly, and check the **Developer** row appears. **Don't open it yet.**",
+            "Turn off Wi-Fi (or turn on airplane mode). Don't reload the page while offline.",
+            "Choose **Developer**.",
+            "Choose the back arrow, then open **Display & Theme** and go back.",
+            "Turn Wi-Fi back on, reload the page, and choose **Settings › Developer** again."
+          ],
+          "expected": [
+            "Offline, the Developer page shows the path **Page settings › Developer** with a back arrow, a cloud icon, the heading **Couldn't load the developer tools**, and the text \"Check your connection, then reload the page.\"",
+            "The app doesn't go blank or show an error screen. The back arrow returns to the main Settings list, and other Settings pages still open.",
+            "Back online and after the reload, the Developer page opens normally with the **Show shared components** switch.",
+            "If the Developer page opened normally while offline, the browser still had it saved: note that in your results and mark the test **Blocked**, not Fail."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-width screen",
+      "setup": [
+        {
+          "title": "Use a phone",
+          "body": "Open the preview link on a phone in a private/incognito tab (or a phone's normal browser if it has never opened the preview). If you don't have a phone handy, make the computer's browser window as narrow as it goes instead."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Unlocking and outlining work on a phone",
+          "steps": [
+            "Open **Settings** and tap the version number **7 times** quickly.",
+            "Choose **Developer** and turn on **Show shared components**.",
+            "Look around the app, and open something that slides up from the bottom of the screen if you can (for example a menu on a phone)."
+          ],
+          "expected": [
+            "The **Developer** row appears after the seventh tap, and the Developer page fits the screen with no sideways scrolling.",
+            "Green outlines appear, including around a panel that slides up from the bottom (but not around the dimmed area behind it).",
+            "There's no hover on a phone, so no name labels is fine. Tapping an outlined control still does what it normally does."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Tapping the version number still copies it",
+          "steps": [
+            "In **Settings**, tap the version number once.",
+            "Paste into any text box (Ctrl+V, or Cmd+V on Mac; on a phone, long-press and choose Paste)."
+          ],
+          "expected": [
+            "The text briefly changes to **Copied**, then back.",
+            "The pasted text is the version and commit, like `v1.2.3 (abc1234…)`."
+          ]
+        },
+        {
+          "title": "Other Settings pages still open",
+          "steps": [
+            "In **Settings**, open **Display & Theme**, then go back.",
+            "Open **Extensions**, then go back."
+          ],
+          "expected": [
+            "Both pages open and look as before, and the back arrow returns to the main Settings list."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The iPhone and Android apps: they're meant to have no way to unlock the Developer page and none of its code. Checking that needs an app build made from this branch.",
+    "What happens when running the app on a developer's own computer (`pnpm dev`), where the Developer page is always shown and has no Hide button.",
+    "That the Developer page's code isn't downloaded until someone unlocks it. Checking needs the browser's developer tools (Network tab); the PR's build check and unit tests cover it.",
+    "The new build check that stops developer-tool code from slipping into what the app loads at startup or into the phone apps.",
+    "Switching **Show shared components** on while a pop-up is already open (the controls inside it should be outlined too). The switch is on the Developer page, so there's no way to do this by hand; unit tests cover it.",
+    "A browser that refuses to save site data (for example Safari with all website data blocked): the switch and the outlines should still match, the choice just isn't remembered after a reload. Unit tests cover it.",
+    "That the app's startup download is no bigger than the PR describes (about 1.7 KB more for everyone). Checking needs the browser's developer tools or a build comparison."
+  ]
+}
