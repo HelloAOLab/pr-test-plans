@@ -1,0 +1,319 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Sync Audio Reader play and pause across everyone in a shared session",
+  "summary": "Since the last plan (commit `b06692b`), the way shared audio works was redesigned: the host is now asked whether to **Play for everyone**, guests choose to **Listen along** instead of starting automatically, everyone starts together at the same moment, a guest who pauses on their own can **Rejoin**, and the host pressing **Stop** ends the shared audio for everyone. Overall, this PR lets the host of a shared session play a chapter's audio for the whole group: the host's play, pause, and jumps reach every guest who chose to listen along, so the group hears the same verse at the same time.",
+  "generatedAt": "2026-11-25T16:54:19Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2114,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2114",
+    "branch": "feature/1768",
+    "commit": "a4f3653a1f976dadd65ef028e75cd0f4ce1c7a29"
+  },
+  "links": [
+    {
+      "label": "Issue 1768: Add support for synchronized audio playback to shared sessions",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/1768"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_1768/a4f3653a1f976dadd65ef028e75cd0f4ce1c7a29",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer, with sound on",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the browser window at full width and your speakers or headphones on. Open the preview link above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old Seed Bible, do a hard refresh (**Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac)."
+    },
+    {
+      "title": "Get a host and a guest ready",
+      "body": "You'll play two people: a **host** who starts the session, and a **guest** who joins. The host must be signed in (Seed Bible emails you a code, so use an inbox you can check). For the guest, use a second browser, or a private/incognito window (**Ctrl+Shift+N** in Chrome or Edge, **Ctrl+Shift+P** in Firefox; **Cmd** instead of **Ctrl** on Mac). Two devices in the same room (for example a laptop and a phone) make it easiest to hear whether they're in step. On one computer, mute one tab with the browser's tab mute option when a test only needs you to watch."
+    },
+    {
+      "title": "Start a shared session",
+      "body": "As the host, open **John 3** in a tab, click **Share**, then **Start and share session**. A link is copied to your clipboard. Paste it into the guest's window and open it, doing a hard refresh there once if the page looks old. Check the guest is also on **John 3**. Then **click once anywhere on the guest's page** (on the Bible text is fine): browsers often refuse to play sound on a page you haven't clicked yet. If the guest ever shows a message saying **Tap to listen along**, tap or click the page once."
+    },
+    {
+      "title": "Where things appear",
+      "body": "The host's **Listen** button (a play icon) is in the reader's row of tools. Once audio is open, the audio controls (a progress bar, a **Play**/**Pause** button, and a **Stop** button that appears while paused) show in the toolbar at the top of the reader. Messages about shared audio (\"would like to play\", \"Listening … with the group\", \"Rejoin\") appear in a bar along the top of the reader toolbar."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Starting audio for everyone",
+      "tests": [
+        {
+          "title": "Host pressing Listen asks whether to play for everyone",
+          "why": "New since commit `b06692b`. Issue 1768 asks for the host's play to play for everyone. This PR asks the host first, and asks each guest to opt in (see the next tests). That design came in after the issue's author took the PR over for polish (https://github.com/HelloAOLab/seed-bible/pull/2114#issuecomment-6986087490), so this plan tests it as intended.",
+          "steps": [
+            "As the host, on **John 3**, click **Listen**."
+          ],
+          "expected": [
+            "A box titled **Play for everyone?** opens, saying everyone in this session will be asked whether they'd like to hear John 3 on their own device, and that the player opens paused.",
+            "It has two buttons: **Only on my device** and **Play for everyone**.",
+            "No sound plays yet."
+          ]
+        },
+        {
+          "title": "Choosing Play for everyone opens the player paused and offers it to the guest",
+          "why": "New since commit `b06692b`.",
+          "before": "The **Play for everyone?** box is open from the previous test.",
+          "steps": [
+            "As the host, click **Play for everyone**.",
+            "Look at both windows."
+          ],
+          "expected": [
+            "The host's audio controls appear, **paused** (nothing plays yet).",
+            "The host sees a bar saying **You're playing John 3 for everyone** and **Waiting for people to listen along**.",
+            "The guest sees a bar with the host's picture saying **<host's name> would like to play John 3** and **Listen along on this device?**, with **Not now** and **Listen along** buttons.",
+            "The guest's audio does not start on its own."
+          ]
+        },
+        {
+          "title": "Guest choosing Listen along joins, and the host sees them",
+          "why": "New since commit `b06692b`.",
+          "steps": [
+            "As the guest, click **Listen along**."
+          ],
+          "expected": [
+            "The guest's audio controls appear, paused, like the host's.",
+            "The guest's bar changes to **Listening to John 3 with the group** and **<host's name> controls playback**.",
+            "The host's bar changes to **1 listening along**, with the guest's picture next to it."
+          ]
+        },
+        {
+          "title": "Host pressing Play starts both at the same moment",
+          "why": "Changed since commit `b06692b`: audio now starts about a second after the host presses Play, on every device at once, so nobody starts behind.",
+          "steps": [
+            "As the host, click **Play** in the audio controls.",
+            "Listen to both."
+          ],
+          "expected": [
+            "After a short pause (about a second), both the host and the guest start reading John 3 at the same moment, from the start of the chapter.",
+            "They sound together, with no obvious echo between the two. The verse being read is highlighted in both windows."
+          ]
+        },
+        {
+          "title": "The two stay in step while playing",
+          "why": "New since commit `b06692b`: a guest that drifts a little is gently sped up or slowed down, and one that's more than a second off jumps to the right place.",
+          "before": "Audio is playing for both from the previous test.",
+          "steps": [
+            "Let it play for about a minute, listening to both."
+          ],
+          "expected": [
+            "They stay together the whole time, with no growing echo.",
+            "The guest's voice doesn't sound noticeably sped up, slowed down, or higher/lower in pitch, and doesn't skip back and forth repeatedly."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The host controls the audio for everyone listening",
+      "tests": [
+        {
+          "title": "Host pausing pauses the guest",
+          "before": "Audio is playing for both.",
+          "steps": [
+            "As the host, click **Pause** in the audio controls."
+          ],
+          "expected": [
+            "The host's audio pauses.",
+            "The guest's audio pauses too, at about the same place. The guest's button shows **Play** again.",
+            "The guest's bar still says **Listening to John 3 with the group**."
+          ]
+        },
+        {
+          "title": "Host resuming resumes the guest from the same place, without asking again",
+          "before": "Audio is paused from the previous test.",
+          "steps": [
+            "Wait about 10 seconds.",
+            "As the host, click **Play**."
+          ],
+          "expected": [
+            "The **Play for everyone?** box does not appear again.",
+            "Both continue from where they paused, not from the start of the chapter, and are together."
+          ]
+        },
+        {
+          "title": "Host jumping to another point moves the guest there too",
+          "steps": [
+            "While it's playing, as the host, drag the progress bar in the audio controls about halfway along and let go."
+          ],
+          "expected": [
+            "The host jumps to the new point.",
+            "The guest jumps to the same point within a second or two, and both carry on playing together."
+          ]
+        },
+        {
+          "title": "A co-host can control the audio for everyone",
+          "why": "Co-hosts share the host's powers, including leading the audio.",
+          "before": "Audio is playing for both.",
+          "steps": [
+            "As the host, open the session's **Participants** list, find the guest, and choose **Make co-host**.",
+            "As the guest (now co-host), click **Pause** in their audio controls.",
+            "As the guest, click **Play** again."
+          ],
+          "expected": [
+            "When the co-host pauses, the host's audio pauses too.",
+            "When the co-host plays, the host's audio resumes too, at about the same point, and they're together.",
+            "Afterwards, as the host, open **Participants** again and remove the guest's co-host role (so the guest is a plain guest for the next tests). If you can't, note it and carry on."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A guest going their own way",
+      "intro": "A guest's own presses affect only the guest.",
+      "tests": [
+        {
+          "title": "Guest pausing takes them off on their own",
+          "why": "New since commit `b06692b`.",
+          "before": "Audio is playing for both, and the guest is a plain guest again (not co-host).",
+          "steps": [
+            "As the guest, click **Pause** in the guest's audio controls.",
+            "As the host, click **Pause**, then **Play**."
+          ],
+          "expected": [
+            "The guest's audio pauses; the host keeps playing.",
+            "The guest's bar changes to **You're listening on your own** and **The group is listening to John 3**, with a **Rejoin** button.",
+            "The host's pause and play don't move the guest's player: it stays paused."
+          ]
+        },
+        {
+          "title": "Rejoin puts the guest back in step with the host",
+          "why": "New since commit `b06692b`.",
+          "before": "The guest is on their own and the host is playing, from the previous test.",
+          "steps": [
+            "As the guest, click **Rejoin** in the bar."
+          ],
+          "expected": [
+            "The guest's audio jumps to where the host is and plays, in step with the host.",
+            "The guest's bar goes back to **Listening to John 3 with the group**."
+          ]
+        },
+        {
+          "title": "A guest who arrives while audio is playing joins in step",
+          "why": "Changed since commit `b06692b`: someone arriving late now gets the offer and, after **Listen along**, starts quietly and fades in at the host's place instead of catching up out loud.",
+          "before": "Audio is playing on the host.",
+          "steps": [
+            "In the guest's window, reload the page (**F5**, or **Cmd+R** on Mac) and wait for it to load back into the session on **John 3**.",
+            "Click once on the guest's page.",
+            "If the bar offers **Listen along**, click it."
+          ],
+          "expected": [
+            "The guest starts hearing John 3 at the same point as the host, not from the start of the chapter.",
+            "You don't hear the guest's audio rushing or jumping around audibly to catch up: it may stay silent for a moment, then comes in already in step.",
+            "If the guest stays silent even after clicking, note that, along with what the guest's bar says."
+          ]
+        },
+        {
+          "title": "Guest choosing Not now stays silent",
+          "why": "New since commit `b06692b`.",
+          "steps": [
+            "As the host, click **Pause**, then **Stop**. Wait for both players to close.",
+            "As the host, click **Listen**, then **Play for everyone**.",
+            "As the guest, click **Not now**.",
+            "As the host, click **Play**, wait a few seconds, then **Pause** and **Play** again."
+          ],
+          "expected": [
+            "After **Not now**, the guest's bar goes away.",
+            "The guest hears nothing while the host plays, pauses, and plays again, and the offer doesn't come back for John 3.",
+            "The host's bar says **Waiting for people to listen along**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Stopping the audio",
+      "tests": [
+        {
+          "title": "Host pressing Stop ends the shared audio for everyone",
+          "why": "Changed since commit `b06692b`: Stop now ends the audio session, so the next Listen starts a fresh one that everyone is asked about again.",
+          "before": "Run this right after the previous test.",
+          "steps": [
+            "As the host, click **Pause**, then **Stop**.",
+            "As the host, click **Listen** again."
+          ],
+          "expected": [
+            "After **Stop**, the host's audio controls and the **You're playing … for everyone** bar close. Nothing plays in either window, and the guest does not first jump back to the start and play a moment of it.",
+            "On the next **Listen**, the **Play for everyone?** box appears again.",
+            "After choosing **Play for everyone**, the guest is offered **Listen along** again, even though they said **Not now** last time."
+          ]
+        },
+        {
+          "title": "Guest pressing Stop stops listening along",
+          "why": "New since commit `b06692b`.",
+          "before": "From the previous test: the host chose **Play for everyone**. As the guest, click **Listen along**, then as the host click **Play**.",
+          "steps": [
+            "As the guest, click **Pause**, then **Stop** in the guest's audio controls.",
+            "As the host, click **Pause**, then **Play**."
+          ],
+          "expected": [
+            "The guest's audio controls close and the guest stays silent, even when the host pauses and plays again.",
+            "The host keeps playing, and the host's bar goes back to **Waiting for people to listen along**."
+          ]
+        },
+        {
+          "title": "When the chapter finishes, it finishes for everyone",
+          "why": "Uses a short chapter so you don't have to wait long.",
+          "steps": [
+            "As the host, click **Pause**, then **Stop**.",
+            "As the host, open **Psalm 117** (it's two verses long) and check the guest followed there too.",
+            "As the host, click **Listen**, then **Play for everyone**. As the guest, click **Listen along**. As the host, click **Play**, and let the chapter play to the end."
+          ],
+          "expected": [
+            "Both play Psalm 117 together.",
+            "At the end, both stop. The guest doesn't pause first and then stop, and doesn't start again."
+          ]
+        },
+        {
+          "title": "Choosing Only on my device plays just for the host",
+          "steps": [
+            "As the host, on **John 3**, close the audio controls if they're open (**Pause**, then **Stop**).",
+            "As the host, click **Listen**, then **Only on my device**, then **Play** if it doesn't start by itself."
+          ],
+          "expected": [
+            "Only the host hears John 3.",
+            "The guest sees no **Listen along** offer and hears nothing. The host sees no **playing … for everyone** bar."
+          ]
+        },
+        {
+          "title": "Host leaving the session stops the guest's audio straight away",
+          "why": "Failed on the plan for commit `b06692b`: the guest's audio kept playing for about a minute after the guest was told the session had ended. Commit `05d4eafc` is meant to fix this.",
+          "steps": [
+            "As the host, stop any audio (**Pause**, then **Stop**), then click **Listen**, **Play for everyone**, and **Play**. As the guest, click **Listen along** so both are playing.",
+            "As the host, choose **End Session**, then **End session** to confirm (or close the session's tab)."
+          ],
+          "expected": [
+            "The guest's audio stops within a few seconds, no later than when the guest is told the session ended.",
+            "No sound keeps playing in either window."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Listening on your own, outside a session, works as before",
+          "steps": [
+            "In the host's window, open a new tab that isn't part of a session and go to **John 1**.",
+            "Click **Listen**, then **Pause**, then **Play**, then drag the progress bar, then **Pause** and **Stop**."
+          ],
+          "expected": [
+            "No **Play for everyone?** box appears: audio starts straight away.",
+            "Each button does what it says, the verse being read is highlighted, and the guest's window is not affected at all."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Chapters with no recording, which the browser reads aloud with its own voice instead. The guest follows verse by verse there, but it depends on which translations lack recordings.",
+    "Guests reading a different translation from the host (with **Share translation** off): each person should hear their own translation's recording, following the host by verse.",
+    "The host moving to another chapter while sharing audio: the code keeps listeners listening along, but what they should hear then isn't stated in the PR or issue.",
+    "Devices whose clocks are set to different times: the PR keeps everyone in step using the server's clock, but setting a device's clock wrong is too fiddly to ask of testers. Its logic is covered by the PR's automated tests.",
+    "Phone-width layout of the new bars, and translated text: the bar's wording is new English text that other languages will get later."
+  ]
+}
