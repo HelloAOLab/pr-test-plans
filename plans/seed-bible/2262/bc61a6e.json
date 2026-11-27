@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Bookmarks can't be created, moved, or edited without an internet conn…",
+  "summary": "Bookmarks now keep working without an internet connection, the way notes and highlights already do. Creating, moving, renaming, recoloring and deleting a bookmark offline is saved on the device and sent to your account when the connection comes back, and your bookmarks still show if you reopen the app offline. If the same account changed its bookmarks on another device in the meantime, the two lists are combined bookmark by bookmark instead of one replacing the other.",
+  "generatedAt": "2026-11-27T06:04:24Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2262,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2262",
+    "branch": "feature/#2198",
+    "commit": "bc61a6e089f0d30ca1d4721d1e4be101445d0267"
+  },
+  "links": [
+    {
+      "label": "Issue 2198: Bookmarks can't be created, moved, or edited without an internet connection",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2198"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature__2198/bc61a6e089f0d30ca1d4721d1e4be101445d0267",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "You need a phone and a computer",
+      "body": "Most tests turn the internet off on one device while the other stays online, so you need two: a **phone** (the one you'll take offline with airplane mode) and a **computer** (which stays online). Both will be signed in to the **same** account. If you only have one device, you can still do the first section."
+    },
+    {
+      "title": "Open the preview on both devices",
+      "body": "Use the **Open the preview build** button above on the phone and on the computer (any of Chrome, Edge, Firefox or Safari). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the app still looks like the old version, do a hard refresh on the computer: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac). On the phone, close the tab and open the link again."
+    },
+    {
+      "title": "Sign in to the same account on both",
+      "body": "Sign in with your email on both devices. You'll be sent a code, so use an email inbox you can check. Don't use a private/incognito window on the phone for these tests: some browsers don't keep anything on the device in private windows, so bookmarks there won't survive a reload offline."
+    },
+    {
+      "title": "Know where bookmarks are",
+      "body": "Above each chapter there's a bookmark button (**Bookmark this chapter**). Pressing it opens **Bookmark chapter**, where you can tap an existing bookmark to move it to this chapter, or choose **New bookmark** to make one. Your full list is in the **Bookmarks** panel (the bookmark-stack icon at the top of the side panel, or **More** › **Bookmarks** in the toolbar). Each bookmark there has an options menu (**Options for** its name) with **Edit bookmark**, **Open chapter** and **Delete bookmark**."
+    },
+    {
+      "title": "Start with two bookmarks, made while online",
+      "body": "With both devices online, open the **Bookmarks** panel and delete any old test bookmarks. Then on the computer make two bookmarks: one named `Alpha` on **John 3** and one named `Beta` on **Genesis 1**. Reload the phone and check it shows both. Opening the app online once is what puts a copy of your bookmarks on the device, so always do this before going offline."
+    },
+    {
+      "title": "How to go offline and back",
+      "body": "On the phone, turn on **airplane mode** (and make sure Wi-Fi is off too, since some phones keep Wi-Fi on in airplane mode). To come back online, turn airplane mode off and wait until the phone is connected again, then give the app about 10 seconds."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Using bookmarks offline",
+      "intro": "These use only the phone. Keep it in airplane mode for the whole section until the last test says to reconnect.",
+      "tests": [
+        {
+          "title": "Moving a bookmark offline stays where you put it",
+          "why": "The main thing issue 2198 fixes. Before, the bookmark jumped back to where it was and a \"Couldn't save your bookmark\" message appeared.",
+          "before": "The phone is in airplane mode, with the app already open from setup.",
+          "steps": [
+            "On the phone, open **Romans 8**.",
+            "Press the bookmark button above the chapter (**Bookmark this chapter**).",
+            "In **Bookmark chapter**, tap `Alpha`.",
+            "Open the **Bookmarks** panel."
+          ],
+          "expected": [
+            "No error message appears.",
+            "The bookmark button above Romans 8 now shows `Alpha`'s ribbon, and it stays there.",
+            "In the **Bookmarks** panel, `Alpha` is listed at **Romans 8** and is at the top of the list (most recently moved first)."
+          ]
+        },
+        {
+          "title": "Creating a bookmark offline works",
+          "before": "Still in airplane mode.",
+          "steps": [
+            "Open **Psalm 23**.",
+            "Press the bookmark button above the chapter.",
+            "Choose **New bookmark**, type `Offline new` as the name, pick **Green**, and press **Save**."
+          ],
+          "expected": [
+            "The window closes with no error message.",
+            "A green ribbon shows on the bookmark button above Psalm 23.",
+            "`Offline new` appears in the **Bookmarks** panel at **Psalm 23**."
+          ]
+        },
+        {
+          "title": "Renaming and recoloring a bookmark offline works",
+          "before": "Still in airplane mode.",
+          "steps": [
+            "In the **Bookmarks** panel, open the options menu for `Beta` and choose **Edit bookmark**.",
+            "Change the name to `Beta renamed`, pick **Purple**, and press **Save**."
+          ],
+          "expected": [
+            "The window closes with no error message.",
+            "The panel shows `Beta renamed` with a purple ribbon, still at **Genesis 1**."
+          ]
+        },
+        {
+          "title": "Deleting a bookmark offline works",
+          "before": "Still in airplane mode.",
+          "steps": [
+            "Open **Mark 1**, press the bookmark button above the chapter, choose **New bookmark**, name it `Throwaway` and press **Save**.",
+            "In the **Bookmarks** panel, open the options menu for `Throwaway` and choose **Delete bookmark**.",
+            "Confirm in the **Delete bookmark?** question."
+          ],
+          "expected": [
+            "No \"Couldn't remove that bookmark\" message appears.",
+            "`Throwaway` disappears from the panel and stays gone."
+          ]
+        },
+        {
+          "title": "Bookmarks still show after reopening the app offline",
+          "why": "Issue 2198: opening the app offline used to show no bookmarks at all, and every change after that was silently ignored.",
+          "before": "Still in airplane mode, after the tests above.",
+          "steps": [
+            "Close the browser tab with Seed Bible completely (or close the browser app).",
+            "Still offline, open the preview link again.",
+            "Open the **Bookmarks** panel.",
+            "Open **Mark 1**, press the bookmark button, and tap `Offline new` to move it there."
+          ],
+          "expected": [
+            "The panel shows the same list as before closing: `Alpha` at Romans 8, `Offline new`, and `Beta renamed` (purple). `Throwaway` is not there.",
+            "Moving `Offline new` to Mark 1 works with no error message.",
+            "If the app itself doesn't open at all while offline (a browser \"no internet\" page), mark this test **Blocked** and say so in the notes: that's the app shell not being stored for offline use, not this change."
+          ]
+        },
+        {
+          "title": "Offline changes reach your account when you reconnect",
+          "why": "Issue 2198: queued changes should be sent automatically when the device reconnects.",
+          "before": "The computer has not been touched since setup.",
+          "steps": [
+            "On the phone, turn airplane mode off and wait about 10 seconds with the app open.",
+            "On the computer, reload the page and open the **Bookmarks** panel."
+          ],
+          "expected": [
+            "The phone's list doesn't change or jump around when it reconnects.",
+            "The computer shows exactly the phone's list: `Alpha` at **Romans 8**, `Offline new` at **Mark 1** (green), `Beta renamed` at **Genesis 1** (purple). No `Throwaway`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changes on both devices are combined",
+      "intro": "In each test the phone changes something offline while the computer changes something online, then the phone reconnects. Nothing updates live between devices, so reload the computer to see the result.",
+      "setup": [
+        {
+          "title": "Start each test with both devices up to date",
+          "body": "Before each test, make sure the phone is online, then reload both devices so they show the same list. The tests use the bookmarks left by the section above (`Alpha`, `Beta renamed`, `Offline new`)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Moving different bookmarks on each device keeps both moves",
+          "why": "Issue 2198 asks that changes from another device are combined rather than one silently overwriting the other.",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, move `Alpha` to **Acts 2**.",
+            "On the computer (online), move `Beta renamed` to **Exodus 3**.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "Reload the computer, then compare both **Bookmarks** panels."
+          ],
+          "expected": [
+            "Both devices show `Alpha` at **Acts 2** and `Beta renamed` at **Exodus 3**.",
+            "Neither move was lost."
+          ]
+        },
+        {
+          "title": "The same bookmark moved on both devices ends up where it was moved last",
+          "why": "Issue 2198 suggests \"last move wins\" for a bookmark moved in both places, and the code does that. It uses each device's clock, so if the phone's and computer's clocks are far apart the result can differ: mention it in the notes if the result surprises you.",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, move `Alpha` to **Luke 15**.",
+            "Wait at least a minute, then on the computer (online) move `Alpha` to **Isaiah 40**.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "Reload the computer, then check `Alpha` on both devices."
+          ],
+          "expected": [
+            "Both devices show `Alpha` at **Isaiah 40** (the computer's move, which happened later)."
+          ]
+        },
+        {
+          "title": "A rename on one device and a move on the other both survive",
+          "why": "Issue 2198 points out that renaming doesn't count as a move, so a plain \"newest wins\" would lose the rename. The code merges the name and color separately from the location.",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, edit `Offline new`: rename it to `Renamed on phone` and pick **Blue**.",
+            "On the computer (online), move `Offline new` to **Ruth 1**.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "Reload the computer, then check this bookmark on both devices."
+          ],
+          "expected": [
+            "Both devices show one bookmark named `Renamed on phone`, blue, at **Ruth 1**.",
+            "There is no second copy of it under the old name."
+          ]
+        },
+        {
+          "title": "A bookmark made on the computer while the phone was offline isn't lost",
+          "why": "The merge has to tell \"created on the other device\" apart from \"deleted on this one\".",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, move `Beta renamed` to **Exodus 4**.",
+            "On the computer (online), make a new bookmark `From computer` on **Daniel 6**.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "On the phone, open the **Bookmarks** panel (reload the page if it isn't there yet). Reload the computer too."
+          ],
+          "expected": [
+            "Both devices show `From computer` at **Daniel 6** and `Beta renamed` at **Exodus 4**."
+          ]
+        },
+        {
+          "title": "Deleting a bookmark offline while the other device edits it",
+          "why": "Neither the PR nor the issue says which should win. The code is written so the deletion wins over an edit made elsewhere; this checks it happens consistently on both devices.",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, delete `From computer`.",
+            "On the computer (online), rename `From computer` to `Edited on computer`.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "Reload the computer, then check both **Bookmarks** panels."
+          ],
+          "expected": [
+            "The bookmark is gone on both devices (neither `From computer` nor `Edited on computer` is listed).",
+            "Both devices show the same list."
+          ]
+        },
+        {
+          "title": "Going over the 5-bookmark limit from two devices keeps every bookmark",
+          "why": "Issue 2198: two devices each creating bookmarks offline can go over the limit of 5 after combining, and the whole list should be kept.",
+          "before": "Make sure you have exactly **4** bookmarks (add or delete online, then reload both devices).",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, make a new bookmark `Fifth phone` on **Jonah 1**.",
+            "On the computer (online), make a new bookmark `Fifth computer` on **Jonah 2**.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "Reload the computer and open the **Bookmarks** panel on both. Then on either device, press the bookmark button above any chapter."
+          ],
+          "expected": [
+            "Both devices list all **6** bookmarks, including `Fifth phone` and `Fifth computer`.",
+            "**New bookmark** can't be used, and the window says **You can have up to 5 bookmarks. Move or remove one to make room.** Moving an existing bookmark still works."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Bookmarks still work normally online",
+          "before": "Both devices online. Delete bookmarks until you have 4 or fewer.",
+          "steps": [
+            "On the computer, make a new bookmark `Online test` on **John 1**, then move it to **John 2**, then rename it to `Online test 2`.",
+            "Reload the phone and open its **Bookmarks** panel.",
+            "On the phone, delete `Online test 2`, then reload the computer."
+          ],
+          "expected": [
+            "Every step works with no error message and shows straight away.",
+            "The phone shows `Online test 2` at **John 2** after reloading.",
+            "After the phone deletes it, the computer no longer lists it after reloading."
+          ]
+        },
+        {
+          "title": "Bookmarks in Your content still work",
+          "steps": [
+            "Open **Your content** and pick the **Bookmarks** filter.",
+            "Open a bookmark's options, choose **Edit bookmark**, rename it and save.",
+            "Delete a bookmark from there and confirm."
+          ],
+          "expected": [
+            "The list shows the same bookmarks as the **Bookmarks** panel.",
+            "The rename shows in the list and the editor closes with no error.",
+            "The deleted bookmark disappears from the list (it may take a moment)."
+          ]
+        },
+        {
+          "title": "Signed out, the bookmark button still asks you to sign in",
+          "before": "Use a private/incognito window on the computer, not signed in.",
+          "steps": [
+            "Open the preview link, go to **John 3**, and press the bookmark button above the chapter."
+          ],
+          "expected": [
+            "The sign-in window opens. No bookmarks from your account are shown anywhere while signed out."
+          ]
+        },
+        {
+          "title": "Signing out and in with a different account doesn't mix bookmarks",
+          "steps": [
+            "On the computer, note your bookmarks, then sign out.",
+            "Sign in with a different email address (one with no bookmarks), and open the **Bookmarks** panel.",
+            "Sign out and sign back in with your first account."
+          ],
+          "expected": [
+            "The second account shows **No bookmarks yet. Use the bookmark button above a chapter to place one.** None of the first account's bookmarks appear.",
+            "Back on the first account, all its bookmarks are there."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That a server read that fails (with nothing saved on the device) never writes an empty list over your real bookmarks. It can't be set up by hand reliably; the unit tests cover it.",
+    "Retrying after repeated send failures, and what happens if the device's storage is full or blocked. These need a broken server or browser and are covered by unit tests.",
+    "The internal change that makes the shared offline storage save and read in one step (also used by notes and highlights). It has no visible effect of its own; the notes and highlights offline tests from earlier pull requests would catch a problem there.",
+    "Bookmarks for signed-out users kept only on the device. Issue 2198 says this is optional and tracked in issue 2163; this PR doesn't add it."
+  ]
+}
