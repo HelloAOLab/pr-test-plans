@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Signed out annotation creation experience improved",
+  "summary": "Since the last plan (commit `1cb2edd`), four things changed: a new note now keeps its verse when you **save** after a translation switch (before, it was saved for the whole chapter); a switch to a translation that lacks the current book no longer moves the note to another book; the messages now say \"log in\" to match the **Log in** button; and editing an existing note while offline has its own message. As a whole, the PR stops asking signed-out people to sign in every time they start a note: the note editor opens straight away, says the note is only saved on this device, and offers a **Log in** button. There are matching messages for being offline.",
+  "generatedAt": "2026-11-28T19:20:01Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2261,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2261",
+    "branch": "feat/signed-out-annotation-warning",
+    "commit": "1363c43fad484bdddf0bfb67cff83f7edc57cbeb"
+  },
+  "links": [
+    {
+      "label": "Issue 2241: Improve annotation experience for signed-out users",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2241"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feat_signed-out-annotation-warning/1363c43fad484bdddf0bfb67cff83f7edc57cbeb",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer. Open a **private/incognito window** so you start signed out with no saved notes, then open the preview link above in it. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the newest version",
+      "body": "The app caches itself, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Stay signed out for now",
+      "body": "Don't sign in yet. The first tests are about being signed out. You'll need an email inbox you can check later, because signing in sends you a code."
+    },
+    {
+      "title": "Go to a chapter",
+      "body": "Open **John 3** in the reader."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Writing a note while signed out",
+      "intro": "The main change: no sign-in prompt, and a message inside the note editor instead.",
+      "tests": [
+        {
+          "title": "Starting a note while signed out opens the editor without a sign-in prompt",
+          "why": "Issue 2241 asks to stop prompting for sign-in every time a signed-out person starts a note.",
+          "steps": [
+            "Click verse **16** in John 3 so it's selected and the verse toolbar appears.",
+            "In the verse toolbar, choose **Note**."
+          ],
+          "expected": [
+            "No sign-in window or prompt appears.",
+            "The note editor opens right away, titled with the verse (for example **Annotate John 3:16**)."
+          ]
+        },
+        {
+          "title": "The note editor explains the note stays on this device, with a Log in button",
+          "why": "Changed since commit `1cb2edd`: the message now says \"log in\" instead of \"sign in\", to match the button. Issue 2241 asks for a warning in the editor and a sign-in button next to it.",
+          "before": "The note editor from the previous test is still open.",
+          "steps": [
+            "Look at the area just above the box where you type the note."
+          ],
+          "expected": [
+            "A message reads: \"You're not logged in, so this note is only saved on this device. Log in to keep it in your account and on your other devices.\"",
+            "A **Log in** button is next to the message. The message and the button use the same words (\"log in\"), not \"sign in\" in one and \"log in\" in the other.",
+            "The message and button are easy to read and don't overlap each other."
+          ]
+        },
+        {
+          "title": "A signed-out note saves on this device",
+          "before": "The note editor from the previous test is still open.",
+          "steps": [
+            "Type `Signed out note one` in the note editor.",
+            "Click **Save**."
+          ],
+          "expected": [
+            "An \"Annotation saved\" message appears and the editor closes.",
+            "Open **Discover** if it isn't open: the note `Signed out note one` is listed for John 3:16.",
+            "Reload the page (F5, or Cmd+R on Mac). The note is still there."
+          ]
+        },
+        {
+          "title": "Starting another note still doesn't prompt for sign-in",
+          "why": "The prompt shouldn't come back on the second or later notes either.",
+          "steps": [
+            "Click verse **17** so it's selected.",
+            "In the verse toolbar, choose **Note**."
+          ],
+          "expected": [
+            "No sign-in prompt appears.",
+            "The editor opens with the same \"You're not logged in…\" message and **Log in** button."
+          ]
+        },
+        {
+          "title": "The message also shows when starting a note from Discover's Create button",
+          "before": "Close the note editor from the previous test with its × or **Cancel**, without saving.",
+          "steps": [
+            "Open **Discover**.",
+            "Click **Create**, then choose **Annotation** if a menu appears."
+          ],
+          "expected": [
+            "No sign-in prompt appears.",
+            "The note editor opens with the \"You're not logged in…\" message and **Log in** button."
+          ]
+        },
+        {
+          "title": "On a phone-width screen the message and button fit",
+          "steps": [
+            "Make the browser window as narrow as it goes (about phone width), or open the preview link on a phone in a private tab.",
+            "Start a note on any verse (select the verse, then choose **Note**)."
+          ],
+          "expected": [
+            "The whole message is readable, wrapping onto several lines if needed.",
+            "The **Log in** button is fully visible and not squashed or cut off, and nothing runs off the side of the screen."
+          ]
+        },
+        {
+          "title": "The message is readable in dark mode",
+          "steps": [
+            "Switch the app to dark mode in its settings (or set your computer to dark mode).",
+            "Start a note on any verse."
+          ],
+          "expected": [
+            "The message box and its text are clearly readable against the dark background, and the **Log in** button is visible."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing in from the note editor",
+      "setup": [
+        {
+          "title": "Have your email inbox ready",
+          "body": "Signing in sends a code to your email. Stay in the same private window you've been using."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Log in from the editor keeps your unsaved note and its verse",
+          "why": "The PR keeps a new note on its verse even if the reader changes translation when you sign in (your account may prefer a different translation). If yours doesn't, the translation tests further down check the same thing by switching by hand.",
+          "steps": [
+            "Back at a normal window width, open **John 3** and select verse **18**, then choose **Note**.",
+            "Type `Written before signing in` in the note editor. Don't save yet.",
+            "Click **Log in** next to the message, and finish signing in with the code from your email."
+          ],
+          "expected": [
+            "The note editor is still open and still shows `Written before signing in`.",
+            "The editor title still names verse 18 (for example **Annotate John 3:18**), not the whole chapter (**John 3**), even if the reader switched to a different translation.",
+            "The \"You're not logged in…\" message and **Log in** button are gone."
+          ]
+        },
+        {
+          "title": "A note saved after signing in from the editor goes to your account, on its verse",
+          "why": "Changed since commit `1cb2edd`: that code saved the note for the whole chapter if signing in had switched the translation, even though the title still showed the verse. The new commits fix this, so the note should now land on verse 18.",
+          "before": "Continue from the previous test with the editor still open.",
+          "steps": [
+            "Click **Save**.",
+            "Open the preview link in a different browser (or a normal, non-private window), sign in with the same email, and open **John 3**."
+          ],
+          "expected": [
+            "In the other browser, `Written before signing in` shows in Discover for **John 3:18** (not for the whole of John 3), so it reached your account on the right verse."
+          ]
+        },
+        {
+          "title": "Notes made while signed out move to your account after signing in",
+          "why": "Existing behavior the PR relies on: notes kept on the device are added to the account when you sign in.",
+          "steps": [
+            "In the other browser from the previous test, look at the notes for John 3 in Discover."
+          ],
+          "expected": [
+            "`Signed out note one` (John 3:16, written in the first section) also shows there."
+          ]
+        },
+        {
+          "title": "Signed in, the editor shows no message",
+          "steps": [
+            "Back in the private window, still signed in, select verse **19** in John 3 and choose **Note**."
+          ],
+          "expected": [
+            "The note editor opens with no \"not logged in\" or \"offline\" message and no **Log in** button."
+          ]
+        },
+        {
+          "title": "Switching translation while writing a new note keeps its verse, also after saving",
+          "why": "Changed since commit `1cb2edd`: this test now also saves. In that commit the title kept the verse, but clicking **Save** stored the note for the whole chapter. The new commits are meant to fix that.",
+          "before": "The note editor from the previous test is open for John 3:19.",
+          "steps": [
+            "Type `Translation switch test`. Don't save yet.",
+            "Click the translation name at the top of the reader (for example **BSB**) and choose a different translation that has the whole Bible.",
+            "Check the editor title, then click **Save**."
+          ],
+          "expected": [
+            "The reader changes translation and stays on John 3.",
+            "Before saving, the note editor still shows `Translation switch test` and its title still names verse 19 (for example **Annotate John 3:19**), not just **John 3**.",
+            "After saving, `Translation switch test` shows in Discover for **John 3:19**, not for the whole of John 3."
+          ]
+        },
+        {
+          "title": "After a translation switch, picking a different verse still moves the new note to it",
+          "steps": [
+            "Select verse **20** in John 3 and choose **Note**. Type `Moved verse test`.",
+            "Switch the reader to another translation, as in the previous test.",
+            "In the reader, click verse **21** so it becomes the selected verse.",
+            "Then click **Save**."
+          ],
+          "expected": [
+            "After the translation switch the title still names verse 20.",
+            "After clicking verse 21, the editor title changes to verse 21.",
+            "After saving, the note shows in Discover for John 3:21."
+          ]
+        },
+        {
+          "title": "After a translation switch, going to another chapter still moves the new note with you",
+          "why": "New since commit `1cb2edd`: the draft now holds on to its verse after a translation switch until you choose a different passage yourself. Moving to another chapter counts as choosing one.",
+          "steps": [
+            "Select verse **22** in John 3 and choose **Note**. Type `Chapter move test`.",
+            "Switch the reader to another translation that has the whole Bible.",
+            "Go to the next chapter (**John 4**) with the reader's next-chapter arrow."
+          ],
+          "expected": [
+            "After the translation switch the title still names John 3:22.",
+            "After moving to John 4, the editor title changes to the whole chapter: **Annotate John 4**."
+          ]
+        },
+        {
+          "title": "Switching to a translation without the current book keeps the note on its book and verse",
+          "why": "New since commit `1cb2edd`. A translation that lacks the current book (for example one with only the New Testament) sends the reader to that translation's first book. Before, the new note quietly moved there too; now it should stay where you started it. Signing in can trigger this when your account prefers such a translation.",
+          "before": "Close the editor from the previous test with × or **Cancel**, without saving. You need a translation that has only the New Testament. Open the translation list and look for one whose book list starts at **Matthew**. If you can't find one, mark this test **Blocked** and say so in the notes.",
+          "steps": [
+            "In a translation that has the whole Bible, open **Genesis 1** and select verse **3**, then choose **Note**.",
+            "Type `Book switch test`. Don't save yet.",
+            "Switch the reader to the New Testament-only translation.",
+            "Check the editor title, then click **Save**.",
+            "Switch the reader back to a whole-Bible translation and open **Genesis 1**."
+          ],
+          "expected": [
+            "After the switch, the reader shows the new translation's first book (for example **Matthew 1**).",
+            "The editor title still says **Annotate Genesis 1:3**, with the book's name spelled out (not a short code like `GEN`).",
+            "After saving and going back to Genesis 1, `Book switch test` shows in Discover for **Genesis 1:3**, not for Matthew."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Offline",
+      "intro": "Use airplane mode or turn off Wi-Fi to go offline. Turn it back on after each test.",
+      "tests": [
+        {
+          "title": "Signed in and offline, a new note says it will be added later",
+          "before": "You're still signed in from the last section. Open **John 3** in a translation that has the whole Bible.",
+          "steps": [
+            "Turn off Wi-Fi (or turn on airplane mode).",
+            "Select verse **23** in John 3 and choose **Note**."
+          ],
+          "expected": [
+            "The message reads: \"You're offline, so this note is saved on this device for now. It will be added to your account when you're back online.\"",
+            "There is no **Log in** button."
+          ]
+        },
+        {
+          "title": "The offline message goes away when you're back online",
+          "before": "The editor from the previous test is still open.",
+          "steps": [
+            "Turn Wi-Fi back on (or turn off airplane mode) and wait a few seconds."
+          ],
+          "expected": [
+            "The offline message disappears from the open editor without having to close it."
+          ]
+        },
+        {
+          "title": "Editing a saved note while offline says your changes will sync",
+          "why": "New since commit `1cb2edd`. Before, editing a note that's already in your account showed the new-note wording (\"will be added to your account\"), which suggested the note wasn't in your account yet.",
+          "before": "Close the editor from the previous test without saving.",
+          "steps": [
+            "Turn off Wi-Fi (or turn on airplane mode).",
+            "In Discover, open the menu on one of your saved notes (for example `Signed out note one`) and choose **Edit**."
+          ],
+          "expected": [
+            "The message reads: \"You're offline, so your changes are saved on this device for now. They'll sync to your account when you're back online.\"",
+            "There is no **Log in** button."
+          ]
+        },
+        {
+          "title": "Signed out and offline, the editor says so, without a Log in button",
+          "why": "Changed since commit `1cb2edd`: the wording now says \"logged in\" / \"log in\" instead of \"signed in\" / \"sign in\".",
+          "before": "Turn Wi-Fi back on and close the editor. Open a **new** private/incognito window, open the preview link there, and open **John 3**. Don't sign in.",
+          "steps": [
+            "Turn off Wi-Fi (or turn on airplane mode).",
+            "Select verse **16** and choose **Note**."
+          ],
+          "expected": [
+            "No sign-in prompt appears.",
+            "The message reads: \"You're offline and not logged in, so this note is only saved on this device. Once you're back online, you can log in to keep it in your account.\"",
+            "There is no **Log in** button.",
+            "After turning Wi-Fi back on, the message changes to the \"You're not logged in…\" one with a **Log in** button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Unselecting the verse still turns a new note into a chapter note",
+          "why": "The PR only keeps the verse when the translation changes. Unselecting by hand should still work as before.",
+          "steps": [
+            "Select verse **24** in John 3 and choose **Note**.",
+            "In the reader, click verse 24 again so it's no longer selected."
+          ],
+          "expected": [
+            "The editor title changes from verse 24 to the whole chapter (**John 3**)."
+          ]
+        },
+        {
+          "title": "Editing an existing note online works as before",
+          "steps": [
+            "Make sure you're online. In Discover, open the menu on one of your saved notes and choose **Edit**.",
+            "Change the text and click **Save**."
+          ],
+          "expected": [
+            "No offline or \"not logged in\" message shows while you're signed in and online.",
+            "The note updates with the new text and stays on the same verse."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The case where there's nowhere on the device to keep notes (the app then still asks you to sign in). Normal browsers always have that storage, so it can't be reached by hand.",
+    "A translation switch that lands on a chapter number the new translation doesn't have. That needs an unusual partial translation, so it's covered by unit tests.",
+    "Which account is recorded as the author of a note started signed out and saved after signing in. This is covered by unit tests; the visible part is checked by the \"goes to your account\" test.",
+    "Other languages: only the English text was added or changed, so other languages will show the English messages until translators update them."
+  ]
+}
