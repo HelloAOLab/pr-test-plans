@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Group saves by folder in Your Content pane",
+  "summary": "On the **Your content** screen, saves used to appear as one flat list. Now they're grouped by folder, the same way the sidebar shows them: each folder has a heading with a folder icon, its name and how many saves it holds. A save filed in two folders shows under both, empty folders are hidden, and the **See all** button now shows only when a folder has more than 3 saves.",
+  "generatedAt": "2026-11-30T15:28:37Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2270,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2270",
+    "branch": "claude/epic-goldberg-6k2dx8",
+    "commit": "e1cda259dd1e3b461b129853e3b1e727dd55e2d3"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_epic-goldberg-6k2dx8/e1cda259dd1e3b461b129853e3b1e727dd55e2d3",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Safari or Firefox on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll be sent a code, so use an email inbox you can check. A fresh test account (or one with few saves) makes the tests easier to follow."
+    },
+    {
+      "title": "How to save a verse into folders",
+      "body": "In the Bible reader, click a verse to select it. In the toolbar that appears, click **Save** (it says **Edit save** if the verse is already saved). A folder picker opens: tick the folders you want, or click **Add to new**, type a folder name and click **Create folder**. Then click **Save**."
+    },
+    {
+      "title": "Create the test saves",
+      "body": "Using the steps above, make these saves. Folder **My Saves** is the default one. (1) **John 3:16** in **My Saves** only. (2) **Romans 8:28** in **My Saves** only. (3) **Genesis 1:1** in **My Saves** only. (4) **Psalm 23:1** in both **My Saves** and a new folder named `Prayer`. (5) **Matthew 6:9** in **Prayer** only. Then create a third folder named `Empty test` (for example from the picker's **Add to new**) but leave nothing in it: you can untick it before saving, or file a save in it and then use **Remove from folder** in the sidebar. You should end with My Saves holding 4 saves, Prayer holding 2, and Empty test holding none."
+    },
+    {
+      "title": "Open Your content",
+      "body": "Open your **Profile** (your account button in the toolbar), then choose **Your content**. Make sure the **All** filter at the top is selected and the search box is empty. The tests below start from here."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Saves grouped by folder",
+      "tests": [
+        {
+          "title": "Saves show under a heading for each folder",
+          "steps": [
+            "On **Your content** with **All** selected, scroll to the **Saves** section."
+          ],
+          "expected": [
+            "Instead of one flat list of cards, the saves are split into groups.",
+            "Each group has a heading with a folder icon, the folder name, and a small gray number: **My Saves 4** and **Prayer 2**.",
+            "Under **My Saves** there are 3 cards (the preview shows at most 3 per folder); under **Prayer** there are 2 cards, Psalm 23:1 and Matthew 6:9."
+          ]
+        },
+        {
+          "title": "Folders are in the same order as in the sidebar",
+          "steps": [
+            "Open the sidebar and look at the **Saves** area at the top of the tab list, noting the order of the folders.",
+            "Compare it with the order of the folder headings in **Your content**."
+          ],
+          "expected": [
+            "The folder headings in **Your content** appear in the same order as the folders in the sidebar."
+          ]
+        },
+        {
+          "title": "A save in two folders appears under both",
+          "steps": [
+            "Click the **Saves** filter at the top of **Your content** so every save shows.",
+            "Look for **Psalm 23:1** under each folder."
+          ],
+          "expected": [
+            "**Psalm 23:1** appears once under **My Saves** and once under **Prayer**."
+          ]
+        },
+        {
+          "title": "An empty folder isn't shown",
+          "steps": [
+            "Still on the **Saves** filter, look through the folder headings."
+          ],
+          "expected": [
+            "There is no heading for **Empty test**, even though it exists in the sidebar.",
+            "No empty heading or blank gap appears where it would be."
+          ]
+        },
+        {
+          "title": "See all appears when a folder has more than 3 saves, and opens the full list",
+          "steps": [
+            "Click the **All** filter again.",
+            "Look at the **Saves** section heading for a **See all** button.",
+            "Click **See all**."
+          ],
+          "expected": [
+            "**See all** shows next to the **Saves** heading, because **My Saves** has 4 saves.",
+            "Clicking it switches the filter to **Saves**.",
+            "All 4 saves now show under **My Saves** (John 3:16, Romans 8:28, Genesis 1:1, Psalm 23:1), and both under **Prayer**."
+          ]
+        },
+        {
+          "title": "No See all when every folder has 3 saves or fewer",
+          "why": "Before this change, See all counted all saves together; now it looks at each folder. With 5 saves split 3 and 2, nothing is hidden, so there's nothing more to see.",
+          "before": "Run this after the test above.",
+          "steps": [
+            "In the sidebar's **Saves** area, open the **Save options** (⋯) menu on the **Genesis 1:1** save and choose **Delete**, confirming if asked.",
+            "Back on **Your content**, click the **All** filter."
+          ],
+          "expected": [
+            "**My Saves** now reads **3** and shows all 3 of its saves; **Prayer** reads **2** and shows both.",
+            "There is no **See all** button next to the **Saves** heading."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Searching",
+      "tests": [
+        {
+          "title": "Search hides folders with no matching saves and updates the counts",
+          "steps": [
+            "With **All** selected, type `Matthew` into the search box at the top of **Your content**.",
+            "Clear the search box, then type `Psalm`."
+          ],
+          "expected": [
+            "For `Matthew`: only the **Prayer** folder shows, with the number **1** and the Matthew 6:9 card. **My Saves** is hidden.",
+            "For `Psalm`: both **My Saves** and **Prayer** show, each with **1** and the Psalm 23:1 card."
+          ]
+        },
+        {
+          "title": "A search that matches no saves hides the Saves section",
+          "steps": [
+            "Type `zzzz` into the search box."
+          ],
+          "expected": [
+            "No **Saves** section or folder headings show. If nothing else matches either, a message says **Nothing matches that search.**"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Looks right in other settings",
+      "tests": [
+        {
+          "title": "Long folder names wrap, and the layout works on a phone-width screen",
+          "steps": [
+            "Clear the search box. Save **John 1:1** into a new folder named `A very long folder name that keeps going to check the heading wraps nicely`.",
+            "On **Your content**, look at that folder's heading.",
+            "Make the browser window narrow, about the width of a phone (or open the preview on a phone)."
+          ],
+          "expected": [
+            "The long name wraps onto more lines instead of running off the edge, and its count stays visible.",
+            "At phone width the folder headings and cards still fit on screen, with no sideways scrolling."
+          ]
+        },
+        {
+          "title": "Folder headings are readable in dark mode",
+          "steps": [
+            "Switch the app to dark mode in Settings, then return to **Your content**."
+          ],
+          "expected": [
+            "The folder names, icons and counts are all easy to read against the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Opening a save from Your content still goes to its passage",
+          "steps": [
+            "On **Your content**, click the **Matthew 6:9** card under **Prayer**."
+          ],
+          "expected": [
+            "The reader opens at Matthew 6:9, the same as before this change."
+          ]
+        },
+        {
+          "title": "Other sections still use See all as before",
+          "before": "You need at least 4 highlights (or 4 notes). Highlight 4 different verses if you don't have them.",
+          "steps": [
+            "On **Your content** with **All** selected, look at the **Highlights** section.",
+            "Click its **See all**."
+          ],
+          "expected": [
+            "**Highlights** shows 3 items and a **See all** button, and is not split into folders.",
+            "Clicking **See all** switches to the **Highlights** filter and shows them all."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new automated tests for this screen run separately and aren't part of manual testing."
+  ]
+}
