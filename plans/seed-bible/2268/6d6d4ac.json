@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Upgrade Capacitor to 8.6.3 and use Xcode 27 for iOS builds",
+  "summary": "This pull request updates Capacitor, the toolkit that wraps the Seed Bible website as the Android and iPhone apps, from version 8.5.3 to 8.6.3. It also builds the iPhone app with the newest Xcode (27), which the App Store expects. Nothing on the website changes, so these tests install the test apps built for this pull request and check that the main things still work in them.",
+  "generatedAt": "2026-11-30T14:41:06Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2268,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2268",
+    "branch": "claude/adoring-rubin-lzwi7z",
+    "commit": "6d6d4ac7876b94037be985fd0a59214d599374b0"
+  },
+  "links": [
+    {
+      "label": "Native Apps builds for this commit",
+      "url": "https://github.com/HelloAOLab/seed-bible/actions/runs/46441517848"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Pick your devices",
+      "body": "The first section needs an **Android phone**. The second needs a **Mac with Xcode** (ideally the newest Xcode); skip it if you don't have one. You can do the sections in either order."
+    },
+    {
+      "title": "Have an email inbox ready",
+      "body": "One test needs you signed in. Seed Bible signs you in with a code sent to your email, so use an address whose inbox you can open on the same device."
+    },
+    {
+      "title": "Wait for the builds to finish",
+      "body": "You need to be signed in to GitHub. Open the \"Native Apps builds for this commit\" link at the top of this page. If it still shows the builds running, wait a few minutes and reload. When it's done, scroll to **Artifacts** at the bottom of the page: the test apps are downloaded from there. If the run failed, or an artifact below is missing, mark that section's tests **Blocked** and say so in your results."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Android app",
+      "intro": "These tests use the Android test app built for this pull request.",
+      "setup": [
+        {
+          "title": "Download the Android test app",
+          "body": "Under **Artifacts** on the builds page, download the one named `seed-bible-android-debug-…`."
+        },
+        {
+          "title": "Install it on your phone",
+          "body": "The download is a .zip with a file ending in `.apk` inside. Get the .apk onto your phone (for example email it to yourself, or download it on the phone directly), tap it, and allow your browser or file app to \"install unknown apps\" when Android asks. If you already have a Seed Bible test app or the Seed Bible app from Google Play installed, uninstall it first, or Android will refuse to install this one."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The app opens and plays its launch screen",
+          "steps": [
+            "Open **Seed Bible** from your home screen or app list.",
+            "Close it completely (swipe it away from recent apps) and open it again."
+          ],
+          "expected": [
+            "The Seed Bible launch screen shows, then the reader appears.",
+            "The app doesn't close by itself, show a blank white page, or show an \"app keeps stopping\" message."
+          ]
+        },
+        {
+          "title": "The app shows Bible text and search results",
+          "steps": [
+            "With your phone online, open **John 3** using **Books**.",
+            "Try **Search** for `love`."
+          ],
+          "expected": [
+            "John 3's text loads.",
+            "Search shows results.",
+            "Nothing in the app sits under the phone's status bar at the top or the navigation bar at the bottom."
+          ]
+        },
+        {
+          "title": "You can sign in inside the app",
+          "steps": [
+            "In the app, choose **Log in**.",
+            "Enter your email, then the code you receive."
+          ],
+          "expected": [
+            "You end up signed in, and your notes and highlights from the website appear in the app."
+          ]
+        },
+        {
+          "title": "The phone's Back button goes back inside the app",
+          "why": "Capacitor decides what the Back button does in the app, so an upgrade can change it.",
+          "steps": [
+            "Open **John 3**, then open **Romans 8** using **Books**.",
+            "Press your phone's Back button (or swipe in from the edge of the screen, if your phone uses gestures)."
+          ],
+          "expected": [
+            "The app goes back to John 3. It doesn't close the app on the first press."
+          ]
+        },
+        {
+          "title": "Sharing a passage from the app gives a seedbible.org link",
+          "steps": [
+            "In the app, open **John 3**.",
+            "Choose **Share**, then **Share a link**.",
+            "Paste the link into a message to yourself, or into your phone's browser address bar."
+          ],
+          "expected": [
+            "The link starts with `https://seedbible.org/`, not `https://localhost`."
+          ]
+        },
+        {
+          "title": "The app's screen still opens with no internet",
+          "steps": [
+            "Close the app completely.",
+            "Turn on airplane mode (and make sure Wi-Fi is off).",
+            "Open the app, then turn airplane mode off again afterwards."
+          ],
+          "expected": [
+            "The Seed Bible reader's screen appears, not a blank white page or an Android \"no internet\" error page.",
+            "Bible text that hasn't been loaded before may not show; that's expected offline."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "iPhone app in the Simulator (Mac with Xcode only)",
+      "intro": "The iPhone build made for pull requests only runs in Xcode's iPhone Simulator, not on a real iPhone. This build is the first one made with Xcode 27. Skip this section if you don't have a Mac with Xcode installed.",
+      "setup": [
+        {
+          "title": "Get the Simulator build",
+          "body": "Under **Artifacts** on the builds page, download the one named `seed-bible-ios-simulator-…`. Unzip it, and unzip `SeedBible-simulator.zip` inside it to get `App.app`."
+        },
+        {
+          "title": "Install it in the Simulator",
+          "body": "Open Xcode, then choose Xcode → Open Developer Tool → Simulator. When an iPhone appears, drag `App.app` onto it. If it was already installed from an earlier build, delete it from the Simulator's home screen first."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The iPhone app opens and shows Bible text",
+          "steps": [
+            "Find **Seed Bible** on the Simulator's home screen and open it.",
+            "Open **John 3** using **Books**.",
+            "Try **Search** for `love`."
+          ],
+          "expected": [
+            "The launch screen shows the Seed Bible icon, then the reader appears.",
+            "John 3's text loads, and search shows results.",
+            "Nothing sits under the status bar at the top."
+          ]
+        },
+        {
+          "title": "The iPhone app shares seedbible.org links",
+          "steps": [
+            "In the Simulator app, open **John 3**.",
+            "Choose **Share**, then **Share a link**.",
+            "Open the Simulator's Notes app, long-press in a new note and choose Paste."
+          ],
+          "expected": [
+            "The pasted link starts with `https://seedbible.org/`, not `capacitor://localhost`."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The website: this pull request doesn't change it.",
+    "Signed store builds (Google Play and App Store) and whether the App Store accepts an Xcode 27 build. Those are only made after the change reaches develop or main.",
+    "Installing on a real iPhone: the pull request build only runs in the Simulator."
+  ]
+}
