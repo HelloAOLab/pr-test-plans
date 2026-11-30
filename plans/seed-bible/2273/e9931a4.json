@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Replace filter chips with dropdown select in Your Content pane",
+  "summary": "On the **Your content** screen, the row of filter buttons (All, Annotations, Highlights, and so on) is replaced by one compact dropdown next to **Create**. Picking an option from the dropdown should narrow the screen to that kind of content exactly as the buttons did. These tests check the dropdown itself, that filtering still works with it, and that nearby text boxes still look the same.",
+  "generatedAt": "2026-11-30T20:52:10Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2273,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2273",
+    "branch": "claude/exciting-galileo-nhxqsl",
+    "commit": "e9931a4cd46245a051ace93a81baf6aafaa494f6"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_exciting-galileo-nhxqsl/e9931a4cd46245a051ace93a81baf6aafaa494f6",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, on a computer (Chrome, Edge, Firefox or Safari). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll need to check your inbox for the sign-in code. A test account you don't mind adding things to is best."
+    },
+    {
+      "title": "Make some content to filter",
+      "body": "So the filters have something to show, make sure your account has at least: **4 highlights** (select a verse and pick a highlight color, on four different verses), **1 note** (an annotation on any verse), and **1 saved passage**. Leave **Custom Branding** empty if you can: one test uses an empty section. If you already have plenty of content, skip this."
+    },
+    {
+      "title": "Open Your content",
+      "body": "Open **Profile**, then **Your content**. Every test below starts on this screen unless it says otherwise."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The new filter dropdown",
+      "tests": [
+        {
+          "title": "A single dropdown replaces the row of filter buttons",
+          "steps": [
+            "Look at the row just under the **Search your content** box."
+          ],
+          "expected": [
+            "The row shows the **Create** button, a thin divider line, then one dropdown that reads **All** with a small down arrow.",
+            "There is no longer a row of separate rounded buttons (All, Annotations, Highlights, …).",
+            "The dropdown has no visible outline box around it, and it only takes the space it needs (it doesn't stretch across the whole row).",
+            "Moving the mouse over the dropdown doesn't make an outline appear."
+          ]
+        },
+        {
+          "title": "The dropdown lists every kind of content, in order",
+          "steps": ["Click the dropdown to open it."],
+          "expected": [
+            "The list shows, in this order: **All**, **Annotations**, **Highlights**, **Bookmarks**, **Saves**, **Playlists**, **Reading plans**, **Branding**, **Images**.",
+            "**All** is the one marked as selected."
+          ]
+        },
+        {
+          "title": "Picking an option narrows the screen to that kind of content",
+          "steps": [
+            "Open the dropdown and choose **Highlights**.",
+            "Look at the list below.",
+            "Open the dropdown again and choose **All**."
+          ],
+          "expected": [
+            "After choosing **Highlights**, the dropdown reads **Highlights** and the screen shows only your highlights, all of them (not just the first 3). Notes, saves and other sections are gone.",
+            "After choosing **All**, the dropdown reads **All** and every section you have content in comes back, each showing a few items."
+          ]
+        },
+        {
+          "title": "See all switches the dropdown to that section",
+          "before": "You need at least 4 highlights, so the Highlights section shows a **See all** link when **All** is selected.",
+          "steps": [
+            "Make sure the dropdown reads **All**.",
+            "Next to the **Highlights** heading, choose **See all**."
+          ],
+          "expected": [
+            "The screen shows only your highlights, all of them.",
+            "The dropdown now reads **Highlights** (not still **All**)."
+          ]
+        },
+        {
+          "title": "Choosing a kind you have nothing of shows a helpful message",
+          "before": "Use a kind of content your account has none of. **Branding** is usually empty; if yours isn't, try **Reading plans** or **Images**.",
+          "steps": ["Open the dropdown and choose **Branding**."],
+          "expected": [
+            "The dropdown reads **Branding**.",
+            "The screen shows a short message such as \"Custom Branding you create will show up here.\" rather than going blank."
+          ]
+        },
+        {
+          "title": "Search and the dropdown work together",
+          "steps": [
+            "Choose **Highlights** in the dropdown.",
+            "In **Search your content**, type a word from one of your highlighted verses (for example the book name, like `John`).",
+            "Then type something that matches nothing, like `zzzzqqq`."
+          ],
+          "expected": [
+            "With the word typed, only matching highlights show, and the dropdown still reads **Highlights**.",
+            "With `zzzzqqq`, the screen says \"Nothing matches that search.\""
+          ]
+        },
+        {
+          "title": "The dropdown can be used with the keyboard",
+          "steps": [
+            "Click in the **Search your content** box, then press **Tab** until the dropdown is focused (it may take one or two presses, past **Create**).",
+            "With the dropdown focused, press the **Down arrow** key (on Mac, if the list opens, use the arrows to pick **Saves** and press **Enter**)."
+          ],
+          "expected": [
+            "When the dropdown has keyboard focus, a colored outline appears around it so you can see where you are.",
+            "Changing the choice with the keyboard narrows the screen the same way as using the mouse."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other screens and setups",
+      "tests": [
+        {
+          "title": "It fits and works on a phone-sized screen",
+          "steps": [
+            "Open the preview link on a phone (signed in), or make your browser window as narrow as it will go.",
+            "Open **Profile**, then **Your content**.",
+            "Tap the dropdown and choose **Saves**."
+          ],
+          "expected": [
+            "**Create** and the dropdown fit on one row without overlapping or being cut off.",
+            "On a phone, tapping the dropdown opens the phone's own picker list.",
+            "After choosing **Saves**, the screen shows only your saved passages."
+          ]
+        },
+        {
+          "title": "The dropdown is readable in dark mode",
+          "steps": [
+            "Switch Seed Bible to the dark theme (in **Settings**, or set your computer to dark mode).",
+            "Go back to **Your content** and open the dropdown."
+          ],
+          "expected": [
+            "The dropdown's text and arrow are clearly readable against the dark background.",
+            "The list of options is readable too."
+          ]
+        },
+        {
+          "title": "The dropdown works when signed out",
+          "before": "Use a private/incognito window so you start signed out.",
+          "steps": [
+            "Open the preview link in the private window, without signing in.",
+            "Open **Your content** (from **Profile**).",
+            "Open the dropdown and choose **Playlists**."
+          ],
+          "expected": [
+            "The screen loads without an error and the dropdown shows the same list of options.",
+            "Choosing **Playlists** shows the playlists section, or its empty message \"Playlists you create will show up here.\""
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The Create menu still opens",
+          "steps": ["On **Your content**, choose **Create**."],
+          "expected": [
+            "A menu opens with **Playlist**, **Reading Plan** and **Custom Branding** (signed in).",
+            "Press **Esc** to close it."
+          ]
+        },
+        {
+          "title": "Other text boxes still show an outline when you point at them",
+          "why": "The PR changed the shared text box style so a screen can hide the outline that appears under the mouse. Other boxes should keep it.",
+          "steps": [
+            "Move the mouse over the **Search your content** box without clicking.",
+            "Open **Settings** and move the mouse over any dropdown there (for example a language or theme choice)."
+          ],
+          "expected": [
+            "Each box shows a visible outline, which gets a little darker while the mouse is over it, just as before."
+          ]
+        },
+        {
+          "title": "The Discover panel still uses its filter buttons",
+          "steps": ["Open **Discover**.", "Look at the filter row near the top and click a couple of the buttons."],
+          "expected": [
+            "Discover still shows a row of rounded filter buttons (this PR only changed **Your content**), and clicking one still filters the list."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The updated automated test for the filter dropdown: it runs automatically and needs no manual check.",
+    "Two screenshots (your-content-desktop.png and your-content-phone.png) added to the top folder of the code. They don't appear in the app."
+  ]
+}
