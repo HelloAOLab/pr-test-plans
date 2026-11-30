@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Escape Button press focus regain",
+  "summary": "This change is for people who use Seed Bible with a keyboard. Before, when the button you just pressed disappeared (a note editor closed, a menu closed, a playlist step was deleted, a panel closed), the keyboard's place jumped back to the top of the page, so the next Tab started over from the beginning. Now the keyboard's place should land on a sensible nearby button instead, and Escape closes the note editor without saving. Some tests are expected to fail because the code doesn't yet do everything issue 2188 asks: deleting a note from its menu, deleting the only step in a playlist, pressing **Show note** in a playing playlist, and pressing **Show participants** in a shared session. If those fail, it isn't your mistake.",
+  "generatedAt": "2026-11-30T12:23:39Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2267,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2267",
+    "branch": "feature/2188",
+    "commit": "8fb2a69cd4ad575da2cd53bec4866a0ab5edff2c"
+  },
+  "links": [
+    {
+      "label": "Issue 2188: Focus jumps to the top of the page after saving a note, closing a menu or panel, or deleting an item",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2188"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2188/8fb2a69cd4ad575da2cd53bec4866a0ab5edff2c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "Use Chrome, Edge or Firefox on a laptop or desktop with the window at full size. These tests are about the keyboard, so they don't apply on a phone. On a Mac using Safari, Tab skips buttons unless you turn on **Safari > Settings > Advanced > Press Tab to highlight each item**, so Chrome is easier."
+    },
+    {
+      "title": "Open the preview",
+      "body": "Open the preview build link at the top of this page. If it shows an error or doesn't load, wait a few minutes and reload, because a brand-new build may still be going up. If the page still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code in your inbox to type in. Notes and playlists need an account. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Learn how to see where the keyboard is",
+      "body": "The keyboard always acts on one thing on the page at a time. When you use Tab, that thing gets a visible outline (a ring around it). In these tests, \"the outline is on X\" means that ring is around X. If you can't see an outline after an action, press **Tab** once: the outline should land on the next thing after where you were. If it lands on the first thing at the very top-left of the page instead (like the logo or the first sidebar button), the keyboard lost its place, and the test fails. Where a step says **press Enter**, use the keyboard, not the mouse, to press the button."
+    },
+    {
+      "title": "Open a chapter",
+      "body": "Open **John 3** in the reader."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Writing and editing notes",
+      "intro": "The note editor opens in the side panel. Issue 2188 asks that Escape cancels it, and that after Save or Cancel the keyboard goes back to whatever opened the editor.",
+      "tests": [
+        {
+          "title": "Escape closes the note editor without saving",
+          "steps": [
+            "Open the **Discover** panel and choose the notes filter for John 3.",
+            "Press Tab until the outline is on the **Create** button, then press Enter. If a small menu opens, press Enter on **Annotation**. (If you have no notes yet, you can instead press Enter on **Create a note**.)",
+            "Type `Escape test` into the note.",
+            "Press **Escape**."
+          ],
+          "expected": [
+            "The note editor closes.",
+            "No note with the text `Escape test` appears in the notes list."
+          ]
+        },
+        {
+          "title": "After cancelling, the keyboard is back on the button that opened the editor",
+          "steps": [
+            "Using only the keyboard, open the note editor the same way as in the last test (Tab to **Create**, Enter, then Enter on **Annotation** if the menu appears).",
+            "Press Tab until the outline is on **Cancel**, then press Enter.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The outline is on the **Create** button (or, after one Tab, on the thing right after it).",
+            "The outline did not jump to the top-left of the page."
+          ]
+        },
+        {
+          "title": "After saving, the keyboard is back on the button that opened the editor",
+          "steps": [
+            "Using only the keyboard, open the note editor again from **Create**.",
+            "Type `Focus test note`.",
+            "Press Ctrl+Enter (Windows) or Cmd+Enter (Mac) to save.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The note saves and appears in the notes list.",
+            "The outline is on the **Create** button or on what's right after it, not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "After editing a note from its ⋮ menu, the keyboard goes back to that note",
+          "before": "You need the note `Focus test note` from the last test.",
+          "steps": [
+            "In the notes list, press Tab until the outline is on the ⋮ button (**Annotation options**) of `Focus test note`, then press Enter.",
+            "Press Enter on **Edit**.",
+            "Add ` edited` to the end of the text, then press Ctrl+Enter (Windows) or Cmd+Enter (Mac).",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The note now says `Focus test note edited`.",
+            "The outline is on that note's ⋮ button, or on that note's row, not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "After deleting a note from its ⋮ menu, the keyboard moves to the next note, or the list heading if none are left",
+          "why": "Issue 2188 asks that when a menu action removes the row, focus goes to the next row, or the list heading if none is left; the code at this commit returns focus to the deleted note's own ⋮ button instead, which disappears with the note. This test may fail.",
+          "before": "You need the note `Focus test note edited` from the last test. To check the \"next note\" case too, make a second note first.",
+          "steps": [
+            "Press Tab until the outline is on the ⋮ button of `Focus test note edited`, then press Enter.",
+            "Press Enter on **Delete**, then confirm the delete with the keyboard.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The note is gone from the list.",
+            "The outline is on the next note in the list, or, if there are no notes left, on the notes list's heading area. It is not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "A note started from a verse returns the keyboard to the verse area after saving",
+          "steps": [
+            "Click verse **John 3:16** to select it.",
+            "In the small toolbar that appears by the verse, press **Note**.",
+            "Type `Verse note` and press Ctrl+Enter (Windows) or Cmd+Enter (Mac).",
+            "Press Tab once and see where the outline appears."
+          ],
+          "expected": [
+            "The note saves.",
+            "The outline appears near John 3:16 or the toolbar you used (the verse, or the **Note** button), not at the top-left of the page. Issue 2188 asks that focus goes back to whatever opened the editor."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Menus, chat and search",
+      "tests": [
+        {
+          "title": "Choosing an item in the More menu brings the keyboard back to More",
+          "steps": [
+            "In the toolbar above the reader, press Tab until the outline is on **More**, then press Enter.",
+            "Use the arrow keys to move to any item that doesn't open a new panel (for example a display option), and press Enter.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The More menu closes.",
+            "The outline is on **More** (or, after one Tab, the button right after it), not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "Opening chat puts the keyboard inside it, and Escape brings it back",
+          "steps": [
+            "Using the keyboard, open **Chat** (it's in the toolbar above the reader, or inside **More**).",
+            "Without clicking, look for the outline.",
+            "Press **Escape**.",
+            "Look for the outline again. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "When chat opens, the outline is on a button or text box inside the chat panel.",
+            "Escape closes the chat panel.",
+            "After closing, the outline is back on the button you used to open chat (**Chat** or **More**), not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "Closing search with Escape brings the keyboard back to the Search button",
+          "steps": [
+            "Press Tab until the outline is on **Search** in the toolbar, then press Enter.",
+            "Type `love`.",
+            "Press **Escape**.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The search panel closes.",
+            "The outline is on **Search**, not at the top-left of the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Editing a playlist",
+      "setup": [
+        {
+          "title": "Make a playlist with three steps",
+          "body": "Open **Discover**, press **Create**, then **Playlist**. Use the **+** button (**Add a step**) to add three **Scripture** steps, for example John 3:1-3, John 3:16 and John 3:17. You don't need to save the playlist for these tests."
+        }
+      ]
+      ,
+      "tests": [
+        {
+          "title": "Escape in the Add a step menu brings the keyboard back to the + button",
+          "steps": [
+            "Press Tab until the outline is on the **+** button (**Add a step**), then press Enter.",
+            "Press **Escape**.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The Add a step menu closes.",
+            "The outline is on the **+** button, not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "Deleting a step moves the keyboard to the step now in its place",
+          "steps": [
+            "In the step list, open the second step.",
+            "Press Tab until the outline is on **Delete step**, then press Enter.",
+            "Look for the outline."
+          ],
+          "expected": [
+            "The playlist now has two steps.",
+            "The outline is on the step that moved up into the deleted step's place (the one that was third)."
+          ]
+        },
+        {
+          "title": "Deleting the last step in the list moves the keyboard to the step before it",
+          "steps": [
+            "Open the last step in the list.",
+            "Press Tab until the outline is on **Delete step**, then press Enter.",
+            "Look for the outline."
+          ],
+          "expected": [
+            "That step is gone.",
+            "The outline is on the step that is now last in the list."
+          ]
+        },
+        {
+          "title": "Deleting the only step leaves the keyboard in the playlist editor",
+          "why": "Issue 2188 asks that when the deleted row was the last one, focus goes to the list heading; the code at this commit moves focus only when another step is left, so with none left the keyboard's place may be lost. This test may fail.",
+          "before": "Delete steps until the playlist has just one step left.",
+          "steps": [
+            "Open the only step.",
+            "Press Tab until the outline is on **Delete step**, then press Enter.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The playlist shows that it's empty.",
+            "The outline is on the step list's heading area or another control in the playlist editor (like the **+** button), not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "Removing a step's note brings the keyboard back to Add a note",
+          "before": "Add a **Scripture** step again if the playlist is empty, and open it.",
+          "steps": [
+            "In the open Scripture step, press Tab until the outline is on **Add a note**, then press Enter.",
+            "Type `Step note`.",
+            "Press Tab until the outline is on **Remove note**, then press Enter.",
+            "Look for the outline."
+          ],
+          "expected": [
+            "After pressing **Add a note**, the note text box opens and you can type in it straight away.",
+            "After **Remove note**, the note box is gone and the outline is on **Add a note**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playing a playlist",
+      "setup": [
+        {
+          "title": "Play a playlist that has notes",
+          "body": "Save a playlist with at least two **Scripture** steps, and give each a note (with **Add a note**). Then press **Play playlist**. A note box appears over the reader for each step, with **Previous** and **Next** buttons."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Hide note moves the keyboard to the Show note tab",
+          "steps": [
+            "On the first step, press Tab until the outline is on **Hide note**, then press Enter.",
+            "Look for the outline."
+          ],
+          "expected": [
+            "The note box hides and a small **Show note** tab appears.",
+            "The outline is on the **Show note** tab."
+          ]
+        },
+        {
+          "title": "Show note moves the keyboard to Hide note",
+          "why": "Issue 2188 asks that when one button is swapped for another, focus moves to the button that replaced it; the code at this commit handles Hide note but not Show note. This test may fail.",
+          "before": "Continue from the last test, with the **Show note** tab showing.",
+          "steps": [
+            "With the outline on **Show note**, press Enter.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The note box comes back.",
+            "The outline is on **Hide note** (or something inside the note box), not at the top-left of the page."
+          ]
+        },
+        {
+          "title": "Going back to the first step moves the keyboard to Next",
+          "steps": [
+            "Press **Next** to go to the second step.",
+            "Press Tab until the outline is on **Previous**, then press Enter.",
+            "Look for the outline."
+          ],
+          "expected": [
+            "The playlist is back on the first step, and **Previous** is gone.",
+            "The outline is on **Next**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shared session participants",
+      "setup": [
+        {
+          "title": "Start a shared session with two browsers",
+          "body": "Press **Share session** to start a shared reading session, then open the session link in a second browser (or a private window) so two people are in it. The people in the session show in the reader tab, with a **Show participants** / **Hide participants** button."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Hide participants moves the keyboard to Show participants",
+          "steps": [
+            "In the first browser, if the participant list is collapsed, open it with **Show participants**.",
+            "Press Tab until the outline is on **Hide participants**, then press Enter.",
+            "Look for the outline."
+          ],
+          "expected": [
+            "The participant list collapses.",
+            "The outline is on the **Show participants** button."
+          ]
+        },
+        {
+          "title": "Show participants moves the keyboard to Hide participants",
+          "why": "Issue 2188 asks that when one button is swapped for another, focus moves to the button that replaced it; the code at this commit handles Hide participants but not Show participants. This test may fail.",
+          "steps": [
+            "With the outline on **Show participants**, press Enter.",
+            "Look for the outline. If you can't see it, press Tab once."
+          ],
+          "expected": [
+            "The participant list opens.",
+            "The outline is on **Hide participants**, not at the top-left of the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Menus still work with the mouse without the page jumping",
+          "steps": [
+            "Scroll partway down John 3.",
+            "With the mouse, open a note's ⋮ menu and choose **Edit**, then press **Cancel**.",
+            "With the mouse, open **More** and choose an item."
+          ],
+          "expected": [
+            "Each menu opens and closes normally.",
+            "The reader doesn't scroll or jump to a different place when a menu or the editor closes."
+          ]
+        },
+        {
+          "title": "Escape still closes a ⋮ menu without choosing anything",
+          "steps": [
+            "Using the keyboard, open a note's ⋮ menu.",
+            "Press **Escape**."
+          ],
+          "expected": [
+            "The menu closes, nothing is edited or deleted, and the outline is on the ⋮ button."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Tool menus in the quick toolbar and the toolbar below the reader: the change returns the keyboard to the tool's button there, but no built-in tool shows a menu in those toolbars, so a tester can't reach them without an extension that adds one.",
+    "Issue 2188 also asks that opening one of those tool menus moves the keyboard to its first item. The code at this commit doesn't add that, and it can't be tested here for the same reason.",
+    "Screen readers: these tests check the visible keyboard outline only."
+  ]
+}
