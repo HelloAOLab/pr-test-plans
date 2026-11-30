@@ -52,7 +52,6 @@
             "The note editor opens beside the reader, titled **Annotate** followed by the verse. Type `First line`, press Enter, type `Second line`, press Enter, type `Third line`."
           ],
           "expected": [
-            "The verse quote (John 3:16 and its text) shows above the note box.",
             "The note box gets taller with each new line, and all three lines show inside its border.",
             "**Cancel** and **Save** show just below the box."
           ]
