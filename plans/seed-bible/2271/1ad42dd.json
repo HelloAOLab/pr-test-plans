@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Disable extension linking in native iOS and Android apps",
+  "summary": "App store rules don't allow an app to run code that wasn't reviewed with it, so the Seed Bible apps for iPhone and Android no longer let people add extensions from a link. In the apps, the **Add extensions from a link** and **Add from a link** buttons are gone, and an extension someone installed from a link on the website doesn't load. Built-in extensions still work in the apps, and the website is meant to be completely unchanged.",
+  "generatedAt": "2026-11-30T15:29:55Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2271,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2271",
+    "branch": "claude/busy-volta-z5hsy1",
+    "commit": "1ad42dd0ae2a5c4f5bbde345f8b850b3d0602d64"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_busy-volta-z5hsy1/1ad42dd0ae2a5c4f5bbde345f8b850b3d0602d64",
+    "label": "Open the preview build (website)"
+  },
+  "setup": [
+    {
+      "title": "Open the website preview",
+      "body": "Open the preview link above in Chrome, Edge, Firefox or Safari on a computer. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Choose **Sign in** and use your email address, then type the code that's emailed to you. You need an inbox you can check. Use the same account in every test, website and app, because the app tests check what happens to an extension you installed on the website."
+    },
+    {
+      "title": "Get a link to an extension that isn't built in",
+      "body": "Several tests need an extension from outside Seed Bible. Ask the PR's author or a developer for a link to one (it starts with `https://`). Keep it somewhere you can copy it from, including on your phone. If nobody can give you a link, mark the tests that need one as **Blocked**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Website: adding from a link still works",
+      "intro": "Nothing should have changed on the website. These tests use the preview link on a computer.",
+      "tests": [
+        {
+          "title": "The full Extensions page still has Add from a link, and it works",
+          "before": "Use a normal-width browser window (not narrowed to phone size).",
+          "steps": [
+            "Open **Settings** from the sidebar, then choose **Extensions**.",
+            "Look at the buttons next to **Search extensions** at the top.",
+            "Choose **Add from a link**.",
+            "Paste the extension link into **Link** and choose **Add**."
+          ],
+          "expected": [
+            "Next to the search box there are two buttons: **Add from a link** and **Docs**.",
+            "A box opens with a **Link** field and the hint \"Paste the link an extension's developer gave you. Nothing is installed until you choose to.\"",
+            "After **Add**, the extension appears (under **Available**, or on its own page). Nothing is installed yet."
+          ]
+        },
+        {
+          "title": "At phone width, Settings still has Add extensions from a link",
+          "before": "Make the browser window as narrow as it goes (about phone width), or open the preview link in your phone's browser (not the Seed Bible app).",
+          "steps": [
+            "Open **Settings**, then choose **Extensions**.",
+            "Scroll to the bottom of the list."
+          ],
+          "expected": [
+            "Below the list there are two buttons: **Add extensions from a link** and **Docs**.",
+            "Choosing **Add extensions from a link** opens the same box with a **Link** field as in the last test."
+          ]
+        },
+        {
+          "title": "Install the extension from the link on the website",
+          "why": "Sets up the app tests below, which check that this extension doesn't load in the app.",
+          "before": "You added the extension link in the first test, and you're signed in.",
+          "steps": [
+            "Open **Settings** → **Extensions** and find the extension you added from the link.",
+            "Install it, and allow what the permission box asks for.",
+            "Reload the page."
+          ],
+          "expected": [
+            "After the reload, the extension is still listed under **Installed** and does what it's meant to do.",
+            "Write down the extension's name; you'll look for it in the app."
+          ]
+        },
+        {
+          "title": "A Seed Bible address with ?extensionSet= still lists the extension",
+          "before": "Open a new private/incognito window, so the extension isn't already added.",
+          "steps": [
+            "In the address bar, paste the preview link, then add `?extensionSet=` straight after it, then paste the extension link straight after that. It should look like `https://alpha.seedbible.org/b/claude_busy-volta-z5hsy1/1ad42dd0ae2a5c4f5bbde345f8b850b3d0602d64?extensionSet=https://…`. Press Enter.",
+            "Open **Settings** → **Extensions**."
+          ],
+          "expected": [
+            "The extension from the link is listed under **Available**, even though you never used **Add from a link** in this window."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "iPhone and Android app",
+      "intro": "These need the app built from this PR, installed on an Android phone or an iPhone Simulator on a Mac.",
+      "setup": [
+        {
+          "title": "Get the app built from this PR",
+          "body": "This PR doesn't build the apps on its own. Ask a developer to go to the repository's **Actions** tab → **Native Apps** → **Run workflow**, pick the branch `claude/busy-volta-z5hsy1`, leave **release** unticked, and run it. When the run finishes, download from its page either the Android file (named like `seed-bible-android-debug-…`) or the iPhone Simulator file (named like `seed-bible-ios-…`). If nobody can do this, mark this section's tests as **Blocked**."
+        },
+        {
+          "title": "Install it",
+          "body": "**Android:** unzip the download, copy the `.apk` file to an Android phone, and open it. If the phone asks, allow installing apps from unknown sources. If an older Seed Bible app is already installed and it refuses, uninstall that one first. **iPhone (Mac only):** open the Simulator app that comes with Xcode, unzip the download, unzip `SeedBible-simulator.zip` inside it, and drag `App.app` onto the Simulator window."
+        },
+        {
+          "title": "Sign in inside the app",
+          "body": "Open Seed Bible on the phone or Simulator and sign in with the same account you used on the website. If signing in doesn't work in the app at all, note it and mark the test that needs it as **Blocked**; the other tests don't need it."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Settings → Extensions has no Add extensions from a link button",
+          "steps": [
+            "Open **Settings**, then choose **Extensions**.",
+            "Scroll to the bottom of the list."
+          ],
+          "expected": [
+            "There is no **Add extensions from a link** button.",
+            "The **Docs** button is still there, and the list of Seed Bible's own extensions shows as usual."
+          ]
+        },
+        {
+          "title": "On a wide screen, the full Extensions page has no Add from a link button",
+          "why": "Wider screens open a different, full-page Extensions view with its own add button.",
+          "before": "Needs an Android tablet, or an iPad in the Simulator (in Simulator: **File** → **Open Simulator** → pick an iPad, then install the app on it the same way). If you have neither, mark this **Skip**.",
+          "steps": [
+            "Open **Settings**, then choose **Extensions**.",
+            "Look at the buttons next to **Search extensions** at the top."
+          ],
+          "expected": [
+            "Only the **Docs** button is there. There is no **Add from a link** button.",
+            "Searching still filters the list."
+          ]
+        },
+        {
+          "title": "Seed Bible's own extensions still install and work in the app",
+          "steps": [
+            "Open **Settings** → **Extensions**.",
+            "Under **Available**, pick any extension and install it.",
+            "Use it briefly (open what it adds), then remove it again."
+          ],
+          "expected": [
+            "The extension moves to **Installed**, what it adds shows up and works, and after removing it, it goes back to **Available**. No error message appears."
+          ]
+        },
+        {
+          "title": "An extension installed from a link on the website doesn't load in the app",
+          "before": "You did \"Install the extension from the link on the website\" above, and you're signed in to the app with the same account.",
+          "steps": [
+            "Close the app fully and open it again.",
+            "Open **Settings** → **Extensions** and look for the extension you wrote down."
+          ],
+          "expected": [
+            "That extension is not listed anywhere: not under **Installed** and not under **Available**.",
+            "Nothing it adds appears in the app.",
+            "No error message or broken screen appears because of it."
+          ]
+        },
+        {
+          "title": "Back on the website, that extension is still installed",
+          "why": "The app ignores the website's link extensions but must not delete them.",
+          "before": "Do this after the last test.",
+          "steps": [
+            "On the computer, open the website preview link again, signed in to the same account.",
+            "Open **Settings** → **Extensions**."
+          ],
+          "expected": [
+            "The extension you installed from the link is still under **Installed** and still works."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Opening a Seed Bible link with `?extensionSet=` inside the app. Tapping seedbible.org links doesn't open the app yet in test builds, so there's no way for a tester to reach this; unit tests check that the app ignores such a link.",
+    "The change to the developer guide and the changelog (text only)."
+  ]
+}
