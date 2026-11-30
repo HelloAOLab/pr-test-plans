@@ -1,0 +1,204 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Fix note editor overflow on long annotations",
+  "summary": "Before this change, typing a long note made the text spill out past the bottom of the note box. Now the box grows as you type, stops growing at about half the screen's height, and the text scrolls inside the box instead. The formatting buttons above the text, the verse quote, and the **Save** button should stay in view, which matters most on phones.",
+  "generatedAt": "2026-11-30T16:37:16Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2275,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2275",
+    "branch": "claude/upbeat-allen-yh0mex",
+    "commit": "e662a97b60e866860bf9437c1c6b7cb87a524c8e"
+  },
+  "links": [
+    {
+      "label": "Issue 2266: Note editor doesn't grow to fit long content",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2266"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_upbeat-allen-yh0mex/e662a97b60e866860bf9437c1c6b7cb87a524c8e",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, on a computer (Chrome, Edge, Firefox or Safari). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version of Seed Bible, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Notes are saved to your account, so sign in before testing. Sign in with your email: Seed Bible sends a code to your inbox, so use an email address you can check. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Open a chapter",
+      "body": "Open **John 3** in the reader."
+    },
+    {
+      "title": "Have some long text ready",
+      "body": "Several tests need a long note. The easiest way is to copy three or four paragraphs from any web page (for example a news article) so you can paste them. Or type `Line` and press Enter, about 30 times."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Long notes stay inside the note box",
+      "intro": "The main fix: on a computer screen, long notes no longer spill out of the box.",
+      "tests": [
+        {
+          "title": "The note box grows as you type a few lines",
+          "steps": [
+            "In **John 3**, click or tap the text of verse 16 to select it. A bar of actions appears.",
+            "Choose **Note**.",
+            "The note editor opens beside the reader, titled **Annotate** followed by the verse. Type `First line`, press Enter, type `Second line`, press Enter, type `Third line`."
+          ],
+          "expected": [
+            "The verse quote (John 3:16 and its text) shows above the note box.",
+            "The note box gets taller with each new line, and all three lines show inside its border.",
+            "**Cancel** and **Save** show just below the box."
+          ]
+        },
+        {
+          "title": "A long note stops growing at about half the screen and scrolls inside the box",
+          "why": "This is the bug from issue 2266: long text used to spill past the box's border. Issue 2266 asks for the box to grow to fit the note; this change grows it only up to about half the screen height and then scrolls the text inside it. The issue doesn't say whether a limit is fine, so note it if the result feels wrong to you.",
+          "before": "Keep the note editor open from the previous test.",
+          "steps": [
+            "Click at the end of the note and paste your long text (Ctrl+V on Windows, Cmd+V on Mac), or keep typing `Line` and pressing Enter until the note is much taller than the screen.",
+            "Roll the mouse wheel (or swipe on a trackpad) over the note text, up and down."
+          ],
+          "expected": [
+            "The note box grows to about half the height of the browser window and then stops growing.",
+            "No text appears outside or below the box's border; nothing overlaps **Cancel** and **Save**.",
+            "Scrolling over the note text scrolls the text inside the box, and you can reach both the first and last lines."
+          ]
+        },
+        {
+          "title": "The formatting buttons stay at the top while the note text scrolls",
+          "before": "Keep the long note open from the previous test.",
+          "steps": [
+            "Scroll the note text inside the box down to the bottom, then back to the top.",
+            "While scrolled to the middle, select a word in the note and click the **Bold** button (the **B** above the note text)."
+          ],
+          "expected": [
+            "The row of formatting buttons (Bold, Italic, Underline, alignment and so on) stays in place at the top of the box the whole time; only the text scrolls.",
+            "The selected word turns bold."
+          ]
+        },
+        {
+          "title": "The cursor stays in view while typing at the end of a long note",
+          "before": "Keep the long note open from the previous test.",
+          "steps": [
+            "Click on the very last line of the note.",
+            "Press Enter several times and type `Still visible`."
+          ],
+          "expected": [
+            "The text inside the box scrolls down by itself so the line you're typing, `Still visible`, is always in view."
+          ]
+        },
+        {
+          "title": "Saving a long note works",
+          "before": "Keep the long note open from the previous test.",
+          "steps": [
+            "Click **Save** below the note box."
+          ],
+          "expected": [
+            "A message saying **Annotation saved** appears.",
+            "The note editor closes and the note appears in the list of notes for John 3."
+          ]
+        },
+        {
+          "title": "Editing an existing long note opens with the same limited box",
+          "before": "You need the long note saved in the previous test.",
+          "steps": [
+            "In the list of notes for John 3, find the long note and open its **Annotation options** menu (the ⋮ button next to it).",
+            "Choose **Edit**."
+          ],
+          "expected": [
+            "The note editor opens with the long note in it.",
+            "The box is about half the window's height and the text scrolls inside it; no text spills past the border.",
+            "**Cancel** and **Save** show below the box without needing to scroll the whole panel."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "intro": "The change was made mainly so the Save button and verse quote stay reachable on phones.",
+      "setup": [
+        {
+          "title": "Open the preview on your phone",
+          "body": "Open the same preview link on a phone (iPhone Safari or Android Chrome) and sign in with the same account. Hold the phone upright."
+        }
+      ],
+      "tests": [
+        {
+          "title": "On a phone, the note box fits above the keyboard while you type a long note",
+          "steps": [
+            "Open **John 3**, tap the text of verse 16, and choose **Note**.",
+            "Paste a long piece of text (press and hold in the box, then **Paste**), or type `Line` and tap return about 30 times.",
+            "With the keyboard still open, keep typing a few more words."
+          ],
+          "expected": [
+            "The note box stops growing at about half the screen's height.",
+            "The line you're typing stays visible above the keyboard.",
+            "No text spills out past the box's border."
+          ]
+        },
+        {
+          "title": "On a phone, Save and the verse quote stay reachable with a long note",
+          "before": "Keep the long note open from the previous test.",
+          "steps": [
+            "Close the keyboard (tap outside the note text, or use the keyboard's hide/done button).",
+            "Look above and below the note box, scrolling the panel a little if needed.",
+            "Tap **Save**."
+          ],
+          "expected": [
+            "The verse quote for John 3:16 is above the note box, and **Cancel** and **Save** are below it, without any note text covering them.",
+            "Tapping **Save** shows **Annotation saved** and closes the editor."
+          ]
+        },
+        {
+          "title": "On a phone turned sideways, a long note is still usable",
+          "steps": [
+            "Open the long note again with **Annotation options** (⋮) then **Edit**.",
+            "Turn the phone sideways (landscape).",
+            "Scroll the note text inside the box, then tap **Cancel**."
+          ],
+          "expected": [
+            "The box is shorter (about half of the now-shorter screen) and the text still scrolls inside it.",
+            "No text spills past the border, and **Cancel** can be reached and closes the editor without changing the note."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The keyboard shortcut still saves a note",
+          "steps": [
+            "On a computer, select verse 17 in **John 3** and choose **Note**.",
+            "Type `Shortcut test`.",
+            "Press Ctrl+Enter on Windows, or Cmd+Enter on Mac."
+          ],
+          "expected": [
+            "**Annotation saved** appears and the note shows in the list for John 3."
+          ]
+        },
+        {
+          "title": "A short note's box isn't oversized",
+          "steps": [
+            "Select verse 18 in **John 3** and choose **Note**.",
+            "Type one word, `Short`, but don't save yet."
+          ],
+          "expected": [
+            "The note box is a normal small size (a few lines tall), not stretched to half the screen.",
+            "**Cancel** and **Save** sit just below it. Click **Cancel** when done."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The plain-text note box that only appears when the rich text editor fails to load (for example, offline on a first visit). It isn't easy to trigger by hand."
+  ]
+}
