@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Support multiple passages in compare steps",
+  "summary": "A playlist's **Compare** step used to hold exactly two passages. Now an author can add a third, fourth or more with **Add a passage**, and take any out again with its **Remove** button as long as two remain. When the playlist plays, the passages show side by side, up to three to a row on a computer, and one under another on a phone. The step's title lists every passage, for example \"Compare John 1:1, Genesis 1:1, and Psalm 33:6\".",
+  "generatedAt": "2026-11-30T16:31:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2274,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2274",
+    "branch": "claude/epic-darwin-fuef3a",
+    "commit": "7240dcc79ade5274add87c179a66e84c4bf9b61d"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_epic-darwin-fuef3a/7240dcc79ade5274add87c179a66e84c4bf9b61d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the window at full width. Open the preview link above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old Seed Bible, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email: Seed Bible emails you a code, so you need an inbox you can check. Making a playlist needs an account. Later tests use a phone signed in to the same account."
+    },
+    {
+      "title": "Start a test playlist",
+      "body": "Open **Discover** from the app's menu, choose **+ Create**, then **Playlist**. Type `Compare test` as the title and choose **Next**. Add one **Scripture** step for `John 1:1-5` with **Add step** so the playlist has something before the compare step. Keep the editor open: the first section adds the compare step."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Editing a compare step",
+      "intro": "All on the computer, in the playlist editor for `Compare test`.",
+      "tests": [
+        {
+          "title": "A new compare step starts with two passages and no remove buttons",
+          "steps": [
+            "Choose **Add step** and look at the description under **Compare** in the list of step kinds.",
+            "Choose **Compare**. Pick `John 1` for the first passage and `Genesis 1` for the second (choose a passage's reference to open the book selector), then tap verse **1** twice in each so they read **John 1:1** and **Genesis 1:1**."
+          ],
+          "expected": [
+            "The **Compare** option is described as \"Passages side by side\" (it used to say \"Two passages side by side\").",
+            "The step shows two passages side by side, John 1:1 and Genesis 1:1, with an **Add a passage** button under them.",
+            "Neither passage has an **×** (remove) button next to its reference, since a compare step needs at least two.",
+            "The step's title reads \"Compare John 1:1 to Genesis 1:1\"."
+          ]
+        },
+        {
+          "title": "Add a passage adds a third one from the book selector",
+          "steps": [
+            "Choose **Add a passage**.",
+            "In the book selector that opens, choose **Psalms**, then chapter **33**.",
+            "In the new third passage, tap verse **6**, then tap verse **6** again."
+          ],
+          "expected": [
+            "A third passage, **Psalm 33**, appears after Genesis 1:1, three in a row on a wide window.",
+            "After tapping verse 6 twice it reads **Psalm 33:6**.",
+            "Each of the three passages now has an **×** button at the right end of its reference.",
+            "The step's title now reads \"Compare John 1:1, Genesis 1:1, and Psalm 33:6\"."
+          ]
+        },
+        {
+          "title": "Backing out of the book selector adds nothing",
+          "steps": [
+            "Choose **Add a passage** again.",
+            "Close the book selector without picking a chapter (its close button, or **Escape**)."
+          ],
+          "expected": [
+            "The step still has exactly three passages: John 1:1, Genesis 1:1 and Psalm 33:6."
+          ]
+        },
+        {
+          "title": "A fourth passage wraps onto the next row, and any passage can be changed",
+          "steps": [
+            "Choose **Add a passage**, pick **Hebrews** chapter **11**, then tap verse **3** twice.",
+            "Choose the reference of the third passage (**Psalm 33:6**) and pick **Psalms** chapter **19** in the book selector, then tap verse **1**, then verse **2**."
+          ],
+          "expected": [
+            "With a full-width window, three passages fit in the first row and **Hebrews 11:3** starts a second row.",
+            "The third passage now reads **Psalm 19:1-2**; the other three are unchanged.",
+            "The title lists all four: \"Compare John 1:1, Genesis 1:1, Psalm 19:1-2, and Hebrews 11:3\"."
+          ]
+        },
+        {
+          "title": "Removing passages works down to two, then the remove buttons go away",
+          "steps": [
+            "Press the **×** next to **Genesis 1:1** (its label is \"Remove Genesis 1:1\").",
+            "Press the **×** next to **Hebrews 11:3**."
+          ],
+          "expected": [
+            "After the first press, Genesis 1:1 is gone and the others keep their order: John 1:1, Psalm 19:1-2, Hebrews 11:3.",
+            "After the second press only **John 1:1** and **Psalm 19:1-2** remain, and neither has an **×** button any more.",
+            "The title goes back to the two-passage wording: \"Compare John 1:1 to Psalm 19:1-2\"."
+          ]
+        },
+        {
+          "title": "The first passage can be removed too",
+          "steps": [
+            "Choose **Add a passage**, pick **Genesis** chapter **1**, and tap verse **1** twice.",
+            "Press the **×** next to **John 1:1**.",
+            "Choose **Add a passage** once more, pick **John** chapter **1**, and tap verse **1** twice."
+          ],
+          "expected": [
+            "After removing John 1:1, **Psalm 19:1-2** is the first passage and **Genesis 1:1** the second.",
+            "At the end the step has three passages, in order: Psalm 19:1-2, Genesis 1:1, John 1:1."
+          ]
+        },
+        {
+          "title": "The passages are saved with the playlist",
+          "steps": [
+            "Choose **Review & publish** and **Publish** (**Only me** is fine for who can open it).",
+            "Reload the page, open **Discover**, find `Compare test`, and open it for editing again."
+          ],
+          "expected": [
+            "The compare step still has the same three passages in the same order: Psalm 19:1-2, Genesis 1:1, John 1:1.",
+            "Its title in the list of steps reads \"Compare Psalm 19:1-2, Genesis 1:1, and John 1:1\"."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playing a compare step with three passages",
+      "setup": [
+        {
+          "title": "Play the playlist",
+          "body": "Close the editor without changing anything. In **Discover**, find `Compare test` and choose **Play playlist**. It starts on step 1, John 1:1-5."
+        }
+      ],
+      "tests": [
+        {
+          "title": "All three passages show side by side on a computer",
+          "steps": [
+            "Move to step 2, the compare step.",
+            "Wait for the passages to load."
+          ],
+          "expected": [
+            "Three passages show in one row, each under its own heading: **Psalm 19:1-2**, **Genesis 1:1**, **John 1:1**, with the right verses showing in each.",
+            "The step's title lists all three passages.",
+            "Each column is wide enough to read comfortably (not squeezed to a few words per line), with the playlist panel open beside the reader."
+          ]
+        },
+        {
+          "title": "A narrower window drops to two to a row, then one",
+          "steps": [
+            "Make the browser window narrower bit by bit, about half the screen width, then narrower still."
+          ],
+          "expected": [
+            "At some point the third passage moves to a second row (two, then one).",
+            "Made narrow enough, the passages sit one under another.",
+            "No passage is ever cut off or needs sideways scrolling."
+          ]
+        },
+        {
+          "title": "Selecting a verse in the third passage works like the first",
+          "before": "Make the window full width again.",
+          "steps": [
+            "Click verse **1** in the third passage (**John 1:1**).",
+            "Use the verse toolbar that appears to add a **highlight** in any color.",
+            "Then click verse **1** in the first passage (**Psalm 19:1**)."
+          ],
+          "expected": [
+            "Clicking John 1:1 selects it and the verse toolbar appears for **John 1:1** (not a verse from another passage).",
+            "The highlight shows on John 1:1 in the third column.",
+            "Clicking Psalm 19:1 moves the selection there; John 1:1 is no longer selected."
+          ]
+        },
+        {
+          "title": "Moving between compare and non-compare steps loads the right passages",
+          "why": "When a playlist moves away from a compare step and back, the app reuses or throws away the reading areas it made for the extra passages. This checks it doesn't show a stale passage.",
+          "steps": [
+            "Go back to step 1 (John 1:1-5).",
+            "Move forward to step 2 again."
+          ],
+          "expected": [
+            "Step 1 shows John 1 as a normal chapter, with no compare columns.",
+            "Back on step 2, all three passages show again with the right verses: Psalm 19:1-2, Genesis 1:1, John 1:1."
+          ]
+        },
+        {
+          "title": "On a phone the passages stack one under another",
+          "steps": [
+            "On a phone, open the preview link and sign in with the same account.",
+            "Open **Discover**, find `Compare test`, choose **Play playlist**, and move to step 2.",
+            "Scroll down through the step."
+          ],
+          "expected": [
+            "The three passages show one under another, each with its heading, in order: Psalm 19:1-2, Genesis 1:1, John 1:1.",
+            "Nothing is cut off at the sides."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A two-passage compare step still looks as before",
+          "steps": [
+            "On the computer, open `Compare test` for editing.",
+            "Add another **Compare** step comparing `Romans 3:23` to `Romans 6:23`, then publish.",
+            "Play the playlist and move to this new step."
+          ],
+          "expected": [
+            "In the editor, the step shows two passages with no **×** buttons, and its title reads \"Compare Romans 3:23 to Romans 6:23\".",
+            "When playing, the two passages show side by side at the usual width, as compare steps did before this change."
+          ]
+        },
+        {
+          "title": "Dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode.",
+            "Open the three-passage compare step in the editor, then play it."
+          ],
+          "expected": [
+            "The **Add a passage** button and the **×** buttons are clearly visible in the editor.",
+            "All passage text and headings are readable in both the editor and the player."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "How a playlist with three or more passages looks in an older version of Seed Bible (it should show just the first two). Testers can't run an older version from the preview.",
+    "Two people in a shared playlist session seeing each other's position in the third and later passages.",
+    "The internal reworking of how the reader keeps track of each passage, which the PR's automated tests cover."
+  ]
+}
