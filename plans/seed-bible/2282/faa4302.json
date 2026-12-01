@@ -47,7 +47,7 @@
           "title": "The star on a playlist's page saves it to the folders you pick",
           "steps": [
             "Open the other person's playlist from **Discover** so its page shows (cover, title, steps).",
-            "Next to the title, press the star (hovering it shows **Save playlist**).",
+            "In the bar at the top of the page, press the star (hovering it shows **Save playlist**).",
             "In the folder window, tick **My Saves**, then use **New folder** to make a folder called `Playlists test` and tick it too.",
             "Press **Save**."
           ],
@@ -72,7 +72,7 @@
           "steps": [
             "Open a private/incognito window and paste the preview link.",
             "Open any playlist from **Discover**.",
-            "Press the star next to its title."
+            "Press the star in the bar at the top of its page."
           ],
           "expected": [
             "You're asked to sign in before anything is saved. Nothing is saved without signing in."
