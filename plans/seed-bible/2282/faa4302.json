@@ -1,0 +1,326 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Save playlists, and playlist page improvements",
+  "summary": "You can now save a playlist to your Saves with the same star chapters and verses have, so a playlist someone shared with you can be found again later. Saved playlists show up in the Saves sidebar and in Your content, keep their title and cover up to date, and say \"No longer available\" if the playlist is deleted. The playlist page also changed: the title sits under the cover, opening a playlist you're partway through offers **Continue Reading** and **Start over**, and Share while a playlist plays links to the playlist instead of the chapter.",
+  "generatedAt": "2026-12-01T21:19:47Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2282,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2282",
+    "branch": "feat/follow-playlists",
+    "commit": "faa43020d3d464a7471955f8d19bd52b16917e9a"
+  },
+  "links": [
+    {
+      "label": "Issue 2288: Playlists don't work properly inside an embed (follow-up, not fixed here)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2288"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feat_follow-playlists/faa43020d3d464a7471955f8d19bd52b16917e9a",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the app still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Saves belong to your account, so most tests need you signed in."
+    },
+    {
+      "title": "Make a playlist of your own",
+      "body": "Open **Your content**, use the create button and choose **Playlist**. Give it a long title of at least 8 words (for example `A very long playlist title to check that it wraps nicely under the cover`), add at least 4 steps (any chapters), and choose **Save & Publish**. Tests T6 and T7 rename and delete this playlist, so don't use one you care about."
+    },
+    {
+      "title": "Find a playlist made by someone else",
+      "body": "Open **Discover** and pick any playlist made by another person. Note its name. You'll save it in the first tests."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Saving a playlist",
+      "tests": [
+        {
+          "title": "The star on a playlist's page saves it to the folders you pick",
+          "steps": [
+            "Open the other person's playlist from **Discover** so its page shows (cover, title, steps).",
+            "Next to the title, press the star (hovering it shows **Save playlist**).",
+            "In the folder window, tick **My Saves**, then use **New folder** to make a folder called `Playlists test` and tick it too.",
+            "Press **Save**."
+          ],
+          "expected": [
+            "The folder window that chapters use opens.",
+            "After saving, the window closes and the star is filled and tinted. Hovering it now shows **Edit save**."
+          ]
+        },
+        {
+          "title": "Pressing the filled star again shows the folders it's in",
+          "before": "You need the save from the previous test.",
+          "steps": [
+            "Press the filled star again."
+          ],
+          "expected": [
+            "The folder window opens with **My Saves** and **Playlists test** already ticked.",
+            "Close it with **Cancel**. Nothing changes."
+          ]
+        },
+        {
+          "title": "Signed out, the star asks you to sign in",
+          "steps": [
+            "Open a private/incognito window and paste the preview link.",
+            "Open any playlist from **Discover**.",
+            "Press the star next to its title."
+          ],
+          "expected": [
+            "You're asked to sign in before anything is saved. Nothing is saved without signing in."
+          ]
+        },
+        {
+          "title": "Saved playlists show in the Saves sidebar after the folder's passages",
+          "before": "Back in your signed-in window. It helps to have at least one saved chapter in **My Saves** too: open any chapter and press the reader's star to save it.",
+          "steps": [
+            "Open **Saves** in the sidebar.",
+            "Open the **My Saves** folder.",
+            "Choose the playlist row."
+          ],
+          "expected": [
+            "Saved passages come first, then the playlist, which has a playlist icon and its title.",
+            "The folder's count includes the playlist.",
+            "Choosing the row opens the playlist's page."
+          ]
+        },
+        {
+          "title": "Your content → Saves shows a playlist card with a playlist icon",
+          "steps": [
+            "Open **Your content** and pick **Saves**.",
+            "Look at the cards, then type part of the playlist's name in the search box.",
+            "Clear the search and choose the playlist card."
+          ],
+          "expected": [
+            "Every card starts with an icon: the app's icon for a saved passage, a playlist icon for the playlist.",
+            "The playlist card's second line is just the date it was saved.",
+            "Searching by its name finds the playlist card.",
+            "Choosing it closes Your content and opens the playlist's page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Saved playlists stay up to date",
+      "intro": "These use the playlist you made yourself in setup.",
+      "tests": [
+        {
+          "title": "Renaming a saved playlist updates the saved row",
+          "steps": [
+            "Open your own playlist and save it with the star into **Playlists test**.",
+            "Use the playlist's menu and choose **Edit playlist**. Change the title to `Renamed for testing` and choose **Save & Publish**.",
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Open **Saves** in the sidebar, then the **Playlists test** folder."
+          ],
+          "expected": [
+            "The saved row shows **Renamed for testing**, not the old title."
+          ]
+        },
+        {
+          "title": "Deleting a saved playlist marks it \"No longer available\"",
+          "before": "Uses the playlist from the previous test.",
+          "steps": [
+            "Open your own playlist, use its menu and choose **Delete**, then confirm.",
+            "Reload the page.",
+            "Open **Saves** in the sidebar, then **Playlists test**. Try to choose the row.",
+            "Open the row's options and remove it."
+          ],
+          "expected": [
+            "The row is greyed out and reads **No longer available**.",
+            "Choosing it doesn't open anything.",
+            "Its options still let you edit or remove the save, and removing it works."
+          ]
+        },
+        {
+          "title": "Deleting a folder counts its saved playlists",
+          "steps": [
+            "Save the other person's playlist into a new folder called `Delete me`, and only that folder.",
+            "In **Saves** in the sidebar, delete the `Delete me` folder."
+          ],
+          "expected": [
+            "The warning says the save that's only in this folder will be deleted too (it counts the playlist).",
+            "After confirming, the folder and that save are gone."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlist page",
+      "tests": [
+        {
+          "title": "A long title wraps under the cover",
+          "steps": [
+            "Open a playlist with a long title (make one like in setup if you deleted yours).",
+            "Make the window narrow, about the width of a phone."
+          ],
+          "expected": [
+            "The title is a heading under the cover and wraps onto more lines. It isn't cut off with \"…\".",
+            "The back arrow, star, Share and menu buttons are in the bar above and don't overlap the title."
+          ]
+        },
+        {
+          "title": "Opening a playlist you're partway through offers Continue Reading and Start over",
+          "steps": [
+            "Open a playlist with at least 4 steps and press **Start Reading**.",
+            "Move ahead two or three steps, then leave the playlist (go back to Discover).",
+            "Open **Profile**, then **My playlist history**, and choose that playlist."
+          ],
+          "expected": [
+            "The playlist's page opens; it doesn't jump straight into reading.",
+            "The main button says **Continue Reading**, with a smaller **Start over** button beside it.",
+            "The step you were on is highlighted in the list.",
+            "While history is still loading, the main button shows a spinner rather than briefly saying Start Reading."
+          ]
+        },
+        {
+          "title": "Continue Reading picks up where you left off, Start over goes to the first step",
+          "before": "Continues from the previous test.",
+          "steps": [
+            "Press **Continue Reading**.",
+            "Go back to the playlist's page (from history again) and press **Start over**."
+          ],
+          "expected": [
+            "**Continue Reading** opens the step that was highlighted.",
+            "**Start over** opens the first step."
+          ]
+        },
+        {
+          "title": "Continue Reading also shows when you open the playlist another way",
+          "before": "The playlist from the previous test, left partway through.",
+          "steps": [
+            "Move a couple of steps in, then leave.",
+            "Open the same playlist from **Discover** (not history)."
+          ],
+          "expected": [
+            "The page again shows **Continue Reading** and **Start over**, with the step you were on highlighted."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "While a playlist plays",
+      "setup": [
+        {
+          "title": "Use a wide window",
+          "body": "Use a full-size desktop browser window for this section unless a test says otherwise."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The steps panel has the star and Share, and the reader has only one Share",
+          "steps": [
+            "Start any playlist made by someone else and go to step 2.",
+            "Look at the steps panel beside the reader, and at the reader's header.",
+            "Press the star in the steps panel, save to **My Saves**, and press **Save**."
+          ],
+          "expected": [
+            "The steps panel's top bar has a star and a Share button.",
+            "The reader's header has no Share button and no star of its own.",
+            "Saving from the steps panel works: the star fills."
+          ]
+        },
+        {
+          "title": "Closing the steps panel brings back the reader's Share, which links to the playlist step",
+          "steps": [
+            "While the playlist is still playing, close the steps panel.",
+            "Press the reader's **Share**.",
+            "Choose **Share a link**, then paste the copied link into a new private/incognito window."
+          ],
+          "expected": [
+            "The reader's Share is back.",
+            "The share window has no **Embed** option.",
+            "The pasted link opens the playlist at the step you were on, not just the plain chapter."
+          ]
+        },
+        {
+          "title": "Sharing selected verses during a playlist still shares those verses",
+          "steps": [
+            "While the playlist plays, select a verse in the reader.",
+            "Choose **Share** from the verse options."
+          ],
+          "expected": [
+            "The share is for the selected verse, as before. Embed is offered for it."
+          ]
+        },
+        {
+          "title": "On a phone, the playing steps offer Start over",
+          "steps": [
+            "Make the window phone-width (or use a phone).",
+            "Start a playlist and move to step 2 or later.",
+            "Open the playlist's steps."
+          ],
+          "expected": [
+            "Beside **Continue Reading** there's a smaller **Start over** button.",
+            "Pressing **Start over** goes to the first step.",
+            "On step 1, **Start over** isn't shown."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Room for the desktop toolbar",
+      "tests": [
+        {
+          "title": "The last row of these pages ends above the floating toolbar",
+          "steps": [
+            "In a full-size desktop window, open **Your content** and scroll to the very bottom.",
+            "Do the same in **Settings** → **Extensions**, in **Friends**, and in **Profile** → **My playlist history**.",
+            "Start a playlist and repeat for **Your content**."
+          ],
+          "expected": [
+            "On every page, the last row is fully visible above the floating toolbar at the bottom, not hidden behind it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Saving a chapter still works",
+          "steps": [
+            "With no playlist playing, open **John 3** and press the reader's star.",
+            "Save to a folder, then open **Saves** and choose it."
+          ],
+          "expected": [
+            "The chapter saves and opens from Saves as before. In Your content → Saves its card shows the app's icon."
+          ]
+        },
+        {
+          "title": "Renaming a folder keeps its saved playlists",
+          "steps": [
+            "In **Saves**, rename the `Playlists test` folder to `Renamed folder` (save a playlist into it first if it's empty)."
+          ],
+          "expected": [
+            "The playlist is still listed in the renamed folder."
+          ]
+        },
+        {
+          "title": "A reading plan's day has no save star",
+          "before": "You need a reading plan you've started. If you don't have one, skip this test.",
+          "steps": [
+            "Open today's day of a reading plan so its steps play."
+          ],
+          "expected": [
+            "The steps' top bar has no star and no Share (a plan's day isn't a playlist you can save).",
+            "The reader's own Share is still there."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Saves made by a newer app version are kept by this one when you edit your saves. This needs two app versions side by side, and unit tests cover it.",
+    "Older app versions (before this PR) show an empty Saves list once you've saved a playlist. The PR accepts this on purpose; nothing is lost.",
+    "A saved playlist's title only refreshes once per session, and a failed refresh keeps the old title. Hard to trigger by hand; unit tests cover it.",
+    "Playlists inside an embed are known not to work properly (issue 2288), so Embed is hidden for playlists."
+  ]
+}
