@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Improved note highlight look and pacing",
+  "summary": "Since the last plan (commit `8bad1d3`), the wider spacing between note groups now applies only in Discover, the note list in the phone verse sheet keeps its old look, and a reply's flash now fades smoothly into its card instead of jumping at the end. Overall: when you click a verse number that has a note, Discover scrolls to that verse's notes and briefly flashes them. The flash now reaches a little past the notes on every side without moving them, holds at full strength for a moment before fading, and groups of notes have a bit more space between them. The same flash is used when you click a \"Replied to\" link on a reply.",
+  "generatedAt": "2026-12-01T23:32:39Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2285,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2285",
+    "branch": "feat/note-highlight-padding",
+    "commit": "5ae4432ca4e969f5e06fa0f8607d58afc1b3adc6"
+  },
+  "links": [
+    {
+      "label": "Issue 2283: Note highlight in the Discover panel has no room around its content",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2283"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feat_note-highlight-padding/5ae4432ca4e969f5e06fa0f8607d58afc1b3adc6",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link above in Chrome, Edge, Firefox or Safari on a computer. If the preview shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). You don't need to sign in: notes save on this device either way. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Make sure verse numbers are showing",
+      "body": "Open **Settings** > **Display & Theme** and check that **Show verse numbers** is on."
+    },
+    {
+      "title": "Add a few notes to Genesis 1",
+      "body": "Open **Genesis 1**. Click verse 1 to select it, open **Discover** from the sidebar, choose **Create** → **Annotation**, type `First note` and save it. Do the same for **Genesis 1:2** (`Second note`), **Genesis 1:3** (`Third note`) and **Genesis 1:20** (`Far note`). Each note should now appear in the **Notes** part of Discover, grouped under its verse (for example a **Genesis 1:1** heading with the note card under it). Keep **Discover** open beside the reader for every test."
+    },
+    {
+      "title": "Tip: a screen recording helps",
+      "body": "The flash lasts about two seconds and the extra room is only a few pixels. Zooming the browser to about 150% (Ctrl and +, or Cmd and + on Mac) makes it easier to see, and a short screen recording lets you replay it. Press Ctrl+0 (Cmd+0 on Mac) to go back to normal size afterwards."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The flash when you click a verse number",
+      "tests": [
+        {
+          "title": "The flash reaches a little past the notes on every side",
+          "why": "The main ask of issue 2283: the tint used to stop exactly at the edge of the group, so the heading and note cards touched it. A reviewer worried the bottom edge could be cut off when this is the last group and the list is scrolled to the end; the author says the space under the Notes section prevents that, so step 1 checks that case too.",
+          "steps": [
+            "Pick the **Notes** filter at the top of Discover so the Notes section is the last thing in the list, then scroll the Discover list all the way to the bottom.",
+            "Click the verse number **20** in the reader (it has a note, so it's clickable).",
+            "Watch the **Genesis 1:20** group in Discover as it flashes. Then clear the **Notes** filter again."
+          ],
+          "expected": [
+            "Discover scrolls so the **Genesis 1:20** group is in view, and the group gets a colored tint.",
+            "The tint reaches a little past the heading and the note card on the left, right, top and bottom: there is a thin band of tint around them, they don't touch its edge.",
+            "None of the four edges of the tint, including the bottom, is cut off flat by the edge of the Discover list."
+          ]
+        },
+        {
+          "title": "The notes don't move while they flash",
+          "why": "Issue 2283 asks for the extra room without pushing the heading and cards inward.",
+          "steps": [
+            "Click the verse number **1** in the reader, and watch the **Genesis 1:1** group and the **Genesis 1:2** group below it.",
+            "Compare the left edge of the **Genesis 1:1** heading and its note card with the **Genesis 1:2** heading and card while the flash is showing, and again after it fades."
+          ],
+          "expected": [
+            "The heading and card in the flashing group stay exactly in line with the other groups and with the **Notes** section title. Nothing shifts sideways or up/down when the flash starts or ends."
+          ]
+        },
+        {
+          "title": "The flash holds for a moment before it fades",
+          "why": "Issue 2283: the fade used to start the instant the highlight appeared, which made it easy to miss.",
+          "steps": [
+            "Click the verse number **3** in the reader and watch the **Genesis 1:3** group."
+          ],
+          "expected": [
+            "The tint stays at full strength for a short moment (well under a second) and then fades out smoothly. The whole flash is over in about two seconds."
+          ]
+        },
+        {
+          "title": "A flashing group doesn't run into the next one",
+          "why": "Changed since commit `8bad1d3`: the wider gap now applies only in Discover. Issue 2283 asks for enough space between groups that the flash doesn't touch the neighboring group. Genesis 1:1, 1:2 and 1:3 sit right after each other, so they're the closest case.",
+          "steps": [
+            "Click the verse number **2** in the reader and watch the **Genesis 1:2** group and the groups just above and below it."
+          ],
+          "expected": [
+            "There is a visible gap between the groups, a little wider than before this change.",
+            "The tint around **Genesis 1:2** doesn't touch or cover the **Genesis 1:1** card above or the **Genesis 1:3** heading below."
+          ]
+        },
+        {
+          "title": "Clicking the same verse number again flashes it again",
+          "steps": [
+            "Click the verse number **20**, wait until the flash has faded, then click **20** again."
+          ],
+          "expected": [
+            "The **Genesis 1:20** group flashes a second time, the same way as the first."
+          ]
+        },
+        {
+          "title": "The flash looks right in dark mode",
+          "steps": [
+            "Switch to the dark theme in **Settings** > **Display & Theme**.",
+            "Click the verse number **1** in the reader."
+          ],
+          "expected": [
+            "The flash shows as a visible tint against the dark background, with the same band of tint around the heading and card as in the light theme.",
+            "Switch back to your usual theme afterwards."
+          ]
+        },
+        {
+          "title": "The flash looks right on a phone-width screen",
+          "steps": [
+            "Make the browser window narrow (about the width of a phone), or open the preview on a phone.",
+            "Open **Genesis 1** with Discover showing and click the verse number **20**."
+          ],
+          "expected": [
+            "The **Genesis 1:20** group flashes with the band of tint around it, and its sides aren't cut off.",
+            "The notes list doesn't get a sideways scroll bar and can't be dragged left or right."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The flash when you click \"Replied to\"",
+      "intro": "Replies use the same flash. If you can't make a reply to a reply, mark these tests Skip and say why in the notes.",
+      "setup": [
+        {
+          "title": "Make a reply to a reply",
+          "body": "In Discover, on the `First note` card, choose **Reply**, type `Reply one` and save. Open the replies under `First note` (the reply count button), then on `Reply one` choose **Reply**, type `Reply two` and save. `Reply two` should show a line at the top saying **Replied to you** (or **Replied to** and your name)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Clicking \"Replied to\" flashes the reply it points to, with room around it",
+          "steps": [
+            "On `Reply two`, click **Replied to you**."
+          ],
+          "expected": [
+            "Discover scrolls to `Reply one` if needed, and `Reply one` flashes with the same tint.",
+            "The tint reaches a little past the `Reply one` card on every side, isn't cut off at the sides of the list, and the card doesn't move.",
+            "The tint holds for a moment, then fades."
+          ]
+        },
+        {
+          "title": "A reply's flash fades into its card without a jump at the end",
+          "why": "New since commit `8bad1d3`: the reply used to fade to the panel color and then snap back to the card's own color when the flash ended.",
+          "before": "Uses the replies from the test above.",
+          "steps": [
+            "On `Reply two`, click **Replied to you** again and watch `Reply one` until the flash is completely over."
+          ],
+          "expected": [
+            "The tint fades smoothly into the card's normal background color.",
+            "At the very end there's no sudden change: the card doesn't go briefly lighter or darker and then snap back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Notes in the phone verse sheet",
+      "intro": "On a phone, tapping a verse opens a sheet at the bottom of the screen that can list the verse's notes. It uses the same note groups, and should look as it did before this change.",
+      "setup": [
+        {
+          "title": "Open the verse sheet on a phone-width screen",
+          "body": "Make the browser window narrow (about the width of a phone), or open the preview on a phone. Open **Genesis 1**, then tap and drag across verses **1** to **3** (or select verse 1, then extend the selection to verse 3) so several verses with notes are selected. A sheet appears at the bottom of the screen. Drag its grab handle (the short bar at its top) upward, or tap it, to expand it and show the notes."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Note groups in the verse sheet keep their old spacing",
+          "why": "New since commit `8bad1d3`: the earlier commit also widened the gap between note groups here, which the issue didn't ask for. This commit puts it back.",
+          "steps": [
+            "Look at the note groups listed in the expanded sheet (for example **Genesis 1:1** and **Genesis 1:2**).",
+            "If you can, compare with the same screen on https://alpha.seedbible.org (the current version)."
+          ],
+          "expected": [
+            "The groups are spaced the same as on the current version: not noticeably farther apart than before.",
+            "Nothing in the sheet is cut off or scrolls sideways."
+          ]
+        },
+        {
+          "title": "Clicking \"Replied to\" in the verse sheet still flashes the reply",
+          "why": "New since commit `8bad1d3`: outside Discover the flash is meant to be the tint alone, with no extra band around it, because the sheet has no room for it.",
+          "before": "Needs the replies from the \"Replied to\" section above. Select only verse **1** so the sheet lists `First note` and its replies.",
+          "steps": [
+            "In the expanded sheet, open the replies under `First note` if they're hidden, then on `Reply two` tap **Replied to you**."
+          ],
+          "expected": [
+            "`Reply one` flashes with a colored tint covering the card, then fades smoothly back to normal.",
+            "Nothing in the sheet moves or gets a sideways scroll bar while it flashes."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The Discover list still lines up and scrolls normally",
+          "steps": [
+            "Without clicking any verse number, look at the **Notes** section and the other sections in Discover for **Genesis 1**.",
+            "Scroll the Discover list up and down."
+          ],
+          "expected": [
+            "Section titles, note headings and note cards line up on the left with each other, the same as before.",
+            "The list scrolls up and down normally, with no sideways scroll bar and no sideways wobble."
+          ]
+        },
+        {
+          "title": "Clicking a note in Discover still works",
+          "steps": [
+            "Click the `Third note` card in Discover."
+          ],
+          "expected": [
+            "It behaves as it did before this change (for example, it opens the note or jumps the reader to **Genesis 1:3**)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The exact sizes (a 4-pixel band of tint, 8 pixels between groups in Discover, slightly smaller rounded corners on a group) are only checked by eye here, not measured.",
+    "The slightly smaller rounded corners on a note group also apply in the phone verse sheet; they only show during a flash there and are too small to check by eye."
+  ]
+}
