@@ -1,0 +1,223 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Improve note highlight consistency",
+  "summary": "Opening a note from **Your content** now behaves the same for every kind of note: Seed Bible opens the chapter, opens Discover, scrolls to that note and briefly highlights it. Before, it depended on the kind of note: a regular note only opened the chapter without Discover, and a reply to a note on a whole chapter opened Discover but wasn't scrolled to or highlighted. Opening from Your content now highlights just the opened note's thread, while clicking an annotated verse number in the reader still highlights every note on that verse, as before.",
+  "generatedAt": "2026-12-01T20:53:43Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2286,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2286",
+    "branch": "feature/consistent-note-highlight",
+    "commit": "7a24f5efd9e7dc2c521e02a161b43f5fa410dcb5"
+  },
+  "links": [
+    {
+      "label": "Issue 2168: Consistent Discover highlight when opening any note, with or without verses",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2168"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_consistent-note-highlight/7a24f5efd9e7dc2c521e02a161b43f5fa410dcb5",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Safari or Firefox on a computer, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Sign in",
+      "body": "Click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. You need an email inbox you can check."
+    },
+    {
+      "title": "Check the Discover setting",
+      "body": "Open **Settings** and make sure **Show discovered content** is turned on (it usually is). One section below turns it off for a while."
+    },
+    {
+      "title": "Write the notes the tests use",
+      "body": "Open **John 3**. Then make these five notes (all as the same account). For a verse note: select the verse, choose **Note** in the verse toolbar, type the text, and click **Save**. To reply: in the Discover panel beside the text, click **Reply** under the note, type the text, and click **Reply**.\n1. On verse **16**: `Verse note test`\n2. Also on verse **16**: `Second note same verse`\n3. On verse **36** (the last verse): `Far down note`\n4. On the **whole chapter**, with no verse selected: click **Discover** in the toolbar at the top, then **+ Create** → **Annotation**. The form's header should read **Annotate John 3** with no verse number. Type `Chapter note test` and save.\n5. A reply to `Chapter note test`: `Chapter reply test`\n6. A reply to `Verse note test`: `Verse reply test`"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening notes from Your content",
+      "intro": "Every kind of note should open the same way: chapter, Discover, scrolled to the note, brief highlight.",
+      "setup": [
+        {
+          "title": "Open Your content",
+          "body": "Click your profile picture in the left sidebar (or **You** in the bottom bar), choose **Your content**, then the **Annotations** filter. Before each test below, close any extra John 3 tabs so it's easy to see what opened, and come back here."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A regular note on a verse opens Discover and highlights the note",
+          "why": "Issue 2168: a regular note used to open the chapter only, without Discover, so you had to find the note yourself.",
+          "steps": [
+            "Click the text of the `Far down note` card."
+          ],
+          "expected": [
+            "Your content closes and **John 3** opens in a new tab, scrolled to verse 36, and the rest of the chapter briefly dims around that verse.",
+            "The Discover panel is open beside the text, already scrolled so `Far down note` is in view.",
+            "`Far down note` is highlighted with a tinted background for about two seconds, then the tint fades away."
+          ]
+        },
+        {
+          "title": "Only the opened note is highlighted when a verse has several notes",
+          "why": "Issue 2168 asked whether the whole verse group or just the opened note should flash. This PR highlights just the opened note when it's opened from Your content.",
+          "steps": [
+            "Click the text of the `Second note same verse` card."
+          ],
+          "expected": [
+            "John 3 opens at verse 16 with the Discover panel beside it, scrolled to `Second note same verse`.",
+            "Only `Second note same verse` gets the brief tinted highlight. `Verse note test`, also on verse 16, is not highlighted."
+          ]
+        },
+        {
+          "title": "A reply on a verse opens its thread and highlights it",
+          "steps": [
+            "Click the text of the `Verse reply test` card."
+          ],
+          "expected": [
+            "John 3 opens at verse 16 with the Discover panel beside it.",
+            "The replies under `Verse note test` are unfolded, so `Verse reply test` is showing.",
+            "`Verse note test` together with its reply gets the brief tinted highlight. `Second note same verse` does not."
+          ]
+        },
+        {
+          "title": "A note on the whole chapter opens Discover and highlights the note",
+          "why": "Notes on a whole chapter have no verse, so before this PR there was nothing to scroll to or highlight.",
+          "steps": [
+            "Click the text of the `Chapter note test` card."
+          ],
+          "expected": [
+            "John 3 opens in a new tab, at the top of the chapter. No verse is dimmed.",
+            "The Discover panel is open beside the text, scrolled so `Chapter note test` is in view, and it gets the brief tinted highlight."
+          ]
+        },
+        {
+          "title": "A reply to a whole-chapter note opens its thread and highlights it",
+          "why": "Issue 2168: this used to open the thread without scrolling to it or highlighting anything.",
+          "steps": [
+            "Click the text of the `Chapter reply test` card."
+          ],
+          "expected": [
+            "John 3 opens with the Discover panel beside it.",
+            "The replies under `Chapter note test` are unfolded, so `Chapter reply test` is showing.",
+            "The panel is scrolled to `Chapter note test` and its reply, and they get the brief tinted highlight."
+          ]
+        },
+        {
+          "title": "Opening the same note again highlights it again",
+          "steps": [
+            "Wait until the highlight from the last test has faded.",
+            "Go back to **Your content** → **Annotations** and click `Chapter reply test` again."
+          ],
+          "expected": [
+            "The thread is scrolled to and highlighted again, the same as the first time. The highlight doesn't stay on permanently."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "With discovered content turned off",
+      "setup": [
+        {
+          "title": "Turn the setting off",
+          "body": "Open **Settings** and turn **Show discovered content** off. Close any open John 3 tabs."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Opening a note shows it in the Discover pane",
+          "steps": [
+            "Go to **Your content** → **Annotations** and click the text of the `Far down note` card.",
+            "Go back to **Your content** → **Annotations** and click `Chapter note test`."
+          ],
+          "expected": [
+            "Each time, John 3 opens and the **Discover** pane opens with its notes showing.",
+            "The pane is scrolled to the note you clicked, and that note gets the brief tinted highlight."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-sized screen and dark mode",
+      "tests": [
+        {
+          "title": "Opening a note works on a phone-sized screen",
+          "steps": [
+            "Open the preview on a phone (sign in there too), or make the browser window very narrow, about the width of a phone.",
+            "Tap **You** in the bottom bar → **Your content** → **Annotations**, and tap the text of `Chapter reply test`.",
+            "Go back and do the same for `Far down note`."
+          ],
+          "expected": [
+            "Each time, John 3 opens, and the notes area below the chapter text is scrolled so the note you tapped is in view.",
+            "The note gets the brief tinted highlight, and the tint shows around the whole note card: it isn't cut off at the left or right edge."
+          ]
+        },
+        {
+          "title": "The highlight is visible in dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode (in **Settings**), with a normal-width window.",
+            "From **Your content** → **Annotations**, open `Verse reply test`."
+          ],
+          "expected": [
+            "The brief highlight on the thread is easy to see on the dark background, and the notes stay readable while it fades."
+          ]
+        }
+      ],
+      "setup": [
+        {
+          "title": "Turn the setting back on",
+          "body": "Open **Settings** and turn **Show discovered content** back on."
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Clicking an annotated verse number still highlights every note on that verse",
+          "steps": [
+            "Switch back to light mode if you like. Open **John 3** in a normal-width window, with the Discover panel showing.",
+            "Scroll the Discover panel away from the verse 16 notes.",
+            "In the chapter text, click the verse number **16** (it's marked as having notes)."
+          ],
+          "expected": [
+            "The Discover panel scrolls to the verse 16 notes.",
+            "The whole verse 16 group, including both `Verse note test` and `Second note same verse`, gets the brief tinted highlight (not just one note)."
+          ]
+        },
+        {
+          "title": "The chapter notes button still jumps to the first note on a phone",
+          "steps": [
+            "In a phone-sized window, open **John 3** and scroll back to the top of the chapter.",
+            "Tap the button that says how many notes the chapter has (for example **5 notes for this chapter**)."
+          ],
+          "expected": [
+            "The notes area below the text scrolls to the verse 16 notes (the first verse with notes), and that group gets the brief tinted highlight."
+          ]
+        },
+        {
+          "title": "Other cards in Your content still open their passage",
+          "before": "You need a highlight or a saved passage. If you don't have one, highlight John 3:17 first.",
+          "steps": [
+            "Go to **Your content**, pick the **Highlights** (or **Saves**) filter, and click one of the cards."
+          ],
+          "expected": [
+            "The passage opens in the reader at that verse, as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Internal renaming in the code (the Discover \"scroll to verse\" request now also accepts a specific note). This has no visible effect and is covered by the automated tests.",
+    "Issue 2168 also asked whether the full-screen Discover pane and the verse sheet on phones should follow the same rules. This PR doesn't change the verse sheet, so it isn't tested here."
+  ]
+}
