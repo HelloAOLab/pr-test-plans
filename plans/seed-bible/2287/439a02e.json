@@ -1,0 +1,247 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add YouTube playlist import to custom content library",
+  "summary": "A Custom Branding's content library gets a new **YouTube playlist** option for importing videos. You paste a playlist link, press **Find videos**, and see which Bible passage each video was matched to from its title (for example \"Gospel of Mark - Chapter 1\" becomes Mark 1) before importing them all at once. Videos already in the library are skipped. Separately, a single pasted video link whose title spells out a chapter (\"Chapter 3\") is now matched to that chapter too. **Important:** looking up a playlist needs an updated import service that may not be live for this preview yet; the section \"Looking up and importing a playlist\" explains what to do if it isn't.",
+  "generatedAt": "2026-12-01T20:54:57Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2287,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2287",
+    "branch": "claude/hopeful-euler-pfnctr",
+    "commit": "439a02e83f260ff9656f408f7fa0c3cdac574898"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_hopeful-euler-pfnctr/439a02e83f260ff9656f408f7fa0c3cdac574898",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Safari or Firefox on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version (for example there's no **YouTube playlist** option in the tests below), do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Use an inbox you can check."
+    },
+    {
+      "title": "Make a Custom Branding with a content library",
+      "body": "Open **Your content**, press **+ Create**, then **Custom Branding**. Give it a name like `Playlist test` and press **Save**. In the editor, click the **Content library** row, and if you see a **Create content library** button, press it. Keep this screen open: the tests start from it. If you already have a test Custom Branding with a content library you don't mind adding videos to, you can use that instead."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The new YouTube playlist option",
+      "intro": "These tests work on the preview in every case.",
+      "tests": [
+        {
+          "title": "The import area has a YouTube playlist option with its own form",
+          "steps": [
+            "In the content library, find the import area under **Content**, with the options **Paste links** and **Import a website**.",
+            "Click **YouTube playlist**."
+          ],
+          "expected": [
+            "There are now three options side by side: **Paste links**, **YouTube playlist**, **Import a website**.",
+            "After clicking **YouTube playlist**, you see the note: \"Each video is matched to the passage its title names, like \"Gospel of Mark - Chapter 1\" or \"Romans 8\". You'll see the matches before anything is imported.\"",
+            "Below it is a **Playlist link** box with the faint example text `https://www.youtube.com/playlist?list=…`, and a **Find videos** button.",
+            "**Find videos** is greyed out while the box is empty."
+          ]
+        },
+        {
+          "title": "A link that isn't to a playlist is caught straight away",
+          "steps": [
+            "In **Playlist link**, type `hello` and press **Find videos**.",
+            "Clear the box, type `https://www.youtube.com/watch?v=dQw4w9WgXcQ` (a single video, not a playlist) and press **Find videos**.",
+            "Start typing anything else in the box."
+          ],
+          "expected": [
+            "Each time, a message appears right under the box: \"Paste a link to a YouTube playlist, like youtube.com/playlist?list=….\" The box is marked as having a problem, and no list of videos appears.",
+            "The message goes away as soon as you start typing again."
+          ]
+        },
+        {
+          "title": "The other import options still work after switching between them",
+          "steps": [
+            "Type something in **Playlist link**.",
+            "Click **Paste links**, then **Import a website**, then **YouTube playlist** again."
+          ],
+          "expected": [
+            "**Paste links** shows its **Import links, one per line** box, and **Import a website** shows its **Website address** form, both as before.",
+            "Back on **YouTube playlist**, the form is shown again (it's fine if what you typed was cleared)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Looking up and importing a playlist",
+      "intro": "These tests need the import service (the part of Seed Bible that runs on a server and does the importing) to have this change, and a YouTube key set up on it. That service is only updated when code reaches the main development version, so it may not be ready for this preview.",
+      "setup": [
+        {
+          "title": "Find a playlist of Bible videos",
+          "body": "On https://www.youtube.com search for `LUMO Gospel of Mark`, and open a playlist (not a single video) whose videos are named like \"Gospel of Mark - Chapter 1\", \"… Chapter 2\". If you can't find that one, any playlist with one video per Bible chapter works. Copy the address from the browser's address bar: it contains `list=`. Keep this link: several tests use it."
+        },
+        {
+          "title": "If the lookup isn't available on this preview",
+          "body": "If pressing **Find videos** with a real playlist link pops up \"Something went wrong. Please try again.\" or \"Importing YouTube playlists isn't set up on this server.\", the server side isn't ready for this preview. Mark the tests in this section **Blocked** and paste that message into the note. That isn't the tester's mistake, and it's useful to the developer."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Find videos lists the playlist's videos with the passage each was matched to",
+          "steps": [
+            "On **YouTube playlist**, paste your playlist link into **Playlist link**.",
+            "Press **Find videos** and wait."
+          ],
+          "expected": [
+            "The form is replaced by the playlist's name as a heading.",
+            "Under it a line reads like \"28 of 28 videos were matched to a passage.\" (with your playlist's numbers).",
+            "A scrolling list shows each video's title, and under each title a passage label, like **Mark 1** for \"Gospel of Mark - Chapter 1\", **Mark 2** for \"Chapter 2\" and so on. Each label matches the chapter the title names.",
+            "If the playlist has more than 50 videos, all of them are listed, not just the first 50.",
+            "Nothing has been added to the library's content list yet."
+          ]
+        },
+        {
+          "title": "Cancel goes back without importing anything",
+          "before": "You're looking at the list of videos from the last test.",
+          "steps": [
+            "Press **Cancel**."
+          ],
+          "expected": [
+            "The **Playlist link** form is shown again.",
+            "Nothing new appears in the library's content list."
+          ]
+        },
+        {
+          "title": "A link to a video played inside the playlist works too",
+          "steps": [
+            "On YouTube, open your playlist and click its first video. The address now has both `watch?v=` and `list=` in it.",
+            "Copy that address, paste it into **Playlist link** in Seed Bible, and press **Find videos**."
+          ],
+          "expected": [
+            "The same playlist is shown as in the earlier test (same heading and list of videos), not just the one video.",
+            "Press **Cancel** afterwards so the next test starts from the form."
+          ]
+        },
+        {
+          "title": "Importing adds every video to the library with its passage",
+          "steps": [
+            "Paste your playlist link, press **Find videos**, and wait for the list.",
+            "Press the **Import N videos** button (N is the number of videos listed).",
+            "Wait for the import to finish. You can watch the progress line."
+          ],
+          "expected": [
+            "The button's count matches the number of videos listed, and says **video** rather than **videos** when there is only one.",
+            "A message says \"N links are being imported.\" and the form goes back to an empty **Playlist link** box.",
+            "When the import finishes, every video is in the library's content list (as **Needs review**), each with its video picture.",
+            "Each item has the same passage it was shown with in the list, for example **Mark 1**.",
+            "The titles don't end with the channel's name: \"Gospel of Mark - Chapter 1 | LUMO Gospel Films\" on YouTube shows as \"Gospel of Mark - Chapter 1\"."
+          ]
+        },
+        {
+          "title": "Videos already in the library are not listed or imported again",
+          "before": "Needs the videos imported in the last test.",
+          "steps": [
+            "Paste the same playlist link again and press **Find videos**."
+          ],
+          "expected": [
+            "The line under the heading says how many are already in your library and aren't listed, for example \"28 already in your library aren't listed.\"",
+            "Those videos aren't in the list, and the import button is greyed out (it shows a count of 0).",
+            "Press **Cancel** to go back."
+          ]
+        },
+        {
+          "title": "Videos whose titles name no passage are still offered, marked as unmatched",
+          "steps": [
+            "On YouTube, find any public playlist whose video titles don't mention Bible books or chapters (a music or cooking playlist is fine), and copy its address.",
+            "Paste it into **Playlist link** and press **Find videos**."
+          ],
+          "expected": [
+            "The line reads like \"0 of 12 videos were matched to a passage. The rest are imported for you to add passages to, or to ask the AI about.\"",
+            "Each video in the list shows **No passage found** instead of a passage label.",
+            "No video is wrongly given a passage just because its title contains an ordinary word like \"is\" or \"am\".",
+            "Press **Cancel**: you don't need to import these."
+          ]
+        },
+        {
+          "title": "A playlist that doesn't exist gives a clear message",
+          "steps": [
+            "Paste `https://www.youtube.com/playlist?list=PLzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz` into **Playlist link**.",
+            "Press **Find videos**."
+          ],
+          "expected": [
+            "A pop-up message says \"That playlist couldn't be found. Check the link, and that the playlist is public or unlisted.\"",
+            "The form stays as it was, so you can fix the link."
+          ]
+        },
+        {
+          "title": "Looking up with no internet gives a clear message",
+          "steps": [
+            "Paste your playlist link into **Playlist link**.",
+            "Turn off your computer's Wi-Fi (or unplug its network cable).",
+            "Press **Find videos**.",
+            "Turn Wi-Fi back on afterwards."
+          ],
+          "expected": [
+            "A pop-up message says \"The import service couldn't be reached. Please try again.\"",
+            "The **Find videos** button becomes usable again, and pressing it once you're back online works."
+          ]
+        },
+        {
+          "title": "The list of videos fits a phone-width screen and dark mode",
+          "steps": [
+            "Make the browser window as narrow as it goes, or use a phone.",
+            "Switch Seed Bible to the dark theme.",
+            "Paste your playlist link and press **Find videos**."
+          ],
+          "expected": [
+            "Long video titles wrap onto more lines instead of running off the side.",
+            "The list scrolls on its own if it's long, and the **Cancel** and **Import** buttons stay reachable.",
+            "Titles, passage labels and the thin lines between videos are easy to read against the dark background.",
+            "Press **Cancel** afterwards."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pasted video links",
+      "intro": "These use the existing **Paste links** import, so they should work on the preview in every case.",
+      "tests": [
+        {
+          "title": "A single pasted video whose title says \"Chapter\" is matched to that chapter",
+          "why": "Before this change, a title like \"Gospel of Mark - Chapter 3\" wasn't recognized as Mark 3, because only references written like \"Mark 3\" were read.",
+          "steps": [
+            "On YouTube, find a single video named like \"Gospel of Mark - Chapter 3\" (for example from the LUMO playlist) that isn't already in your library. If all of them were imported earlier, pick a video from a different book's series, or use a new Custom Branding.",
+            "Open the video and copy its address. If the address has `&list=` in it, delete that part and everything after it.",
+            "In the content library, choose **Paste links**, paste the address into **Import links, one per line**, and press **Import links**.",
+            "Wait for the import to finish."
+          ],
+          "expected": [
+            "The video appears in the content list as **Needs review**.",
+            "It already has the passage its title names, for example **Mark 3**."
+          ]
+        },
+        {
+          "title": "Ordinary pasted links still import as before",
+          "steps": [
+            "Choose **Paste links** and paste `https://www.gotquestions.org/John-3-16.html`.",
+            "Press **Import links** and wait for it to finish."
+          ],
+          "expected": [
+            "The page is added as **Needs review** with its title filled in, and passages it names outright (such as **John 3**) are attached, as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Playlists longer than 1,000 videos (only the first 1,000 are listed, with a note saying so): such playlists are rare, and this is checked by automated tests.",
+    "Private and deleted videos in a playlist being left out: hard to set up by hand, and checked by automated tests.",
+    "YouTube itself being down (\"YouTube couldn't be reached\"): can't be caused on purpose from the app; checked by automated tests.",
+    "Adding a video by hand while a playlist's list is open, then importing: the code skips the duplicate, but this is only checked by automated tests.",
+    "Setting up the YouTube key on the import service (a server setting, described in the worker's README)."
+  ]
+}
