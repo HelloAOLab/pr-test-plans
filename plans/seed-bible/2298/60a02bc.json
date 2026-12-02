@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Seed new customizations with default extension settings",
+  "summary": "A brand-new Custom Branding used to start with every extension on its default setting. Now it starts with four extensions already set: Example Extension, Twitch User Extension and Twitch Host Extension start as **Hidden**, and Audio Reader starts as **Auto-installed**. Custom Brandings made before this change are not touched, and the owner can change any of these settings afterwards.",
+  "generatedAt": "2026-12-02T21:58:50Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2298,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2298",
+    "branch": "claude/eloquent-ptolemy-edt1d8",
+    "commit": "60a02bc2f85aa5d00045d47debd1195de0ae8049"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_eloquent-ptolemy-edt1d8/60a02bc2f85aa5d00045d47debd1195de0ae8049",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email address. You'll be emailed a code, so use an inbox you can check. Only signed-in people can create a Custom Branding."
+    },
+    {
+      "title": "Before you create anything, note your existing Custom Brandings",
+      "body": "Open **Profile**, then **Your content**. If you already have a Custom Branding from before this change, open it, choose **Extensions**, and write down what Example Extension, Twitch User Extension, Twitch Host Extension and Audio Reader are set to. You'll need this for the last test. If you have none, that's fine: you'll skip that test."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A new Custom Branding starts with the new extension settings",
+      "tests": [
+        {
+          "title": "Creating a Custom Branding opens it with 1 auto and 3 hidden extensions",
+          "why": "This is the main change: a new Custom Branding starts with four extensions already set instead of all on the default.",
+          "steps": [
+            "Open **Profile**, then **Your content**.",
+            "Choose **Create**, then **Custom Branding**.",
+            "If a short tour starts, step through it or close it.",
+            "In the editor that opens, find the **Extensions** row and read the grey line under it."
+          ],
+          "expected": [
+            "A new Custom Branding is created and its editor opens (named something like `Custom Branding 1`).",
+            "The line under **Extensions** reads `… available · 1 auto · 3 hidden` (the available number depends on how many extensions the app has)."
+          ]
+        },
+        {
+          "title": "The four extensions show their new settings in the Extensions list",
+          "before": "Use the Custom Branding you just created.",
+          "steps": [
+            "Choose the **Extensions** row.",
+            "Look at the dropdown next to each of: **Example Extension**, **Twitch User Extension**, **Twitch Host Extension**, **Audio Reader**.",
+            "Look at the dropdown next to any other extension, for example one further down the list."
+          ],
+          "expected": [
+            "Example Extension, Twitch User Extension and Twitch Host Extension each show **Hidden** (not \"Default (…)\"), with the hint \"Hidden from the extensions list\".",
+            "Audio Reader shows **Auto-installed**, with the hint \"Installed for everyone automatically\".",
+            "Other extensions still show **Default (Available)** with the hint \"People can install it themselves\"."
+          ]
+        },
+        {
+          "title": "The owner can change the starting settings, and the change is kept",
+          "why": "The new settings are only a starting point; the owner must still be able to change each one.",
+          "before": "Stay on the Extensions list of the new Custom Branding.",
+          "steps": [
+            "Change **Audio Reader** to **Available**.",
+            "Change **Twitch User Extension** to **Default (Available)**.",
+            "Go back to the main editor screen and choose **Save** if it's enabled.",
+            "Reload the page (F5, or Cmd+R on Mac), open **Profile** → **Your content**, and open the same Custom Branding again.",
+            "Choose **Extensions**."
+          ],
+          "expected": [
+            "After the changes, the line under **Extensions** reads `… available · 0 auto · 2 hidden`.",
+            "After reloading, Audio Reader still shows **Available** and Twitch User Extension shows **Default (Available)**.",
+            "Example Extension and Twitch Host Extension still show **Hidden**."
+          ]
+        },
+        {
+          "title": "Changing \"Default for other extensions\" doesn't change the four set extensions",
+          "why": "The four extensions are set individually, so the overall default shouldn't override them.",
+          "steps": [
+            "Choose **Profile** → **Your content** → **Create** → **Custom Branding** to make a second new one.",
+            "Choose **Extensions**.",
+            "At the top, change **Default for other extensions** to **Hidden**.",
+            "Look at the four extensions again."
+          ],
+          "expected": [
+            "Other extensions now show **Default (Hidden)**.",
+            "Example Extension, Twitch User Extension and Twitch Host Extension still show **Hidden**, and Audio Reader still shows **Auto-installed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What people using the Custom Branding see",
+      "setup": [
+        {
+          "title": "Get the share link",
+          "body": "Open the second Custom Branding you made (the one where Audio Reader is still **Auto-installed**). Set **Default for other extensions** back to **Available** and save. Choose **Share** at the bottom of the editor: the link is copied. Then open a private/incognito window and paste the link there."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Audio Reader is installed automatically and the hidden extensions aren't offered",
+          "steps": [
+            "In the private window, open the shared link and let the page load.",
+            "Open **John 3** in the reader.",
+            "Look at the reader toolbar.",
+            "Open **Settings**, then **Extensions**, and look through the list."
+          ],
+          "expected": [
+            "The reader toolbar has a **Listen** play button from Audio Reader, without you installing anything.",
+            "Example Extension, Twitch User Extension and Twitch Host Extension do not appear in the extensions list.",
+            "Other extensions are listed and can be installed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A Custom Branding made before this change keeps its old extension settings",
+          "why": "Only new Custom Brandings get the new starting settings. Existing ones must not be changed.",
+          "before": "You need the notes from the last setup step. Skip this test if you had no Custom Branding before.",
+          "steps": [
+            "Open **Profile** → **Your content** and open the Custom Branding you had before.",
+            "Choose **Extensions** and look at Example Extension, Twitch User Extension, Twitch Host Extension and Audio Reader."
+          ],
+          "expected": [
+            "Each of the four shows exactly what you wrote down in setup. They did not switch to Hidden or Auto-installed on their own."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The automated tests added in this pull request, including one that checks every extension named in the new settings really exists in the app."
+  ]
+}
