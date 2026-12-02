@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Feature/2188",
+  "summary": "When you use the keyboard, pressing a button that then disappears (Save in the note form, an item in a ⋮ menu, Delete step, Hide note, and so on) used to send your place back to the top of the page, so the next Tab started over from the sidebar. This change puts your place back next to what you were doing, and Escape now cancels the note editor. It also lets you move playlist steps up and down with the keyboard (Shift + arrow keys on a step's drag handle).",
+  "generatedAt": "2026-12-02T13:45:34Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2291,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2291",
+    "branch": "feature/2188",
+    "commit": "6e5a3063460f4fbea754525533a7b1c5aff7f057"
+  },
+  "links": [
+    {
+      "label": "Issue 2188: Focus jumps to the top of the page after saving a note, closing a menu or panel, or deleting an item",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2188"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2188/6e5a3063460f4fbea754525533a7b1c5aff7f057",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop. Almost every test is done with the keyboard. On a Mac in Safari, turn on **Settings → Advanced → Press Tab to highlight each item on a webpage**, or Tab will skip buttons."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link above. If it shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the page still looks like the old version, do a hard refresh: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email (you'll get a code by email, so have your inbox open). A private/incognito window gives you a clean start if anything looks odd."
+    },
+    {
+      "title": "Learn how to tell where you are",
+      "body": "The thing that will react to Enter or Space has a visible outline (the \"focus ring\"). After each action, look for the outline. **If you can't see it anywhere, press Tab once:** if the outline lands on something near the top-left of the page (the sidebar or top toolbar) instead of next to what you just did, focus jumped to the top. That's the bug this PR fixes, so mark the test Fail."
+    },
+    {
+      "title": "Open a chapter",
+      "body": "Open **John 3**. Keep the window wide (desktop layout) unless a test says otherwise."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Note editor",
+      "intro": "Opening, saving and cancelling notes with the keyboard.",
+      "tests": [
+        {
+          "title": "Escape cancels a new note and returns you to the Note button",
+          "why": "Issue 2188 asks that Escape cancels the note editor and that focus goes back to what opened it.",
+          "steps": [
+            "Click verse 16 of John 3 so the small verse toolbar appears.",
+            "Press Tab until the **Note** button in that toolbar has the outline, then press Enter.",
+            "Type `Escape test` in the note.",
+            "Press Escape."
+          ],
+          "expected": [
+            "The note editor closes and no note is saved on verse 16.",
+            "The verse toolbar is showing again and its **Note** button has the outline (press Tab once if unsure: the outline should move to the next toolbar button, not to the top of the page)."
+          ]
+        },
+        {
+          "title": "Saving a new note from a verse leaves you on that verse",
+          "steps": [
+            "Select verse 16 again, Tab to **Note**, press Enter.",
+            "Type `Saved from verse`.",
+            "Tab to **Save** and press Enter."
+          ],
+          "expected": [
+            "The note is saved (verse 16's number now shows it has a note).",
+            "The outline is on verse 16's number, not at the top of the page."
+          ]
+        },
+        {
+          "title": "Cancel from the Discover panel returns you to Create",
+          "before": "Open **Discover** and go to the notes for John 3, so you can see the note from the previous test and a **Create** button.",
+          "steps": [
+            "Tab to **Create** (or **Create a note** if the list is empty) and press Enter. If **Create** opens a small menu, choose the note option.",
+            "Type `Will cancel`.",
+            "Tab to **Cancel** (or the back arrow at the top of the form) and press Enter."
+          ],
+          "expected": [
+            "The form closes without saving.",
+            "The outline is on the **Create** button in Discover."
+          ]
+        },
+        {
+          "title": "Editing a note from its ⋮ menu returns you to that note's ⋮ button",
+          "steps": [
+            "In the Discover notes list, Tab to the ⋮ button on the `Saved from verse` note and press Enter.",
+            "Choose **Edit** with the arrow keys and Enter.",
+            "Add ` (edited)` to the end of the text.",
+            "Tab to **Save** and press Enter."
+          ],
+          "expected": [
+            "The note now reads `Saved from verse (edited)`.",
+            "The outline is on that note's ⋮ button."
+          ]
+        },
+        {
+          "title": "Escape cancels an edit without saving",
+          "steps": [
+            "Open the same note's ⋮ menu and choose **Edit** again.",
+            "Type ` more` at the end.",
+            "Press Escape."
+          ],
+          "expected": [
+            "The form closes and the note still reads `Saved from verse (edited)` (no ` more`).",
+            "The outline is on that note's ⋮ button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "⋮ menus and deleting notes",
+      "setup": [
+        {
+          "title": "Make three notes",
+          "body": "Using the verse toolbar's **Note** button, add short notes on John 3 verses 1, 2 and 3 (`One`, `Two`, `Three`), so the Discover notes list has at least three notes in a row."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Choosing a menu item returns you to the ⋮ button",
+          "why": "Issue 2188: picking an item from a ⋮ menu used to leave focus at the top of the page; only Escape returned it.",
+          "steps": [
+            "In the Discover notes list, Tab to the ⋮ button on the `Two` note and press Enter.",
+            "Choose any item that doesn't delete or open an editor (for example a copy or share option) with the arrow keys and Enter. If the only items are Edit and Delete, open the menu and press Escape instead and note that in your results."
+          ],
+          "expected": [
+            "The menu closes and the outline is back on the `Two` note's ⋮ button."
+          ]
+        },
+        {
+          "title": "Deleting a note moves you to the next note",
+          "steps": [
+            "Open the ⋮ menu on the `Two` note, choose **Delete**, and confirm with the keyboard."
+          ],
+          "expected": [
+            "The `Two` note is gone.",
+            "The outline is on the ⋮ button of the note that came after it (`Three`)."
+          ]
+        },
+        {
+          "title": "Deleting the last note in the list moves you to the one before it",
+          "steps": [
+            "Open the ⋮ menu on the bottom note in the list, choose **Delete**, and confirm."
+          ],
+          "expected": [
+            "That note is gone and the outline is on the ⋮ button of the note above it."
+          ]
+        },
+        {
+          "title": "Deleting the only remaining note moves you to the list heading or Create",
+          "before": "Delete notes until only one is left in the list for this chapter.",
+          "steps": [
+            "Open the ⋮ menu on the last remaining note, choose **Delete**, and confirm."
+          ],
+          "expected": [
+            "The list shows it has no notes for this chapter.",
+            "The outline is on the section heading or the **Create** button, not at the top of the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlist editor",
+      "setup": [
+        {
+          "title": "Make a playlist with four steps",
+          "body": "Open **Discover → Playlists**, create a new playlist, and add four Scripture steps (for example John 3:16, John 3:17, Psalm 23:1, Romans 8:28) so you can tell them apart."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Deleting a step moves you to the step now in its place",
+          "steps": [
+            "Click the second step to select it.",
+            "Tab to its **Delete step** (trash) button and press Enter."
+          ],
+          "expected": [
+            "The step is removed.",
+            "The outline is on the step that moved up into second place."
+          ]
+        },
+        {
+          "title": "Deleting the bottom step moves you to the step above",
+          "steps": [
+            "Select the bottom step, Tab to **Delete step**, press Enter."
+          ],
+          "expected": ["The outline is on the new bottom step."]
+        },
+        {
+          "title": "Escape in the \"Add a step\" menu returns you to the button that opened it",
+          "steps": [
+            "Tab to a button that adds a step and press Enter. The **Add a step** menu opens.",
+            "Press Escape."
+          ],
+          "expected": [
+            "The menu closes and the outline is on the button that opened it."
+          ]
+        },
+        {
+          "title": "Closing \"Add a step\" with its X returns you to the button that opened it",
+          "steps": [
+            "Open the **Add a step** menu again from the keyboard.",
+            "Tab to its close (X) button and press Enter."
+          ],
+          "expected": ["The outline is on the button that opened the menu."]
+        },
+        {
+          "title": "Remove note in a Scripture step returns you to Add a note",
+          "why": "Issue 2188: \"Remove note\" disappears and is replaced by \"Add a note\"; focus should move there.",
+          "steps": [
+            "In a Scripture step's details, press **Add a note**, type `step note`.",
+            "Tab to **Remove note** and press Enter."
+          ],
+          "expected": [
+            "The note fields disappear and the outline is on **Add a note**."
+          ]
+        },
+        {
+          "title": "Move a step with Shift + arrow keys",
+          "why": "New in this PR (not asked for by issue 2188): steps can be reordered from the keyboard.",
+          "steps": [
+            "Tab to a step's drag handle (labelled \"Drag to reorder\"). On a desktop-width window it's hidden until the row is hovered or focused; it should appear when it gets the outline.",
+            "Press Shift+Down Arrow, then Shift+Up Arrow.",
+            "Press Shift+End, then Shift+Home."
+          ],
+          "expected": [
+            "The handle becomes visible when it has the outline.",
+            "Each key press moves the step one place down/up, or to the bottom/top, and the outline stays on the handle of the step you're moving.",
+            "The page does not scroll and the chapter does not change while you do this.",
+            "Optional, if you use a screen reader: it announces \"Step moved to position X of Y\"."
+          ]
+        },
+        {
+          "title": "Mouse dragging still works",
+          "steps": [
+            "Hover a step, drag its handle with the mouse to another position, and let go."
+          ],
+          "expected": ["The step moves to where you dropped it."]
+        }
+      ]
+    },
+    {
+      "title": "Playing a playlist",
+      "setup": [
+        {
+          "title": "Prepare a playlist with notes",
+          "body": "Use a playlist with at least three Scripture steps where each has a note (add one with **Add a note** in the editor). Save it and press **Play playlist**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Hide note moves you to Show note, and back",
+          "steps": [
+            "With a step's note showing, Tab to **Hide note** and press Enter.",
+            "Press Enter again."
+          ],
+          "expected": [
+            "After the first Enter the note hides and the outline is on **Show note**.",
+            "After the second Enter the note shows again and the outline is inside it (not at the top of the page)."
+          ]
+        },
+        {
+          "title": "Next and Previous keep you on the step buttons",
+          "steps": [
+            "Tab to **Next** and press Enter. Press Enter again.",
+            "Tab to **Previous** and press Enter until you're back on the first step."
+          ],
+          "expected": [
+            "After each **Next**, the outline is on **Next** for the new step.",
+            "After each **Previous**, the outline is on **Previous**; on the first step, where **Previous** isn't shown, it's on **Next**."
+          ]
+        },
+        {
+          "title": "Move a step in the play list with Shift + arrow keys",
+          "steps": [
+            "In the list of steps beside (or above) the reader, Tab to a step's drag handle and press Shift+Down Arrow."
+          ],
+          "expected": [
+            "The step moves down one place and the outline stays on its handle."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chat and search panels",
+      "tests": [
+        {
+          "title": "Opening Chat puts you inside it; Escape returns you to the Chat button",
+          "why": "Issue 2188 asks that the chat panel takes focus when it opens and that closing it returns focus to the button that opened it.",
+          "steps": [
+            "Tab to the **Chat** button in the toolbar and press Enter.",
+            "Note where the outline is.",
+            "Press Escape."
+          ],
+          "expected": [
+            "When it opens, the outline is on something inside the chat panel (the message box or the first button).",
+            "After Escape, the panel closes and the outline is on the **Chat** button."
+          ]
+        },
+        {
+          "title": "Closing Chat with its X returns you to the Chat button",
+          "steps": [
+            "Open Chat from the keyboard again.",
+            "Tab to the panel's close (X) button and press Enter."
+          ],
+          "expected": ["The outline is on the **Chat** button."]
+        },
+        {
+          "title": "Escape in search returns you to where you opened it",
+          "why": "Issue 2188 asks that Escape works anywhere in the panel, not only in the search box.",
+          "steps": [
+            "Tab to **Search** in the toolbar and press Enter. Type `love`.",
+            "Press Escape.",
+            "Open search again, type `love`, press Tab once or twice so the outline is on a result or button inside the panel, then press Escape."
+          ],
+          "expected": [
+            "Both times, the search panel closes and the outline is back on the **Search** button (or whatever you opened it from), not at the top of the page."
+          ]
+        },
+        {
+          "title": "Clicking outside a panel doesn't pull you back",
+          "steps": [
+            "Open Chat with the mouse, then click a verse in the reader."
+          ],
+          "expected": [
+            "The panel closes and nothing jumps: the page stays where you clicked."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading together (shared session)",
+      "setup": [
+        {
+          "title": "Start a shared session",
+          "body": "Use **Share session** on a reading tab and open the link in a second browser (or a private window) signed in as a different account, so the tab shows the people reading together."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Show/Hide participants keeps you on the toggle",
+          "steps": [
+            "In the first browser, Tab to **Show participants** on the tab and press Enter.",
+            "Press Enter again (the button is now **Hide participants**)."
+          ],
+          "expected": [
+            "After the first Enter, the list opens and the outline is on **Hide participants**.",
+            "After the second Enter, the list closes and the outline is on **Show participants**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-width More menu",
+      "tests": [
+        {
+          "title": "Choosing an item in More returns you to the More button",
+          "before": "Make the browser window narrow (about phone width) until a bottom bar with **More** appears.",
+          "steps": [
+            "Tab to **More**, press Enter, and choose an item that doesn't open a new panel (for example switching a setting)."
+          ],
+          "expected": [
+            "The menu closes and the outline is on **More**. If the item opened a panel, the outline is inside that panel instead."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Tool menus in the toolbar under the reader and the quick toolbar (focusing the first item when one opens, Escape and choosing an item returning to the tool button). No built-in tool there has a menu, only the developer example extensions, so a tester can't reach them.",
+    "Unit tests added in this PR (note form, ⋮ menu, playlist editor, keyboard reordering) are checked by the automated test run."
+  ]
+}
