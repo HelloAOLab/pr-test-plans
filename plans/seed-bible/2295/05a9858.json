@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Allow customizations to link to hosted extension sets",
+  "summary": "A Custom Branding can now include extensions from outside Seed Bible: on its **Extensions** screen the author adds a link to a hosted set of extensions, and those extensions appear under the link, ready to be made **Available**, **Auto-installed** or **Hidden** for everyone using the Custom Branding. Because they come from outside Seed Bible, an auto-installed one still asks each person to approve its permissions before it runs. Removing the link removes its extensions from the Custom Branding.",
+  "generatedAt": "2026-12-02T21:41:43Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2295,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2295",
+    "branch": "claude/loving-cray-su7lcl",
+    "commit": "05a98585fb5434225b218cf2c01b168765063ac4"
+  },
+  "links": [
+    {
+      "label": "Extension security: extensions from a link",
+      "url": "https://github.com/HelloAOLab/seed-bible/blob/05a98585fb5434225b218cf2c01b168765063ac4/docs/extension-security.md"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_loving-cray-su7lcl/05a98585fb5434225b218cf2c01b168765063ac4",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If anything looks like an older version (for example there's no **Extensions from links** heading in the tests below), do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Use an inbox you can check."
+    },
+    {
+      "title": "Get a link to a set of extensions that aren't built in",
+      "body": "Most tests need a link to a hosted extension set from outside Seed Bible (it starts with `https://`). Ask the PR's author or a developer for one, ideally a set with at least one extension that asks for a permission (like seeing the passage you're reading), so you see the approval box later. Keep the link somewhere you can copy it from. If nobody can give you a link, mark the tests that need one as **Blocked**."
+    },
+    {
+      "title": "Make a test Custom Branding",
+      "body": "Open **Your content**, press **+ Create**, then **Custom Branding**. Name it `Link test` and press **Save**. In the editor, click the **Extensions** row to open its Extensions screen. Most tests start on this screen."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Adding a link",
+      "tests": [
+        {
+          "title": "The Extensions screen has a new section for extensions from links",
+          "steps": [
+            "On the **Link test** Extensions screen, scroll below the list of Seed Bible's own extensions."
+          ],
+          "expected": [
+            "There's a heading **Extensions from links**.",
+            "Below it is a rounded **Add extensions from a link** button with a link icon. Nothing else is listed there yet.",
+            "The list above it still shows Seed Bible's own extensions, each with its dropdown, as before."
+          ]
+        },
+        {
+          "title": "A link that isn't an extension set is refused",
+          "steps": [
+            "Choose **Add extensions from a link**.",
+            "In **Link**, type `https://example.com` and choose **Add**."
+          ],
+          "expected": [
+            "A box titled **Add extensions from a link** opens, with the **Link** field already selected and the hint \"Paste the link an extension's developer gave you. Nothing is installed until you choose to.\"",
+            "After **Add**, the message changes to \"Couldn't find any extensions at that link. Check that it's the full https:// link.\"",
+            "Close the box (the X or Escape): no link was added under **Extensions from links**."
+          ]
+        },
+        {
+          "title": "Adding a real link lists its extensions under that link",
+          "before": "Needs the extension set link from setup.",
+          "steps": [
+            "Choose **Add extensions from a link**.",
+            "Paste the extension set link into **Link** and choose **Add**.",
+            "Close the box and look at **Extensions from links**."
+          ],
+          "expected": [
+            "The box says \"Added 1 extension to Available.\" (or the number of extensions in the set) and the **Link** field empties.",
+            "Under **Extensions from links** there's a row with a link icon, the full link you pasted, and a trash-can button (**Remove link**).",
+            "Each extension from the set is listed just below that row, with its name and a dropdown showing **Available** and the hint \"People can install it themselves\".",
+            "None of these extensions also appear in the list of Seed Bible's own extensions above."
+          ]
+        },
+        {
+          "title": "Adding the same link twice doesn't list it twice",
+          "steps": [
+            "Choose **Add extensions from a link** again, paste the same link and choose **Add**, then close the box."
+          ],
+          "expected": [
+            "There's still only one row for that link, with its extensions listed once."
+          ]
+        },
+        {
+          "title": "Linked extensions are offered even when the default is Hidden",
+          "why": "The PR makes each extension from a new link explicitly **Available**, so an author who hides everything else by default doesn't lose what they just linked.",
+          "steps": [
+            "Remove the link with its trash-can button.",
+            "In **Default for other extensions** at the top, choose **Hidden**.",
+            "Add the same link again with **Add extensions from a link**, then close the box."
+          ],
+          "expected": [
+            "Seed Bible's own extensions show **Default (Hidden)**.",
+            "The extensions under the link show **Available** (not **Default (Hidden)**)."
+          ]
+        },
+        {
+          "title": "The link and its extensions are still there after a reload",
+          "steps": [
+            "Wait a few seconds so the change saves (if the editor has a **Save** button that isn't greyed out, press it).",
+            "Reload the page, then open **Your content**, open **Link test**, and its **Extensions** row."
+          ],
+          "expected": [
+            "The link is still listed under **Extensions from links**, with its extensions and their dropdowns below it.",
+            "It does **not** say \"No extensions found at this link right now\" (that should only show if the link stops working)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Auto-installed extensions from a link",
+      "tests": [
+        {
+          "title": "Auto-installed on a linked extension explains that people must approve it",
+          "steps": [
+            "Under the link, open the dropdown on one extension and choose **Auto-installed**.",
+            "For comparison, choose **Auto-installed** on one of Seed Bible's own extensions in the list above, then set it back to **Default (Hidden)**."
+          ],
+          "expected": [
+            "The linked extension's hint reads \"Offered to everyone automatically; each person approves its permissions\".",
+            "Seed Bible's own extension, while on **Auto-installed**, reads \"Installed for everyone automatically\" instead."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What people using the Custom Branding see",
+      "setup": [
+        {
+          "title": "Set up the linked extensions",
+          "body": "On **Link test**'s Extensions screen, keep one linked extension on **Auto-installed** (the **auto** extension). If the set has a second extension, set it to **Available** (the **available** extension). Write down both names. Let it save."
+        },
+        {
+          "title": "Copy the share link",
+          "body": "In the **Link test** editor, choose **Share**. You'll see \"Custom Branding link copied to clipboard\". Paste it into a text file so you can reuse it."
+        }
+      ],
+      "tests": [
+        {
+          "title": "An auto-installed extension from a link asks before it runs",
+          "steps": [
+            "Open a new private/incognito window (Ctrl+Shift+N in Chrome/Edge, Ctrl+Shift+P in Firefox; on Mac use Cmd instead of Ctrl).",
+            "Paste the share link into its address bar and open it. Don't sign in.",
+            "Wait a few seconds."
+          ],
+          "expected": [
+            "The page shows the **Link test** Custom Branding.",
+            "A box opens for the **auto** extension asking you to approve what it can access, with **Allow** and **Not now** buttons. It does not start working before you answer.",
+            "If the extension asks for no permissions, the box says it won't have access to any of your information; it still asks before running."
+          ]
+        },
+        {
+          "title": "Choosing Allow lets the auto-installed extension run",
+          "steps": [
+            "In the approval box, choose **Allow**.",
+            "Open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "The box closes and the **auto** extension starts working (whatever it adds appears).",
+            "In **Settings › Extensions**, the **auto** extension is listed under **Installed**."
+          ]
+        },
+        {
+          "title": "An Available extension from a link can be installed by the visitor",
+          "before": "Needs a set with a second extension set to **Available**. Otherwise mark **Skip**.",
+          "steps": [
+            "In the private window, open **Settings**, then **Extensions**.",
+            "Find the **available** extension and press its install (download) button."
+          ],
+          "expected": [
+            "Before installing, the **available** extension is listed under **Available**, not **Installed**.",
+            "Installing it shows the approval box with **Allow** and **Not now**. After **Allow**, it moves under **Installed**."
+          ]
+        },
+        {
+          "title": "Choosing Not now keeps the extension from running",
+          "steps": [
+            "Close the private window, open a new private window, and open the share link again.",
+            "When the approval box for the **auto** extension appears, choose **Not now**."
+          ],
+          "expected": [
+            "The box closes and the **auto** extension doesn't start working.",
+            "The rest of the page works normally."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Removing a link",
+      "tests": [
+        {
+          "title": "Removing the link removes its extensions from the Custom Branding",
+          "steps": [
+            "Back in your signed-in window, on **Link test**'s Extensions screen, press the trash-can button (**Remove link**) on the link row.",
+            "Let it save, then close all private windows, open a new one, and open the share link again. Wait a few seconds, then open **Settings › Extensions**."
+          ],
+          "expected": [
+            "In the editor, the link row and all its extensions disappear right away. Only the **Add extensions from a link** button is left under **Extensions from links**.",
+            "In the private window, no approval box appears, and none of the linked extensions are listed in **Settings › Extensions**."
+          ]
+        },
+        {
+          "title": "Adding the link again starts fresh",
+          "why": "Removing a link also clears the choices made for its extensions, so adding it back shouldn't bring back the old **Auto-installed** choice.",
+          "steps": [
+            "Add the same link again with **Add extensions from a link**, then close the box."
+          ],
+          "expected": [
+            "Every extension under the link shows **Available**, including the one that was **Auto-installed** before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width and dark mode",
+      "tests": [
+        {
+          "title": "A long link fits a phone-width screen",
+          "steps": [
+            "Make the browser window as narrow as it goes (about phone width), or open the preview in your phone's browser and sign in.",
+            "Open **Your content** → **Link test** → **Extensions** and scroll to **Extensions from links**."
+          ],
+          "expected": [
+            "The link wraps onto more than one line if needed instead of running off the edge, and the trash-can button stays visible beside it.",
+            "The **Add extensions from a link** button sits at the left and isn't stretched across the screen.",
+            "The page doesn't scroll sideways."
+          ]
+        },
+        {
+          "title": "The new section looks right in dark mode",
+          "steps": [
+            "Open **Settings** → **Display & Theme** and choose the dark theme.",
+            "Go back to **Link test**'s Extensions screen."
+          ],
+          "expected": [
+            "The **Extensions from links** heading, the link, its icon and the hints are all readable, with the same look as the rest of the screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Adding a link in your own Settings still works",
+          "steps": [
+            "Open **Settings**, then **Extensions** (on a wide window this opens the full Extensions page).",
+            "Choose **Add from a link** (or **Add extensions from a link** at phone width), paste the extension set link, and choose **Add**."
+          ],
+          "expected": [
+            "The extensions from the set appear under **Available** in your own list, and nothing is installed until you choose to."
+          ]
+        },
+        {
+          "title": "Seed Bible's own extensions in a Custom Branding behave as before",
+          "steps": [
+            "On **Link test**'s Extensions screen, set **Default for other extensions** back to **Available**.",
+            "Set one of Seed Bible's own extensions to **Auto-installed**, let it save, and open the share link in a new private window."
+          ],
+          "expected": [
+            "In the private window that built-in extension is installed right away, with no approval box.",
+            "Its hint in the editor reads \"Installed for everyone automatically\"."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The iPhone and Android apps: they can't add extensions from a link, so the **Extensions from links** section and its button are hidden there. Checking that needs an app build, which this PR doesn't make.",
+    "A linked set that is offline for a while and comes back: the app is meant to try the link again later in the same visit. This is covered by automated tests and is hard to set up by hand.",
+    "A link that stops working after it was added: the editor should then say \"No extensions found at this link right now\" under it. Testing this needs a developer to take a set offline."
+  ]
+}
