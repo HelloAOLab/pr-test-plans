@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Saves can't be added, refiled, or removed without an internet connection",
+  "summary": "Saves (the star on a chapter or verse) now work without an internet connection. Before, a save made offline appeared for a moment and then vanished, and reopening the app offline showed no saves at all. Now every change to saves and folders is kept on your device right away and sent to your account when the connection comes back, and changes made on two devices are combined instead of one overwriting the other.",
+  "generatedAt": "2026-12-02T12:53:57Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2290,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2290",
+    "branch": "feature/2197",
+    "commit": "345ec1a65415c78a2c3ecaa17d20233aeae84677"
+  },
+  "links": [
+    {
+      "label": "Issue 2197: Saves can't be added, refiled, or removed without an internet connection",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2197"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2197/345ec1a65415c78a2c3ecaa17d20233aeae84677",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Safari or Firefox on a computer or laptop that you can take offline by turning off Wi-Fi (or unplugging the network cable). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. Do this while you're online."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Use an inbox you can check. Saves need an account, so stay signed in for every test unless a test says otherwise."
+    },
+    {
+      "title": "Know where your saves are listed",
+      "body": "Your saves are listed under **Saves**: the star button at the top of the **Tabs** list, or **Your content** → **Saves**. Open it once now while online, so you know where to look. If you already have saves on this account, that's fine; the tests only look at the passages they add."
+    },
+    {
+      "title": "How to go offline",
+      "body": "When a test says **go offline**, turn off Wi-Fi on the computer (or unplug its network cable). When it says **go back online**, turn it back on and wait until web pages load again. Don't use the browser's developer tools for this."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Changing saves while offline",
+      "intro": "These tests build on each other, so do them in order without reloading the page unless a test says to.",
+      "tests": [
+        {
+          "title": "A chapter saved offline stays saved",
+          "why": "This is the main bug from issue 2197: before, the star filled for a moment and then emptied again.",
+          "before": "You're signed in, online, and John 3 is not saved yet (its star is empty).",
+          "steps": [
+            "Open **John 3**.",
+            "**Go offline.**",
+            "Press the star button for the chapter (labelled **Save chapter** when you hover over it).",
+            "In the folder list that opens, make sure **My Saves** is selected and press **Save**.",
+            "Wait 30 seconds, then open your **Saves** list."
+          ],
+          "expected": [
+            "The star for John 3 stays filled the whole time; it doesn't empty again after a moment.",
+            "John 3 appears in your **Saves** list under **My Saves**.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "Verses saved offline stay saved",
+          "before": "Still offline, from the test above.",
+          "steps": [
+            "In John 3, click verse 16 to select it.",
+            "In the verse toolbar that appears, press **Save**.",
+            "Make sure **My Saves** is selected and press **Save**.",
+            "Open your **Saves** list."
+          ],
+          "expected": [
+            "John 3:16 appears in the **Saves** list, alongside John 3.",
+            "Selecting verse 16 again shows **Edit save** in the verse toolbar instead of **Save**."
+          ]
+        },
+        {
+          "title": "A save can be moved into a new folder offline",
+          "before": "Still offline, with John 3:16 saved.",
+          "steps": [
+            "Select verse 16 of John 3 again and press **Edit save** in the verse toolbar.",
+            "Press **Add to new**, type `Offline test` and press Enter.",
+            "Make sure **Offline test** is selected and **My Saves** is not, then press **Save**.",
+            "Wait 30 seconds, then open your **Saves** list."
+          ],
+          "expected": [
+            "A folder called **Offline test** appears in the **Saves** list, holding John 3:16.",
+            "John 3:16 is no longer under **My Saves**.",
+            "The change stays put; it doesn't jump back after a moment."
+          ]
+        },
+        {
+          "title": "A folder can be renamed offline",
+          "before": "Still offline, with the **Offline test** folder from the test above.",
+          "steps": [
+            "In the **Saves** list, open **Folder options** (the menu button beside **Offline test**).",
+            "Choose **Rename**, change the name to `Offline renamed`, and confirm.",
+            "Wait 30 seconds."
+          ],
+          "expected": [
+            "The folder is now called **Offline renamed** and still holds John 3:16.",
+            "There is no leftover **Offline test** folder, and the name doesn't change back."
+          ]
+        },
+        {
+          "title": "A save can be removed offline",
+          "before": "Still offline, with John 3 (the whole chapter) saved from the first test.",
+          "steps": [
+            "In the **Saves** list, open the **Save options** menu on **John 3** (the whole chapter, not 3:16).",
+            "Choose **Remove save** (it may say **Remove from all folders**) and confirm if asked.",
+            "Wait 30 seconds, then go back to John 3 in the reader."
+          ],
+          "expected": [
+            "John 3 disappears from the **Saves** list and doesn't come back.",
+            "The chapter star for John 3 is empty.",
+            "John 3:16 is still saved in **Offline renamed**."
+          ]
+        },
+        {
+          "title": "Saves still show after reloading while offline",
+          "why": "Issue 2197: before, opening the app offline showed no saves at all, and every change after that was silently ignored.",
+          "before": "Still offline, after the tests above.",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac). Don't do a hard refresh.",
+            "Open your **Saves** list.",
+            "Open **Romans 8** and save the chapter with the star into **My Saves**."
+          ],
+          "expected": [
+            "The app opens, and the **Saves** list shows the same saves as before the reload: John 3:16 in **Offline renamed**, and no John 3 chapter save.",
+            "Saving Romans 8 works and its star stays filled.",
+            "If the app itself won't open at all while offline (a browser error page instead of Seed Bible), mark this test **Blocked** and say so in the note: that's the app's offline copy, not saves."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Back online",
+      "intro": "Check that what you did offline reaches your account.",
+      "tests": [
+        {
+          "title": "Offline changes reach your account when you reconnect",
+          "before": "You've done the offline tests above and are still offline.",
+          "steps": [
+            "**Go back online** and wait about a minute, keeping the Seed Bible tab open.",
+            "Open the preview link in a private/incognito window (or a different browser) and sign in with the same account.",
+            "Open the **Saves** list in that new window."
+          ],
+          "expected": [
+            "In the original window, no error message appears and the saves don't change.",
+            "The new window shows John 3:16 in **Offline renamed** and Romans 8 in **My Saves**.",
+            "The new window shows no John 3 chapter save and no **Offline test** folder."
+          ]
+        },
+        {
+          "title": "Saves made on two devices are combined, not overwritten",
+          "why": "Issue 2197 asks that if your saves changed on another device while this one was offline, the two are combined rather than one replacing the other.",
+          "before": "You have two windows signed in to the same account: the original one (call it window A) and the private window from the test above (window B). Both are online.",
+          "steps": [
+            "In window A, **go offline** (turn off Wi-Fi). Window B will go offline too if it's on the same computer; that's fine for this step.",
+            "In window A, open **Psalm 23** and save the chapter into **My Saves**.",
+            "**Go back online** and wait about a minute.",
+            "In window B, open **Genesis 1** and save the chapter into **My Saves**.",
+            "Wait about a minute, then reload both windows and open the **Saves** list in each."
+          ],
+          "expected": [
+            "Both windows show Psalm 23 and Genesis 1 in **My Saves**.",
+            "Both still show John 3:16 in **Offline renamed** and Romans 8.",
+            "Nothing you saved earlier has disappeared."
+          ]
+        },
+        {
+          "title": "A change in one window while the other is offline is combined after reconnecting",
+          "why": "A better check of the merge: here the second device really changes the list while the first is offline. It needs a second device (for example a phone) or a second computer.",
+          "before": "You have another device signed in to the same account and online, showing the **Saves** list. Window A is on the computer.",
+          "steps": [
+            "On the computer, **go offline**.",
+            "On the computer, open **Matthew 5** and save it into **My Saves**.",
+            "On the other device, open **Luke 15** and save it into **My Saves**.",
+            "On the computer, **go back online** and wait about a minute.",
+            "Reload the page on both devices and open the **Saves** list on each."
+          ],
+          "expected": [
+            "Both devices show Matthew 5 and Luke 15 in **My Saves**.",
+            "No other saves have gone missing.",
+            "If you don't have a second device, mark this test **Skip**."
+          ]
+        },
+        {
+          "title": "A folder deleted offline is gone everywhere after reconnecting",
+          "before": "Window A has the **Offline renamed** folder holding John 3:16.",
+          "steps": [
+            "In window A, **go offline**.",
+            "Open **Folder options** beside **Offline renamed** and choose **Delete**.",
+            "Read the confirmation and confirm.",
+            "**Go back online**, wait about a minute, then reload window B (or your other device) and open its **Saves** list."
+          ],
+          "expected": [
+            "The confirmation asks **Delete folder?** and says the save that's only in this folder will be deleted too.",
+            "After confirming, the folder and John 3:16 disappear from window A and don't come back.",
+            "After reloading, window B doesn't show **Offline renamed** or John 3:16 either."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Saving while online works as before",
+          "steps": [
+            "Make sure you're online.",
+            "Open **Acts 2** and save the chapter into **My Saves**.",
+            "Reload the page and open your **Saves** list.",
+            "Remove the Acts 2 save from its **Save options** menu."
+          ],
+          "expected": [
+            "Acts 2 shows in the **Saves** list straight away and is still there after reloading.",
+            "Removing it takes it out of the list and empties its star."
+          ]
+        },
+        {
+          "title": "Pressing the star while signed out still asks you to sign in",
+          "why": "Saves still need an account. Saving while signed out was optional in issue 2197 and this PR doesn't add it.",
+          "before": "Use a private/incognito window where you aren't signed in.",
+          "steps": [
+            "Open the preview link in the private window.",
+            "Open **John 1** and press the chapter star."
+          ],
+          "expected": [
+            "You're asked to sign in.",
+            "If you close the sign-in without signing in, nothing is saved and the star stays empty."
+          ]
+        },
+        {
+          "title": "Bookmarks still work offline",
+          "why": "The PR also changes how bookmarks wait for your list to load, so check they weren't affected.",
+          "before": "You're signed in.",
+          "steps": [
+            "**Go offline.**",
+            "Open **Mark 1** and add a bookmark (for example with **Bookmark this chapter**, or **New bookmark** in the **Bookmarks** panel).",
+            "Wait 30 seconds, then open the **Bookmarks** panel.",
+            "**Go back online**, wait a minute, and reload."
+          ],
+          "expected": [
+            "The bookmark appears straight away while offline and stays.",
+            "After going back online and reloading, the bookmark is still there.",
+            "No error message appears."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new message \"Couldn't save to your account. Your saves are still on this device.\" only appears when the server refuses a change, which a tester can't easily cause by hand. It's covered by automated tests.",
+    "The one-time move of very old saves from the earlier \"bookmarks\" storage into \"saves\" (it should never run from offline data) needs an account that has never been migrated, which testers won't have.",
+    "Browsers with no on-device storage (some private windows): saves are kept in memory while the page is open, and an offline change there shows an error instead of looking saved. Hard to set up on purpose; covered by automated tests.",
+    "Saving while signed out on this device is not part of this PR (issue 2197 lists it as optional)."
+  ]
+}
