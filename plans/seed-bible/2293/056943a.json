@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Play every discovered video inline, with one rule for all sources",
+  "summary": "Videos in Discover now play in a player beside the passage (above it on an upright phone) no matter where they come from. Before, only Seed Bible's own picks and Bible Project videos did that; videos in a Custom Branding's content library always opened in a pop-up window. Now a YouTube, Vimeo or video-file link in a content library plays in the reader too, while a link to an ordinary web page still opens in a pop-up.",
+  "generatedAt": "2026-12-02T20:49:27Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2293,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2293",
+    "branch": "claude/admiring-euler-xe8677",
+    "commit": "056943a86a586b904660b0017c28eda4d31df0ed"
+  },
+  "links": [
+    {
+      "label": "PR 2194: the inline video player this builds on",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2194"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_admiring-euler-xe8677/056943a86a586b904660b0017c28eda4d31df0ed",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, on a computer in Chrome, Edge, Firefox or Safari. A couple of tests also need a phone: open the same link on it. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the newest version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. On a phone, close the tab and open the link again."
+    },
+    {
+      "title": "Turn on discovered content",
+      "body": "Open **Settings** and make sure **Show discovered content** is switched on. Some browsers block autoplay: if a video doesn't start by itself, press play on it once. That's fine and doesn't count as a failure."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Seed Bible's own videos",
+      "intro": "These already played beside the text before this change. They now go through the new shared rule, so check they still work.",
+      "tests": [
+        {
+          "title": "A video from Seed Bible's picks plays beside the text",
+          "steps": [
+            "Open **Matthew 26**.",
+            "In the Discover panel beside the text, click **The Last Supper and Pentecost...HERE!** by Expedition Bible."
+          ],
+          "expected": [
+            "No pop-up window opens. A player appears beside the text with the video's title, **Expedition Bible** under it, and a close (X) button.",
+            "The video plays."
+          ]
+        },
+        {
+          "title": "A Bible Project video plays beside the text and replaces the first one",
+          "before": "The Matthew 26 video from the previous test is still open.",
+          "steps": [
+            "Open **Genesis 1**.",
+            "In the Discover panel, click a video by **Bible Project**."
+          ],
+          "expected": [
+            "No pop-up opens. The player now shows the Bible Project video, with **Bible Project** under its title, and plays it.",
+            "Only one player is shown: the Matthew 26 video is gone."
+          ]
+        },
+        {
+          "title": "Clicking a paused video's card again starts it",
+          "before": "The Bible Project video is open in the player.",
+          "steps": [
+            "Pause the video using the player's own controls.",
+            "In the Discover panel, click the same Bible Project video's card again."
+          ],
+          "expected": [
+            "The video starts playing again in the same player. No second player appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Videos in a Custom Branding's content library",
+      "intro": "This is the main change: library videos used to always open in a pop-up window.",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox."
+        },
+        {
+          "title": "Make a Custom Branding with a content library",
+          "body": "Open **Your content**, press **+ Create**, then **Custom Branding**. Give it a name like `Video test` and press **Save**. In the editor, click the **Content library** row and press **Create content library**. Keep the Custom Branding editor open in this tab: while it's open, the app shows Discover as someone using that Custom Branding would."
+        },
+        {
+          "title": "Add four items to the library",
+          "body": "For each of the next four steps, press **Add content**, fill in **Link** and **Title** as given, type `John 3` in **Passages it covers**, then press **Publish**. Wait for \"Updating Discover…\" to go away after each one."
+        },
+        {
+          "title": "Item 1: a YouTube video",
+          "body": "Link `https://www.youtube.com/watch?v=dQw4w9WgXcQ`, title `Test YouTube`."
+        },
+        {
+          "title": "Item 2: a web page",
+          "body": "Link `https://www.gotquestions.org/John-3-16.html`, title `Test web page`."
+        },
+        {
+          "title": "Item 3: a Vimeo video",
+          "body": "Link `https://vimeo.com/76979871`, title `Test Vimeo` (any public Vimeo video works)."
+        },
+        {
+          "title": "Item 4: a video file",
+          "body": "Link `https://www.w3schools.com/html/mov_bbb.mp4`, title `Test video file`."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A YouTube video from the library plays beside the text",
+          "why": "Before this change, every library item opened in a pop-up window.",
+          "steps": [
+            "Close any open player with its X button.",
+            "Go to **John 3** and open the Discover panel.",
+            "Find `Test YouTube` (under an **Other** section or filter if you didn't give it a category) and click it."
+          ],
+          "expected": [
+            "No pop-up opens. The player appears beside the text showing `Test YouTube`, and the video plays."
+          ]
+        },
+        {
+          "title": "A web page from the library still opens in a pop-up",
+          "steps": [
+            "On **John 3**, click `Test web page` in the Discover panel."
+          ],
+          "expected": [
+            "A pop-up window opens titled `Test web page`. It shows the page's address and an **Open** button (it may also show a preview of the page).",
+            "Pressing **Open** opens the page in a new browser tab.",
+            "The player beside the text (if still open) is not replaced by the web page."
+          ]
+        },
+        {
+          "title": "A Vimeo video from the library plays beside the text",
+          "steps": [
+            "On **John 3**, click `Test Vimeo` in the Discover panel."
+          ],
+          "expected": [
+            "No pop-up opens. The player now shows `Test Vimeo` and the Vimeo video plays in it."
+          ]
+        },
+        {
+          "title": "A direct video file from the library plays beside the text",
+          "steps": [
+            "On **John 3**, click `Test video file` in the Discover panel."
+          ],
+          "expected": [
+            "No pop-up opens. The player shows `Test video file` and a short cartoon clip plays in it."
+          ]
+        },
+        {
+          "title": "Someone opening the Custom Branding's share link gets the same behaviour, without signing in",
+          "steps": [
+            "In the Custom Branding editor, press **Share**. A message says the link was copied.",
+            "Open a private/incognito window, paste the link, and go to **John 3**.",
+            "In Discover, click `Test YouTube`, then click `Test web page`."
+          ],
+          "expected": [
+            "`Test YouTube` plays in the player beside the text, not in a pop-up.",
+            "`Test web page` opens in a pop-up with an **Open** button."
+          ]
+        },
+        {
+          "title": "The same video listed by Seed Bible and by your library shares one player",
+          "why": "The player now recognises a video by its link, so the same video from two sources shouldn't start over.",
+          "before": "Back in your signed-in tab. In the content library, add one more item: link `https://www.youtube.com/watch?v=1e5paRyGr0A`, title `Library copy`, passages `Matthew 26`, then **Publish**.",
+          "steps": [
+            "Close any open player. Go to **Matthew 26**.",
+            "In Discover, click Seed Bible's own **The Last Supper and Pentecost...HERE!** and let it play for about 20 seconds.",
+            "Now click `Library copy` in the Discover panel."
+          ],
+          "expected": [
+            "The video keeps playing from where it was. It doesn't jump back to the start, and no second player or pop-up appears."
+          ]
+        },
+        {
+          "title": "A library video published before this change also plays beside the text",
+          "why": "The PR says existing libraries don't need republishing: the type of each link was already saved.",
+          "before": "Only if you have access to a Custom Branding whose library had a published YouTube or Vimeo video before today (for example from earlier testing). Otherwise mark this Skip.",
+          "steps": [
+            "Open that Custom Branding (its editor or its share link) and go to a chapter the video is on.",
+            "Click the video in Discover."
+          ],
+          "expected": [
+            "It plays in the player beside the text, without you having republished it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Library videos on a phone and in split view",
+      "intro": "Use the same Custom Branding: open its share link on your phone for the phone test.",
+      "tests": [
+        {
+          "title": "On a phone, a library video plays above the text and keeps going when turned sideways",
+          "steps": [
+            "On a phone held upright, open the Custom Branding's share link and go to **John 3**.",
+            "Open **Discover** from the bar at the bottom so it fills the screen, and tap `Test YouTube`.",
+            "Let it play for about 30 seconds, then turn the phone sideways."
+          ],
+          "expected": [
+            "The Discover pane closes and the player appears above the chapter text, playing the video.",
+            "When sideways, the player moves beside the text and carries on from about where it was, not from the beginning."
+          ]
+        },
+        {
+          "title": "In split view, a library video plays only on the side you clicked",
+          "before": "On a computer, signed in, with the Custom Branding editor still open. Close any open player.",
+          "steps": [
+            "Open a second tab side by side with the first (split view), both showing **John 3**.",
+            "Click a verse on the **left** side so it's selected.",
+            "In the **right** side's Discover panel, click `Test YouTube`."
+          ],
+          "expected": [
+            "The player appears on the **right** side only, and you hear the video only once."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Discover without a Custom Branding still shows Seed Bible's own content",
+          "steps": [
+            "In a fresh private/incognito window, open the preview link (not a Custom Branding link) and go to **John 3**.",
+            "Open **Discover** and click through its filters."
+          ],
+          "expected": [
+            "Discover shows its usual content (videos, cross references, study notes and so on) and none of your test items.",
+            "Clicking any video there plays it beside the text."
+          ]
+        },
+        {
+          "title": "Editing a library item and saving again still works",
+          "why": "Saving an item now also keeps a hidden \"play in a pop-up\" choice, so check that ordinary edits are unaffected.",
+          "steps": [
+            "In the content library, press **Edit** on `Test YouTube`, change its title to `Test YouTube edited`, and press **Publish**.",
+            "Go to **John 3** and click `Test YouTube edited` in Discover."
+          ],
+          "expected": [
+            "The item shows the new title in the library and in Discover.",
+            "It still plays beside the text, not in a pop-up."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Video results from sandboxed (third-party) extensions now play beside the text instead of opening a new browser tab, but no extension built into Seed Bible gives video results, so there's nothing to click. The automated tests cover it.",
+    "Choosing to have a particular video open in a pop-up instead (the `playInline: false` option). There's no button for it in the content library yet, and none of Seed Bible's own videos use it. The automated tests cover it.",
+    "A library link to a web page that has a video embedded in it. Whether the app finds the embedded video depends on the page, so there's no reliable example to test with.",
+    "The iOS and Android apps. These tests use the website only."
+  ]
+}
