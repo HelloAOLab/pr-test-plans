@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add inline video player to Bible reader",
+  "summary": "Since the last plan (commit `9ac404a`), **every discovered video now plays in the reader by default**, including Bible Project videos, so the player can finally be tested on the preview. The player also docks beside the text on a sideways phone, slides with the header on an upright phone, goes above the text when a side panel or split view makes the reader narrow, plays on the side of a split view you clicked, and pauses itself when it shouldn't keep playing (another screen covers it on a phone, chapter audio or a playlist starts, its tab leaves the screen). Overall, clicking a video in the Discover panel plays it in a small player beside the Bible text (above it on an upright phone) instead of in a pop-up window, and it stays open while you change chapters. The section of pop-up tests from the last plan was dropped, because no discovered video opens in a pop-up any more.",
+  "generatedAt": "2026-12-02T16:16:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2194,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2194",
+    "branch": "claude/jolly-goldberg-m3bce5",
+    "commit": "58786f9be66101c00a494c9a07ce827bbb078684"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_jolly-goldberg-m3bce5/58786f9be66101c00a494c9a07ce827bbb078684",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, on a computer in Chrome, Edge, Firefox or Safari. Some tests also need a phone: open the same link on it. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the newest version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. On a phone, close the tab and open the link again. A private/incognito window also gives you a clean start."
+    },
+    {
+      "title": "Turn on discovered content",
+      "body": "Open **Settings** and make sure **Show discovered content** is switched on. You don't need to sign in for these tests."
+    },
+    {
+      "title": "Go to a chapter with a video",
+      "body": "Open **Matthew 26**. Its Discover panel lists a video called **The Last Supper and Pentecost...HERE!** by Expedition Bible. Most tests below use it. Some browsers block sound or autoplay: if a video doesn't start by itself, press play on it once."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The inline video player on a computer",
+      "intro": "Use a computer with the browser window wide (full screen on a laptop or desktop) unless a test says otherwise.",
+      "tests": [
+        {
+          "title": "Clicking a discovered video plays it beside the text",
+          "why": "Changed since commit `9ac404a`: no video was marked to play inline, so this was blocked. Now every discovered video plays inline unless the content list says otherwise.",
+          "steps": [
+            "Open **Matthew 26**.",
+            "In the Discover panel beside the text, click **The Last Supper and Pentecost...HERE!**."
+          ],
+          "expected": [
+            "No pop-up window opens. A player appears beside the text, above the Discover panel, showing the video's title, **Expedition Bible** under it, and a close (X) button.",
+            "The video is a normal widescreen shape and starts playing.",
+            "Scroll down through the chapter: the player and the Discover panel both stay in view, and they don't overlap."
+          ]
+        },
+        {
+          "title": "Bible Project videos play beside the text too",
+          "why": "New since commit `9ac404a`: Bible Project videos used to open in a pop-up window and now always play inline.",
+          "steps": [
+            "Open **Genesis 1**.",
+            "In the Discover panel, click a video by **Bible Project**."
+          ],
+          "expected": [
+            "No pop-up opens. The player beside the text now shows the Bible Project video, with **Bible Project** under its title, and it plays.",
+            "The Matthew 26 video from the previous test is gone: only one player is ever shown."
+          ]
+        },
+        {
+          "title": "The player stays open when you change chapters",
+          "before": "A video is playing in the player.",
+          "steps": [
+            "Go to the next chapter, then to a different book."
+          ],
+          "expected": [
+            "The player stays open and the video keeps playing while you move around."
+          ]
+        },
+        {
+          "title": "Pressing the player keeps your selected verses",
+          "before": "A video is playing in the player.",
+          "steps": [
+            "Click a verse so it's selected and the verse toolbar appears.",
+            "Click on the player's title or the empty area around the video (not the close button)."
+          ],
+          "expected": [
+            "The verse stays selected and the verse toolbar stays open."
+          ]
+        },
+        {
+          "title": "Closing the player",
+          "steps": [
+            "Click the close (X) button on the player. Screen readers announce it as **Close video**."
+          ],
+          "expected": [
+            "The player disappears and the Discover panel goes back to its usual place and size beside the text."
+          ]
+        },
+        {
+          "title": "With the Discover panel below the text, the player still goes beside it",
+          "steps": [
+            "On **Matthew 26**, click the compass button **Discover content** in the toolbar so the panel moves below the text.",
+            "Scroll to the end of the chapter and click **The Last Supper and Pentecost...HERE!**."
+          ],
+          "expected": [
+            "The player appears beside the text, and the Discover panel stays below the chapter.",
+            "The page doesn't become wider than the screen (no sideways scroll bar).",
+            "Click **Discover content** again and close the player before the next test."
+          ]
+        },
+        {
+          "title": "In a narrow window, the player sits above the text with no text showing around it",
+          "why": "New since commit `9ac404a`: scrolling text used to show around the player's rounded corners, and its top border disappeared once it stuck in place.",
+          "steps": [
+            "Make the browser window narrower, about half the width of your screen (still wider than a phone).",
+            "Open **Matthew 26** and click the video in the Discover panel.",
+            "Scroll down through the chapter."
+          ],
+          "expected": [
+            "The player appears above the chapter text.",
+            "While you scroll, the player stays in view at the top and the text slides underneath it. No words show around the player's rounded corners.",
+            "The player's top edge stays fully visible once it sticks in place."
+          ]
+        },
+        {
+          "title": "When a side panel makes the reader narrow, the player goes above the text and keeps playing",
+          "why": "New since commit `9ac404a`: the layout used to depend on the window's width, so a panel that squeezed the reader made the player land below the whole chapter.",
+          "before": "Make the window wide again. Play the Matthew 26 video beside the text.",
+          "steps": [
+            "Open a panel that sits beside the reader, such as **You**, **Today** or **Tabs** from the side bar, so the reader gets narrower."
+          ],
+          "expected": [
+            "If the reader is now narrow, the player moves above the chapter text, never below the whole chapter.",
+            "The video keeps playing: on a computer, a panel beside the reader doesn't pause it.",
+            "Close the panel: the player goes back beside the text."
+          ]
+        },
+        {
+          "title": "In a split view, the video plays on the side you clicked, and only there",
+          "why": "Changed since commit `9ac404a`: clicking the video on the side that wasn't selected used to play it on the other side.",
+          "before": "Close any open player. Wide window.",
+          "steps": [
+            "Open a second tab side by side with the first (split view), both showing **Matthew 26**.",
+            "Click a verse on the **left** side so the left side is selected.",
+            "In the **right** side's Discover panel, click **The Last Supper and Pentecost...HERE!**.",
+            "Click verses on the left side, then the right, back and forth a few times."
+          ],
+          "expected": [
+            "The player appears on the **right** side, the one you clicked the video on.",
+            "The player only ever shows on one side, so you never hear the video twice.",
+            "Clicking into the other side doesn't move the player or restart the video."
+          ]
+        },
+        {
+          "title": "Clicking the same video on the other side of a split view moves it there",
+          "why": "New since commit `9ac404a`: playing the already-open video from another side used to be ignored.",
+          "before": "The split view from the previous test, with the video playing on the right.",
+          "steps": [
+            "In the **left** side's Discover panel, click **The Last Supper and Pentecost...HERE!**."
+          ],
+          "expected": [
+            "The player moves to the left side and is no longer on the right."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The inline video player on a phone",
+      "intro": "Use a real phone if you can. A very narrow browser window works for the upright tests, but not for the sideways ones.",
+      "tests": [
+        {
+          "title": "On a phone held upright, the player sits above the text and slides with the header",
+          "why": "Changed since commit `9ac404a`: the player used to stay put when the header slid away, leaving an empty gap above it. Now it slides with the header, and the verses still don't move.",
+          "steps": [
+            "Hold the phone upright. Open **Matthew 26**, scroll to the Discover items after the last verse, and tap **The Last Supper and Pentecost...HERE!**.",
+            "Scroll the chapter down, then up, so the header at the top slides away and comes back."
+          ],
+          "expected": [
+            "The player appears above the chapter text, just under the header, and plays.",
+            "When the header slides away, the player slides up with it, with no empty gap left above it. When the header comes back, the player comes back down with it.",
+            "The verses you're reading don't jump up or down while the player moves."
+          ]
+        },
+        {
+          "title": "Tapping a video in the full-screen Discover pane shows the player",
+          "before": "Phone held upright. Close any player that's open.",
+          "steps": [
+            "Open **Matthew 26**.",
+            "Open **Discover** from the bar at the bottom, so it fills the screen.",
+            "Tap **The Last Supper and Pentecost...HERE!**."
+          ],
+          "expected": [
+            "The Discover pane closes and the player appears above the chapter text, playing the video."
+          ]
+        },
+        {
+          "title": "On a phone held sideways, the player docks beside the text and keeps playing",
+          "why": "Changed since commit `9ac404a`: a sideways phone now keeps the phone layout, and the player docks beside the text instead of stacking above it and covering almost everything.",
+          "before": "The player from the previous test is open. Let the video play for at least 30 seconds and note where it is.",
+          "steps": [
+            "Turn the phone sideways."
+          ],
+          "expected": [
+            "The player moves beside the chapter text, taking up a bit under half the screen.",
+            "The whole player, including its title row and close button, fits between the header at the top and the bars at the bottom. Nothing is cut off, and its left edge is fully visible.",
+            "The video carries on from about where it was (within a second or two), not from the beginning.",
+            "The chapter is still readable and scrolls normally."
+          ]
+        },
+        {
+          "title": "On a sideways phone, the verse sheet covers the player instead of shrinking it",
+          "why": "New since commit `9ac404a`.",
+          "before": "Phone held sideways with the player docked beside the text.",
+          "steps": [
+            "Tap a verse so the verse sheet opens at the bottom.",
+            "Close the verse sheet."
+          ],
+          "expected": [
+            "The verse sheet slides over the bottom of the player. The player doesn't shrink, move or jump.",
+            "When the sheet closes, the player is exactly as it was, and the video is still playing."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The video pauses when it shouldn't keep playing",
+      "intro": "New since commit `9ac404a`. In every case the video pauses where it is and never starts again by itself: you press play on the player to carry on.",
+      "tests": [
+        {
+          "title": "On a phone, opening a full-screen screen pauses the video",
+          "before": "Phone held upright, with a video playing in the player.",
+          "steps": [
+            "Tap the book and chapter name at the top to open the book picker.",
+            "Close the picker and look at the player.",
+            "Press play on the player, then open **Tabs** from the bottom bar. Close it again.",
+            "Press play again, then open **You** from the bottom bar. Close it again."
+          ],
+          "expected": [
+            "Each time a screen covers the reader, the video stops playing (you can't hear it).",
+            "After you close the screen, the player is still there, paused at the same moment. It doesn't start again until you press play."
+          ]
+        },
+        {
+          "title": "On a phone, the More menu doesn't pause the video",
+          "why": "The More menu (and the reader's small settings sheet) leave the player visible, so the video should keep playing.",
+          "before": "Phone, with a video playing in the player.",
+          "steps": [
+            "Open the **More** menu, then close it."
+          ],
+          "expected": [
+            "The video keeps playing the whole time."
+          ]
+        },
+        {
+          "title": "Chapter audio and the video take turns",
+          "before": "A video is playing in the player. You need a translation with chapter audio: if the reader's toolbar never shows a **Play** (▶) button for the chapter, mark this test Skip.",
+          "steps": [
+            "Press **Play** (▶) in the reader's toolbar to start the chapter's audio.",
+            "Now press play on the video in the player."
+          ],
+          "expected": [
+            "When the chapter audio starts, the video pauses.",
+            "When you start the video again, the chapter audio pauses. Only one plays at a time."
+          ]
+        },
+        {
+          "title": "Starting a playlist pauses the video",
+          "before": "A video is playing in the player. You need a playlist: open **Playlists** and pick any one, or one a friend shared with you.",
+          "steps": [
+            "Press **Play playlist**."
+          ],
+          "expected": [
+            "The video in the player pauses as the playlist starts."
+          ]
+        },
+        {
+          "title": "The video stays with the tab it started in",
+          "before": "On a computer with one tab open (not a split view), with a video playing in the player.",
+          "steps": [
+            "Open a new tab and switch to it.",
+            "Switch back to the first tab.",
+            "Press play on the player, then close that tab (open another tab first if needed so one is left)."
+          ],
+          "expected": [
+            "In the new tab there's no player: the video didn't follow you there, and you can't hear it.",
+            "Back in the first tab, the player is still there, paused where you left it.",
+            "When the tab with the video is closed, the video stops and its player is gone."
+          ]
+        },
+        {
+          "title": "Leaving the app on a phone pauses the video, but a background browser tab on a computer doesn't",
+          "steps": [
+            "On a phone, with a video playing, go to your home screen or switch to another app. Come back after a few seconds.",
+            "On a computer, with a video playing, switch to a different browser tab for a few seconds, then come back."
+          ],
+          "expected": [
+            "On the phone, the video is paused when you come back, at about the moment you left.",
+            "On the computer, the video kept playing while you were in the other browser tab (you could still hear it)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "The reader's layout was rearranged to make room for the player. With no video playing, it should look and behave exactly as before. Close any player before these tests.",
+      "tests": [
+        {
+          "title": "The Discover panel still sits beside the text on a wide screen",
+          "why": "The panel now lives inside a new wrapper that's meant to be invisible when no video plays.",
+          "steps": [
+            "Make the browser window wide.",
+            "Open **Matthew 26** and scroll down through the chapter."
+          ],
+          "expected": [
+            "The Discover panel is beside the text, the same width as before, and stays in view while the chapter scrolls.",
+            "The text is not squeezed or pushed off screen, and there's no sideways scroll bar."
+          ]
+        },
+        {
+          "title": "Moving the Discover panel below the text still works",
+          "steps": [
+            "With a wide window on **Matthew 26**, click the compass button **Discover content** in the toolbar.",
+            "Scroll to the end of the chapter.",
+            "Click **Discover content** again."
+          ],
+          "expected": [
+            "After the first click, the panel moves below the chapter text and is no wider than the text.",
+            "After the second click, it moves back beside the text."
+          ]
+        },
+        {
+          "title": "The last verses aren't hidden behind the panel",
+          "why": "A spacing rule at the bottom of the chapter was rewritten to find the panel in its new wrapper.",
+          "steps": [
+            "With a wide window on **Matthew 26**, scroll all the way to the end of the chapter."
+          ],
+          "expected": [
+            "The last verse (verse 75) is fully readable, with some space under it, and nothing covers it."
+          ]
+        },
+        {
+          "title": "On a phone, swiping between chapters still works and keeps your place",
+          "why": "The phone layout's swipe area was wrapped in a new container.",
+          "before": "Phone, or a browser window about the width of a phone. No player open.",
+          "steps": [
+            "Open **Matthew 26** and scroll about halfway down.",
+            "Swipe left to go to the next chapter, then swipe right to come back.",
+            "Scroll down and back up, so the header at the top slides away and comes back."
+          ],
+          "expected": [
+            "Swiping moves smoothly to Matthew 27 and back, showing the neighbouring chapter while you swipe.",
+            "The chapter title isn't hidden behind the header at the top.",
+            "The header slides away when you scroll down and comes back when you scroll up, as before.",
+            "The Discover items still appear below the last verse."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The iOS and Android apps. The PR author hasn't tried the player in a native build yet, so whether YouTube videos play and pause there is still an open question. These tests use the website only.",
+    "The \"Play Inline\" column in the content spreadsheet, which a developer script reads when the video list is updated, and turning inline playback off for one video. Every video in the list plays inline at this commit; the automated tests cover the column.",
+    "Vimeo videos and links that aren't videos: every discovered item at this commit is a YouTube or Bible Project video.",
+    "Videos inside a playlist's steps aren't coordinated with the inline player, so both can play at once. The PR author lists this as a known gap.",
+    "Clicking a paused video again in the Discover panel doesn't start it again; you press play on the player. The PR author lists this as a known gap."
+  ]
+}
