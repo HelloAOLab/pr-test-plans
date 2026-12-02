@@ -1,0 +1,232 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Redesign Custom Branding editor as full-screen page with section list",
+  "summary": "The Custom Branding editor used to open as a panel beside the Bible reader. Now it fills the whole screen like the Extensions and Admin pages: on a computer, a list of sections (General, Themes, Icons, Extensions, Content library, People) sits on the left and the chosen section on the right; on a phone, the list shows first and you tap into a section. The header gains a **Save** button, the floating theme preview window is gone, and the Extensions and Admin pages now share the same two-column layout.",
+  "generatedAt": "2026-12-02T21:58:22Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2297,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2297",
+    "branch": "claude/gracious-hypatia-41brn6",
+    "commit": "f6d3c5334bf1999517cb6c6e8107e0bec3a30bdb"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_gracious-hypatia-41brn6/f6d3c5334bf1999517cb6c6e8107e0bec3a30bdb",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Creating Custom Branding needs an account."
+    },
+    {
+      "title": "Know how to reach Your content",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Custom Brandings you own are listed there under **Branding**, and the **Create** button makes a new one."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening the editor on a computer",
+      "intro": "Use a normal, wide browser window for this section.",
+      "tests": [
+        {
+          "title": "Creating a Custom Branding opens the full-screen editor",
+          "steps": [
+            "Go to **Your content**.",
+            "Choose **Create**, then **Custom Branding**."
+          ],
+          "expected": [
+            "The editor fills the whole screen; the Bible reader is not visible beside it.",
+            "A list down the left shows **General**, **Themes**, **Icons**, **Extensions**, **Content library** and **People**, with **Delete Custom Branding** below a line.",
+            "**General** is highlighted in the list and its settings (such as **Name**) show on the right under a **General** heading.",
+            "The header shows the Custom Branding's name, plus a tour (question mark) button, **Share**, and a **Save** button that is greyed out.",
+            "A short first-time walkthrough may appear; you can follow or close it."
+          ]
+        },
+        {
+          "title": "Choosing a section in the list switches the right side",
+          "before": "You need the editor open from the previous test.",
+          "steps": [
+            "Click **Themes** in the list.",
+            "Click **Icons**, then **Extensions**, then **Content library**, then **People**, then **General**."
+          ],
+          "expected": [
+            "Each time, the clicked item becomes highlighted and the right side shows that section with its name as the heading.",
+            "Nothing jumps back to a different section on its own."
+          ]
+        },
+        {
+          "title": "Opening a theme, and Back returns to the theme list",
+          "steps": [
+            "Click **Themes** in the list.",
+            "Click one of the themes shown on the right.",
+            "Click the back arrow at the top left of the header."
+          ],
+          "expected": [
+            "After clicking the theme, its color editor shows on the right with the theme's name as the heading, and **Themes** stays highlighted in the list.",
+            "A small preview of the theme shows inline in the editor. There is no floating preview window and no **Hide preview** button.",
+            "The back arrow returns to the list of themes, still inside the editor."
+          ]
+        },
+        {
+          "title": "Save button saves your changes",
+          "steps": [
+            "Click **General**.",
+            "Change the **Name** to `Test branding 2297`.",
+            "Click **Save** in the header."
+          ],
+          "expected": [
+            "**Save** becomes clickable as soon as you change the name.",
+            "After clicking it, a message says **Custom Branding saved** and **Save** is greyed out again.",
+            "The header title changes to `Test branding 2297`."
+          ]
+        },
+        {
+          "title": "Back arrow with unsaved changes asks first, then returns to Your content",
+          "steps": [
+            "In **General**, change the **Name** to `Unsaved name` but don't save.",
+            "Click the back arrow at the top left (with no theme open).",
+            "Choose **Keep editing**.",
+            "Click the back arrow again and choose **Discard changes**."
+          ],
+          "expected": [
+            "An **Unsaved changes** box appears with **Keep editing**, **Discard changes** and **Save and leave**.",
+            "**Keep editing** closes the box and leaves you in the editor with `Unsaved name` still typed.",
+            "**Discard changes** closes the editor and takes you back to **Your content**, where the Custom Branding is still called `Test branding 2297`."
+          ]
+        },
+        {
+          "title": "Close (X) with unsaved changes: Save and leave",
+          "steps": [
+            "Open `Test branding 2297` from **Branding** in Your content.",
+            "Change the **Name** to `Saved on close`.",
+            "Click the close (X) button in the header and choose **Save and leave**.",
+            "Open **Your content** again."
+          ],
+          "expected": [
+            "The **Unsaved changes** box appears.",
+            "After **Save and leave**, the editor closes.",
+            "The Custom Branding is now listed as `Saved on close`."
+          ]
+        },
+        {
+          "title": "The editor's address can be reloaded and shared",
+          "why": "The editor now records its Custom Branding and section in the page address (`edit-branding`, `branding-section`).",
+          "steps": [
+            "Open `Saved on close` and click **Icons**.",
+            "Reload the page (F5, or Cmd+R on Mac)."
+          ],
+          "expected": [
+            "After the reload, the editor opens again on the same Custom Branding with **Icons** showing (a brief \"Loading your Custom Branding…\" message is fine)."
+          ]
+        },
+        {
+          "title": "The browser's Back button leaves the editor",
+          "steps": [
+            "With the editor open, press the browser's own Back button (or Alt+Left on Windows, Cmd+[ on Mac) until the editor closes."
+          ],
+          "expected": [
+            "The editor closes and you're back where you were before, with no error and no blank screen."
+          ]
+        },
+        {
+          "title": "Take a tour moves to General and walks through the editor",
+          "steps": [
+            "Open the Custom Branding again and click **Themes**.",
+            "Click the tour (question mark) button in the header and step through the tour."
+          ],
+          "expected": [
+            "The editor switches to **General** and the tour starts.",
+            "As the tour moves on, the editor opens the section each step is pointing at, so the highlighted spot is always on screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Use a phone-sized screen",
+          "body": "Open the preview link on your phone and sign in, or make your computer's browser window as narrow as a phone (about 400 pixels wide)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The section list shows first, with a summary under each",
+          "steps": [
+            "Go to **Your content** and open your Custom Branding from **Branding**."
+          ],
+          "expected": [
+            "The editor fills the screen with just the list of sections; no section's settings show yet.",
+            "Each row has a short summary under it (for example the theme names under **Themes**, or how many icons are customized).",
+            "**Delete Custom Branding** and **Share** are at the bottom of the list. **Share** is not in the header; the tour button and **Save** are."
+          ]
+        },
+        {
+          "title": "Tapping a section opens it, and Back returns to the list",
+          "steps": [
+            "Tap **Themes**.",
+            "Tap one of the themes.",
+            "Tap the back arrow at the top left.",
+            "Tap the back arrow again.",
+            "Tap the back arrow once more."
+          ],
+          "expected": [
+            "The header title changes to **Themes**, then to the theme's name.",
+            "The first back goes to the list of themes, the second to the section list (title back to the Custom Branding's name), and the third closes the editor and returns to **Your content**.",
+            "Text and buttons fit the screen without sideways scrolling."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "The Extensions and Admin pages now use the same shared layout as the editor.",
+      "tests": [
+        {
+          "title": "Extensions page filters and search still work",
+          "steps": [
+            "Open **Settings**, then **Extensions**.",
+            "Click each filter in the list on the left.",
+            "Type part of an extension's name in the search bar."
+          ],
+          "expected": [
+            "The search bar and buttons (such as **Docs**) sit above the two columns, as before.",
+            "Each filter shows a count at the end of its row, becomes highlighted when clicked, and the list on the right narrows to match.",
+            "Searching narrows the list."
+          ]
+        },
+        {
+          "title": "Extensions page on a phone-sized screen",
+          "steps": [
+            "Make the window phone-narrow (or use your phone) and open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "The filters sit above the extension list rather than beside it, and nothing is cut off or scrolls sideways."
+          ]
+        },
+        {
+          "title": "Deleting a Custom Branding from the editor",
+          "steps": [
+            "Open `Saved on close` in the editor.",
+            "Click **Delete Custom Branding** and confirm."
+          ],
+          "expected": [
+            "A box asks **Delete Custom Branding?** and names it.",
+            "After confirming, the editor closes and the Custom Branding is no longer listed in **Your content**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Admin page's new layout: only Seed Bible admins can open it, so it isn't in this plan. Admins can check that its section list still switches between Overview, Users and Verified extensions.",
+    "The save-conflict banner (when someone else saves the same Custom Branding at the same time); unchanged by this PR apart from where it sits.",
+    "Internal moves of code into the shared section layout, which the PR's automated tests cover."
+  ]
+}
