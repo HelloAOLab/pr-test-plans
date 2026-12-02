@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add Compare page for side-by-side Bible passage viewing",
+  "summary": "Adds a new Compare page that shows up to four Bible passages side by side, all in one translation. Everything on the page lives in its web address, so the address is a share link. There's no button in the app that opens it yet, so every test starts by opening an address given in the test. The playlist's Compare step was reorganized to share its parts with this page, so it gets a quick check too.",
+  "generatedAt": "2026-12-02T20:51:49Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2292,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2292",
+    "branch": "claude/zealous-cerf-loroiz",
+    "commit": "bbb88d680cc5251796687fca999a9a9f31c6fc3f"
+  },
+  "links": [
+    {
+      "label": "Issue 2277: Compare: a standalone, shareable way to compare passages and translations side by side",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2277"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a wide browser window",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer, with the window as wide as your screen. The phone tests later have their own setup."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Choose **Open the preview build** above. It opens the Bible reader. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. You don't need to sign in, except for the playlist test near the end."
+    },
+    {
+      "title": "If something looks old, hard refresh",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. If what you see doesn't match a test, press Ctrl+Shift+R (Cmd+Shift+R on Mac) to reload it fully."
+    },
+    {
+      "title": "How the test addresses work",
+      "body": "Each test gives a full address to open, starting with the preview build's address. Click it, or copy it into the address bar. All passages are shown in the **BSB** (Berean Standard Bible) translation unless a test changes it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening a comparison",
+      "tests": [
+        {
+          "title": "A Compare address shows its passages side by side",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/JHN.3+MAT.1+REV.1"
+          ],
+          "expected": [
+            "A full-screen page opens over the reader, with **Compare** at the top and a close (X) button.",
+            "The heading reads **Compare John 3, Matthew 1, Revelation 1**.",
+            "Three columns sit side by side: John 3, Matthew 1 and Revelation 1, each with its reference at the top and its verses below.",
+            "The browser tab's title starts with **Compare John 3, Matthew 1, Revelation 1**."
+          ]
+        },
+        {
+          "title": "Traditional references with verses work too",
+          "why": "The address accepts references written as `John 3:16-18` as well as `JHN.3.16-18`.",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/John%203:16-18+Romans%205:8"
+          ],
+          "expected": [
+            "Two columns: **John 3:16–18** and **Romans 5:8** (the dash may look slightly different).",
+            "In the John column, verses 16 to 18 are shown normally, and a couple of verses before and after are faded.",
+            "Above the faded verses there's an **Earlier verses** button, and below them a **Later verses** button."
+          ]
+        },
+        {
+          "title": "Earlier and Later verses show more of the chapter",
+          "before": "Stay on the page from the previous test.",
+          "steps": [
+            "In the John column, choose **Later verses**.",
+            "Then choose **Earlier verses**."
+          ],
+          "expected": [
+            "Each press shows about five more faded verses below or above the passage.",
+            "The chosen verses (16 to 18) stay unfaded, and the heading doesn't change."
+          ]
+        },
+        {
+          "title": "An address with no passages, or only bad ones, shows an empty page",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/nonsense",
+            "Then open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB"
+          ],
+          "expected": [
+            "Both times the Compare page opens (not the reader, not an error), with the heading **Compare**.",
+            "It says **Nothing to compare yet** and **Add a passage, then another to read beside it.**, with an **Add passage** button."
+          ]
+        },
+        {
+          "title": "An address with more than four passages shows only the first four",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/GEN.1+EXO.1+LEV.1+NUM.1+DEU.1"
+          ],
+          "expected": [
+            "Four passages show: Genesis 1, Exodus 1, Leviticus 1 and Numbers 1. Deuteronomy 1 isn't there.",
+            "Three columns sit side by side and the fourth (Numbers 1) wraps onto a new row below them.",
+            "There's no **Add passage** button, since the page is full."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changing the passages",
+      "intro": "These tests build on each other, so do them in order.",
+      "tests": [
+        {
+          "title": "Adding passages from the empty page",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB",
+            "Choose **Add passage**.",
+            "In the book selector that opens, choose **Psalms**, then chapter **23**.",
+            "Choose **Add passage** again, and pick **John**, chapter **10**."
+          ],
+          "expected": [
+            "After each pick the book selector closes and you're back on the Compare page (not the reader).",
+            "The page ends up with two columns, **Psalm 23** and **John 10** (the book name may read Psalms), and the heading names both.",
+            "The address bar now ends with `/en/compare/BSB/PSA.23+JHN.10`."
+          ]
+        },
+        {
+          "title": "Tapping a first and last verse chooses part of a passage",
+          "before": "Continue from the previous test (Psalm 23 and John 10).",
+          "steps": [
+            "In the John 10 column, click verse **11**.",
+            "Look at the bar that appears at the bottom of the page.",
+            "Click verse **14** in the same column."
+          ],
+          "expected": [
+            "After the first click, verse 11 is highlighted and a bar at the bottom says **Now tap the last verse**, with **Cancel** and **Just John 10:11** buttons.",
+            "After the second click the bar goes away, the column's reference changes to **John 10:11–14**, and only a couple of verses either side of 11–14 stay visible (faded).",
+            "The heading updates to name John 10:11–14, and the address ends with `JHN.10.11-14`."
+          ]
+        },
+        {
+          "title": "Just one verse, and Cancel",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "In the Psalm 23 column, click verse **1**, then choose **Just Psalm 23:1** (or **Just Psalms 23:1**) in the bottom bar.",
+            "Now click verse **4** in the Psalm column, then choose **Cancel** in the bottom bar."
+          ],
+          "expected": [
+            "After **Just …**, the Psalm column shows **Psalm 23:1** only (with faded verses around it).",
+            "After **Cancel**, the bar goes away and the Psalm column still shows Psalm 23:1, unchanged."
+          ]
+        },
+        {
+          "title": "A passage's reference changes its chapter",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Click the **John 10:11–14** reference at the top of the John column.",
+            "In the book selector, choose a different chapter: **John 15**."
+          ],
+          "expected": [
+            "The book selector opens already in John.",
+            "After the pick it closes, the Compare page is still open, and that column now shows the whole of **John 15**.",
+            "The Psalm column is unchanged."
+          ]
+        },
+        {
+          "title": "Removing a passage, and the last one can't be removed",
+          "before": "Continue from the previous test (two passages).",
+          "steps": [
+            "Find the remove button next to the John 15 reference (hovering it says **Remove John 15**) and click it.",
+            "Look next to the Psalm reference for a remove button."
+          ],
+          "expected": [
+            "John 15 disappears; only the Psalm column is left, and the heading and address update.",
+            "The last remaining passage has no remove button."
+          ]
+        },
+        {
+          "title": "Changing a passage doesn't fill your Back button history",
+          "why": "Edits replace the address instead of adding a new history entry, so Back leaves the page instead of undoing one tap at a time. Nothing in the PR or issue says which is intended; this checks what the code does.",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Press the browser's Back button once."
+          ],
+          "expected": [
+            "You leave the Compare page in one press (back to wherever you were before opening the empty Compare address), rather than stepping back through each change you made."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Translation, sharing and closing",
+      "tests": [
+        {
+          "title": "Changing the page's translation from the book selector",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/JHN.3+MAT.1+REV.1",
+            "Click the **John 3** reference to open the book selector.",
+            "At the top of the selector's side panel, click the translation button (it shows **BSB**) and choose a different English translation, for example **KJV** or **WEB**, whichever is listed."
+          ],
+          "expected": [
+            "The translation button is there in the book selector while it's open from the Compare page.",
+            "After choosing, the selector closes and you're still on the Compare page with the same three passages.",
+            "All three columns now show the new translation's wording, and the address has the new translation in place of `BSB`."
+          ]
+        },
+        {
+          "title": "Close returns to the reader, whose translation hasn't changed",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Note which translation the reader was using before (BSB unless you changed it).",
+            "Click the close (X) button at the top of the Compare page."
+          ],
+          "expected": [
+            "The Compare page closes and the normal reader shows, at the passage you were reading before.",
+            "The reader is still in its own translation, not the one you picked on the Compare page."
+          ]
+        },
+        {
+          "title": "Share copies a link that opens the same comparison",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/JHN.3.16-18+ROM.5.8",
+            "Choose **Share** (next to Add passage).",
+            "Look at the Share window, then choose **Share a link**.",
+            "Paste what was copied into a text editor, or the address bar of a new private/incognito window (don't press Enter yet)."
+          ],
+          "expected": [
+            "The Share window shows a QR code with **Let others scan to open this comparison.** and options including **Share a link**.",
+            "After **Share a link**, a message says **Comparison link copied**.",
+            "The pasted link ends with `/en/compare/BSB/JHN.3.16-18+ROM.5.8`.",
+            "If it starts with `https://alpha.seedbible.org`, press Enter: the private window opens the same two passages. (If it starts with `https://seedbible.org` instead, don't open it: the live site doesn't have this page yet.)"
+          ]
+        },
+        {
+          "title": "Reading normally is unaffected after visiting the Compare page",
+          "why": "The book selector's chapter list was changed so a chapter picked for the Compare page doesn't close it; picking a chapter in the reader should still just open it.",
+          "steps": [
+            "Close the Compare page if it's open, so you're in the reader.",
+            "Open the book selector the usual way (click the book and chapter name at the top of the reader) and choose **Genesis**, chapter **2**.",
+            "Open the book selector again and check the translation button is still at the top of its side panel."
+          ],
+          "expected": [
+            "Genesis 2 opens in the reader; the Compare page doesn't come back.",
+            "The translation button is there, and changing translation there changes the reader as before."
+          ]
+        },
+        {
+          "title": "Dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode (in its settings).",
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/JHN.3+MAT.1+REV.1",
+            "Click a verse so the bottom bar appears, then choose **Cancel**."
+          ],
+          "expected": [
+            "The page, columns, buttons and bottom bar all use dark colors, and all text is easy to read. Nothing stays bright white."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Use a phone",
+          "body": "Open the test addresses on a phone (iPhone or Android) in its browser. If you don't have one, make your computer's browser window as narrow as it goes, though a real phone is better."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Passages stack in one column, with the reader's phone header",
+          "why": "Issue 2277 asks for one column on narrow screens.",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/JHN.3+MAT.1+REV.1",
+            "Scroll to the bottom of the page."
+          ],
+          "expected": [
+            "The passages are stacked one under another in a single column, with no sideways scrolling.",
+            "At the top is a header like the reader's on a phone: a back arrow on the left, and a Share icon and a **BSB** button on the right.",
+            "At the bottom, the last lines of Revelation 1 can be scrolled fully into view; nothing covers them."
+          ]
+        },
+        {
+          "title": "Translation and Share buttons in the phone header",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Tap **BSB** in the header and choose a different English translation.",
+            "Tap the Share icon in the header.",
+            "Close the Share window, then tap the back arrow in the header."
+          ],
+          "expected": [
+            "Tapping **BSB** opens the list of translations straight away. After choosing one, all passages show in that translation and the header button shows its short name.",
+            "Share opens the same Share window as on a computer, with the QR code for this comparison.",
+            "The back arrow closes the Compare page and returns to the reader."
+          ]
+        },
+        {
+          "title": "Choosing verses on a phone",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/en/compare/BSB/JHN.3+MAT.1",
+            "Tap verse **16** in John 3, then verse **17**."
+          ],
+          "expected": [
+            "After the first tap the **Now tap the last verse** bar appears at the bottom, fully visible above the reader's bottom toolbar.",
+            "After the second tap the John column shows **John 3:16–17**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A playlist's Compare step still works",
+          "why": "The playlist's Compare step editor was reorganized so the Compare page could reuse its parts.",
+          "before": "Sign in to Seed Bible (you'll get an email code). Use a computer.",
+          "steps": [
+            "Create a new playlist (the **Create** menu, then **Playlist**).",
+            "Add a step and choose **Compare** (\"Two passages side by side\").",
+            "Click one passage's reference and pick a different chapter in the book selector.",
+            "In that passage, click a first verse, then a last verse.",
+            "Open the book selector again from a reference and look at the top of its side panel."
+          ],
+          "expected": [
+            "The step shows two passages side by side.",
+            "Picking a chapter changes that passage, and you stay in the playlist editor.",
+            "Clicking a first and last verse shows the **Now tap the last verse** bar and then changes the passage to those verses, as before.",
+            "When opened from the playlist, the book selector has no translation button (playlists don't change translation from there)."
+          ]
+        },
+        {
+          "title": "A Compare address in another language",
+          "steps": [
+            "Open https://alpha.seedbible.org/b/claude_zealous-cerf-loroiz/bbb88d680cc5251796687fca999a9a9f31c6fc3f/es/compare/BSB/JHN.3+MAT.1"
+          ],
+          "expected": [
+            "The Compare page opens with John 3 and Matthew 1, and the rest of the app (menus, buttons outside the page) is in Spanish.",
+            "Some of the Compare page's own labels may still be in English; that's expected until they're translated."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Parts of issue 2277 this pull request doesn't include and doesn't claim to (the issue stays open): a different translation for each passage, a side-by-side vs. stacked choice, the playlist Compare step getting per-passage translations, and the verse toolbar's Compare button opening this page in place of the Compare extension.",
+    "There's no button in the app that opens the Compare page yet; it's reached only by its address.",
+    "How a shared Compare link looks as a preview card in chat apps and social media (title and description), and in the iOS and Android apps, where shared links should point at seedbible.org.",
+    "Address parsing details (both reference styles, the four-passage limit) are covered by automated tests."
+  ]
+}
