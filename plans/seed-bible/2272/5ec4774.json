@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add Admin page for managing studio members and moderation",
+  "summary": "Adds a full-screen **Admin** page for the Seed Bible team, opened from a new **Admin** row in Profile that only team members see. It has three parts: **Overview** (placeholder figures), **Users** (who can open the page; Admins can add people by their user ID and remove them, Members can only look), and **Verified extensions** (every extension marked verified, which admins of the extension reviews record can edit or un-verify). Note: the PR description is older than the code. People are added by **user ID**, not email, and the Moderation and Announcements sections were removed.",
+  "generatedAt": "2026-12-02T18:09:29Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2272,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2272",
+    "branch": "claude/admiring-knuth-abrd9k",
+    "commit": "5ec4774c14eebf2d29a49b6fa0ef4c91aa619440"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_admiring-knuth-abrd9k/5ec4774c14eebf2d29a49b6fa0ef4c91aa619440",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "You need two accounts, and one must already be an Admin",
+      "body": "**Account A** must already be an **Admin** on the Seed Bible team's admin list (ask Ryan Cook or Kallyn Gowdy to add you if you aren't). **Account B** must be a different email that is **not** on the list. If you don't have an Account A, you can still do the tests in the first section and mark the rest **Blocked**."
+    },
+    {
+      "title": "Use two browser windows",
+      "body": "Use a laptop or desktop. Open one normal window for Account A and one private/incognito window (or a different browser) for Account B, so both can be signed in at once."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link above in both windows. If it shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the page still looks like the old version, do a hard refresh: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "How to sign in",
+      "body": "Open **Profile** and sign in with your email. You'll get a code by email, so have that inbox open."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Who can see the Admin page",
+      "tests": [
+        {
+          "title": "Signed out, the Admin page turns you away",
+          "steps": [
+            "In the private window, stay signed out.",
+            "Click the address bar, add `?admin=open` to the very end of the address, and press Enter.",
+            "Open **Profile**."
+          ],
+          "expected": [
+            "A full-screen **Admin** page opens with a lock icon, **You don't have access**, and \"This page is only for the Seed Bible team. Ask an Admin to add you.\"",
+            "No team names, user IDs or extension lists appear anywhere.",
+            "Profile shows no **Admin** row."
+          ]
+        },
+        {
+          "title": "Someone not on the team doesn't see the Admin row and is turned away",
+          "steps": [
+            "In the private window, sign in as **Account B**.",
+            "Open **Profile** and look through the rows.",
+            "Close Profile. Add `?admin=open` to the end of the address and press Enter."
+          ],
+          "expected": [
+            "Profile shows the usual rows (including **Friends**) but **no Admin** row.",
+            "The Admin page opens showing **You don't have access** (you may see **Checking your access…** for a moment first)."
+          ]
+        },
+        {
+          "title": "An Admin sees the Admin row and can open the page",
+          "steps": [
+            "In the normal window, sign in as **Account A**.",
+            "Open **Profile**.",
+            "Click the **Admin** row."
+          ],
+          "expected": [
+            "Profile shows an **Admin** row with the text **Manage Seed Bible and its team**, below **Friends**.",
+            "A full-screen **Admin** page opens with three choices on the left: **Overview**, **Users** and **Verified extensions**. **Overview** is selected.",
+            "The address now ends with `admin=open`."
+          ]
+        },
+        {
+          "title": "The Admin page reopens after a reload and closes cleanly",
+          "before": "Account A's window has the Admin page open from the previous test.",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Close the Admin page with its close button at the top."
+          ],
+          "expected": [
+            "After the reload, the Admin page opens again on its own.",
+            "After closing, you're back in the Bible reader and `admin=open` is gone from the address."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Overview",
+      "tests": [
+        {
+          "title": "Overview shows placeholder figures and a shortcut to Users",
+          "steps": [
+            "As Account A, open **Profile** → **Admin**.",
+            "Look at the **Overview** section.",
+            "Click **Manage users**."
+          ],
+          "expected": [
+            "A line says the figures are placeholders until they're connected.",
+            "Three boxes show a dash (**—**) with the labels **Readers this week**, **Extensions awaiting review** and **Open reports**.",
+            "Clicking **Manage users** switches to the **Users** section, and **Users** is highlighted on the left."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Users: adding and removing people",
+      "intro": "Account A does the adding and removing; Account B checks what changes for them.",
+      "setup": [
+        {
+          "title": "Copy Account B's user ID",
+          "body": "In Account B's window, open **Profile** → **Friends** and use **Copy your user ID**. Paste it somewhere handy (a note or text file) so you can paste it into Account A's window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Users list shows the team, with you marked",
+          "steps": [
+            "As Account A, open **Profile** → **Admin** → **Users**."
+          ],
+          "expected": [
+            "After **Loading users…**, a list of people appears, each with a round letter picture, a name (or email), and a role: **Admin** or **Member**.",
+            "Your own entry has **(you)** after your name and the role **Admin**, and has **no** remove button.",
+            "Every other person has a remove button (a person-with-minus icon) at the end of their row.",
+            "Above the list is an **Add someone** box with a **Their user ID** field, a role menu set to **Member**, and an **Add** button."
+          ]
+        },
+        {
+          "title": "Text that isn't a user ID can't be added",
+          "steps": [
+            "In the **Their user ID** field, type `bob@example.com`.",
+            "Try clicking **Add**.",
+            "Clear the field."
+          ],
+          "expected": [
+            "The field is marked as wrong and the line under it reads **That doesn't look like a user ID.**",
+            "**Add** is greyed out and does nothing.",
+            "With the field empty, the line under it goes back to **They can copy their user ID from their Friends screen.**"
+          ]
+        },
+        {
+          "title": "A user ID with no account behind it shows a clear error",
+          "steps": [
+            "Paste `00000000-0000-4000-8000-000000000000` into **Their user ID**.",
+            "Click **Add**."
+          ],
+          "expected": [
+            "A short message appears: **No Seed Bible account has that user ID. Check that it was copied in full.**",
+            "Nobody new appears in the list."
+          ]
+        },
+        {
+          "title": "An Admin can add someone as a Member",
+          "steps": [
+            "Paste **Account B's user ID** into **Their user ID**.",
+            "Leave the role menu on **Member** and click **Add**."
+          ],
+          "expected": [
+            "A short message appears: **Added** followed by Account B's name (or email or user ID).",
+            "Account B appears in the list with the role **Member**.",
+            "The **Their user ID** field is empty again."
+          ]
+        },
+        {
+          "title": "A Member can open the Admin page but can't change who's on it",
+          "before": "Account B was added as a Member in the previous test.",
+          "steps": [
+            "In Account B's window, reload the page.",
+            "Open **Profile** and click the new **Admin** row.",
+            "Open **Users**.",
+            "Open **Verified extensions**."
+          ],
+          "expected": [
+            "Profile now shows the **Admin** row, and the Admin page opens with all three sections.",
+            "**Users** shows the list (Account B marked **(you)**, role **Member**) but **no** Add someone box and **no** remove buttons.",
+            "**Verified extensions** shows the list with the note **Only admins of the extension reviews record can change these.** and no **Edit** or **Remove verification** buttons."
+          ]
+        },
+        {
+          "title": "An Admin can remove someone, after confirming",
+          "steps": [
+            "In Account A's window, on **Users**, click the remove button next to Account B.",
+            "Read the confirmation window, then confirm."
+          ],
+          "expected": [
+            "A window asks **Remove from the Admin page?** and says \"<Account B's name> will no longer be able to open the Admin page.\"",
+            "After confirming, Account B disappears from the list."
+          ]
+        },
+        {
+          "title": "Someone who was removed loses access",
+          "steps": [
+            "In Account B's window, reload the page.",
+            "Open **Profile**."
+          ],
+          "expected": [
+            "The Admin page (still open from before) now shows **You don't have access**, not the team list.",
+            "Profile no longer shows the **Admin** row."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verified extensions",
+      "intro": "The last test changes the real verification of an extension, which everyone sees. Only do it if you are an admin of the extension reviews record (you'll see **Edit** buttons); otherwise mark it **Skip**.",
+      "tests": [
+        {
+          "title": "The list shows every verified extension with its details",
+          "steps": [
+            "As Account A, open **Profile** → **Admin** → **Verified extensions**."
+          ],
+          "expected": [
+            "After **Loading verified extensions…**, either a list of extensions or the message **No extensions are marked verified yet.**",
+            "Each extension shows its name (with its ID underneath when the name is different), **Verified on** and a date (or **Verified, no date given**), and its public notes if it has any.",
+            "If you aren't a reviews record admin, the note **Only admins of the extension reviews record can change these.** shows and there are no buttons."
+          ]
+        },
+        {
+          "title": "A reviews record admin can edit, remove, and restore a verification",
+          "before": "You see **Edit** buttons in the list. Pick one extension and write down its date and public notes first, so you can put them back.",
+          "steps": [
+            "Click **Edit** on that extension.",
+            "Add ` (test)` to the end of **Public notes** and click **Save**.",
+            "Click **Remove verification** on the same extension.",
+            "Click **Mark as verified**, put back the original date and public notes (without ` (test)`), and save."
+          ],
+          "expected": [
+            "**Edit** opens a window with **Verified on**, **Public notes** and **Internal notes**, filled in with the current details.",
+            "After saving, the list shows the public notes ending in (test).",
+            "After **Remove verification**, the extension stays in the list but reads **Verification removed**, and its button changes to **Mark as verified**.",
+            "After marking it verified again, it shows **Verified on** with the original date and notes."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Screen sizes and dark mode",
+      "tests": [
+        {
+          "title": "The Admin page works at phone width",
+          "steps": [
+            "As Account A, open the Admin page.",
+            "Make the browser window as narrow as it goes (or open the preview on a phone and sign in as Account A).",
+            "Visit **Overview**, **Users** and **Verified extensions**."
+          ],
+          "expected": [
+            "The section choices sit above the content instead of beside it.",
+            "Nothing is cut off and there's no sideways scrolling. In **Users**, the user ID field, role menu and **Add** button are all usable, and each person's role and remove button are visible."
+          ]
+        },
+        {
+          "title": "The Admin page is readable in dark mode",
+          "steps": [
+            "Switch Seed Bible (or your device) to dark mode.",
+            "Visit each Admin section."
+          ],
+          "expected": [
+            "All text, role labels, boxes and buttons are readable, with no white boxes or dark text on a dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Profile and an extension's own Verification panel still work",
+          "steps": [
+            "As Account B (not on the team), open **Profile** and click **Friends**, then close it.",
+            "Open **Extensions**, open an extension that is marked verified, and look at its details."
+          ],
+          "expected": [
+            "Profile and Friends look and work as before.",
+            "The extension still shows its **Verified** mark and details as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Overview figures are placeholders (a dash) and aren't connected to anything yet, so there's nothing to check beyond their labels.",
+    "What happens when the team list can't be loaded (a **Couldn't load the list of users.** message with **Try again**) is hard to cause on purpose and is covered by automated tests.",
+    "Signing out or switching accounts while an access check is still running is covered by automated tests."
+  ]
+}
