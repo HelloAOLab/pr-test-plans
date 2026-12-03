@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Replace background-image with img element for sidebar logos",
+  "summary": "Two small round pictures used to show only the top-left corner of the image, because the picture was drawn at its full size inside a tiny circle. This PR makes them shrink to fit, so the whole picture shows. The two places are the Custom Branding logo at the top of the sidebar, and a friend's profile picture on the \"is sharing — click to join\" notice that appears at the top-left when a friend starts a shared session.",
+  "generatedAt": "2026-12-03T20:55:45Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2307,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2307",
+    "branch": "claude/vigilant-hopper-vvdd2w",
+    "commit": "6496938507cd4232a2ec7f78519a49793a497117"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_vigilant-hopper-vvdd2w/6496938507cd4232a2ec7f78519a49793a497117",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link above in a desktop browser (Chrome, Edge, Safari or Firefox). If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll be sent a code, so use an email inbox you can check. Custom Branding is only available when signed in."
+    },
+    {
+      "title": "Have a picture ready",
+      "body": "Save a picture to your computer that is easy to recognize from edge to edge, ideally one with something distinctive in every corner or a clear face in the middle (a photo or a logo at least 256 pixels wide works well). You'll use it as a logo and, in the last section, as a profile picture."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Custom Branding logo in the sidebar",
+      "intro": "The round logo next to the sidebar's collapse button.",
+      "tests": [
+        {
+          "title": "A newly uploaded Custom Branding logo shows in full in the sidebar",
+          "why": "This is the main bug the PR fixes: the sidebar logo showed only its top-left corner.",
+          "steps": [
+            "Make sure the sidebar is open (if it's hidden, choose the **Expand sidebar** button at its top-left).",
+            "Open **Your content**, choose **Create**, then choose **Custom Branding**.",
+            "In the editor, next to **Logo**, choose **Upload a logo** and pick the picture you saved.",
+            "If a **Crop your logo** window appears, keep the whole picture in the frame and choose **Set logo**.",
+            "Look at the small round picture at the top of the sidebar, next to the collapse button."
+          ],
+          "expected": [
+            "The round picture at the top of the sidebar shows your whole picture, shrunk to fit the circle (only the corners outside the circle are cut off).",
+            "It is not zoomed in on the top-left corner of the picture.",
+            "It matches the logo preview shown in the editor."
+          ]
+        },
+        {
+          "title": "Replacing the logo updates the sidebar picture",
+          "before": "Continue from the previous test, with the Custom Branding editor still open.",
+          "steps": [
+            "Next to **Logo**, choose **Replace** and pick a different picture.",
+            "Look at the round picture at the top of the sidebar."
+          ],
+          "expected": [
+            "The sidebar now shows the new picture, in full and fitted to the circle."
+          ]
+        },
+        {
+          "title": "Removing the logo brings back the normal sidebar",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Next to **Logo**, choose **Remove logo**.",
+            "Look at the top of the sidebar."
+          ],
+          "expected": [
+            "The round logo is gone from the sidebar. Either nothing shows there or the usual Seed Bible logo comes back.",
+            "No empty circle or broken-image icon is left behind."
+          ]
+        },
+        {
+          "title": "The logo shows in full when someone opens a Custom Branding share link",
+          "why": "The sidebar logo also appears for anyone who opens a Custom Branding through its share link, not only while editing.",
+          "before": "Upload a logo again (as in the first test) and save the Custom Branding.",
+          "steps": [
+            "Copy the Custom Branding's share link (from its options menu in **Your content**).",
+            "Open a private/incognito window, paste the link and open it.",
+            "Look at the round picture at the top of the sidebar."
+          ],
+          "expected": [
+            "The sidebar shows the whole logo fitted to the circle, the same as in the first test."
+          ]
+        },
+        {
+          "title": "The sidebar logo looks right in dark mode and at phone width",
+          "before": "Keep a Custom Branding with a logo open (either the editor or the share link).",
+          "steps": [
+            "Switch the app to dark mode (in **Settings**, or set your computer to dark mode).",
+            "Look at the sidebar logo.",
+            "Make the browser window very narrow (about the width of a phone), or open the same page on a phone, and open the sidebar."
+          ],
+          "expected": [
+            "In dark mode the logo is still round, shows the whole picture, and has the same thin border as in light mode.",
+            "At phone width the logo is still round, the same size, and shows the whole picture. It doesn't overlap the buttons next to it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A friend's picture on the shared session notice",
+      "intro": "When a friend starts a shared session, a notice saying \"<name> is sharing — click to join\" appears at the top-left of your screen with their profile picture.",
+      "setup": [
+        {
+          "title": "Two accounts that are friends",
+          "body": "You need a second account (a second email address you can check) signed in to the preview in a different browser, or in a private/incognito window. The two accounts must be friends in Seed Bible (use **Add a friend** in **Friends** if they aren't yet). Call them Account A (the one who shares) and Account B (the one who sees the notice)."
+        },
+        {
+          "title": "Give Account A a profile picture",
+          "body": "Signed in as Account A, open **Profile**, choose the picture (**Change profile picture**), pick your saved picture, crop it if asked, and choose **Set picture**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The sharing friend's picture shows in full on the notice",
+          "why": "This is the second place the PR fixes: the host's picture on the notice used to show only its top-left corner.",
+          "steps": [
+            "As Account A, open **Share** and choose **Start and share session**.",
+            "Switch to Account B's window and look at the top-left of the screen."
+          ],
+          "expected": [
+            "A notice appears saying Account A's name and \"is sharing — click to join\".",
+            "The small round picture on the notice shows Account A's whole profile picture fitted to the circle, not zoomed in on its top-left corner.",
+            "The circle still has a colored border around it, as before."
+          ]
+        },
+        {
+          "title": "A friend with no profile picture still gets the animal icon",
+          "why": "Checks the other branch next to the changed code still looks the same.",
+          "before": "Remove Account A's profile picture (or use a different friend account that has none), then end and restart Account A's shared session.",
+          "steps": [
+            "As Account A, start and share a session.",
+            "Look at the notice in Account B's window."
+          ],
+          "expected": [
+            "The notice shows a colored circle with an animal icon instead of a picture, as it did before this PR."
+          ]
+        },
+        {
+          "title": "Clicking the notice still joins the session, and Dismiss still hides it",
+          "before": "Account A has a profile picture and is sharing a session.",
+          "steps": [
+            "In Account B's window, choose the picture or the text on the notice.",
+            "Leave the session, then have Account A start a new shared session so the notice appears again.",
+            "This time choose the **Dismiss** (X) button on the notice."
+          ],
+          "expected": [
+            "Choosing the picture or text joins Account A's session.",
+            "Choosing **Dismiss** hides the notice without joining."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Without a Custom Branding, the sidebar top looks as before",
+          "steps": [
+            "Close any Custom Branding editor, and open the preview link without a Custom Branding link in a normal window.",
+            "Look at the top of the sidebar."
+          ],
+          "expected": [
+            "The top of the sidebar looks the same as on https://alpha.seedbible.org (no round custom logo; the usual logo, if any, shows normally)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new automated test that checks the sidebar logo is drawn as a picture: it runs in CI, not by hand.",
+    "The list of people in a shared session (their small round pictures) was not changed by this PR, so it isn't tested here."
+  ]
+}
