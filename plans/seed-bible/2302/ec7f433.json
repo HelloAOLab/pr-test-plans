@@ -1,0 +1,308 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add support for translation-specific annotations",
+  "summary": "Notes now remember which Bible translation they were written in, and show it next to the note: in the Discover panel, the note editor, the verse toolbar, **Your content** and the friends' activity feed on **Today**. Notes still show in every translation, as before. **Your content** now quotes a note's verse in the note's own translation, a reply takes the translation of the note it answers, and notes written before this change show no translation.",
+  "generatedAt": "2026-12-03T16:23:55Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2302,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2302",
+    "branch": "feature/translation-specific-notes",
+    "commit": "ec7f4330f6f7e3ad9482d91b65d4132bed531083"
+  },
+  "links": [
+    {
+      "label": "Issue 2081: Make annotations translation-specific",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2081"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_translation-specific-notes/ec7f4330f6f7e3ad9482d91b65d4132bed531083",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Safari or Firefox on a computer, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Sign in",
+      "body": "Click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. You need an email inbox you can check."
+    },
+    {
+      "title": "Know how to switch translations and write a note",
+      "body": "To switch translation, open the translation picker (the translation name shown with the chapter at the top of the reader) and choose one. The tests use **King James Version (KJV)** and **Berean Standard Bible (BSB)**; if one isn't listed, use any two English translations and read the tests with those names instead.\nTo write a note on a verse: select the verse in the text, choose **Note** in the verse toolbar, type the text, and click **Save**. To reply: in the Discover panel beside the text, click **Reply** under the note, type the text, and click **Reply**.\nThe translation tag shows the translation's short name (for example `KJV`). If a tag briefly shows a longer code like `eng_kjv` and then changes to `KJV`, that's fine; note it if it never changes."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Writing a note records its translation",
+      "tests": [
+        {
+          "title": "A new note shows the translation it was written in",
+          "steps": [
+            "Switch the reader to **King James Version (KJV)** and open **John 3**.",
+            "Select verse **16** and choose **Note** in the verse toolbar.",
+            "Look at the header of the note form before typing anything.",
+            "Type `KJV note test` and click **Save**.",
+            "Look at the note in the Discover panel beside the text."
+          ],
+          "expected": [
+            "The form's header reads **Annotate John 3:16 • KJV**.",
+            "After saving, the note appears in the Discover panel. The small line with its author and time ends with **| KJV**."
+          ]
+        },
+        {
+          "title": "The note still shows in other translations, still tagged with its own",
+          "why": "Issue 2081 asks that notes keep showing in every translation, but say which one they were written in.",
+          "before": "Do the previous test first.",
+          "steps": [
+            "Stay on **John 3** and switch the reader to **Berean Standard Bible (BSB)**.",
+            "Find `KJV note test` in the Discover panel."
+          ],
+          "expected": [
+            "`KJV note test` is still listed under verse 16.",
+            "Its tag still says **| KJV**, not BSB."
+          ]
+        },
+        {
+          "title": "A note written in another translation gets that translation's tag",
+          "before": "You're on **John 3** in **BSB** from the previous test.",
+          "steps": [
+            "Select verse **17**, choose **Note**, type `BSB note test`, and click **Save**."
+          ],
+          "expected": [
+            "The form's header read **Annotate John 3:17 • BSB**.",
+            "In the Discover panel, `BSB note test` shows **| BSB**, while `KJV note test` still shows **| KJV**."
+          ]
+        },
+        {
+          "title": "Switching translation while writing a new note updates its tag",
+          "steps": [
+            "On **John 3** in **BSB**, select verse **18** and choose **Note**. Check the header says **• BSB**.",
+            "Type `Switched while writing`, but don't save yet.",
+            "With the note form still open, switch the reader to **KJV** using the translation picker.",
+            "Look at the form's header, then click **Save**."
+          ],
+          "expected": [
+            "After switching, the header changes to **Annotate John 3:18 • KJV** and your typed text is still there.",
+            "The saved note shows **| KJV** in the Discover panel."
+          ]
+        },
+        {
+          "title": "A whole-chapter note gets a tag too",
+          "steps": [
+            "On **John 3** in **KJV**, with no verse selected, click **Discover** in the toolbar at the top, then **+ Create** → **Annotation**.",
+            "Type `Chapter note KJV` and save."
+          ],
+          "expected": [
+            "The form's header reads **Annotate John 3 • KJV**, with no verse number.",
+            "The saved note shows **| KJV** in the Discover panel."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Replies and editing",
+      "tests": [
+        {
+          "title": "A reply takes the translation of the note it answers, not yours",
+          "why": "Issue 2081: replies record the translation of the note they reply to, so a conversation stays tied to the wording it started from.",
+          "before": "You need `KJV note test` from the first section.",
+          "steps": [
+            "Switch the reader to **BSB** and stay on **John 3**.",
+            "In the Discover panel, click **Reply** under `KJV note test`.",
+            "Look at the reply form's header, then type `Reply from BSB` and click **Reply**."
+          ],
+          "expected": [
+            "The reply form's header ends with **• KJV**, not BSB.",
+            "The saved reply shows **| KJV** next to its author and time, even though you were reading BSB."
+          ]
+        },
+        {
+          "title": "Editing a note keeps its original translation",
+          "steps": [
+            "Still reading **BSB**, open the options for `KJV note test` (the **Annotation options** menu on the note) and choose **Edit**.",
+            "Look at the form's header.",
+            "Change the text to `KJV note test edited` and save."
+          ],
+          "expected": [
+            "The header still says **• KJV**, not BSB.",
+            "After saving, the note shows the new text and still shows **| KJV**."
+          ]
+        },
+        {
+          "title": "Notes written before this change show no translation",
+          "why": "Issue 2081: existing notes are left as they are and show untagged.",
+          "before": "You need a note on this account that was written before this change, for example one you wrote earlier in Seed Bible. If you have none, mark this test **Skip**.",
+          "steps": [
+            "Open the chapter that older note is on, in any translation, and find it in the Discover panel.",
+            "Go to **Your content** → **Annotations** and find the same note's card."
+          ],
+          "expected": [
+            "In Discover, the note shows its author and time with no **|** and no translation after them.",
+            "On its **Your content** card, the reference has no translation after it, and the quoted verse is in your usual translation.",
+            "Nothing looks broken or shows a blank or `null` tag."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Your content",
+      "tests": [
+        {
+          "title": "A note's card quotes the verse in the note's own translation and names it",
+          "why": "Issue 2081 asks that the Your content card quote the verse in the note's own translation.",
+          "before": "You need `KJV note test edited` and `BSB note test` from the earlier tests.",
+          "steps": [
+            "Switch the reader to **BSB** (so BSB is what you're reading).",
+            "Open **Your content** and pick the **Annotations** filter.",
+            "Find the card for `KJV note test edited` and read the quoted verse above the reference.",
+            "Find the card for `BSB note test`."
+          ],
+          "expected": [
+            "The `KJV note test edited` card quotes John 3:16 in KJV wording (it includes **only begotten Son**), and its reference reads **John 3:16 • KJV**.",
+            "The `BSB note test` card quotes John 3:17 in BSB wording, and its reference reads **John 3:17 • BSB**."
+          ]
+        },
+        {
+          "title": "Opening a note from Your content opens it in the note's translation",
+          "before": "Keep the reader on **BSB**.",
+          "steps": [
+            "In **Your content** → **Annotations**, click the quoted verse on the `KJV note test edited` card."
+          ],
+          "expected": [
+            "John 3 opens at verse 16 in **KJV**, not BSB, with the note showing in the Discover panel."
+          ]
+        },
+        {
+          "title": "Highlights, saves and bookmarks still show their translation",
+          "why": "The code that names a translation on these cards was moved so notes could share it.",
+          "before": "You need a highlight, a save or a bookmark. If you have none, highlight John 3:17 first.",
+          "steps": [
+            "In **Your content**, pick the **Highlights** filter, then **Saves** and **Bookmarks** if you have any."
+          ],
+          "expected": [
+            "Each item still shows its translation's short name (for example **BSB**) as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Friends' notes",
+      "intro": "These tests need two accounts that are friends, in two browsers at once.",
+      "setup": [
+        {
+          "title": "Set up a second account",
+          "body": "Open the preview link in a second browser (or a private/incognito window) and sign in there with a different email address. Make the two accounts friends if they aren't already (one shares their friend link from **Friends**, and the other opens it)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A friend's note shows in your translation, tagged with theirs",
+          "why": "Issue 2081: friends' notes must stay visible across translations.",
+          "steps": [
+            "In the **second** browser, switch to **KJV**, open **John 3**, and write a note on verse **20**: `Friend KJV note`.",
+            "In the **first** browser, switch to **BSB**, open **John 3**, and reload the page."
+          ],
+          "expected": [
+            "The first browser shows `Friend KJV note` under verse 20 in the Discover panel, with the friend's name and **| KJV**."
+          ]
+        },
+        {
+          "title": "The friends' feed on Today names the note's translation",
+          "before": "Do the previous test first.",
+          "steps": [
+            "In the **first** browser, open the **Today** page and scroll to the **COMMUNITY** section.",
+            "Pick the **Notes** pill and find the line about your friend's note.",
+            "Click that line to open the note."
+          ],
+          "expected": [
+            "The line reads like **<friend's name> noted on John 3:20 • KJV**.",
+            "Clicking it opens John 3 at verse 20 in **KJV**, with the note showing in the Discover panel."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-sized screen, dark mode and offline",
+      "tests": [
+        {
+          "title": "The tags fit on a phone-sized screen",
+          "steps": [
+            "Open the preview on a phone (sign in there too), or make the browser window very narrow, about the width of a phone.",
+            "Open **John 3** and tap verse **16** to select it. Look at the notes listed in the toolbar or sheet that appears for the verse.",
+            "Scroll to the notes area below the chapter text.",
+            "Tap **You** in the bottom bar → **Your content** → **Annotations**."
+          ],
+          "expected": [
+            "The notes on verse 16 listed for the selected verse show **| KJV**.",
+            "In the notes area and on the **Your content** cards, the tag sits on the same line as the rest or wraps neatly onto the next line. Nothing is cut off or overlaps."
+          ]
+        },
+        {
+          "title": "The tags are readable in dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode (in **Settings**), in a normal-width window.",
+            "Look at the notes on **John 3** in the Discover panel, and at **Your content** → **Annotations**."
+          ],
+          "expected": [
+            "The translation tags are easy to read on the dark background, in the same muted colour as the text around them."
+          ]
+        },
+        {
+          "title": "A note written offline keeps its translation once it syncs",
+          "why": "The way notes are saved to your account changed, including notes saved later after being written offline.",
+          "steps": [
+            "On **John 3** in **KJV**, turn off Wi-Fi (or turn on airplane mode).",
+            "Write a note on verse **21**: `Offline KJV note`, and save it.",
+            "Turn Wi-Fi back on and wait about a minute.",
+            "Open the preview in another browser signed in to the same account (or reload this one), and open **John 3**."
+          ],
+          "expected": [
+            "While offline, the note appears with **| KJV**.",
+            "After reconnecting, the note shows in the other browser too, still with **| KJV**, and no error about saving a note appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Deleting a note still works",
+          "steps": [
+            "On **John 3**, open the **Annotation options** menu for `Switched while writing`, choose **Delete**, and confirm.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The note disappears and doesn't come back after the reload."
+          ]
+        },
+        {
+          "title": "Highlights still save",
+          "why": "Highlights are saved through the same code that now handles notes' translation tags.",
+          "steps": [
+            "On **John 3** in **BSB**, highlight verse **19** in any colour.",
+            "Reload the page."
+          ],
+          "expected": [
+            "Verse 19 is still highlighted after the reload, and there's no error about saving."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That each note is also filed under a second, translation-specific label on the server (for a future \"only notes in my translation\" filter). Nothing in the app reads that label yet, so it can't be seen.",
+    "The change that lets the app save a record under several labels at once. It's covered by automated tests and shows up here only as notes saving correctly.",
+    "Extensions saying which translation a note they add is about. That's for extension developers and isn't reachable without building an extension.",
+    "Shared reading sessions where people read different translations. Each person's note should take their own reader's translation, the same as above, but setting up a session with two translations is beyond this plan.",
+    "Passages numbered differently between translations (for example psalm titles), where a note can land one verse off. Issue 2081 lists this as a known limitation for later."
+  ]
+}
