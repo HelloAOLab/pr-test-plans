@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "New Custom Brandings start in their own studio",
+  "summary": "A new Custom Branding is now ready to share as soon as it's made. Before, its **People** screen said \"Only you can edit this Custom Branding.\" and you had to press **Share with others** before you could add anyone. Now you can add people straight away, and its content library belongs to the group, so every Manager and Editor can change it. Custom Brandings made before this change still work the old way.",
+  "generatedAt": "2026-12-03T21:23:27Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2308,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2308",
+    "branch": "claude/clever-planck-poadsm",
+    "commit": "39486612b939f3fbad824b293141d31e836742c0"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_clever-planck-poadsm/39486612b939f3fbad824b293141d31e836742c0",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Have two accounts ready",
+      "body": "You need two Seed Bible accounts with different email addresses whose inboxes you can check. We'll call them **Account A** (you, the creator) and **Account B** (the person you add). Seed Bible signs you in with a code sent by email. If Account B has never signed in to Seed Bible, sign in with it once before the sharing tests, or adding it will say no account uses that email."
+    },
+    {
+      "title": "Sign in as Account A",
+      "body": "In a normal browser window, open the preview and sign in with Account A's email and the code you receive."
+    },
+    {
+      "title": "Where Custom Branding lives",
+      "body": "Open your **Profile** and choose **Your content**. Custom Brandings are listed under **Branding**, and new ones are made with the **Create** button, then **Custom Branding**. Opening one shows its editor, with rows such as **General**, **Content library** and **People**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Making a new Custom Branding",
+      "tests": [
+        {
+          "title": "A new Custom Branding opens in its editor as before",
+          "why": "Making one now sets up a group (a \"studio\") for it first. This checks that step doesn't break or slow down creating one.",
+          "steps": [
+            "As Account A, open **Profile**, then **Your content**.",
+            "Choose **Create**, then **Custom Branding**."
+          ],
+          "expected": [
+            "Within a few seconds the Custom Branding editor opens on a new branding named like **Custom Branding 1** (the number may be higher if you already have some).",
+            "No message saying \"Couldn't create your Custom Branding. Please try again.\" appears.",
+            "If it's your first one, a short tour may start. You can close it."
+          ]
+        },
+        {
+          "title": "The new Custom Branding is shared from the start, with you as Manager",
+          "why": "This is the main change: before, a new one said \"Only you can edit this\" and needed **Share with others** first.",
+          "before": "Use the Custom Branding from the previous test.",
+          "steps": [
+            "In its editor, look at the hint under the **People** row.",
+            "Open **People**."
+          ],
+          "expected": [
+            "The hint under **People** says **Shared · Your role: Manager**, not \"Only you can edit this\".",
+            "The People screen says \"Everyone here can edit this Custom Branding. Managers can also add and remove people.\"",
+            "There is **no** \"Share with others\" button and no \"This can't be undone.\" warning.",
+            "The list shows Account A with **(you)** and the role **Manager**, and an **Add someone** box is shown below it."
+          ]
+        },
+        {
+          "title": "Edits to the new Custom Branding are saved and still there after a reload",
+          "why": "The branding is now saved in the group's storage instead of your own account. This checks saving and loading it still work.",
+          "before": "Use the same Custom Branding.",
+          "steps": [
+            "Open **General**, change **Name** to `Test Studio Branding`.",
+            "Under **Logo**, choose **Upload a logo** and pick any small picture from your computer, then confirm it.",
+            "Go back and save if the editor asks you to.",
+            "Reload the page (F5, or Cmd+R on Mac), then open **Profile**, **Your content** again."
+          ],
+          "expected": [
+            "A Custom Branding named **Test Studio Branding**, showing your logo, is listed under **Branding**.",
+            "It appears **once**, not twice.",
+            "Opening it shows the name and logo you set."
+          ]
+        },
+        {
+          "title": "Making a second one gets its own separate group",
+          "steps": [
+            "In **Your content**, choose **Create**, then **Custom Branding** again.",
+            "Open its **People** screen."
+          ],
+          "expected": [
+            "The new one also shows **Shared · Your role: Manager** and lists only Account A.",
+            "People you add to one Custom Branding later don't appear on the other's People screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Content library",
+      "tests": [
+        {
+          "title": "A new Custom Branding's content library says nothing about staying in your account",
+          "why": "Libraries for new Custom Brandings now belong to the group, so every Manager and Editor can change them.",
+          "before": "Use **Test Studio Branding**.",
+          "steps": [
+            "In its editor, open **Content library**.",
+            "Choose **Create content library**.",
+            "Add one item (for example a video or article link) using the options shown, and save it.",
+            "Go back and open **People**."
+          ],
+          "expected": [
+            "The library is created without an error and your item is listed.",
+            "The People screen does **not** say \"The content library stays in your account, and only you can change it.\"",
+            "The **Content library** row's hint says \"Your videos and articles in Discover\"."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sharing with another person",
+      "setup": [
+        {
+          "title": "Open a second window for Account B",
+          "body": "Open a private/incognito window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox), open the same preview link there, and sign in with Account B. Keep Account A in the normal window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "You can add someone right away, without pressing Share with others",
+          "before": "Use **Test Studio Branding** in Account A's window.",
+          "steps": [
+            "Open **People**.",
+            "In **Add someone**, type Account B's email, leave the role on **Editor**, and choose **Add**."
+          ],
+          "expected": [
+            "Account B appears in the list with the role **Editor**, with a remove button next to it.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "The person you added can see and edit the Custom Branding, including its library",
+          "why": "Before, a library made before sharing stayed in the creator's account and only they could change it. A new branding's library now belongs to the group.",
+          "steps": [
+            "In Account B's window, reload, then open **Profile**, **Your content**.",
+            "Open **Test Studio Branding**.",
+            "Check the hint under **People**.",
+            "Open **Content library** and add, change or remove an item, then save.",
+            "In Account A's window, reload and open the same Custom Branding's **Content library**."
+          ],
+          "expected": [
+            "Account B sees **Test Studio Branding** under **Branding**, with the hint **Shared · Your role: Editor**.",
+            "Account B's library change saves without an error.",
+            "Account A sees Account B's change after reloading."
+          ]
+        },
+        {
+          "title": "An Editor can't add or remove people",
+          "steps": [
+            "In Account B's window, open **People** for **Test Studio Branding**."
+          ],
+          "expected": [
+            "Account B sees the list of people (themselves marked **(you)**) but no **Add someone** box and no remove buttons."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Share link",
+      "tests": [
+        {
+          "title": "The share link of a new Custom Branding opens it for someone signed out",
+          "why": "Links for new Custom Brandings now point at the group instead of your account.",
+          "before": "Use **Test Studio Branding** in Account A's window.",
+          "steps": [
+            "In its editor, choose **Share**.",
+            "Open a new private/incognito window (close the Account B one first if your browser shares sign-in between them), and paste the copied link into the address bar."
+          ],
+          "expected": [
+            "Account A sees \"Custom Branding link copied to clipboard\".",
+            "In the private window, without signing in, Seed Bible opens with your branding: your logo and colors are shown."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A Custom Branding made before this change still shows Share with others",
+          "why": "Older Custom Brandings stay in their creator's own account until shared. This test needs an account that already had a Custom Branding that was never shared; skip it if you don't have one.",
+          "before": "Sign in with an account that has a Custom Branding made before this update and never shared.",
+          "steps": [
+            "Open **Profile**, **Your content**, and open that older Custom Branding.",
+            "Check the hint under **People**, then open **People**."
+          ],
+          "expected": [
+            "It's still listed, once, with its name and settings intact.",
+            "The hint says **Only you can edit this**, and the People screen shows \"Only you can edit this Custom Branding.\" with a **Share with others** button, just as before."
+          ]
+        },
+        {
+          "title": "Deleting a new Custom Branding removes it",
+          "steps": [
+            "As Account A, open the second Custom Branding you made (the one with nobody added).",
+            "Choose **Delete** and confirm.",
+            "Reload the page and open **Profile**, **Your content**."
+          ],
+          "expected": [
+            "The deleted Custom Branding is gone from **Branding** and doesn't come back after the reload.",
+            "**Test Studio Branding** is still there."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What happens when the account can't create any more groups (studios), for example because of a plan limit. The app should show \"Couldn't create your Custom Branding. Please try again.\" and not make a half-finished branding, but a tester can't easily reach that limit. Automated tests cover it.",
+    "Saving failing right after the group is made (a server error). Automated tests cover it.",
+    "The changelog and developer documentation updates in this pull request."
+  ]
+}
