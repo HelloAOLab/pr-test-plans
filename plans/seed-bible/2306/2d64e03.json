@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add published extensions management to Your Content",
+  "summary": "Extensions you publish to your Seed Bible account with the extension toolkit's `publish` command now show up in **Your content**, under a new **Extensions** chip. Each one shows its name, description and version, and its **⋮** menu lets you **Share** a link that offers to install it, or **Delete** it, which unpublishes it so its link stops working. To test this you first need to publish an extension or two to your account, which takes a few terminal commands (setup below).",
+  "generatedAt": "2026-12-03T20:24:19Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2306,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2306",
+    "branch": "claude/epic-meitner-2xf3hl",
+    "commit": "2d64e03e5bb667f491937c25d7ff83b7a0276aea"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_epic-meitner-2xf3hl/2d64e03e5bb667f491937c25d7ff83b7a0276aea",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer. Open the preview link at the top of this page. If it shows an error or doesn't load, it may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Profile** and sign in with your email. You'll be emailed a code to type in, so use an address whose inbox you can check. Use the same account for every step below."
+    },
+    {
+      "title": "Get the tools to publish an extension",
+      "body": "Publishing an extension needs a terminal. If you've never used one, ask a developer to run the next two steps with you: you only need to type in your email and the code it sends you. You need Node.js 22 or newer (https://nodejs.org) and npm 11 or newer. After installing Node.js, update npm with this command."
+      ,
+      "code": "npm install -g npm@latest"
+    },
+    {
+      "title": "Publish the first test extension",
+      "body": "In a terminal, in a folder where you can create files, run these commands one at a time. The last one asks for your Seed Bible account's email and the code it sends you: use the same account you signed in with. When it finishes it prints `Published 'sb-test-alpha' 0.1.0.`, a link, and a line saying you'll find it under **Your content > Extensions**. It also prints a `SEED_BIBLE_RECORD_KEY`; you can ignore it (or keep it private, like a password).",
+      "code": "npm create seed-bible-extension@latest sb-test-alpha\ncd sb-test-alpha\nnpm install\nnpm run publish"
+    },
+    {
+      "title": "Publish a second test extension",
+      "body": "Go back to the folder you started in and publish a second one the same way. It asks for your email and a code again.",
+      "code": "cd ..\nnpm create seed-bible-extension@latest sb-test-beta\ncd sb-test-beta\nnpm install\nnpm run publish"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Seeing your published extensions",
+      "tests": [
+        {
+          "title": "Your published extensions appear in Your content",
+          "steps": [
+            "In the preview, open **Profile**.",
+            "Choose **Your content**.",
+            "Scroll down past your other content (notes, playlists and so on)."
+          ],
+          "expected": [
+            "There's an **Extensions** section listing **sb-test-alpha** and **sb-test-beta**.",
+            "Each row shows a small icon tile, the name, the description `A Seed Bible extension.`, and `Version 0.1.0`.",
+            "Each row has a **⋮** options button on the right."
+          ]
+        },
+        {
+          "title": "The Extensions chip shows only your extensions",
+          "steps": [
+            "In **Your content**, choose the **Extensions** chip in the row of chips under the search box."
+          ],
+          "expected": [
+            "Only the Extensions section shows, with both test extensions.",
+            "No other sections (notes, highlights, playlists…) show while this chip is selected."
+          ]
+        },
+        {
+          "title": "Search finds an extension by name",
+          "steps": [
+            "Choose the **All** chip.",
+            "Type `beta` in **Search your content**.",
+            "Clear the search, then type `zzzz-nothing`."
+          ],
+          "expected": [
+            "With `beta`, the Extensions section shows only **sb-test-beta**.",
+            "With `zzzz-nothing`, the Extensions section is gone and the page says `Nothing matches that search.`"
+          ]
+        },
+        {
+          "title": "A new publish shows up after reopening Your content",
+          "before": "You need the terminal from setup.",
+          "steps": [
+            "In the `sb-test-beta` folder, open `extension.json` in a text editor and change `\"version\": \"0.1.0\"` to `\"version\": \"0.2.0\"`. Save it.",
+            "Run `npm run publish` in that folder again.",
+            "In the preview, go back out of **Your content**, then open it again and choose the **Extensions** chip."
+          ],
+          "expected": [
+            "**sb-test-beta** now shows `Version 0.2.0`.",
+            "It's still listed only once, not twice."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sharing an extension",
+      "tests": [
+        {
+          "title": "Share opens a share sheet for the extension",
+          "steps": [
+            "In **Your content > Extensions**, choose **⋮** on **sb-test-alpha**.",
+            "Choose **Share**."
+          ],
+          "expected": [
+            "A share sheet opens with a QR code and the text `Let others scan to install this extension.`",
+            "It offers **Share a link**.",
+            "It does **not** offer **Start and share session** or **Embed**, since this link isn't about reading."
+          ]
+        },
+        {
+          "title": "Share a link copies an install link",
+          "steps": [
+            "In the share sheet, choose **Share a link**.",
+            "Paste the clipboard into a text editor or your browser's address bar (don't open it yet) and look at it."
+          ],
+          "expected": [
+            "A message says `Extension link copied to clipboard`.",
+            "The pasted link starts with the Seed Bible address you're on and contains `extensionSet=` and `autoinstall-sb-test-alpha=true`."
+          ]
+        },
+        {
+          "title": "Opening the shared link offers to install the extension",
+          "before": "You need the link copied in the previous test.",
+          "steps": [
+            "Open a private/incognito window (**Ctrl+Shift+N** on Windows Chrome/Edge, **Cmd+Shift+N** on Mac Chrome, **Ctrl+Shift+P** / **Cmd+Shift+P** in Firefox or Safari).",
+            "Paste the link into its address bar and press **Enter**."
+          ],
+          "expected": [
+            "Seed Bible opens and asks whether to install **sb-test-alpha**.",
+            "After you approve it, the extension is installed (a star button named **sb-test-alpha** appears in the reader's toolbar).",
+            "Leave this private window open for the unpublish tests."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Unpublishing an extension",
+      "tests": [
+        {
+          "title": "Cancelling Delete keeps the extension",
+          "steps": [
+            "Back in your signed-in window, in **Your content > Extensions**, choose **⋮** on **sb-test-alpha**.",
+            "Choose **Delete**.",
+            "Read the confirmation, then cancel it."
+          ],
+          "expected": [
+            "The confirmation is titled `Unpublish extension?` and says `Unpublish \"sb-test-alpha\"? Its link will stop working, and anyone who installed it will lose it the next time they open Seed Bible. This can't be undone.`",
+            "After cancelling, **sb-test-alpha** is still listed."
+          ]
+        },
+        {
+          "title": "Confirming Delete unpublishes the extension",
+          "steps": [
+            "Choose **⋮** on **sb-test-alpha**, then **Delete**, and confirm.",
+            "Leave **Your content** and open it again, then choose the **Extensions** chip."
+          ],
+          "expected": [
+            "**sb-test-alpha** disappears from the list right away, and stays gone after reopening.",
+            "**sb-test-beta** is still listed."
+          ]
+        },
+        {
+          "title": "People who installed it lose it, and the link stops working",
+          "before": "You need the private window from the sharing tests, with sb-test-alpha installed.",
+          "steps": [
+            "In the private window, reload the page.",
+            "Paste the share link from the sharing tests into the private window's address bar again and press **Enter**."
+          ],
+          "expected": [
+            "After the reload, the **sb-test-alpha** toolbar button is gone.",
+            "Opening the link no longer installs the extension; Seed Bible shows that it couldn't be loaded or simply opens without offering it."
+          ],
+          "why": "The confirmation promises both of these. Exactly what an unreachable link shows isn't stated in the PR, so judge whether the message makes sense to you and note it."
+        },
+        {
+          "title": "Unpublishing your last extension shows the empty message",
+          "steps": [
+            "In your signed-in window, delete **sb-test-beta** the same way and confirm.",
+            "Stay on the **Extensions** chip."
+          ],
+          "expected": [
+            "The list is empty and says `Extensions you publish to your account will show up here.`"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signed out, other accounts and phones",
+      "tests": [
+        {
+          "title": "Another account doesn't see your extensions",
+          "before": "Publish one more extension (for example `sb-test-gamma`, the same way as in setup) so your account has one to see. You need a second email address you can check.",
+          "steps": [
+            "Sign out in **Profile**, then sign in with the second email address.",
+            "Open **Your content** and choose the **Extensions** chip.",
+            "Sign out again and sign back in with your first account, then open **Your content > Extensions**."
+          ],
+          "expected": [
+            "With the second account, none of your extensions show; the page says `Extensions you publish to your account will show up here.`",
+            "Your extensions never flash up briefly under the second account.",
+            "Back on your first account, **sb-test-gamma** is listed again."
+          ]
+        },
+        {
+          "title": "Works at phone width and in dark mode",
+          "steps": [
+            "Make the browser window as narrow as a phone (or open the preview on a phone and sign in).",
+            "Switch Seed Bible to dark mode in its settings.",
+            "Open **Your content > Extensions**."
+          ],
+          "expected": [
+            "Each row's name, description and version are readable and don't overlap the **⋮** button.",
+            "A long description is cut off after two lines rather than pushing the page wider.",
+            "Text is readable in dark mode."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Sharing a playlist still offers a reading session",
+          "before": "You need a playlist of your own. If you don't have one, skip this test.",
+          "steps": [
+            "In **Your content**, choose **⋮** on one of your playlists, then **Share**."
+          ],
+          "expected": [
+            "The share sheet still shows its QR code and still offers **Start and share session** (or **Share current session** if you're in one)."
+          ],
+          "why": "The PR changed the shared share sheet so extensions could leave the session option out; this checks other content still has it."
+        },
+        {
+          "title": "Other content still loads in Your content",
+          "steps": [
+            "Choose the **All** chip in **Your content**."
+          ],
+          "expected": [
+            "Your notes, highlights, playlists, reading plans, branding and images (whichever you have) still show as before, along with any extensions you still have published."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The **See all** link on the Extensions section, which appears only with four or more published extensions. Publish two more test extensions if you want to try it.",
+    "What happens when Seed Bible can't load your published extension list (the `Couldn't load your published extensions` message and **Try again** button); this needs a server failure and is covered by automated tests.",
+    "Two published extensions sharing one bundle file, where unpublishing one must keep the other's file; covered by automated tests.",
+    "Unpublishing when the server refuses the delete (`Couldn't unpublish the extension.`); covered by automated tests.",
+    "The new sentence the `publish` command prints at the end is checked in setup, but its wording isn't tested separately."
+  ]
+}
