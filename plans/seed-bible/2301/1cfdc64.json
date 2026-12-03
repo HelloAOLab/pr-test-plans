@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Show Seed Bible logo animation on welcome screen for guests",
+  "summary": "The Today welcome screen (the \"Welcome!\" page a new visitor sees first) now shows the Seed Bible logo above the date for people who aren't signed in. It waits until the opening verse has finished fading in, then plays the logo's growing animation once. Signed-in readers never see this logo, and the space for it is held from the start so the text doesn't jump down when it appears.",
+  "generatedAt": "2026-12-03T15:49:01Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2301,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2301",
+    "branch": "claude/zen-dijkstra-ao6pi9",
+    "commit": "1cfdc64c79c69200e7f5bf87252a0c22436c285b"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_zen-dijkstra-ao6pi9/1cfdc64c79c69200e7f5bf87252a0c22436c285b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a private window",
+      "body": "Open a private/incognito window in Chrome, Edge, Firefox or Safari on a computer (Ctrl+Shift+N in Chrome/Edge, Ctrl+Shift+P in Firefox, Cmd+Shift+N in Safari or Chrome on Mac). This makes you a brand-new guest who hasn't read anything yet, which is the only time the welcome screen appears."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "In that private window, use the **Open the preview build** button above. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Know what the welcome screen looks like",
+      "body": "It's a centered page with a short date (like `3 DEC`), a large **Welcome!** heading, the line `JOHN 1:1` with the verse under it, and buttons such as **Open Bible** and **Take a tour**. If you see a different Today page (with a \"resume reading\" card) instead, you're not a fresh guest: close every private window and start again."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The logo for guests",
+      "tests": [
+        {
+          "title": "The logo appears above the date after the verse finishes fading in",
+          "why": "This is the main change: guests now see the animated Seed Bible logo on the welcome screen, timed to play after the verse rather than at the same time.",
+          "steps": [
+            "Open the preview link in a fresh private window (see Setup) and watch the top of the welcome screen as it loads."
+          ],
+          "expected": [
+            "First the date, **Welcome!**, `JOHN 1:1` and the verse appear; the verse grows and fades in over about a second.",
+            "Only after the verse has finished appearing (within about 1–2 seconds of it starting), the Seed Bible logo appears centered above the date.",
+            "The logo plays a short growing animation once, then stays still. It is drawn in the app's main accent color."
+          ]
+        },
+        {
+          "title": "The text doesn't jump down when the logo appears",
+          "why": "The space for the logo is held from the first moment so nothing shifts when it pops in.",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Keep your eyes on the date and the **Welcome!** heading while the page loads and the logo appears."
+          ],
+          "expected": [
+            "There is an empty gap above the date before the logo shows up.",
+            "When the logo appears in that gap, the date, heading, verse and buttons stay where they are; nothing slides down."
+          ]
+        },
+        {
+          "title": "The logo animation plays again every time the welcome screen loads",
+          "steps": [
+            "Reload the page two or three times, watching the logo each time."
+          ],
+          "expected": [
+            "Each time, the logo stays hidden until the verse has appeared, then plays its full growing animation from the beginning. It never shows up already finished."
+          ]
+        },
+        {
+          "title": "The logo looks right in dark mode",
+          "steps": [
+            "Switch your computer to dark mode (Windows: Settings → Personalization → Colors → Dark; Mac: System Settings → Appearance → Dark), or use the app's own theme setting if you know where it is.",
+            "Reload the welcome screen."
+          ],
+          "expected": [
+            "The background turns dark, and the logo is still clearly visible above the date, not dark-on-dark."
+          ]
+        },
+        {
+          "title": "The logo fits on a phone-width screen",
+          "steps": [
+            "Open the preview link in a private window on a phone, or make your computer's browser window as narrow as it will go and reload."
+          ],
+          "expected": [
+            "The logo appears centered above the date after the verse, without overlapping the date or being cut off, and the page doesn't need sideways scrolling."
+          ]
+        },
+        {
+          "title": "With \"reduce motion\" turned on, the logo still appears",
+          "why": "When reduce motion is on, the verse and logo don't animate, so the logo relies on a backup timer to show up. Optional: skip if you can't change this setting.",
+          "steps": [
+            "Turn on reduced motion (Windows: Settings → Accessibility → Visual effects → turn **Animation effects** off; Mac: System Settings → Accessibility → Display → **Reduce motion** on).",
+            "Close every private window, open a new one, and open the preview link.",
+            "Afterwards, turn the setting back to how it was."
+          ],
+          "expected": [
+            "Within about 2 seconds of the verse showing, the Seed Bible logo appears above the date, already complete (no growing animation)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signed-in readers",
+      "setup": [
+        {
+          "title": "Have an account ready",
+          "body": "You'll sign in with your email address and be emailed a code, so use an inbox you can check."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Signing in from the welcome screen removes the logo",
+          "before": "Start on the welcome screen as a guest in a private window, with the logo showing.",
+          "steps": [
+            "Sign in: open **You** (the profile icon) and choose **Log in**, then enter your email and the code you're sent.",
+            "Go back to the Today screen (the **Today** button in the toolbar or bottom bar)."
+          ],
+          "expected": [
+            "The Seed Bible logo is no longer shown at the top. You see either the welcome screen with your name in the greeting (if this account hasn't read anything yet) and no logo above the date, or the normal Today page with your reading."
+          ]
+        },
+        {
+          "title": "A signed-in reader never sees the logo after reloading",
+          "before": "Stay signed in from the previous test.",
+          "steps": [
+            "Reload the page and watch the top of the Today screen for a few seconds."
+          ],
+          "expected": [
+            "The Seed Bible logo never appears above the date, not even briefly while the page loads."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The welcome screen buttons and the reader's book button still work",
+          "before": "Use a fresh guest private window on the welcome screen.",
+          "steps": [
+            "Check the **Open Bible** button: it still has its small Seed Bible logo beside the text.",
+            "Choose **Open Bible**, pick any book and chapter, and look at the reader's toolbar."
+          ],
+          "expected": [
+            "The book selector opens and you can open a chapter as before.",
+            "The small logo on the **Open Bible** button and the logo on the reader's book button look the same as on the live site (https://seedbible.org); they aren't larger, recolored or missing."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That the logo is left out of the page the server sends before the app starts (so a signed-in reader never gets a flash of it). Test 8 checks for a visible flash, but the underlying behavior is covered by unit tests.",
+    "The exact backup timing (1.5 seconds) used when the verse's fade-in never reports finishing; covered by unit tests."
+  ]
+}
