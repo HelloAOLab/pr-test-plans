@@ -1,0 +1,235 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add visitor analytics for Custom Branding links",
+  "summary": "The Custom Branding editor gets a new **Analytics** screen. It shows how many people opened the Custom Branding's share link (**Page views**), how many different people that was (**Unique users**), and how long they stayed (**Average session**) over the last 7, 30 or 90 days, with a small chart of each day and a table view. Only people who can edit the Custom Branding (its creator, or Managers and Editors if it's shared) can see these numbers.",
+  "generatedAt": "2026-12-03T17:45:04Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2300,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2300",
+    "branch": "claude/admiring-pascal-2ua6ot",
+    "commit": "a73a6dbd8159bcc2bf74208a622fdde9d54ff344"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_admiring-pascal-2ua6ot/a73a6dbd8159bcc2bf74208a622fdde9d54ff344",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the window at full width. Open the preview build with the button above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself, so you may see the old version at first. Do a hard refresh: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Choose **Log in** and sign in with your email. You'll get a code by email, so use an inbox you can check."
+    },
+    {
+      "title": "Have a Custom Branding to test with",
+      "body": "Open **Your content**, press **Create**, then **Custom Branding**. Change its name to `Analytics test` and press **Save**. Leave the editor open. (If you already have a Custom Branding that people have visited, you can use that one instead, and you'll see more interesting numbers.)"
+    },
+    {
+      "title": "If the numbers never appear",
+      "body": "The numbers come from a separate analytics service that has to be connected on the server. If the Analytics screen says **Analytics aren't available on this server yet.**, the preview server isn't connected to it: mark the tests that need numbers as **Blocked** and say so in your notes. That's not your mistake."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening the Analytics screen",
+      "tests": [
+        {
+          "title": "The editor has an Analytics entry",
+          "steps": [
+            "In the Custom Branding editor, look at the list of sections on the left."
+          ],
+          "expected": [
+            "Below **People** there's a new **Analytics** entry with a bar-chart icon and the hint **Page views, visitors and time spent**."
+          ]
+        },
+        {
+          "title": "The Analytics screen loads the numbers",
+          "steps": [
+            "Click **Analytics**."
+          ],
+          "expected": [
+            "The screen's title is **Analytics**.",
+            "Under the line **Visits from people who opened this Custom Branding's link.** there are three buttons: **Last 7 days**, **Last 30 days** and **Last 90 days**. **Last 30 days** is selected.",
+            "While it loads you briefly see three grey placeholder boxes. Then three boxes appear: **Page views**, **Unique users** and **Average session**, each with a number.",
+            "Two notes sit at the bottom, starting **Your own previews while editing aren't counted.** and **Days follow your time zone…**"
+          ]
+        },
+        {
+          "title": "A Custom Branding nobody has visited shows zeros and a dash",
+          "before": "Use the brand-new `Analytics test` Custom Branding, before anyone has opened its link.",
+          "steps": [
+            "Look at the three boxes on the Analytics screen."
+          ],
+          "expected": [
+            "**Page views** and **Unique users** both show `0`.",
+            "**Average session** shows a dash (`—`), not `0s`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Counting real visits",
+      "intro": "These tests visit the share link like someone from your church would, then check the numbers go up.",
+      "tests": [
+        {
+          "title": "Visits to the share link are counted",
+          "steps": [
+            "On the Custom Branding editor's main screen, press **Share** at the bottom. A message says **Custom Branding link copied to clipboard**.",
+            "Open a private/incognito window (in Chrome or Edge: **Ctrl+Shift+N** on Windows, **Cmd+Shift+N** on Mac; in Firefox or Safari: **Ctrl+Shift+P** on Windows, **Cmd+Shift+P** on Mac). Paste the link and open it. Read a chapter and move around for about a minute.",
+            "Close the private window. Wait about 20 minutes (the note on the screen says numbers can take that long).",
+            "Back in the editor, open **Analytics** again. If the numbers haven't changed, wait another 5–10 minutes and choose a different time range and back to force a fresh look."
+          ],
+          "expected": [
+            "**Page views** is at least `1` and **Unique users** is at least `1`.",
+            "**Average session** shows a length like `45s` or `1m 10s` instead of a dash."
+          ]
+        },
+        {
+          "title": "Your own editing doesn't count as a visit",
+          "why": "The screen promises that your own previews while editing aren't counted.",
+          "before": "Note down the three numbers first.",
+          "steps": [
+            "In your normal (signed-in) window, change a color in the Custom Branding and save, and click around the reader with the editor open for a minute.",
+            "Wait about 20 minutes, then open **Analytics** again."
+          ],
+          "expected": [
+            "The numbers haven't gone up because of your editing."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Time range, charts and table",
+      "intro": "These are easiest to judge on a Custom Branding that has had at least one visit.",
+      "tests": [
+        {
+          "title": "Changing the time range reloads the numbers",
+          "steps": [
+            "Click **Last 7 days**, then **Last 90 days**, then **Last 30 days**."
+          ],
+          "expected": [
+            "Each button becomes the selected one when clicked.",
+            "While the new numbers load, the old ones stay on screen but faded, then update. The screen never goes blank.",
+            "The 90-day numbers are the same or higher than the 7-day ones."
+          ]
+        },
+        {
+          "title": "Each box has a chart of the days you can read",
+          "before": "This needs a Custom Branding with at least one visit in the chosen range.",
+          "steps": [
+            "Look under each of the three numbers.",
+            "Move the mouse slowly across the **Page views** chart.",
+            "Click on the chart, then press the **Left arrow** and **Right arrow** keys a few times, then **Home**, **End** and **Escape**."
+          ],
+          "expected": [
+            "Each box has a small line chart, with the first and last dates of the period under it and the highest value marked on its side.",
+            "As the mouse moves, a vertical line follows it and shows that day's date and value. Days with no visits read **No visits** on the **Average session** chart.",
+            "The arrow keys move the line one day at a time; **Home** jumps to the first day, **End** to the last, and **Escape** hides the readout."
+          ]
+        },
+        {
+          "title": "Show as table lists every day",
+          "steps": [
+            "Under the boxes, click **Show as table**.",
+            "Scroll through the table.",
+            "Click **Show as charts**."
+          ],
+          "expected": [
+            "The charts are replaced by a table with columns **Date**, **Page views**, **Unique users** and **Average session**, newest day at the top, one row per day of the range.",
+            "Days with no visits show `0`, `0` and a dash (`—`).",
+            "The day you visited in the private window shows its views.",
+            "**Show as charts** brings the charts back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Who can see analytics",
+      "tests": [
+        {
+          "title": "An Editor of a shared Custom Branding sees the same numbers",
+          "why": "The PR says everyone who can edit it, including people added through **People**, can see its analytics. It also keeps counting visits from the link used before it was shared.",
+          "before": "You need a second account (a second email you can check). This test shares your `Analytics test` Custom Branding, which can't be undone.",
+          "steps": [
+            "Note the three numbers on the Analytics screen for **Last 30 days**.",
+            "Open **People**, press **Share with others**, and add your second email as an **Editor**.",
+            "Open **Analytics** again and compare with the numbers you noted.",
+            "In a private/incognito window, sign in with the second account, open **Your content**, find `Analytics test` under Branding and open it, then open **Analytics**."
+          ],
+          "expected": [
+            "After sharing, the numbers are the same as before (visits from before sharing still count).",
+            "The second account sees the **Analytics** entry and the same numbers as you."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width, dark mode and errors",
+      "tests": [
+        {
+          "title": "Analytics fits on a phone-width screen",
+          "steps": [
+            "Open the preview on a phone, or make your browser window as narrow as it goes.",
+            "Open the Custom Branding editor, tap **Analytics**, and also try **Show as table**."
+          ],
+          "expected": [
+            "The time range buttons, boxes and charts fit the screen without anything cut off or overlapping.",
+            "The table can be read; if it's wider than the screen, it scrolls sideways on its own without the whole page scrolling sideways."
+          ]
+        },
+        {
+          "title": "Analytics is readable in dark mode",
+          "steps": [
+            "Switch to dark mode in **Settings**.",
+            "Open the Analytics screen and look at the boxes, charts and table."
+          ],
+          "expected": [
+            "All text, chart lines and the hover readout are easy to read against the dark background."
+          ]
+        },
+        {
+          "title": "Losing the connection shows an error with Try again",
+          "steps": [
+            "With the Analytics screen open, turn off Wi-Fi (or turn on airplane mode).",
+            "Click a different time range button.",
+            "Turn Wi-Fi back on and click **Try again**."
+          ],
+          "expected": [
+            "A message says **Couldn't load analytics. Please try again.** with a **Try again** button.",
+            "After reconnecting, **Try again** loads the numbers."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The rest of the Custom Branding editor still works",
+          "steps": [
+            "In the editor, open **General**, **Themes**, **Icons**, **Extensions**, **Content library** and **People** in turn.",
+            "Change the name, press **Save**, then press **Share**."
+          ],
+          "expected": [
+            "Each section opens as before.",
+            "**Custom Branding saved** appears after saving, and **Custom Branding link copied to clipboard** after Share."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The message **Only people who can edit this Custom Branding can see its analytics.**: someone who can't edit a Custom Branding can't open its editor, so there's no way to reach it through the app. It's covered by automated tests.",
+    "The message **Sign in again to see analytics.** after a sign-in expires: it can't be triggered on demand.",
+    "The 5-minute server-side caching and the checks that stop someone asking for another person's numbers: covered by automated tests.",
+    "Other languages: only the English text was added, so other languages show English on this screen until translators update them."
+  ]
+}
