@@ -1,0 +1,482 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Refactor content items list into sortable table",
+  "summary": "In a Custom Branding's **Content library**, the list of videos and articles is now a table you can sort by title, status or last change, with a category picker on every row. You can tick several items and publish, unpublish, file under a category or delete them all at once, and a search box plus filter chips (Category, Passage, Source, Needs attention) narrow the list. On a narrow window or a phone, each item becomes a compact box with a ⋯ menu. No issue is linked to this pull request, so the tests check what the pull request description promises.",
+  "generatedAt": "2026-12-04T17:56:11Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2309,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2309",
+    "branch": "claude/focused-dijkstra-qiq2br",
+    "commit": "ace64a8e57ebebdc46db76b969d68fb58975ba42"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_focused-dijkstra-qiq2br/ace64a8e57ebebdc46db76b969d68fb58975ba42",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer, with the window as wide as your screen allows. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. Seed Bible sends you a code by email, so have your inbox open. Content libraries need an account."
+    },
+    {
+      "title": "Open a content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Under **Branding**, open a Custom Branding you own, or make one with **Create**, then **Custom Branding**. In its editor, open **Content library**. If it has no library yet, choose **Create content library**. Using a new, empty branding is easiest, because the expected results below assume only the four items you add next."
+    },
+    {
+      "title": "Add two categories",
+      "body": "Under **Categories**, type `Sermons` in **New category** and choose **Add**. Do the same for `Videos`."
+    },
+    {
+      "title": "Add four items",
+      "body": "For each item below, choose **Add content**, fill in the fields named, leave the rest empty, and press the button named at the end. Add them in this order."
+    },
+    {
+      "title": "Item 1: Good Shepherd sermon",
+      "body": "**Link** `https://example.org/good-shepherd`, **Title** `Good Shepherd sermon`, **Passages it covers** `John 10:1-18`, **Category** Sermons, **Author** `Pastor Ann`, **Image link** `https://example.org/shepherd.jpg`. Press **Publish**."
+    },
+    {
+      "title": "Item 2: Psalm 23 reading",
+      "body": "**Link** `https://example.org/psalm-23`, **Title** `Psalm 23 reading`, **Passages it covers** `Psalm 23`, **Category** Videos. Press **Save draft**."
+    },
+    {
+      "title": "Item 3: Romans overview",
+      "body": "**Link** `https://example.org/romans`, **Title** `Romans overview`, **Passages it covers** `Romans 6`, **Category** Sermons. Press **Save draft**."
+    },
+    {
+      "title": "Item 4: Untitled link",
+      "body": "**Link** `https://example.org/no-passages`, **Title** `Untitled link`, no passages, **Category** Other. Press **Save draft**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The items table",
+      "intro": "These tests need a wide window, so the table shows all its columns.",
+      "tests": [
+        {
+          "title": "Items show as a table with one row each",
+          "steps": [
+            "Look at the list under the status tabs (**All**, **Drafts**, **Needs review**, **Published**)."
+          ],
+          "expected": [
+            "The items are in a table with column headings **Title**, **Status**, **Category**, **Passages** and **Updated**, and a tick box at the left of the heading row.",
+            "There are four rows, one per item you added, newest added at the top (**Untitled link** first, **Good Shepherd sermon** last).",
+            "Each row shows: a tick box, the title with its link under it in smaller text, a status label (**Published** or **Draft**), a category drop-down, the passages as small chips (or \"No passages yet\" for **Untitled link**), the time you added it (like \"2:45 PM\", since it was today), and **Edit**, **Publish** or **Unpublish**, and a bin (Delete) button.",
+            "The tabs read **All · 4**, **Drafts · 3**, **Needs review · 0** and **Published · 1**."
+          ]
+        },
+        {
+          "title": "Sorting by title",
+          "steps": [
+            "Click the **Title** column heading.",
+            "Click **Title** again."
+          ],
+          "expected": [
+            "After the first click, rows are A to Z: Good Shepherd sermon, Psalm 23 reading, Romans overview, Untitled link. An up arrow shows beside **Title**.",
+            "After the second click, the order is reversed (Z to A) and the arrow points down.",
+            "The other sortable headings (**Status**, **Updated**) show a faint up-and-down arrow instead."
+          ]
+        },
+        {
+          "title": "Sorting by status puts drafts before published items",
+          "why": "The description says items that need the owner (failed, needs review, importing, draft) come before published ones.",
+          "steps": [
+            "Click the **Status** column heading.",
+            "Click **Status** again."
+          ],
+          "expected": [
+            "After the first click, the three **Draft** items are at the top and **Good Shepherd sermon** (Published) is last.",
+            "After the second click, **Good Shepherd sermon** is first."
+          ]
+        },
+        {
+          "title": "Sorting by last change starts with the newest",
+          "steps": [
+            "Click **Edit** on **Romans overview**, change nothing, and press **Save draft**.",
+            "Click the **Updated** column heading once."
+          ],
+          "expected": [
+            "**Romans overview** is at the top, because it changed most recently, and a down arrow shows beside **Updated**.",
+            "Clicking **Updated** again puts the oldest change (**Good Shepherd sermon**) at the top."
+          ]
+        },
+        {
+          "title": "Changing a draft's category from its row",
+          "steps": [
+            "On the **Untitled link** row, open the category drop-down (it shows **Other**) and choose **Videos**.",
+            "Reload the page (F5, or Cmd+R on Mac) and open **Content library** again.",
+            "Set the drop-down on **Untitled link** back to **Other**."
+          ],
+          "expected": [
+            "The drop-down shows **Videos** and the item's status stays **Draft**.",
+            "After the reload, it still shows **Videos**.",
+            "After the last step it shows **Other** again, with no error message."
+          ]
+        },
+        {
+          "title": "Changing a published item's category keeps it published",
+          "steps": [
+            "On the **Good Shepherd sermon** row, set the category drop-down to **Videos**.",
+            "Then set it back to **Sermons**."
+          ],
+          "expected": [
+            "Each time the drop-down shows the new category and the status stays **Published**.",
+            "The line near the top saying how many items are published still says 1 published."
+          ]
+        },
+        {
+          "title": "Clicking a title opens the item to edit",
+          "steps": [
+            "Click the title **Psalm 23 reading** (the text itself, not the Edit button).",
+            "Close the form without saving (use its cancel or back control)."
+          ],
+          "expected": [
+            "The **Edit content** form opens with that item's link, title, passages and category filled in.",
+            "Closing it returns to the table with nothing changed."
+          ]
+        },
+        {
+          "title": "Publish is unavailable for an item with no passages",
+          "steps": [
+            "Look at the **Publish** button on the **Untitled link** row."
+          ],
+          "expected": [
+            "It is greyed out and can't be clicked, because the item has no passages yet. The other drafts' **Publish** buttons can be clicked."
+          ]
+        },
+        {
+          "title": "A single delete can be cancelled",
+          "why": "The row's delete confirmation now has a **Cancel** button.",
+          "steps": [
+            "Click the bin (Delete) button on **Romans overview**.",
+            "Click **Cancel**."
+          ],
+          "expected": [
+            "After the first click, the row's buttons are replaced with **Confirm delete** and **Cancel**.",
+            "After **Cancel**, the normal buttons come back and **Romans overview** is still in the table."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Search and filters",
+      "intro": "Start each test with no filters set. If a **Clear filters** button is showing, click it first.",
+      "tests": [
+        {
+          "title": "Search finds items by title, link or author",
+          "steps": [
+            "In the box that says **Search title, link or author**, type `shepherd`.",
+            "Replace it with `Pastor Ann`.",
+            "Replace it with `psalm-23`.",
+            "Replace it with `xyz`."
+          ],
+          "expected": [
+            "`shepherd` and `Pastor Ann` each leave only **Good Shepherd sermon** (one by title, one by author).",
+            "`psalm-23` leaves only **Psalm 23 reading** (found by its link).",
+            "`xyz` leaves no rows and the message \"No items match these filters.\"",
+            "While searching, the numbers on the status tabs count only matching items (for `shepherd`: All · 1, Drafts · 0, Published · 1)."
+          ]
+        },
+        {
+          "title": "The Category filter shows counts and can widen to several categories",
+          "steps": [
+            "Clear the search box. Click the **Category** chip.",
+            "Tick **Sermons**.",
+            "Also tick **Videos**.",
+            "Click the × on the chip."
+          ],
+          "expected": [
+            "The panel lists **Sermons**, **Videos** and **Other**, with a count beside each: 2, 1 and 1.",
+            "With **Sermons** ticked, only **Good Shepherd sermon** and **Romans overview** show, and the chip reads **Category: Sermons** with an × beside it.",
+            "With both ticked, **Psalm 23 reading** shows too (three rows), and the chip reads **Category: Sermons, Videos**.",
+            "The × removes the filter and all four items show again."
+          ]
+        },
+        {
+          "title": "The Passage filter matches books, chapters and ranges",
+          "steps": [
+            "Click the **Passage** chip. In **Shows on**, type `John`.",
+            "Replace it with `Romans 5-8`.",
+            "Replace it with `John; Psalm 23`.",
+            "Replace it with `Hezekiah`."
+          ],
+          "expected": [
+            "`John` shows only **Good Shepherd sermon**.",
+            "`Romans 5-8` shows only **Romans overview** (it's on Romans 6).",
+            "`John; Psalm 23` shows **Good Shepherd sermon** and **Psalm 23 reading**.",
+            "`Hezekiah` shows the error \"Not a passage we recognize: Hezekiah\" under the box."
+          ]
+        },
+        {
+          "title": "Showing only items with no passages",
+          "steps": [
+            "In the **Passage** panel, clear the text box and tick **Only items with no passages yet**."
+          ],
+          "expected": [
+            "The count beside that choice is 1, the text box is greyed out, and only **Untitled link** shows.",
+            "The chip reads **Passage: No passages yet**."
+          ]
+        },
+        {
+          "title": "Different filters together narrow the results",
+          "steps": [
+            "Click **Clear filters**.",
+            "Set **Category** to **Sermons**, then set **Passage** to `John`.",
+            "Change **Category** to **Videos** only (untick Sermons, tick Videos)."
+          ],
+          "expected": [
+            "With Sermons and John, only **Good Shepherd sermon** shows.",
+            "With Videos and John, no rows show, and the message \"No items match these filters.\" appears.",
+            "**Clear filters** removes every filter and all four items return."
+          ]
+        },
+        {
+          "title": "The Source and Needs attention filters",
+          "steps": [
+            "Click the **Source** chip and look at the counts. Tick **Added by hand**.",
+            "Click **Clear filters**. Click the **Needs attention** chip and tick **No image**."
+          ],
+          "expected": [
+            "Source lists **Website**, **YouTube playlist**, **Imported links** and **Added by hand**. **Added by hand** shows 4 and the rest 0, and ticking it keeps all four items.",
+            "**No image** shows the three items without an image link: all but **Good Shepherd sermon**.",
+            "Needs attention offers only **No image** (the AI choices are switched off in this build)."
+          ]
+        },
+        {
+          "title": "A status tab with nothing in it says so",
+          "steps": [
+            "Click **Clear filters**, then click the **Needs review** tab."
+          ],
+          "expected": [
+            "No table shows, and the message \"No items with this status.\" appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changing several items at once",
+      "intro": "Go back to the **All** tab and clear any filters first.",
+      "tests": [
+        {
+          "title": "Ticking items shows the action bar",
+          "steps": [
+            "Tick the boxes on **Psalm 23 reading** and **Romans overview**.",
+            "Click **Clear selection** at the right end of the bar."
+          ],
+          "expected": [
+            "A bar appears above the table reading **2 selected**, with **Publish**, **Unpublish**, a **Set category…** drop-down, **Delete** and **Clear selection**.",
+            "The ticked rows are highlighted, and the heading row's tick box shows a dash (some but not all ticked).",
+            "**Unpublish** is greyed out, since neither item is published.",
+            "**Clear selection** unticks both and the bar disappears."
+          ]
+        },
+        {
+          "title": "Shift-click ticks a range",
+          "steps": [
+            "Make sure no sort is set by reloading the page and opening **Content library** again.",
+            "Tick the box on the top row.",
+            "Hold Shift and click the box on the bottom row."
+          ],
+          "expected": [
+            "All four rows are ticked, and the bar reads **4 selected**.",
+            "The heading row's tick box is fully ticked."
+          ]
+        },
+        {
+          "title": "The heading tick box selects and clears every row shown",
+          "steps": [
+            "Click **Clear selection**.",
+            "Click the tick box in the heading row.",
+            "Click it again."
+          ],
+          "expected": [
+            "The first click ticks all four rows (**4 selected**).",
+            "The second click unticks them all and the bar disappears."
+          ]
+        },
+        {
+          "title": "Publishing several items skips the one with no passages",
+          "steps": [
+            "Tick **Psalm 23 reading**, **Romans overview** and **Untitled link**.",
+            "Click **Publish** in the bar."
+          ],
+          "expected": [
+            "A message pops up reading \"Published 2 items. 1 has no passages yet, so it was left as it is.\"",
+            "**Psalm 23 reading** and **Romans overview** now say **Published**. **Untitled link** still says **Draft**.",
+            "The tabs read **Drafts · 1** and **Published · 3**."
+          ]
+        },
+        {
+          "title": "Unpublishing several items",
+          "steps": [
+            "Clear the selection. Tick **Psalm 23 reading** and **Romans overview**.",
+            "Click **Unpublish** in the bar."
+          ],
+          "expected": [
+            "A message reads \"Unpublished 2 items.\"",
+            "Both now say **Draft**, and the tabs read **Drafts · 3** and **Published · 1**."
+          ]
+        },
+        {
+          "title": "Setting the category of several items",
+          "steps": [
+            "Clear the selection. Tick **Psalm 23 reading** and **Untitled link**.",
+            "In the bar, open **Set category…** and choose **Sermons**.",
+            "With the same two still ticked, open **Set category…** and choose **Other**."
+          ],
+          "expected": [
+            "After choosing Sermons, a message reads \"Filed 2 items under Sermons.\" and both rows' category drop-downs show **Sermons**.",
+            "After choosing Other, a message reads \"Took the categories off 2 items.\" and both show **Other**.",
+            "The bar's drop-down goes back to reading **Set category…** each time."
+          ]
+        },
+        {
+          "title": "Switching status tab or changing a filter clears the selection",
+          "steps": [
+            "Tick two items.",
+            "Click the **Drafts** tab.",
+            "Go back to **All**, tick two items, then type `a` in the search box."
+          ],
+          "expected": [
+            "Switching tab unticks everything and the action bar disappears.",
+            "Typing in the search box also unticks everything and hides the bar."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Narrow window and phone",
+      "setup": [
+        {
+          "title": "Make the window narrow",
+          "body": "Drag the browser window's edge until it's about half your screen wide or less (roughly the width of a tablet in portrait), or open the preview on a phone and sign in there. If the table still shows its column headings, make it narrower."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Each item becomes a compact box",
+          "steps": [
+            "Open **Content library** and look at the items."
+          ],
+          "expected": [
+            "The column headings are gone. Each item shows its tick box, its title, a single line like \"Sermons · John 10:1-18 · 2:45 PM\" (category, first passage, when it changed), and its status label under that.",
+            "**Untitled link**'s line shows \"No passages yet\" in red.",
+            "Each item has a ⋯ button on its right. The Edit, Publish and bin buttons are not shown.",
+            "Nothing runs off the right edge of the screen, and the page doesn't scroll sideways (the status tabs may scroll sideways on their own)."
+          ]
+        },
+        {
+          "title": "An item with several passages shows how many more",
+          "steps": [
+            "Click the title **Psalm 23 reading** and change **Passages it covers** to `Psalm 23; Psalm 24; Psalm 25`. Press **Save draft**."
+          ],
+          "expected": [
+            "Its line reads \"Other · Psalm 23 +2 · \" followed by the time: the first passage, then \"+2\" for the other two."
+          ]
+        },
+        {
+          "title": "The ⋯ menu has the item's actions and categories",
+          "steps": [
+            "Click ⋯ on **Romans overview**.",
+            "Under **Category**, choose **Videos**.",
+            "Open ⋯ on **Romans overview** again and choose **Delete**, then **Cancel**."
+          ],
+          "expected": [
+            "The menu lists **Edit**, **Publish**, a **Category** heading with **Sermons**, **Videos** and **Other** (a check mark beside **Sermons**), and **Delete** in red.",
+            "After choosing Videos, the item's line starts with \"Videos\", and reopening the menu shows the check mark beside **Videos**.",
+            "Choosing Delete shows **Confirm delete** and **Cancel** under the item. **Cancel** puts it back to normal and the item stays."
+          ]
+        },
+        {
+          "title": "Filters fold behind a Filters button",
+          "steps": [
+            "Look beside the search box.",
+            "Click **Filters**, open **Category** and tick **Sermons**, then close the panel."
+          ],
+          "expected": [
+            "At first only the search box and a **Filters** button show, not the chips.",
+            "Clicking **Filters** shows the chips (Category, Passage, Source, Needs attention) underneath.",
+            "With Sermons ticked, the button reads **Filters · 1** and only Sermons items are listed. Click **Clear filters** afterwards."
+          ]
+        },
+        {
+          "title": "The compact layout in dark mode",
+          "steps": [
+            "Switch Seed Bible to the dark theme in **Settings** (or switch your device to dark mode if Seed Bible follows it), and go back to **Content library**.",
+            "Tick one item, and open a filter chip's panel."
+          ],
+          "expected": [
+            "All text, status labels, the action bar and the filter panel are readable against the dark background. Nothing appears as dark text on a dark background or as a bright white box."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Deleting",
+      "intro": "These tests remove items, so they come last. Widen the window again.",
+      "tests": [
+        {
+          "title": "Deleting several items asks first",
+          "steps": [
+            "Tick **Untitled link** and **Romans overview**.",
+            "Click **Delete** in the bar.",
+            "Click **Cancel**.",
+            "Click **Delete** again, then **Delete 2 items**."
+          ],
+          "expected": [
+            "After the first **Delete**, the bar's buttons are replaced by a red **Delete 2 items** button and **Cancel**. Nothing is deleted yet.",
+            "**Cancel** brings the normal buttons back with both items still ticked.",
+            "After **Delete 2 items**, a message reads \"Deleted 2 items.\", both rows are gone, the bar disappears, and **All** reads 2."
+          ]
+        },
+        {
+          "title": "Deleting one item from its row",
+          "steps": [
+            "Click the bin button on **Psalm 23 reading**, then **Confirm delete**."
+          ],
+          "expected": [
+            "The row disappears and **All** reads 1. Only **Good Shepherd sermon** is left."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A published item still appears in Discover",
+          "before": "You need **Good Shepherd sermon**, which is still published.",
+          "steps": [
+            "Leave the editor, open **John 10** in the reader, and open **Discover** with this Custom Branding active."
+          ],
+          "expected": [
+            "**Good Shepherd sermon** is listed for John 10, under **Sermons**, as it would have been before this change."
+          ]
+        },
+        {
+          "title": "Show more still appears for long libraries",
+          "why": "The table only shows 100 items at first. This is only checkable with a library of more than 100 items.",
+          "before": "Skip this test unless you have a library with more than 100 items.",
+          "steps": [
+            "Open that library's **Content library** and scroll to the bottom of the table.",
+            "Click the heading tick box."
+          ],
+          "expected": [
+            "A **Show more** button is at the bottom and shows the next items when clicked.",
+            "After ticking the heading box, a line reads \"All 100 items shown are selected.\" with a **Select all …** button that selects every item in the tab, after which it reads \"All … items are selected.\""
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The **Suggest with AI** buttons and the AI choices under **Needs attention**, which are switched off in this build.",
+    "How the changes are saved in batches behind the scenes, and what happens when one item in a group action fails to save. Automated tests cover these.",
+    "Items still importing (status **Importing**), whose category can't be changed until the import finishes."
+  ]
+}
