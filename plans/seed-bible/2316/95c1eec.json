@@ -1,0 +1,217 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add someone to Custom Branding by user ID instead of email",
+  "summary": "In a Custom Branding's **People** screen, Managers now add someone by pasting that person's user ID (which the person copies from their own **Friends** screen) instead of typing their sign-in email. Adding by email could give access to a different account that happens to share the same email, so the person you meant to add never saw the Custom Branding. The box now explains where to find a user ID, warns straight away when what you typed isn't one, and keeps the **Add** button off until it is.",
+  "generatedAt": "2026-12-04T20:05:19Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2316,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2316",
+    "branch": "claude/intelligent-goodall-6hea3q",
+    "commit": "95c1eeca384b9ebb482372affea2ae776337e7e8"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_intelligent-goodall-6hea3q/95c1eeca384b9ebb482372affea2ae776337e7e8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Have two accounts ready",
+      "body": "You need two Seed Bible accounts with different email addresses whose inboxes you can check, because Seed Bible signs you in with a code sent by email. We'll call them **Account A** (the Manager who adds people) and **Account B** (the person who gets added). You can do all of it yourself with two addresses."
+    },
+    {
+      "title": "Open the preview in two separate windows",
+      "body": "Use a computer. Open the preview build with the button above in a normal window (this will be **Account A**). Then open the same link in a private/incognito window, or a different browser (this will be **Account B**). Private window shortcuts: Ctrl+Shift+N in Chrome or Edge (Cmd+Shift+N on Mac), Ctrl+Shift+P in Firefox (Cmd+Shift+P on Mac). If the preview shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself, so you may see the old version at first. Do a hard refresh in each window: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac. You have the new version when the **Add someone** box in a Custom Branding's **People** screen says `Their user ID` instead of `Their sign-in email`."
+    },
+    {
+      "title": "Sign in to both",
+      "body": "In the first window choose **Log in** and sign in as Account A with the code from the email. In the second window sign in as Account B."
+    },
+    {
+      "title": "Make a Custom Branding as Account A",
+      "body": "In Account A's window, open your **Profile**, choose **Your content**, then **Create**, then **Custom Branding**. Open **General** and set the **Name** to `ID test`, then save. Go back to the editor's main list and open **People**. If you see a **Share with others** button, click it and wait for it to finish. You should now see a list of people with you in it, and an **Add someone** box below."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The Add someone box",
+      "tests": [
+        {
+          "title": "The box asks for a user ID and says where to find one",
+          "before": "Account A has the **People** screen of `ID test` open.",
+          "steps": [
+            "Look at the **Add someone** box without typing anything."
+          ],
+          "expected": [
+            "The empty box shows the grey placeholder text `Their user ID` (not `Their sign-in email`).",
+            "Under the box is a short grey line: `They can copy their user ID from their Friends screen.`",
+            "The **Add** button is greyed out and can't be clicked."
+          ]
+        },
+        {
+          "title": "Typing an email is flagged straight away and can't be added",
+          "why": "Emails are what this change stops using. The check happens as you type, before anything is sent.",
+          "steps": [
+            "Click in the **Add someone** box and type Account B's email address.",
+            "Look at the box and the line under it, without clicking anything else.",
+            "Try to click **Add**, and also try pressing **Enter** in the box."
+          ],
+          "expected": [
+            "The box gets a red (error) outline.",
+            "The line under the box turns red and says `That doesn't look like a user ID.`",
+            "**Add** stays greyed out, and pressing **Enter** does nothing: no message appears and nobody is added to the list."
+          ]
+        },
+        {
+          "title": "Clearing the box removes the warning",
+          "steps": [
+            "Delete everything in the **Add someone** box."
+          ],
+          "expected": [
+            "The red outline goes away.",
+            "The line under the box goes back to the grey `They can copy their user ID from their Friends screen.`",
+            "**Add** is greyed out again."
+          ]
+        },
+        {
+          "title": "A user ID that's cut short is flagged",
+          "why": "Someone may copy only part of the ID by mistake.",
+          "steps": [
+            "Type `1234abcd-5678` in the **Add someone** box."
+          ],
+          "expected": [
+            "The red outline and `That doesn't look like a user ID.` appear, and **Add** stays greyed out."
+          ]
+        },
+        {
+          "title": "A correctly shaped user ID that belongs to no one shows a clear message",
+          "steps": [
+            "Clear the box, then type `00000000-0000-0000-0000-000000000000`.",
+            "Check that **Add** can now be clicked and the line under the box is grey again.",
+            "Leave the role as it is and click **Add**."
+          ],
+          "expected": [
+            "A message pops up: `No Seed Bible account has that user ID. Check it was copied in full.`",
+            "Nobody new appears in the people list.",
+            "The ID you typed is still in the box, so you could fix it and try again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adding the right person by their user ID",
+      "tests": [
+        {
+          "title": "Account B can find and copy their user ID on the Friends screen",
+          "why": "The hint sends people to the Friends screen, so it needs to be easy to find there.",
+          "steps": [
+            "In Account B's window, open **Profile**, then **Friends**.",
+            "Find **Your user ID** and click **Copy your user ID** next to it.",
+            "Paste it somewhere you can see it (for example a note on your computer, or the browser's address bar without pressing Enter)."
+          ],
+          "expected": [
+            "**Your user ID** shows a long code made of letters, numbers and dashes, shaped like `1a2b3c4d-1a2b-1a2b-1a2b-1a2b3c4d5e6f`.",
+            "A message confirms it was copied, and what you pasted is exactly that code."
+          ]
+        },
+        {
+          "title": "Pasting Account B's user ID adds them",
+          "before": "You need Account B's user ID from the previous test. Send it to Account A however you like (for this test, just copy it into Account A's window).",
+          "steps": [
+            "In Account A's **People** screen for `ID test`, clear the **Add someone** box and paste Account B's user ID.",
+            "Check the line under the box and the **Add** button.",
+            "Leave the role on **Editor** and click **Add**."
+          ],
+          "expected": [
+            "With the ID pasted, there's no red outline, the line under the box stays grey, and **Add** can be clicked.",
+            "After clicking **Add**, Account B appears in the people list as **Editor**.",
+            "The **Add someone** box is empty again."
+          ]
+        },
+        {
+          "title": "Account B now sees the Custom Branding and can edit it",
+          "why": "This is the point of the fix: the person you meant to add is the one who gets access.",
+          "steps": [
+            "In Account B's window, do a hard refresh (**Ctrl+Shift+R**, or **Cmd+Shift+R** on Mac).",
+            "Open **Profile**, then **Your content**, and look under **Branding**.",
+            "Open `ID test`."
+          ],
+          "expected": [
+            "`ID test` is listed in Account B's **Your content**.",
+            "It opens in the editor, and the hint under its **People** row says it's shared and Account B's role is **Editor**."
+          ]
+        },
+        {
+          "title": "Extra spaces or capital letters around a pasted ID still work",
+          "why": "Copying from a chat or email often picks up a space; the box tidies the ID up before adding.",
+          "before": "Account B was added as Editor in the earlier test.",
+          "steps": [
+            "In Account A's **People** screen, click the remove button next to Account B and wait until they disappear from the list.",
+            "In the **Add someone** box, type a space, paste Account B's user ID, then type another space.",
+            "Check the line under the box, then click **Add**."
+          ],
+          "expected": [
+            "No red warning appears and **Add** can be clicked.",
+            "Account B is added back to the list as **Editor**, the same as before."
+          ]
+        },
+        {
+          "title": "You can add someone as Manager",
+          "steps": [
+            "Remove Account B from the list again.",
+            "Paste Account B's user ID in the **Add someone** box, change the role to **Manager**, and click **Add**."
+          ],
+          "expected": [
+            "Account B appears in the list as **Manager**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Removing someone still works",
+          "steps": [
+            "In Account A's **People** screen, click the remove button next to Account B.",
+            "In Account B's window, close the editor if it's open, do a hard refresh, and open **Profile**, then **Your content**."
+          ],
+          "expected": [
+            "Account B disappears from Account A's people list.",
+            "`ID test` is no longer in Account B's **Your content**."
+          ]
+        },
+        {
+          "title": "The box fits on a phone-width screen",
+          "steps": [
+            "In Account A's window, make the browser window as narrow as it will go (or open the preview on a phone and sign in as Account A).",
+            "Open the **People** screen of `ID test` and type `not-an-id` in the **Add someone** box."
+          ],
+          "expected": [
+            "The box, the red `That doesn't look like a user ID.` line, the role picker and **Add** are all visible without scrolling sideways, and the text doesn't overlap anything."
+          ]
+        },
+        {
+          "title": "The hint is readable in dark mode",
+          "steps": [
+            "Switch Seed Bible to dark mode in its settings (or switch your computer to dark mode).",
+            "Open the **People** screen of `ID test` and look at the line under the **Add someone** box with the box empty, then type `not-an-id`."
+          ],
+          "expected": [
+            "The grey hint and the red warning are both easy to read against the dark background."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Other languages: the new hint and warning are only written in English so far. Other languages will show the English text until translators add theirs.",
+    "The removed email-based adding inside the app's connection to CasualOS, and the updated automated tests, which have no separate on-screen effect beyond what's tested above.",
+    "The original problem (two accounts sharing one email address) can't easily be set up by a tester, so it's checked indirectly: adding now uses the exact account the ID belongs to."
+  ]
+}
