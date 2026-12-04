@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Load custom branding list when navigating directly to editor",
+  "summary": "The Custom Branding editor fills the whole screen and has its own web address. Before this change, reloading the page while in the editor, or opening a copied editor address, showed **This Custom Branding could not be found.** even for your own Custom Branding, because the list of your Custom Brandings was never loaded on that path. Now Seed Bible loads that list when you land straight on the editor, so the editor opens on your Custom Branding as usual.",
+  "generatedAt": "2026-12-04T19:57:24Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2315,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2315",
+    "branch": "claude/relaxed-wozniak-u113t2",
+    "commit": "b96a19671079546859123a3154f23641aead7a3b"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_relaxed-wozniak-u113t2/b96a19671079546859123a3154f23641aead7a3b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview build link above in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're on the new version",
+      "body": "The app keeps a copy of itself, so it can show an older version. Do a hard refresh once: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. Seed Bible emails you a code, so you need an inbox you can check. Any account works, new or existing."
+    },
+    {
+      "title": "Have a Custom Branding of your own",
+      "body": "Open your **Profile** (your picture or initials in the sidebar) and choose **Your content**. If the **Branding** row already shows a Custom Branding you made, you're set. Otherwise press **Create** and choose **Custom Branding**: the editor opens on a new one. Type a name you'll recognize, such as `Reload test`, under **General**, press **Save**, then press **Back**. If a short tour pops up, you can close it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "1. Landing straight on the editor",
+      "intro": "These are the cases this pull request fixes.",
+      "tests": [
+        {
+          "title": "Reloading the page in the editor still shows your Custom Branding",
+          "why": "The main fix. Before this change, the reload showed \"This Custom Branding could not be found.\"",
+          "steps": [
+            "In **Your content**, under **Branding**, open your Custom Branding. The full-screen editor opens.",
+            "Note its name and that the list of sections (**General**, **Themes**, **Icons** and so on) is showing.",
+            "Reload the page (F5, or Cmd+R on Mac)."
+          ],
+          "expected": [
+            "You may briefly see **Loading your Custom Branding…**.",
+            "The editor comes back on the same Custom Branding, with its name and sections.",
+            "The message **This Custom Branding could not be found.** does not appear."
+          ]
+        },
+        {
+          "title": "Reloading on one section of the editor keeps you on that section",
+          "before": "You're in the editor from the previous test.",
+          "steps": [
+            "Choose **Themes** in the editor's section list.",
+            "Reload the page (F5, or Cmd+R on Mac)."
+          ],
+          "expected": [
+            "The editor comes back showing **Themes** for the same Custom Branding.",
+            "No \"could not be found\" message appears."
+          ]
+        },
+        {
+          "title": "A copied editor address opens the editor in a new tab",
+          "why": "Same fix, reached by pasting the address instead of reloading.",
+          "before": "You're in the editor for your Custom Branding.",
+          "steps": [
+            "Click the browser's address bar and copy the whole address (Ctrl+C, or Cmd+C on Mac). It should contain `edit-branding=`.",
+            "Open a new tab in the same browser window (Ctrl+T, or Cmd+T on Mac), paste the address (Ctrl+V, or Cmd+V on Mac) and press Enter."
+          ],
+          "expected": [
+            "Seed Bible opens straight into the editor for your Custom Branding, with its name and sections.",
+            "No \"could not be found\" message appears."
+          ]
+        },
+        {
+          "title": "Reloading the editor works at phone width too",
+          "why": "On a phone the editor shows the section list on its own screen, so it's laid out differently.",
+          "steps": [
+            "Make the browser window as narrow as it will go, or open the copied editor address on your phone (sign in there first with the same account).",
+            "Open your Custom Branding in the editor if it isn't already open.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The editor comes back on your Custom Branding, showing its list of sections.",
+            "No \"could not be found\" message appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2. Addresses that shouldn't open anything",
+      "intro": "Neither the pull request nor an issue says what should happen here; these check that the page settles instead of getting stuck.",
+      "tests": [
+        {
+          "title": "A made-up editor address says the Custom Branding can't be found",
+          "why": "The new loading only happens when the Custom Branding isn't already known, so a wrong address must still finish loading and show the message rather than spin forever.",
+          "steps": [
+            "Still signed in, take the editor address you copied earlier and change the part after `edit-branding=` to `does-not-exist` (delete anything after it too).",
+            "Press Enter to open it."
+          ],
+          "expected": [
+            "After at most a brief **Loading your Custom Branding…**, the page shows **This Custom Branding could not be found.**",
+            "It doesn't stay on the loading message, and the page doesn't keep flickering or reloading."
+          ]
+        },
+        {
+          "title": "The editor address while signed out doesn't show your Custom Branding",
+          "why": "The new loading only runs for a signed-in person. What a signed-out person should see isn't stated, so this records what happens.",
+          "steps": [
+            "Open a **private / incognito window** (Chrome or Edge: Ctrl+Shift+N, or Cmd+Shift+N on Mac; Firefox and Safari: Ctrl+Shift+P, or Cmd+Shift+P on Mac). You're signed out there.",
+            "Paste the real editor address you copied in T3 and press Enter."
+          ],
+          "expected": [
+            "Your Custom Branding's editor does not open, and nothing from it can be changed.",
+            "The page settles on a message (most likely **This Custom Branding could not be found.**) rather than staying on **Loading your Custom Branding…**. Note in your result what you saw."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "3. Things that should not have changed",
+      "tests": [
+        {
+          "title": "Opening and leaving the editor from Your content works as before",
+          "steps": [
+            "Go back to your first (signed-in) window. Open **Profile**, then **Your content**.",
+            "Under **Branding**, open your Custom Branding.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "The editor opens on your Custom Branding right away.",
+            "**Back** returns you to **Your content**."
+          ]
+        },
+        {
+          "title": "Creating a new Custom Branding opens its editor",
+          "steps": [
+            "In **Your content**, press **Create** and choose **Custom Branding**."
+          ],
+          "expected": [
+            "The editor opens on the new Custom Branding, without a \"could not be found\" message.",
+            "Reloading the page now (F5, or Cmd+R on Mac) brings back the same new Custom Branding."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The pull request adds an automated test for this case; nothing else changed that a person could check separately."
+  ]
+}
