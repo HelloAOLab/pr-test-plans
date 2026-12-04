@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add expanded chat feature on desktop",
+  "summary": "On a computer, the chat panel now has an **Expand chat** button in its header that makes the panel larger (about half the window wide and the full window height), and a **Collapse chat** button that puts it back. The size you last used is remembered on that device. On phones nothing changes: the chat already fills the screen.",
+  "generatedAt": "2026-12-04T03:32:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2310,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2310",
+    "branch": "feature/large-chat",
+    "commit": "af48f5c22c0e5f218fa695bccf4411e9b7967cb6"
+  },
+  "links": [
+    {
+      "label": "Issue 2048: AI chat: let the chat panel be made larger on desktop",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2048"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_large-chat/af48f5c22c0e5f218fa695bccf4411e9b7967cb6",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop computer, with the browser window maximized (as large as it goes) unless a test says otherwise. One section at the end also needs a phone."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link above. If it shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the page still looks like the old version, do a hard refresh: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email (you'll get a code by email, so have your inbox open). A private/incognito window gives you a clean start if anything looks odd."
+    },
+    {
+      "title": "Open John 3 and find the Chat button",
+      "body": "Open **John 3**. Find **Chat** (a speech-bubble icon) in the toolbar. If you don't see it, check the toolbar's \"more\" menu, and make sure you're signed in. You'll use it to open the chat panel in every test."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Expanding and collapsing",
+      "tests": [
+        {
+          "title": "The chat panel has an Expand chat button in its header",
+          "steps": [
+            "Click **Chat** to open the chat panel.",
+            "Look at the top row of the panel, next to the **X** close button.",
+            "Hover the mouse over the button just left of the **X**, with arrows pointing outward."
+          ],
+          "expected": [
+            "The panel opens at its normal size: a narrow column in the bottom-right corner (or centered at the bottom on a smaller screen).",
+            "There is a button with outward-pointing arrows next to the **X**.",
+            "A tooltip reading **Expand chat** appears."
+          ]
+        },
+        {
+          "title": "Expand chat makes the panel larger",
+          "before": "Chat panel open at its normal size (previous test).",
+          "steps": ["Click **Expand chat**."],
+          "expected": [
+            "The panel becomes clearly wider (about half the window on a typical laptop, but never wider than about 720 pixels on a big monitor) and taller, reaching close to the top of the window.",
+            "The whole panel stays on screen: no edge is cut off and nothing goes behind the edge of the window.",
+            "The panel stays open and its contents (chat list or the open conversation) are the same as before.",
+            "The button now shows inward-pointing arrows, and hovering it shows **Collapse chat**."
+          ]
+        },
+        {
+          "title": "Long answers are easier to read when expanded",
+          "before": "Chat panel expanded (previous test).",
+          "steps": [
+            "Start a new chat with the AI (or open an existing one).",
+            "Type `Explain John 3:16 in detail, with several paragraphs` and send it.",
+            "Wait for the full answer, then scroll through the conversation."
+          ],
+          "expected": [
+            "The answer fills the larger panel, with more text visible at once than at the normal size.",
+            "You can scroll through the whole conversation, and the message box at the bottom stays visible and usable."
+          ]
+        },
+        {
+          "title": "Collapse chat returns the panel to its normal size",
+          "before": "Chat panel expanded.",
+          "steps": ["Click **Collapse chat**."],
+          "expected": [
+            "The panel goes back to its normal narrow size and place.",
+            "The same conversation is still showing.",
+            "The button shows outward-pointing arrows again and its tooltip reads **Expand chat**."
+          ]
+        },
+        {
+          "title": "The buttons work with the keyboard",
+          "before": "Chat panel open at its normal size. In Safari on a Mac, first turn on **Settings → Advanced → Press Tab to highlight each item on a webpage**.",
+          "steps": [
+            "Click on an empty part of the panel's header (not on a button).",
+            "Press Tab until the arrows button has a visible outline around it. Its tooltip should show while it has the outline.",
+            "Press Enter.",
+            "Press Space."
+          ],
+          "expected": [
+            "While the button has the outline, a tooltip reads **Expand chat**.",
+            "Enter expands the panel, and the tooltip now reads **Collapse chat**.",
+            "Space collapses it again.",
+            "The panel does not close at any point."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Window sizes",
+      "intro": "The expanded panel must never run off the screen, even in a small window.",
+      "tests": [
+        {
+          "title": "The expanded panel fits in a smaller window",
+          "steps": [
+            "Un-maximize the browser window and drag its corner to make it about half the width of your screen and a bit shorter.",
+            "Open the chat panel and click **Expand chat** (if it's already expanded, leave it).",
+            "Slowly drag the window's corner to make it narrower and shorter, then wider again, watching the panel."
+          ],
+          "expected": [
+            "At every size, the whole expanded panel stays inside the window: you can see its top row with the **X**, and its message box at the bottom.",
+            "When the window is quite narrow (about tablet width), the panel spreads across the full width and still reaches near the top.",
+            "The arrows button stays there throughout, until the window gets as narrow as a phone (see the next test)."
+          ]
+        },
+        {
+          "title": "At phone width the button disappears and the panel fills the screen",
+          "before": "Chat panel expanded, in a resizable window (previous test).",
+          "steps": [
+            "Make the window as narrow as it will go (phone width, under about 480 pixels). If your browser won't go that narrow, skip this test.",
+            "Look at the chat panel's header.",
+            "Make the window wide again."
+          ],
+          "expected": [
+            "At phone width, the arrows button is gone and the chat fills the screen the same way it did before this change.",
+            "Back at a wide size, the arrows button returns and the panel is expanded again (it remembered your choice)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Remembering the size",
+      "tests": [
+        {
+          "title": "Closing and reopening keeps the expanded size",
+          "steps": [
+            "Maximize the window again. Open the chat panel and click **Expand chat**.",
+            "Click the **X** to close the panel.",
+            "Click **Chat** to open it again."
+          ],
+          "expected": ["The panel reopens at the larger, expanded size."]
+        },
+        {
+          "title": "Reloading the page keeps the expanded size",
+          "before": "Chat panel left expanded (previous test).",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Click **Chat** to open the panel."
+          ],
+          "expected": [
+            "The panel opens at the expanded size, with **Collapse chat** as the button's tooltip."
+          ]
+        },
+        {
+          "title": "Reloading after collapsing keeps the normal size",
+          "steps": [
+            "With the panel open and expanded, click **Collapse chat**.",
+            "Reload the page and click **Chat** again."
+          ],
+          "expected": ["The panel opens at its normal, narrow size."]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The expanded panel still closes with Escape and by clicking outside",
+          "steps": [
+            "Open the chat panel and click **Expand chat**.",
+            "Press Escape.",
+            "Open the chat panel again (it should be expanded), then click on the Bible text outside the panel."
+          ],
+          "expected": [
+            "Escape closes the panel.",
+            "Clicking outside the panel closes it.",
+            "Clicking **Expand chat** or **Collapse chat** never closes the panel."
+          ]
+        },
+        {
+          "title": "Dark mode looks right",
+          "steps": [
+            "Switch Seed Bible to dark mode in **Settings**.",
+            "Open the chat panel, then expand and collapse it."
+          ],
+          "expected": [
+            "The arrows button is clearly visible in both sizes, and the expanded panel uses the same dark colors as the normal one."
+          ]
+        },
+        {
+          "title": "On a phone the chat panel is unchanged",
+          "before": "Needs a phone. Open the preview link on the phone and sign in.",
+          "steps": [
+            "Open the chat (the **Chat** tab or button).",
+            "Look at the chat panel's header.",
+            "Turn the phone sideways and look again."
+          ],
+          "expected": [
+            "The chat fills the screen as it did before this change.",
+            "There is no arrows (expand/collapse) button in either orientation."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That the app keeps working when the browser can't save the size choice (for example, storage is full): covered by the PR's automated tests.",
+    "Screen reader announcements of the button's name: the tooltip shows the same name the screen reader uses."
+  ]
+}
