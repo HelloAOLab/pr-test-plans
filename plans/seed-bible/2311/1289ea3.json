@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Follow RSS and Atom feeds from a content library",
+  "summary": "A Custom Branding's content library can now follow a feed (a podcast, blog or YouTube channel). Seed Bible checks each followed feed about once a day and adds entries it hasn't seen yet, and can publish an entry straight away when its text names a Bible passage. A new **RSS feeds** section in the content library lists the feeds, shows when each was last checked and what it last added, and lets you change a feed's settings, check it now, or stop following it. Note: the preview may not be able to reach the updated import service until this change is merged (see the last setup step); if so, mark the feed tests **Blocked**, not Failed.",
+  "generatedAt": "2026-12-04T04:21:48Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2311,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2311",
+    "branch": "claude/beautiful-meitner-2x4yrf",
+    "commit": "1289ea3e0b2476d333de302051da2362875a5c2a"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_beautiful-meitner-2x4yrf/1289ea3e0b2476d333de302051da2362875a5c2a",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Content libraries need an account."
+    },
+    {
+      "title": "Open a Custom Branding's content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Open one of your Custom Brandings under **Branding** (or choose **Create**, then **Custom Branding**, to make a test one). In its editor, choose **Content library**. If it has no library yet, choose **Create content library**. Use a test branding, since the tests add real entries to its library."
+    },
+    {
+      "title": "Have two feed addresses ready",
+      "body": "You need two feeds that post Bible teaching, ideally where some entry titles or descriptions name a passage like `John 3:16`. Good choices: your church's podcast feed, a Christian blog's feed (most WordPress blogs have one at the blog's address followed by `/feed/`), or a YouTube channel's feed, which looks like `https://www.youtube.com/feeds/videos.xml?channel_id=UCVfwlh9XpX2Y_tQfjeln9QA` (BibleProject). Write down which two you use."
+    },
+    {
+      "title": "If every feed fails to load",
+      "body": "Branch previews use the shared test import service, which is updated only when changes are merged. If **Find feed** shows an error for every feed you try (including ones that open fine in your browser), the import service doesn't have this change yet. Mark the tests that need a feed **Blocked**, note the error message you saw, and still do the tests that don't need one (T1 and the last test, under \"Things that should not have changed\")."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Finding a feed",
+      "tests": [
+        {
+          "title": "The content library has a new RSS feeds section",
+          "steps": [
+            "In the content library, scroll down past the import and AI suggestion settings.",
+            "Look for the **RSS feeds** heading."
+          ],
+          "expected": [
+            "Under **RSS feeds** is the line \"Follow the feed of a podcast, blog or video channel, and new entries are added to your library by themselves.\"",
+            "There is a **Feed address** box with the grey example text `https://example.org/feed.xml`, and a **Find feed** button.",
+            "**Find feed** can't be pressed while the box is empty, and becomes pressable once you type something."
+          ]
+        },
+        {
+          "title": "Looking up a feed shows its name, entries and settings before you follow it",
+          "steps": [
+            "Paste your first feed address into **Feed address**.",
+            "Choose **Find feed**."
+          ],
+          "expected": [
+            "The address box is replaced by the feed's name, a line like \"25 entries in the feed now · 0 already in your library\", and a list of up to 5 entry titles.",
+            "A **New entries** dropdown is set to \"Publish when a passage is found, otherwise wait for review\".",
+            "A **Category for new entries** dropdown is set to **None** and lists your library's categories.",
+            "A checkbox \"Also import the … entries in the feed now (otherwise only entries published from now on)\" is ticked.",
+            "A note says the feed is checked about once a day using your sign-in, and pauses if you don't open Seed Bible for about two weeks.",
+            "**Follow feed** and **Cancel** buttons are shown."
+          ]
+        },
+        {
+          "title": "Something that isn't a feed gives a clear error",
+          "steps": [
+            "Choose **Cancel** if a feed preview is showing.",
+            "Type `not a link` into **Feed address** and choose **Find feed**.",
+            "Replace it with `https://example.com` and choose **Find feed** again."
+          ],
+          "expected": [
+            "For `not a link`: an error says \"Enter the feed's full address, starting with https://.\"",
+            "For `https://example.com` (a normal web page): an error says \"That address isn't an RSS or Atom feed. Look for a link marked RSS, Feed or Podcast on the site.\"",
+            "The address box stays on screen so you can fix the address."
+          ]
+        },
+        {
+          "title": "Cancel goes back to the address box without following anything",
+          "steps": [
+            "Paste your first feed address and choose **Find feed**.",
+            "Choose **Cancel**."
+          ],
+          "expected": [
+            "The preview disappears and the **Feed address** box and **Find feed** button are back.",
+            "No feed is listed under **RSS feeds**, and no new entries appear in the library."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Following a feed",
+      "tests": [
+        {
+          "title": "Following a feed adds its current entries to the library",
+          "before": "If your library has no categories, add one first (for example `Sermons`) so you can test the category setting.",
+          "steps": [
+            "Paste your first feed address and choose **Find feed**.",
+            "Leave **New entries** on \"Publish when a passage is found, otherwise wait for review\".",
+            "Set **Category for new entries** to one of your categories.",
+            "Leave \"Also import the … entries in the feed now\" ticked.",
+            "Choose **Follow feed**, then wait up to a few minutes without closing the editor."
+          ],
+          "expected": [
+            "The feed appears in a list under **RSS feeds**, with its name and address, and the **Feed address** box is empty again for another feed.",
+            "Its status first reads \"Checking for the first time…\" or \"Adding new entries…\".",
+            "Without reloading, it changes to \"Checked <date and time>\" plus a line like \"<date>: added 25, of which 6 published automatically\".",
+            "The feed's entries now appear in the library's item list."
+          ]
+        },
+        {
+          "title": "Entries that name a passage are published; the rest wait for review",
+          "before": "You need the feed from the previous test.",
+          "steps": [
+            "In the library's item list, set **Show** to **Published**.",
+            "Open one of the published entries from the feed and look at its passages and category.",
+            "Set **Show** to **Needs review** and look at the feed's entries there."
+          ],
+          "expected": [
+            "The number of feed entries under **Published** matches the \"published automatically\" number in the feed's status line.",
+            "Each published entry's title or description names a Bible passage, and that passage is shown on it.",
+            "The feed's other entries are under **Needs review**.",
+            "Entries from the feed have the category you chose."
+          ]
+        },
+        {
+          "title": "A published feed entry shows up in Discover on its chapter",
+          "before": "You need a published feed entry from the previous test. Note its passage.",
+          "steps": [
+            "Close the editor and make sure this Custom Branding is the one in use.",
+            "Open the chapter named by the published entry (for example **John 3**).",
+            "Open Discover for that chapter."
+          ],
+          "expected": [
+            "The feed entry is listed in Discover for that chapter."
+          ]
+        },
+        {
+          "title": "Looking up a feed you already follow says so",
+          "before": "You need the feed from the earlier tests.",
+          "steps": [
+            "Paste the same first feed address and choose **Find feed**."
+          ],
+          "expected": [
+            "The preview's count line says all (or nearly all) entries are \"already in your library\".",
+            "The \"Also import …\" checkbox isn't shown if every entry is already in the library.",
+            "Choosing **Follow feed** shows the error \"This library already follows that feed.\" and the feed isn't listed twice."
+          ]
+        },
+        {
+          "title": "Following with the checkbox unticked imports nothing from the feed's past",
+          "steps": [
+            "Choose **Cancel** if a preview is showing.",
+            "Paste your second feed address and choose **Find feed**.",
+            "Set **New entries** to **Wait for my review**.",
+            "Untick \"Also import the … entries in the feed now\".",
+            "Choose **Follow feed** and wait a minute or two."
+          ],
+          "expected": [
+            "The second feed is listed under the first.",
+            "Its status changes to \"Checked <date and time>\", with no \"added …\" line.",
+            "None of this feed's current entries appear in the library's item list."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Managing followed feeds",
+      "tests": [
+        {
+          "title": "Changing a feed's settings saves them",
+          "before": "You need the feeds from the earlier tests.",
+          "steps": [
+            "On the second feed, change **New entries** to \"Publish when a passage is found, otherwise wait for review\".",
+            "Change its **Category for new entries** to one of your categories.",
+            "Reload the page (F5, or Cmd+R on Mac) and open the content library again."
+          ],
+          "expected": [
+            "No error appears when you change either dropdown.",
+            "After reloading, the second feed still shows the settings you chose."
+          ]
+        },
+        {
+          "title": "Check now checks the feed straight away",
+          "steps": [
+            "Note the time in the first feed's \"Checked …\" line.",
+            "Wait at least a minute, then choose **Check now** on the first feed."
+          ],
+          "expected": [
+            "**Check now** can't be pressed again while the check runs.",
+            "Within a minute or two, without reloading, the \"Checked …\" time updates to now.",
+            "No duplicate entries appear in the library."
+          ]
+        },
+        {
+          "title": "Stop following asks first, and keeps what the feed added",
+          "steps": [
+            "Choose **Stop following** on the first feed.",
+            "Choose **Cancel**.",
+            "Choose **Stop following** again, then the red **Stop following** button."
+          ],
+          "expected": [
+            "The first time, the buttons are replaced by \"Stop following this feed? What it already added stays in your library.\" with **Stop following** and **Cancel**. **Cancel** brings back **Check now** and **Stop following** and the feed stays.",
+            "After confirming, the first feed disappears from the list.",
+            "The entries it added are still in the library's item list, and the published ones are still published."
+          ]
+        },
+        {
+          "title": "The feeds section fits on a phone-width screen and in dark mode",
+          "steps": [
+            "Make the browser window very narrow (about the width of a phone), or open the preview on your phone and go to the same content library.",
+            "Look at the **RSS feeds** section and a feed row.",
+            "Switch Seed Bible to dark mode in **Settings** and look again."
+          ],
+          "expected": [
+            "Long feed names and addresses wrap or shorten instead of running off the screen, and no sideways scrolling is needed.",
+            "The dropdowns and buttons are all reachable and readable.",
+            "In dark mode, all text is readable against the background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The content library still opens and imports links as before",
+          "steps": [
+            "Close the editor and open the content library again.",
+            "Import one ordinary link the way you normally would (paste a link to a video or article and import it)."
+          ],
+          "expected": [
+            "The library opens normally, with its items, coverage and other sections, even if the feeds section showed errors.",
+            "The pasted link is imported into the library as before, and isn't blocked by a feed that's busy."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The automatic once-a-day check. It runs on a timer in the import service, so a tester would need to wait a day for a feed to post something new. Covered by automated tests.",
+    "A feed pausing when the person who added it hasn't opened Seed Bible for about two weeks, and restarting when they sign in again. This can't be brought on quickly by hand. Covered by automated tests.",
+    "Handing the newest sign-in to the import service in the background, the wait after a failed check (1, 2, 4 days up to a week), the 200-entries-per-check cap and the 20-feeds-per-library limit. Covered by automated tests.",
+    "New text in languages other than English: only the English text was added; translators add the others later."
+  ]
+}
