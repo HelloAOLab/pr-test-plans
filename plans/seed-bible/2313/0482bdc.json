@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Link a Custom Branding's sidebar logo to its website",
+  "summary": "A Custom Branding can now have a **Website** and an **About** card (a short description, up to six links, and an email, phone number and address), both set in the General section of its editor. Tapping the branding's logo opens the About card: as a pop-up beside the logo on a computer, or as a sheet from the bottom on a phone. A branding with only a website links its logo straight to that site. The card also appears at the top of the About page, and on phones the logo now shows above the welcome message and at the top of the Today screen.",
+  "generatedAt": "2026-12-04T15:13:07Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2313,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2313",
+    "branch": "claude/sleepy-volta-mq527f",
+    "commit": "0482bdcf55afa46ed61ae347e7421597bbbad6fe"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sleepy-volta-mq527f/0482bdcf55afa46ed61ae347e7421597bbbad6fe",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Custom Branding is only available when signed in."
+    },
+    {
+      "title": "Make a test Custom Branding with a logo",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**. In its editor, next to **Logo**, choose **Upload a logo** and pick any picture from your computer (if a **Crop your logo** window appears, choose **Set logo**). Keep this editor open and stay on its **General** section: the tests below fill in fields there. Use a test branding, not a real one."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Website field",
+      "intro": "The new **Website** field sits in the editor's General section, between the logo and **Default translation**.",
+      "tests": [
+        {
+          "title": "A website typed without https:// is accepted and tidied up",
+          "steps": [
+            "In the General section, find the **Website** field.",
+            "Click into it and type `example.org`",
+            "Click somewhere else on the page so the field loses focus."
+          ],
+          "expected": [
+            "The field is labeled **Website**, is marked optional, and shows the hint \"Your logo in the sidebar links here.\"",
+            "After you click away, the field reads `https://example.org/`.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "With only a website, the sidebar logo opens that site in a new tab",
+          "before": "The previous test left the website set to `https://example.org/`. Leave the About fields further down the page empty for now.",
+          "steps": [
+            "Make sure the sidebar is open (if it's hidden, choose the **Expand sidebar** button at its top-left).",
+            "Click the round logo at the top of the sidebar."
+          ],
+          "expected": [
+            "A new browser tab opens on example.org.",
+            "The Seed Bible tab stays where it was."
+          ]
+        },
+        {
+          "title": "An address that isn't a website shows a message and keeps the last good one",
+          "steps": [
+            "Clear the **Website** field and type `church` (no dot).",
+            "Click somewhere else on the page.",
+            "Click the sidebar logo again."
+          ],
+          "expected": [
+            "Under the field, a message reads: \"Enter a web address like example.org. Until then, the last valid address stays.\"",
+            "Clicking the sidebar logo still opens example.org in a new tab."
+          ]
+        },
+        {
+          "title": "Clearing the website makes the logo a plain picture again",
+          "steps": [
+            "Clear the **Website** field completely and click away.",
+            "Click the sidebar logo."
+          ],
+          "expected": [
+            "No error message shows under the empty field.",
+            "Clicking the logo does nothing: no new tab, no pop-up."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Filling in the About card",
+      "intro": "Below **Default translation** is a new **About** area with fields on one side and a **Preview** of the card beside them (under them on a narrow window).",
+      "setup": [
+        {
+          "title": "Put the website back",
+          "body": "Type `example.org` into the **Website** field again and click away."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The About area and its live preview",
+          "steps": [
+            "Scroll down to the **About** heading in the General section.",
+            "In **Description**, type `We are a test church that loves the Bible.`",
+            "Look at the **Preview**."
+          ],
+          "expected": [
+            "Under **About** it says \"Shown when someone taps your logo, and at the top of the About page.\"",
+            "The Description field shows a character count with a limit of 280.",
+            "The preview shows your logo, your branding's name, the description as you type it, and a **Visit website** button."
+          ]
+        },
+        {
+          "title": "Links get an icon based on their address",
+          "steps": [
+            "Under **Links (Up to 6)**, choose **Add link**. Type `Videos` as the label and `youtube.com/@bibleproject` as the web address, then click away.",
+            "Choose **Add link** again. Leave the label empty and type `https://open.spotify.com/show/test` as the web address, then click away.",
+            "Choose **Add link** again. Type `Give` as the label and `example.org/give` as the web address, then click away.",
+            "Choose **Add link** again. Type `Blog` as the label and `example.org/blog` as the web address, then click away.",
+            "Look at the links in the **Preview**."
+          ],
+          "expected": [
+            "The addresses you typed without https:// now start with `https://`.",
+            "In the preview, in this order: **Videos** with a play-button icon, **open.spotify.com** (the site's name stands in for the missing label) with a microphone icon, **Give** with a heart-in-hand icon, and **Blog** with a plain link icon.",
+            "Each link has a small \"opens in a new tab\" arrow icon at its end."
+          ]
+        },
+        {
+          "title": "A link with a bad address isn't saved and says so",
+          "steps": [
+            "Choose **Add link**. Type `Bad` as the label and `notaurl` as the web address, then click away.",
+            "Look at that link row and at the preview."
+          ],
+          "expected": [
+            "The web address box is marked with an error, and a message reads: \"Enter a web address like example.org. This link isn't saved until then.\"",
+            "The preview doesn't show a **Bad** link."
+          ]
+        },
+        {
+          "title": "Six links at most, and they can be reordered and removed",
+          "steps": [
+            "Fix the bad link from the previous test by changing its address to `example.org/events`, then click away.",
+            "Choose **Add link** once more and add `Events 2` with `eventbrite.com`, so there are six links.",
+            "Look for the **Add link** button.",
+            "Drag the **Give** link by its handle (the dotted grip at the left of the row) to the top of the list. Then try the keyboard: press Tab until the grip of any link is focused, and press the Down arrow key.",
+            "Choose the **X** (Remove) button on the **Blog** link."
+          ],
+          "expected": [
+            "With six links, the **Add link** button is gone. After removing one it comes back.",
+            "The links fixed to `/events` and `eventbrite.com` show a calendar icon in the preview.",
+            "Dragging and the arrow key both move the link, and the preview shows the new order straight away.",
+            "The removed link disappears from both the list and the preview."
+          ]
+        },
+        {
+          "title": "Contact details: email, phone and address",
+          "steps": [
+            "In **Email**, type `hello@` and click away.",
+            "Change it to `hello@example.org` and click away.",
+            "In **Phone**, type `(555) 123-4567`.",
+            "In **Address**, type `1600 Pennsylvania Ave NW, Washington, DC`.",
+            "In the preview, click the address."
+          ],
+          "expected": [
+            "With `hello@`, a message reads: \"Enter an email address like hello@example.org. Until then, the last valid address stays.\" It goes away once the address is complete.",
+            "The Address field's hint says \"Tapping it opens a map.\"",
+            "The preview shows the email, phone and address, each with its own small icon (envelope, phone, map pin).",
+            "Clicking the address opens a Google Maps search for it in a new tab."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where people see the card",
+      "tests": [
+        {
+          "title": "On a computer, the sidebar logo opens the card as a pop-up",
+          "before": "The branding now has a website, a description, links and contact details from the tests above.",
+          "steps": [
+            "Click the round logo at the top of the sidebar.",
+            "In the pop-up, choose **Visit website**, then come back to the Seed Bible tab.",
+            "Press Esc. Then open the pop-up again and click somewhere outside it."
+          ],
+          "expected": [
+            "Clicking the logo no longer goes straight to the website. A pop-up opens beside the logo showing the same card as the editor's preview: logo, name, description, **Visit website**, links and contact details.",
+            "**Visit website** opens example.org in a new tab.",
+            "Both Esc and clicking outside close the pop-up."
+          ]
+        },
+        {
+          "title": "The card appears at the top of the About page",
+          "steps": [
+            "Open **Settings** and choose **About Seed Bible**.",
+            "Look at the top of the page."
+          ],
+          "expected": [
+            "Above the usual **About Seed Bible** card, your branding's card is shown with its name as a heading, its description, **Visit website**, links and contact details."
+          ]
+        },
+        {
+          "title": "A visitor who opens the share link can open the card from the welcome screen",
+          "steps": [
+            "Copy the Custom Branding's share link (from its options menu in **Your content**).",
+            "Open a private/incognito window, paste the link and open it. Don't sign in and don't open any chapter.",
+            "Wait for the welcome verse to fade in and your logo to appear above the welcome message.",
+            "Click that logo."
+          ],
+          "expected": [
+            "The welcome screen shows your logo above the welcome message.",
+            "Clicking it opens the About card in a pop-up, with everything you entered (it was saved, so a new visitor sees it)."
+          ]
+        },
+        {
+          "title": "On a phone, the welcome-screen logo opens the card as a sheet from the bottom",
+          "before": "Use the private window from the previous test, still signed out and without opening any chapter. Either open the share link on a real phone (send it to yourself), or make the browser window very narrow, about the width of a phone, and reload.",
+          "steps": [
+            "Tap (or click) your logo above the welcome message.",
+            "Close the sheet by swiping it down or tapping outside it."
+          ],
+          "expected": [
+            "The card slides up from the bottom of the screen as a sheet, instead of a pop-up beside the logo.",
+            "Everything on the card fits the screen width, with no text cut off or running off the side.",
+            "The sheet closes."
+          ]
+        },
+        {
+          "title": "On a phone, the logo shows at the top of the Today screen after reading",
+          "before": "Same phone or narrow window as the previous test.",
+          "steps": [
+            "Open any chapter (for example **John 3**) and read for a moment.",
+            "Go back to **Today**.",
+            "Look at the top of the Today screen, then tap your logo there.",
+            "Close the sheet, then make the window wide again (a normal computer width) and look at the top of the Today screen."
+          ],
+          "expected": [
+            "The welcome screen has been replaced by the regular Today screen, and a small round version of your logo sits at the start of the header, beside the date and greeting.",
+            "Tapping it opens the About card as a sheet from the bottom.",
+            "At a normal computer width, the Today header has no logo (the sidebar beside it already shows one)."
+          ]
+        },
+        {
+          "title": "The card is easy to read in dark mode",
+          "steps": [
+            "Switch the app to dark mode (in **Settings**, or set your computer to dark mode).",
+            "Open the card from the sidebar logo, and look at the editor's preview and the About page."
+          ],
+          "expected": [
+            "All text, icons and the **Visit website** button are clearly readable on the dark background in all three places."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A branding with no website and no About card keeps a plain logo",
+          "steps": [
+            "Create a second test Custom Branding with a logo, but leave **Website** and all the About fields empty.",
+            "Click its logo at the top of the sidebar.",
+            "Open **Settings**, then **About Seed Bible**."
+          ],
+          "expected": [
+            "Clicking the logo does nothing.",
+            "The About page shows no branding card, only the usual Seed Bible content."
+          ]
+        },
+        {
+          "title": "Without any Custom Branding, the app looks as before",
+          "steps": [
+            "Open a new private/incognito window and open the preview link (not a share link).",
+            "Look at the welcome screen and the top of the sidebar, then open **Settings**, then **About Seed Bible**."
+          ],
+          "expected": [
+            "The welcome screen plays the usual growing Seed Bible logo above the welcome message.",
+            "The sidebar top looks as it does today.",
+            "The About page has no branding card at the top."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Saved brandings with a broken website or About value (for example from an older version, or edited by hand) are meant to lose only the broken part, not the whole branding. That can't be set up from the app; automated tests cover it.",
+    "The site import and YouTube playlist import now share the \"add https:// when it's missing\" code with the Website field. Their behavior shouldn't change, and automated tests cover it."
+  ]
+}
