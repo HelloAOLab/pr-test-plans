@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Notes and highlights lose a change the server refused",
+  "summary": "This changes how notes and highlights are saved to your account behind the scenes. If the server refuses a change, the change now stays on the device and on screen instead of quietly disappearing the next time the chapter opens, and highlights now show a message when that happens, like notes and bookmarks already do. The server only refuses a change in rare cases a tester can't set up, so these tests check that everyday saving and syncing of notes, highlights and bookmarks between two devices still works exactly as before, with no new error messages.",
+  "generatedAt": "2026-12-07T12:16:38Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2319,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2319",
+    "branch": "feature/2279",
+    "commit": "77006e7dbe1716a09d18c6918cce266e58bb6032"
+  },
+  "links": [
+    {
+      "label": "Issue 2279: Notes and highlights lose a change the server refused",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2279"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2279/77006e7dbe1716a09d18c6918cce266e58bb6032",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "You need a phone and a computer",
+      "body": "Most tests make a change on one device and check it shows on the other, and some turn the internet off on the phone while the computer stays online. Both will be signed in to the **same** account. If you only have one device, use two different browsers on the computer (for example Chrome and Firefox) and mark the tests that need airplane mode **Blocked**."
+    },
+    {
+      "title": "Open the preview on both devices",
+      "body": "Use the **Open the preview build** button above on the phone and on the computer (any of Chrome, Edge, Firefox or Safari). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the app still looks like the old version, do a hard refresh on the computer: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac). On the phone, close the tab and open the link again."
+    },
+    {
+      "title": "Sign in to the same account on both",
+      "body": "Sign in with your email on both devices. You'll be sent a code, so use an email inbox you can check. Don't use a private/incognito window on the phone: some browsers don't keep anything on the device in private windows."
+    },
+    {
+      "title": "How to add a highlight and a note",
+      "body": "Tap or click a verse so the verse toolbar appears. To highlight it, pick a color there. To add a note, choose **Note**, type your text and press **Save**."
+    },
+    {
+      "title": "How to go offline and back",
+      "body": "On the phone, turn on **airplane mode** (and make sure Wi-Fi is off too, since some phones keep Wi-Fi on in airplane mode). Leave the Seed Bible tab open: preview builds can't be reloaded while offline. To come back online, turn airplane mode off, wait until the phone is connected again, then give the app about 10 seconds."
+    },
+    {
+      "title": "Watch for error messages",
+      "body": "Throughout every test, look out for these messages: **Couldn't save a note to your account. It's still on this device.**, **Couldn't save a highlight to your account. It's still on this device.** and **Couldn't save a bookmark to your account. It's still on this device.** None of them should appear in these tests. If one does, mark that test **Fail** and say which message and what you had just done."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Highlights",
+      "intro": "Highlights use the chapter refresh this PR changed: when a chapter opens, the app compares what's on the device with your account.",
+      "tests": [
+        {
+          "title": "A highlight added on one device shows on the other",
+          "steps": [
+            "On the computer, open **John 3** and highlight verse **16** in any color.",
+            "On the phone, open **John 3** and reload the page."
+          ],
+          "expected": [
+            "The phone shows verse 16 highlighted in the same color.",
+            "No error message appears on either device."
+          ]
+        },
+        {
+          "title": "A highlight removed on one device disappears on the other",
+          "why": "The chapter refresh changed: it now keeps some changes instead of always taking the account's copy. A highlight that was saved normally must still be removed when another device removes it.",
+          "before": "Verse 16 of John 3 is highlighted on both devices (previous test).",
+          "steps": [
+            "On the computer, remove the highlight from **John 3:16** (tap the verse and clear its color).",
+            "On the phone, reload the page on **John 3**."
+          ],
+          "expected": [
+            "Verse 16 is no longer highlighted on the phone.",
+            "It doesn't come back after another reload."
+          ]
+        },
+        {
+          "title": "A highlight changed on another device replaces the old color",
+          "steps": [
+            "On the computer, highlight **John 3:17** in yellow (or the first color offered).",
+            "Reload the phone and check verse 17 is highlighted in that color.",
+            "On the computer, change **John 3:17** to a different color.",
+            "Reload the phone."
+          ],
+          "expected": [
+            "After the last reload, the phone shows verse 17 in the new color, not the old one."
+          ]
+        },
+        {
+          "title": "Highlights made offline and online on different verses are both kept",
+          "why": "Highlights from two devices in the same chapter are combined verse by verse. This PR changed the code around that.",
+          "before": "Both devices online and showing **John 3**.",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, highlight **John 3:1**.",
+            "On the computer (online), highlight **John 3:2** in a different color.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "Reload both devices."
+          ],
+          "expected": [
+            "Both devices show verse 1 and verse 2 highlighted, each in the color you picked.",
+            "No error message appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Notes",
+      "tests": [
+        {
+          "title": "A note added on one device shows on the other",
+          "steps": [
+            "On the computer, open **Psalm 23**, tap verse **1**, choose **Note**, type `Sync test`, and press **Save**.",
+            "On the phone, open **Psalm 23** and reload the page."
+          ],
+          "expected": [
+            "The note `Sync test` shows on Psalm 23:1 on the phone.",
+            "No error message appears on either device."
+          ]
+        },
+        {
+          "title": "A note edited on one device shows the new text on the other",
+          "steps": [
+            "On the computer, open the `Sync test` note, change it to `Sync test edited`, and save.",
+            "Reload the phone on **Psalm 23**."
+          ],
+          "expected": [
+            "The phone shows `Sync test edited`, not the old text."
+          ]
+        },
+        {
+          "title": "A note deleted on one device disappears on the other",
+          "why": "Like highlights, a note that was saved normally must still disappear when another device deletes it.",
+          "steps": [
+            "On the computer, delete the `Sync test edited` note.",
+            "Reload the phone on **Psalm 23**."
+          ],
+          "expected": [
+            "The note is gone on the phone, and doesn't come back after another reload."
+          ]
+        },
+        {
+          "title": "A note written offline is saved once back online",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, open **Psalm 23** (if it isn't still open), tap verse **4**, add the note `Written offline`, and save.",
+            "Turn airplane mode off and wait about 10 seconds.",
+            "Reload the computer on **Psalm 23**."
+          ],
+          "expected": [
+            "Saving offline closes the note editor with no error message.",
+            "The computer shows `Written offline` on Psalm 23:4."
+          ]
+        },
+        {
+          "title": "The same note changed on both devices asks which to keep",
+          "why": "Issue 2279 relies on this existing conflict window. The sync code around it changed, so check it still appears.",
+          "before": "Both devices online, showing **Psalm 23** with the `Written offline` note.",
+          "steps": [
+            "Put the phone in airplane mode. On the phone, change the note to `Phone version` and save.",
+            "On the computer (online), change the same note to `Computer version` and save.",
+            "Turn airplane mode off on the phone and wait about 10 seconds.",
+            "In the window that appears on the phone, choose **Your version**, then **Confirm**.",
+            "Reload the computer."
+          ],
+          "expected": [
+            "A window titled **This note changed in two places** appears on the phone, showing **Your version** (`Phone version`) and **The other version** (`Computer version`).",
+            "After **Confirm**, the window closes and both devices show `Phone version`.",
+            "If no window appears within a minute, mark **Fail** and note what each device shows."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing out and back in",
+      "tests": [
+        {
+          "title": "Signing out hides your notes and highlights, and signing in brings them back",
+          "why": "Sign-out still clears what's already saved to the account from the device, so a shared device isn't left showing it. This PR changed which things sign-out keeps.",
+          "before": "The phone is online, and **John 3** has highlights on verses 1, 2 and 17 from earlier tests.",
+          "steps": [
+            "On the phone, sign out.",
+            "Open **John 3** and **Psalm 23**.",
+            "Sign back in with the same email, then open **John 3** and **Psalm 23** again."
+          ],
+          "expected": [
+            "While signed out, none of your account's highlights or notes show on John 3 or Psalm 23.",
+            "After signing back in, the highlights on John 3 and the `Phone version` note on Psalm 23 are back.",
+            "No error message appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Bookmarks still save and sync normally",
+          "why": "Bookmarks share the same saving code, and their own sign-out rule moved into it.",
+          "steps": [
+            "On the computer, press the bookmark button above **John 1** (**Bookmark this chapter**), choose **New bookmark**, name it `Sync check`, and press **Save**.",
+            "Reload the phone and open the **Bookmarks** panel.",
+            "On the phone, delete `Sync check`, then reload the computer and open its **Bookmarks** panel."
+          ],
+          "expected": [
+            "The phone lists `Sync check` at **John 1**.",
+            "After the phone deletes it, the computer no longer lists it.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "Highlighting while signed out still works",
+          "steps": [
+            "On the computer, open a private/incognito window with the preview link and don't sign in.",
+            "Open **Romans 8** and highlight verse **28**.",
+            "Reload the page."
+          ],
+          "expected": [
+            "Verse 28 is still highlighted after the reload, with no error message."
+          ]
+        },
+        {
+          "title": "Clean up",
+          "steps": [
+            "Remove the test highlights from **John 3** and delete the `Phone version` note on **Psalm 23**."
+          ],
+          "expected": [
+            "They disappear and stay gone after a reload on both devices."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What happens when the server refuses a note or highlight change: that it stays on screen after reopening the chapter online, that it survives signing out and back in, that a refused highlight is combined with another device's highlight on a different verse, and that the next edit of a refused note opens the **This note changed in two places** window if it was changed or deleted elsewhere. Issue 2279 asks for all of these, but the server only refuses a change in rare cases (for example permission or data problems) that a tester can't cause. Unit tests cover them.",
+    "The new message **Couldn't save a highlight to your account. It's still on this device.**, and that notes, highlights and bookmarks now show their message again for every refusal, not just the first. Same reason: it needs the server to refuse a change.",
+    "After 5 server errors in a row, a change now stays waiting and is tried again later (on reconnecting, signing in, after 15 minutes, or after another change goes through) instead of being given up on. This needs a broken server; unit tests cover it.",
+    "Switching accounts now clears the previous account's save errors so they can't hide the next account's messages. This also needs refused changes to see; unit tests cover it."
+  ]
+}
