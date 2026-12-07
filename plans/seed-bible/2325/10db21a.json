@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "the unbookmarked icon will have dashed outline",
+  "summary": "Before, an empty Bookmark button above a chapter looked almost the same as one holding a **White** bookmark (or a **Black** one in the dark theme), so you couldn't tell whether a chapter was bookmarked. Now the empty Bookmark button, and every Save button that shows whether something is saved, is drawn with a **dashed** outline, and turns solid once something is bookmarked or saved. Buttons that only open your Bookmarks or Saves lists keep their solid outline.",
+  "generatedAt": "2026-12-07T21:52:47Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2325,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2325",
+    "branch": "feature/issue-2244",
+    "commit": "10db21a3830fdd43e485dd0165b85cf28078ebc6"
+  },
+  "links": [
+    {
+      "label": "Issue 2244: Improve white bookmark styling",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2244"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2244/10db21a3830fdd43e485dd0165b85cf28078ebc6",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button at the top of this page, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email (you'll be sent a code, so you need an inbox you can check). Saving chapters and verses needs an account. A private/incognito window gives you a clean start with no bookmarks or saves."
+    },
+    {
+      "title": "Start on a chapter with no bookmark and no save",
+      "body": "Open **John 3** (or any chapter you haven't bookmarked or saved). If you used this account before, pick a chapter you've never bookmarked or saved."
+    },
+    {
+      "title": "Start in the light theme",
+      "body": "Open **Settings** and, under **Theme & text**, choose **Light**. Later tests switch to **Dark** the same way."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The Bookmark button above the chapter",
+      "intro": "The bookmark-ribbon button in the bar above the Bible text.",
+      "tests": [
+        {
+          "title": "An empty Bookmark button has a dashed outline",
+          "why": "This is the fix for issue 2244: an empty button must look different from a white bookmark.",
+          "steps": [
+            "On **John 3**, look at the bookmark-ribbon button in the bar above the chapter text.",
+            "Hover over it (on a computer) to see its name."
+          ],
+          "expected": [
+            "The ribbon is drawn with a **dashed** outline (short dashes with small gaps), not a solid line.",
+            "Its name is **Bookmark this chapter**.",
+            "At normal browser zoom (100%), the dashes are clearly separate, not blurred into a faint solid line."
+          ]
+        },
+        {
+          "title": "A White bookmark looks clearly different from no bookmark (light theme)",
+          "why": "Issue 2244: in the light theme a White bookmark looked almost identical to an empty button.",
+          "before": "You're on John 3 in the light theme with no bookmark there (T1).",
+          "steps": [
+            "Click the bookmark-ribbon button above the chapter.",
+            "Under **Bookmark color**, choose **White**.",
+            "Choose **Save**.",
+            "Look at the bookmark-ribbon button again."
+          ],
+          "expected": [
+            "The button now shows a **solid** pale ribbon, with no dashes.",
+            "Compared with T1, you can tell at a glance that this chapter now has a bookmark."
+          ]
+        },
+        {
+          "title": "Deleting the bookmark brings the dashed outline back",
+          "before": "John 3 has the White bookmark from T2.",
+          "steps": [
+            "Click the bookmark-ribbon button above the chapter.",
+            "Delete the White bookmark (choose **Delete bookmark** and confirm).",
+            "Close the bookmark window if it's still open, and look at the button."
+          ],
+          "expected": [
+            "The button goes back to the **dashed** outline, and its name is **Bookmark this chapter** again."
+          ]
+        },
+        {
+          "title": "A Black bookmark looks clearly different from no bookmark (dark theme)",
+          "why": "Issue 2244: in the dark theme a Black bookmark looked almost identical to an empty button.",
+          "before": "John 3 has no bookmark (T3).",
+          "steps": [
+            "Open **Settings** and, under **Theme & text**, choose **Dark**.",
+            "Look at the bookmark-ribbon button above **John 3**.",
+            "Click it, choose **Black** under **Bookmark color**, and choose **Save**.",
+            "Look at the button again."
+          ],
+          "expected": [
+            "Before adding the bookmark, the outline is **dashed** and easy to see on the dark background.",
+            "After adding the Black bookmark, the button shows a **solid** dark ribbon with no dashes, and you can tell at a glance it's different from the empty one."
+          ]
+        },
+        {
+          "title": "A colored bookmark and several bookmarks still show as before",
+          "before": "John 3 has the Black bookmark from T4. You can stay in the dark theme.",
+          "steps": [
+            "Click the bookmark-ribbon button, add a second bookmark on John 3 with color **Orange**, and choose **Save**.",
+            "Look at the button.",
+            "Delete both bookmarks on John 3 so it's empty again for the next section."
+          ],
+          "expected": [
+            "The button shows a fan of the bookmarks' colors (orange and black), with no dashes anywhere.",
+            "After deleting both, the button is back to the **dashed** outline."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Save buttons (star)",
+      "intro": "Every Save star that shows whether something is saved now uses the same dashed outline while it's not saved. Switch back to the **Light** theme for this section (dashes are easier to see), then check one of them again in Dark.",
+      "tests": [
+        {
+          "title": "The Save chapter star above the chapter is dashed until you save",
+          "before": "John 3 isn't saved.",
+          "steps": [
+            "Look at the star button in the bar above **John 3** and hover over it.",
+            "Click it and save the chapter (choose **Save** in the window that opens).",
+            "Look at the star button again."
+          ],
+          "expected": [
+            "Before saving: the star is drawn with a **dashed** outline and its name is **Save chapter**.",
+            "After saving: the star is **solid and filled in**, and its name is **Edit save**."
+          ]
+        },
+        {
+          "title": "The Save star when you select verses is dashed until you save",
+          "steps": [
+            "Go to a chapter you haven't saved, e.g. **John 4**.",
+            "Click (or tap) a verse number to select the verse, so the verse toolbar appears.",
+            "Look at the **Save** button in the toolbar.",
+            "Choose **Save** and save the verse.",
+            "Select the same verse again and look at the button."
+          ],
+          "expected": [
+            "Before saving: the **Save** button's star has a **dashed** outline.",
+            "After saving: the button is called **Edit save** and its star is **solid and filled in**."
+          ]
+        },
+        {
+          "title": "The Save chapter item in a tab's menu is dashed until you save",
+          "steps": [
+            "Open a chapter you haven't saved in a tab, e.g. **John 5**.",
+            "Right-click that tab in the tabs list (on a phone, press and hold it) to open its menu.",
+            "Look at the **Save chapter** item, then choose it and save.",
+            "Open the same tab's menu again."
+          ],
+          "expected": [
+            "Before saving: the **Save chapter** item's star has a **dashed** outline.",
+            "After saving: the item is called **Edit save** and its star is **solid and filled in**."
+          ]
+        },
+        {
+          "title": "The Save playlist star on a playlist page is dashed until you save",
+          "why": "The playlist page's Save button got the same change. If you don't have a playlist or a link to one, mark this test Skip.",
+          "steps": [
+            "Open a playlist page (for example from **Playlists**, or from a playlist link someone shared) for a playlist you haven't saved.",
+            "Look at the star button at the top of the playlist page, and hover over it.",
+            "Click it and save the playlist, then look at it again."
+          ],
+          "expected": [
+            "Before saving: the star has a **dashed** outline and its name is **Save playlist**.",
+            "After saving: the star is **solid and filled in** and its name is **Edit save**."
+          ]
+        },
+        {
+          "title": "Unsaved stars are still easy to see in the dark theme",
+          "steps": [
+            "Switch to the **Dark** theme in **Settings** > **Theme & text**.",
+            "Go to a chapter you haven't saved and look at the star and the bookmark-ribbon buttons above it."
+          ],
+          "expected": [
+            "Both outlines are **dashed** and clearly visible against the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The Bookmarks and Saves buttons that open your lists stay solid",
+          "why": "Dashes are only for buttons that show whether something is bookmarked or saved. Buttons that open your lists should keep a plain solid outline.",
+          "steps": [
+            "Open the tabs list (the sidebar on a computer).",
+            "Look at the **Bookmarks** and **Saves** buttons at its top.",
+            "Click **Saves**, then click it again to turn it off."
+          ],
+          "expected": [
+            "Both buttons have **solid** outlines (no dashes), whether or not you have any bookmarks or saves.",
+            "While **Saves** is turned on its star is filled in, and when it's off the star is a solid outline, as before."
+          ]
+        },
+        {
+          "title": "Tabs only show bookmark and save markers when there is one",
+          "steps": [
+            "Look at the tabs list: find a tab for a chapter you saved earlier (e.g. **John 3**), and a tab for a chapter with nothing saved or bookmarked."
+          ],
+          "expected": [
+            "The saved chapter's tab shows a small filled star, as before.",
+            "The empty chapter's tab shows no star or ribbon at all (no dashed marker)."
+          ]
+        },
+        {
+          "title": "Dashed outlines look right at phone width",
+          "steps": [
+            "Make the browser window narrow like a phone (or open the preview on your phone).",
+            "Go to a chapter you haven't bookmarked or saved, and look at the bookmark-ribbon and star buttons above it."
+          ],
+          "expected": [
+            "Both buttons show a **dashed** outline with clearly separate dashes, and they are the same size and in the same place as before this change."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The exact dash pattern (where dashes land on the ribbon's notch and the star's points) is a visual detail; judge only whether it looks even and clearly dashed.",
+    "The automated tests added in this change check which buttons are dashed; they aren't something to test by hand."
+  ]
+}
