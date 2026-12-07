@@ -278,9 +278,10 @@
         },
         {
           "title": "Arrow keys still change chapter after clicking a verse",
-          "why": "Changed since commit `d7e9391`: on that commit, clicking a verse stopped the Left/Right arrows from changing chapter (reported in the code review). The rule that caused it is gone at this commit, so this should work again.",
+          "why": "Changed since commit `d7e9391`: on that commit, clicking a verse stopped the Left/Right arrows from changing chapter (reported in the code review). The rule that caused it is gone at this commit, so this should work again. While the verse action bar is open, Left/Right move between its buttons instead; that's expected and comes from another change, so the steps close it first.",
           "steps": [
-            "Open **John 3** and click a verse so it's selected.",
+            "Open **John 3** and click a verse. A small bar of verse actions (Highlight and others) appears next to it.",
+            "Press **Escape** to close that bar. Don't click anything else.",
             "Press the **Right arrow**.",
             "Press the **Left arrow**."
           ],
