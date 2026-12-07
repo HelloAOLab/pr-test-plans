@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Fix hidden reader controls from the keyboard tab order",
+  "summary": "Since the last plan (commit `5b3fcd8`), the PR stopped switching off the **sidebar** and the **bottom toolbar** while a full-screen screen like Today is open, so the tests for those two areas are now expected to pass. The PR is about using Seed Bible with only a keyboard. Before it, pressing Tab on the Welcome screen walked through dozens of invisible buttons and verses hidden behind it, and through the closed book picker, before reaching anything you could see. Now the hidden reader and the closed book picker are skipped, while the visible sidebar and bottom toolbar stay reachable by Tab, mouse and touch.",
+  "generatedAt": "2026-12-07T19:36:29Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2252,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2252",
+    "branch": "feature/2179",
+    "commit": "f5482e41446e15bfab3cd37a860557b88f6d9cbe"
+  },
+  "links": [
+    {
+      "label": "Issue 2182: Tab visits controls hidden behind the Welcome screen and inside the closed book picker",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2182"
+    },
+    {
+      "label": "Issue 2179: Keyboard navigation: audit findings (tracking issue)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2179"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2179/f5482e41446e15bfab3cd37a860557b88f6d9cbe",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "Most tests need a laptop or desktop with Chrome, Edge, Firefox or Safari, with the browser window at full size. The phone tests have their own setup. In Safari on a Mac, Tab skips buttons unless you turn on **Safari > Settings > Advanced > Press Tab to highlight each item on a webpage**, or use Option+Tab instead of Tab."
+    },
+    {
+      "title": "Open the preview in a private window",
+      "body": "Open a private window (Ctrl+Shift+N in Chrome/Edge, Ctrl+Shift+P in Firefox; Cmd+Shift+N or Cmd+Shift+P on Mac) and open the preview link above. A private window makes Seed Bible think it's your first visit, which is what shows the Welcome screen. If the preview shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). You don't need to sign in."
+    },
+    {
+      "title": "How to watch where Tab goes",
+      "body": "Click once on an empty part of the page so the browser is paying attention to the page, then press Tab one at a time and watch the screen. The item Tab lands on usually gets an outline or a color change. Shift+Tab goes back one. A press where **nothing on screen changes** usually means focus landed on something hidden. One known exception: a few bottom-toolbar buttons show no outline yet (issue 2187, a separate fix), so a quiet press there is not a failure for this plan."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Welcome screen on a first visit (computer)",
+      "intro": "Start each test in this section in a new private window, so the Welcome screen shows.",
+      "tests": [
+        {
+          "title": "Tab reaches the Welcome screen's buttons without passing through hidden reader content",
+          "why": "The main fix. Before, about 43 Tab presses went to verses and reader buttons hidden behind the Welcome screen before reaching **Open Bible**.",
+          "steps": [
+            "Open the preview in a new private window and wait for the Welcome screen.",
+            "Click an empty spot on the page, then press Tab one at a time, counting the presses, until **Open Bible** is highlighted."
+          ],
+          "expected": [
+            "**Open Bible** is highlighted after only a few presses (under about 10), not after 40 or more.",
+            "No press before it leaves the screen looking unchanged. Focus never goes to a verse or to reader buttons like **Bookmark**, **Share** or **Listen** behind the Welcome screen."
+          ]
+        },
+        {
+          "title": "Sidebar buttons are still reached by Tab while the Welcome screen shows",
+          "why": "Changed since commit `5b3fcd8`: the earlier code switched off the whole sidebar while a full-screen screen was open, so this test was expected to fail. The new commit removed that, so it should now pass. Issue 2182 asks that Tab go from the sidebar straight to the Welcome screen's buttons.",
+          "steps": [
+            "Open the preview in a new private window and wait for the Welcome screen.",
+            "Look at the sidebar on the left edge of the screen (the strip with the tabs list and the gear-shaped **Settings** button at the bottom).",
+            "Click an empty spot on the page, then press Tab repeatedly and watch the sidebar."
+          ],
+          "expected": [
+            "Within the first few presses, focus lands on buttons in the sidebar (for example **Settings**) and you can see which one is highlighted.",
+            "Pressing Enter on **Settings** opens the settings in the sidebar."
+          ]
+        },
+        {
+          "title": "The bottom toolbar is reached by Tab after the Welcome screen's buttons",
+          "why": "Changed since commit `5b3fcd8`: the earlier code switched off the bottom toolbar while Today was open, so this test was expected to fail. The new commit removed that, so it should now pass. Issue 2182 expects Tab to go from the Welcome screen's buttons to the bottom toolbar (the floating bar with **Today** and **More**).",
+          "before": "Run the first test in this section so you know where **Open Bible** is.",
+          "steps": [
+            "Open the preview in a new private window and wait for the Welcome screen.",
+            "Press Tab until **Open Bible** is highlighted, then keep pressing Tab past the Welcome screen's other buttons (such as **Take a tour**)."
+          ],
+          "expected": [
+            "After the last Welcome screen button, the next presses go to the floating toolbar at the bottom of the screen (buttons such as **Today** and **More**). Some may not show an outline (issue 2187), but pressing Enter on **More** opens the More menu."
+          ]
+        },
+        {
+          "title": "Leaving the Welcome screen brings the reader back into the Tab order",
+          "why": "Issue 2182: leaving the Welcome screen must bring the reader's controls back, or keyboard users couldn't use the reader at all.",
+          "steps": [
+            "On the Welcome screen, press Tab until **Open Bible** is highlighted and press Enter.",
+            "If a book list opens, pick **John**, then chapter **1**, using the mouse if the keyboard doesn't work there (book picking by keyboard is a separate issue, 2185).",
+            "When the chapter text shows, click an empty spot at the top of the reader and press Tab several times."
+          ],
+          "expected": [
+            "The chapter text is showing and the Welcome screen is gone.",
+            "Tab now lands on the reader's own buttons at the top of the chapter (such as the translation button, **Save chapter**, **Bookmark**, **Share**) and then on the verses, and you can see each one highlighted."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The book picker (computer)",
+      "intro": "Use the reader with a chapter showing, not the Welcome screen. Continue from the last test, or choose **Open Bible** and pick any chapter.",
+      "tests": [
+        {
+          "title": "With the book picker closed, Tab never lands on its hidden controls",
+          "why": "Issue 2182: on computers the closed book picker is only made see-through, so before this fix Tab still landed on its **Search books...** box, the **Testament** dropdown and **Try again**.",
+          "steps": [
+            "Make sure the book picker (the list of Bible books) is closed.",
+            "Click an empty spot on the page and press Tab slowly through the whole page, until focus comes back around to the top. Watch especially between the last verse and the bottom toolbar.",
+            "At any press where nothing visible changes, type `xyz`."
+          ],
+          "expected": [
+            "There's no run of quiet presses between the reader and the bottom toolbar.",
+            "Typing `xyz` never opens the book picker or shows typed text anywhere. (If it does, focus was in the hidden **Search books...** box.)"
+          ]
+        },
+        {
+          "title": "Opening the book picker makes its controls reachable by Tab",
+          "why": "Issue 2182: opening the picker must bring its controls back into the Tab order.",
+          "steps": [
+            "Open the book picker by clicking the book and chapter name at the top of the reader (for example **John 1**).",
+            "Press Tab a few times until the **Search books...** box is highlighted.",
+            "Type `Psalm`."
+          ],
+          "expected": [
+            "Tab reaches the **Search books...** box (and the **Testament** dropdown near it).",
+            "Typing `Psalm` filters the list down to Psalms."
+          ]
+        },
+        {
+          "title": "Closing the book picker takes its controls out of the Tab order again",
+          "steps": [
+            "With the book picker open, close it without picking a book (press Escape or click the reader outside the picker).",
+            "Click an empty spot on the page and Tab through the page again as in the first test of this section."
+          ],
+          "expected": [
+            "The picker is closed, and as before, Tab never lands in its hidden **Search books...** box (typing `xyz` at a quiet press shows nothing)."
+          ]
+        },
+        {
+          "title": "Choosing a chapter in the book picker with the mouse still works",
+          "why": "The picker is now switched off while closed. This checks it switches back on properly when opened.",
+          "steps": [
+            "Open the book picker, click **Romans**, then chapter **8**."
+          ],
+          "expected": [
+            "The picker closes and Romans 8 shows in the reader."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other full-screen screens (computer)",
+      "tests": [
+        {
+          "title": "Today opened from the toolbar also hides the reader from Tab",
+          "why": "The change applies to every screen that covers the reader (Today, the profile, and others), not only the first-visit Welcome screen.",
+          "steps": [
+            "With a chapter showing, click **Today** in the floating toolbar at the bottom.",
+            "Click an empty spot on the Today screen and press Tab about 15 times."
+          ],
+          "expected": [
+            "Focus moves through things you can see on the Today screen. It never goes quiet for a long run (which would mean it's on the hidden verses behind it)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Sidebar buttons respond to a mouse click while Today is open",
+          "why": "Changed since commit `5b3fcd8`: the earlier code switched off the visible sidebar (for clicks as well as Tab) while a full-screen screen was open. The new commit removed that. This checks the sidebar works for mouse users again.",
+          "steps": [
+            "On a computer, with a chapter showing, click **Today** in the floating bottom toolbar.",
+            "While Today is showing, click the gear-shaped **Settings** button at the bottom of the left sidebar.",
+            "Close settings again, then click a tab in the sidebar's tab list (or the **+** to add a tab, if there's only one)."
+          ],
+          "expected": [
+            "Clicking **Settings** opens the settings in the sidebar.",
+            "Clicking a tab (or **+**) does something visible, as it did before this change. Nothing in the sidebar ignores clicks."
+          ]
+        },
+        {
+          "title": "The bottom toolbar responds to a mouse click while Today is open",
+          "why": "Changed since commit `5b3fcd8`: the earlier code switched off the floating bottom toolbar (for clicks as well as Tab) while a full-screen screen was open. The new commit removed that.",
+          "steps": [
+            "On a computer, with Today showing, click **More** in the floating bottom toolbar.",
+            "Press Escape to close the menu, then click **Today** again in the toolbar."
+          ],
+          "expected": [
+            "The More menu opens.",
+            "The toolbar buttons respond to clicks while Today is showing, the same as when the reader is showing."
+          ]
+        },
+        {
+          "title": "On a phone, the bottom tab bar still works while Today is open",
+          "why": "Changed since commit `5b3fcd8`: on phones every screen (Today, You, Search and the rest) fills the screen, so the earlier code switched off the bottom tab bar whenever any of them was open. The new commit removed that. This checks a phone user can use the tab bar to move between screens.",
+          "before": "Use a phone (or a computer browser window narrowed to phone width). Open the preview link in it, and if it shows an error, wait a few minutes and reload.",
+          "steps": [
+            "Tap **Today** in the tab bar at the bottom of the screen.",
+            "While Today is showing, tap **Bible** in the tab bar.",
+            "Tap the **You** tab (your profile picture or initial), then tap **More**."
+          ],
+          "expected": [
+            "Tapping **Bible** leaves Today and shows the chapter.",
+            "Tapping **You** opens the profile screen, and tapping **More** while it's open opens the More menu. Every tab in the bar responds while another screen is showing."
+          ]
+        },
+        {
+          "title": "On a phone, the book picker still opens and works",
+          "why": "On phones the closed picker was already fully hidden, so this change should make no difference there.",
+          "before": "Same phone or narrow window as the last test, with a chapter showing.",
+          "steps": [
+            "Tap the book and chapter name at the top of the reader to open the book picker.",
+            "Tap **Genesis**, then chapter **3**."
+          ],
+          "expected": [
+            "The book picker opens, then closes, and Genesis 3 shows."
+          ]
+        },
+        {
+          "title": "The guided tour still works through the book picker",
+          "why": "The tour highlights parts of the book picker. This change switches the picker off while it's closed, so this checks the tour can still use it.",
+          "steps": [
+            "On a computer, open the preview in a new private window.",
+            "On the Welcome screen, click **Take a tour** and follow every step with the mouse until the tour ends."
+          ],
+          "expected": [
+            "Every step of the tour can be completed, including any step that points at the book picker. No step gets stuck with a button you can't click."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Screen reader behavior. The same change also hides the covered reader and the closed book picker from screen readers, which needs a screen reader to check.",
+    "The other keyboard problems listed in issue 2179 (selecting verses, dialogs and Escape, missing focus outlines, the note editor and so on). Each has its own issue and isn't part of this change."
+  ]
+}
