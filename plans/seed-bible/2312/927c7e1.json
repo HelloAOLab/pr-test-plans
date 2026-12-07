@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Bookmarks can't be used while signed out",
+  "summary": "Since the plan for commit `c1308b5`, nothing a tester can see has changed: the new commits bring in the latest main development version and tidy up code behind the **Sync device content?** question. The test for signed-out bookmarks in **Your content** has moved to the list of things not tested, because Your content can't be opened while signed out yet. Before this change, pressing the bookmark button above a chapter while signed out opened the sign-in window, and the bookmarks list was always empty for signed-out users. Now a signed-out person can make, move, rename, recolor and delete bookmarks; they're kept on this device, online or offline. When that person signs in, Seed Bible asks whether to add the device's bookmarks to the account, the same question it already asks about highlights and notes.",
+  "generatedAt": "2026-12-07T18:13:33Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2312,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2312",
+    "branch": "feature/#2281",
+    "commit": "927c7e13e65cb5fdab9ee202b0aa4bad2f350263"
+  },
+  "links": [
+    {
+      "label": "Issue 2281: Bookmarks can't be used while signed out",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2281"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature__2281/927c7e13e65cb5fdab9ee202b0aa4bad2f350263",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in a private window",
+      "body": "Open a **private / incognito window** (Chrome or Edge: Ctrl+Shift+N, or Cmd+Shift+N on Mac; Firefox and Safari: Ctrl+Shift+P, or Cmd+Shift+P on Mac) and open the preview build link above in it. A private window starts with nothing saved and nobody signed in. Keep using this same window for the whole plan unless a test says otherwise: closing every private window erases what it saved. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're on the new version",
+      "body": "The app keeps a copy of itself, so it can show an older version. Do a hard refresh once: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Have two accounts ready",
+      "body": "You'll sign in with an emailed code, so you need **two email inboxes** you can check (call them Account A and Account B). They can be existing Seed Bible accounts or new ones. Account A will need a few bookmarks of its own; section 2 says when to make them."
+    },
+    {
+      "title": "Stay signed out to start",
+      "body": "Don't sign in yet. Section 1 is all done signed out."
+    }
+  ],
+  "sections": [
+    {
+      "title": "1. Bookmarks while signed out",
+      "intro": "Everything here is done without signing in.",
+      "tests": [
+        {
+          "title": "The bookmark button works without signing in",
+          "why": "Main change: the button used to open the sign-in window for signed-out users.",
+          "steps": [
+            "Open **John 3**.",
+            "Press the bookmark button above the chapter (its label is **Bookmark this chapter**).",
+            "In the window that opens, keep the suggested name or type `Signed out 1`, and press **Save**."
+          ],
+          "expected": [
+            "No sign-in window appears at any point.",
+            "The bookmark is saved and shows above John 3 in its color.",
+            "Opening **Bookmarks** (the bookmarks button in the sidebar, or **Bookmarks** in the toolbar's More menu) lists the new bookmark."
+          ]
+        },
+        {
+          "title": "A signed-out bookmark can be renamed and recolored",
+          "before": "The bookmark from the previous test exists.",
+          "steps": [
+            "Open **Bookmarks**.",
+            "Open the options for `Signed out 1` and choose to edit it (**Edit bookmark**).",
+            "Change the name to `Renamed` and pick a different color (for example **Green**), then save."
+          ],
+          "expected": [
+            "The bookmark now shows as `Renamed` in the new color, in the Bookmarks list and above John 3.",
+            "No sign-in window and no error message."
+          ]
+        },
+        {
+          "title": "A signed-out bookmark can be moved to another chapter",
+          "steps": [
+            "Open **Romans 8**.",
+            "Press the bookmark button above the chapter.",
+            "Tap `Renamed` in the list to move it here (the window says **Tap a bookmark to move it to this chapter.**)."
+          ],
+          "expected": [
+            "`Renamed` now points at Romans 8: it shows above Romans 8, and no longer above John 3.",
+            "In **Bookmarks**, `Renamed` shows Romans 8."
+          ]
+        },
+        {
+          "title": "Signed-out bookmarks survive a reload",
+          "why": "They're kept on the device, so they must still be there after the app is reopened.",
+          "steps": [
+            "Make one more bookmark on **Psalm 23** named `Signed out 2`.",
+            "Reload the page (F5, or Cmd+R on Mac). Don't close the private window.",
+            "Open **Bookmarks**."
+          ],
+          "expected": [
+            "Both `Renamed` (Romans 8) and `Signed out 2` (Psalm 23) are listed, with the names and colors you gave them.",
+            "You're still signed out."
+          ]
+        },
+        {
+          "title": "Bookmarks can be made and changed offline while signed out",
+          "steps": [
+            "Turn off Wi-Fi (or turn on airplane mode).",
+            "Open **Genesis 1** (if the chapter doesn't load offline, use a chapter you've already opened, like John 3).",
+            "Press the bookmark button and save a bookmark named `Offline`.",
+            "Rename `Offline` to `Offline renamed`.",
+            "Turn Wi-Fi back on and reload the page."
+          ],
+          "expected": [
+            "While offline, the bookmark saves with no error message, and the rename works.",
+            "After reconnecting and reloading, `Offline renamed` is still in **Bookmarks**, along with `Renamed` and `Signed out 2`."
+          ]
+        },
+        {
+          "title": "A signed-out bookmark can be deleted",
+          "steps": [
+            "Open **Bookmarks**.",
+            "Open the options for `Offline renamed` and choose **Delete bookmark**, then confirm.",
+            "Reload the page and open **Bookmarks** again."
+          ],
+          "expected": [
+            "`Offline renamed` is gone right away and stays gone after the reload.",
+            "`Renamed` and `Signed out 2` are still listed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "2. Signing in with bookmarks on the device",
+      "intro": "These tests run in order: each one leaves the device ready for the next.",
+      "setup": [
+        {
+          "title": "Give Account A three bookmarks of its own",
+          "body": "In a **normal (not private) browser window**, open the preview link, sign in to Account A, and make sure it has exactly **3** bookmarks, for example on **Matthew 5**, **Luke 15** and **Acts 2**, named `A1`, `A2`, `A3`. Delete any others it has. Then go back to your private window; leave the normal window alone."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The sign-in question names bookmarks",
+          "before": "In the private window you're signed out, with `Renamed` and `Signed out 2` on the device and no highlights or notes made while signed out.",
+          "steps": [
+            "In the private window, sign in to **Account A** with the emailed code."
+          ],
+          "expected": [
+            "A window titled **Sync device content?** appears.",
+            "It says: \"This device is storing bookmarks that are not associated with any account. Do you want to add them to your account?\"",
+            "It has **Don't add** and **Add to account** buttons."
+          ]
+        },
+        {
+          "title": "Closing the question keeps the bookmarks on the device for later",
+          "why": "The issue asks for a \"keep\" answer that leaves them on the device. In the app that answer is closing the window without choosing a button.",
+          "steps": [
+            "Close the **Sync device content?** window with its close (X) button, without pressing either button.",
+            "Open **Bookmarks**.",
+            "Sign out.",
+            "Open **Bookmarks** again."
+          ],
+          "expected": [
+            "While signed in to Account A, the list shows only `A1`, `A2`, `A3`, not `Renamed` or `Signed out 2`.",
+            "After signing out, the list shows `Renamed` and `Signed out 2` again, and none of `A1`, `A2`, `A3`."
+          ]
+        },
+        {
+          "title": "\"Don't add\" removes the device's bookmarks",
+          "before": "You're signed out with `Renamed` and `Signed out 2` on the device (from the previous test).",
+          "steps": [
+            "Sign in to **Account A** again.",
+            "When **Sync device content?** appears, press **Don't add**.",
+            "Open **Bookmarks**.",
+            "Sign out and open **Bookmarks** again."
+          ],
+          "expected": [
+            "The question appears again on this sign-in.",
+            "Signed in, the list shows only `A1`, `A2`, `A3`.",
+            "Signed out, the list is empty: \"No bookmarks yet. Use the bookmark button above a chapter to place one.\""
+          ]
+        },
+        {
+          "title": "\"Add to account\" combines the device's bookmarks with the account's",
+          "before": "You're signed out with no bookmarks on the device (from the previous test).",
+          "steps": [
+            "Still signed out, make three bookmarks: **John 1** named `D1`, **John 2** named `D2`, **John 3** named `D3`.",
+            "Sign in to **Account A**.",
+            "When **Sync device content?** appears, press **Add to account**.",
+            "Open **Bookmarks** right away, without reloading."
+          ],
+          "expected": [
+            "The list shows all six: `A1`, `A2`, `A3`, `D1`, `D2`, `D3`. None are dropped, even though that's over the usual limit of 5.",
+            "In the normal window signed in to Account A, after a reload, the same six bookmarks show."
+          ]
+        },
+        {
+          "title": "Over the limit, you can't add a seventh",
+          "before": "Account A has six bookmarks (from the previous test).",
+          "steps": [
+            "Open **Psalm 1** and press the bookmark button."
+          ],
+          "expected": [
+            "The window doesn't offer a new bookmark and shows \"You can have up to 5 bookmarks. Move or remove one to make room.\"",
+            "Tapping an existing bookmark still moves it to Psalm 1."
+          ]
+        },
+        {
+          "title": "One question covers bookmarks, highlights and notes together",
+          "before": "Sign out. You're signed out with no bookmarks on the device (the added ones moved to Account A).",
+          "steps": [
+            "Signed out, highlight any verse, write a note on any verse, and make a bookmark named `Mixed`.",
+            "Sign in to **Account A**."
+          ],
+          "expected": [
+            "Only **one** **Sync device content?** window appears.",
+            "It reads \"This device is storing highlights, notes, and bookmarks that are not associated with any account. …\" (the commas and \"and\" may differ slightly in other languages).",
+            "Pressing **Add to account** puts the highlight, the note and `Mixed` on Account A."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "3. Accounts stay apart",
+      "tests": [
+        {
+          "title": "After signing out, the account's bookmarks don't show",
+          "steps": [
+            "In the private window, signed in to Account A, open **Bookmarks** and note what's there.",
+            "Sign out.",
+            "Open **Bookmarks**, and also look above the chapters Account A's bookmarks were on (for example Matthew 5)."
+          ],
+          "expected": [
+            "None of Account A's bookmarks show anywhere while signed out: not in the **Bookmarks** list and not above chapters."
+          ],
+          "why": "Changed since commit `c1308b5`: no longer asks you to check **Your content**, which can't be opened while signed out."
+        },
+        {
+          "title": "A second account never sees the first account's bookmarks",
+          "steps": [
+            "In the same private window, sign in to **Account B**. If the sync question appears, press **Don't add**.",
+            "Open **Bookmarks**, and open **Matthew 5**."
+          ],
+          "expected": [
+            "None of Account A's bookmarks (`A1`, `A2`, `A3`, `D1`, …) show in the list or above Matthew 5.",
+            "Only Account B's own bookmarks show (possibly none)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "4. Things that should not have changed",
+      "tests": [
+        {
+          "title": "Signed-in bookmarks still work as before",
+          "steps": [
+            "Signed in to Account B, make a bookmark on **Romans 12**, rename it, then delete it.",
+            "Reload between steps if you like."
+          ],
+          "expected": [
+            "Each change shows right away and is still there after a reload. No sign-in window, no error."
+          ]
+        },
+        {
+          "title": "The question for highlights and notes still reads correctly",
+          "before": "Sign out. Make sure no bookmarks are on the device while signed out (delete any).",
+          "steps": [
+            "Signed out, highlight a verse and write a note.",
+            "Sign in to **Account B**."
+          ],
+          "expected": [
+            "The **Sync device content?** window says \"This device is storing highlights and notes that are not associated with any account. …\" and does not mention bookmarks.",
+            "Either button works as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Signed-out bookmarks in **Your content**. Blocked on the plan for commit `c1308b5`: Your content can't be opened while signed out (the profile page only offers **Log in**). Issue 2281 asks for this only once signed-out users can open Your content, which is still open as issue 2163. This PR already lets the Bookmarks filter load signed-out bookmarks for when that lands.",
+    "Browsers where the device can’t store anything at all. Since commit `8af4110`, pressing the bookmark button there while signed out asks you to sign in first (as it did before this PR), instead of opening the bookmark window and failing on **Save**. This can’t be set up reliably by hand; unit tests cover the bookmark manager refusing signed-out changes there.",
+    "Choosing **Add to account** while offline. Signing in needs an internet connection, so a tester can't reach that moment by hand; unit tests cover the list updating without a reload.",
+    "The new unit tests, the lint setting that keeps an unused translation key, and the internal rename of the bookmark loader.",
+    "The new commits move one piece of code that joins words into a list (\"highlights, notes, and bookmarks\") into a shared place. Besides the **Sync device content?** question (checked by the tests in section 2 and the last test), it's used for names in the Today page's friends activity and for the list of permissions in an extension's permission window. The code itself is unchanged, so they should read exactly as before.",
+    "The changes brought in from the main development version by merging it into this PR; they belong to other pull requests."
+  ]
+}
