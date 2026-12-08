@@ -1,0 +1,256 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Refactor Bible reference parsing to use app's own parser",
+  "summary": "The Seed Bible MCP server (the connector that lets AI apps such as Claude or ChatGPT read the Bible and make Seed Bible links) now reads Bible references the same way the Seed Bible app does. \"Hebrews 11\" no longer opens the Hebrew Old Testament, abbreviations such as \"Ps 23\" work, \"Jude 3\" means Jude 1:3, and ranges like \"Romans 8:38-9:2\" or lists like \"1 Cor 15:3-8, 20\" are read whole. Its links now use the app's own address form, highlight the verses asked for, and can set the language, theme, text size and more, or give a code snippet to embed the passage in a website. There's no preview build for the MCP server, so these tests run it on your own computer and use a free tool page (MCP Inspector) to try each feature.",
+  "generatedAt": "2026-12-08T17:20:51Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2333,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2333",
+    "branch": "ccr-fa555b0e-draik5",
+    "commit": "078d4fc9b41c8a2fec482b8524dea2d4f4a35683"
+  },
+  "links": [
+    {
+      "label": "MCP server README (what each tool does)",
+      "url": "https://github.com/HelloAOLab/seed-bible/blob/078d4fc9b41c8a2fec482b8524dea2d4f4a35683/workers/seed-bible-mcp/README.md"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why this plan runs on your computer",
+      "body": "The preview builds on alpha.seedbible.org are of the Seed Bible app, which this pull request doesn't change. The MCP server is only put online after a change is merged, so to test it first you run it on your own computer. You need a computer (Mac, Windows or Linux) and about 20 minutes for setup. Every command below goes in a terminal: **Terminal** on Mac, **PowerShell** on Windows."
+    },
+    {
+      "title": "Install the tools (once)",
+      "body": "Install **Git** from https://git-scm.com/downloads. Install **Node.js**: on Mac or Linux install nvm (https://github.com/nvm-sh/nvm), on Windows install nvm-windows (https://github.com/coreybutler/nvm-windows), then run the two commands below. Finally turn on pnpm with `corepack use pnpm@latest-10`. Close and reopen the terminal afterwards.",
+      "code": "nvm install latest\nnvm use latest"
+    },
+    {
+      "title": "Get this pull request's code",
+      "body": "Run these commands one at a time. They download Seed Bible into a folder called `seed-bible`, switch it to this pull request, and install what it needs (the last one can take several minutes).",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2333/head:pr-2333\ngit checkout pr-2333\npnpm install"
+    },
+    {
+      "title": "Start the MCP server",
+      "body": "In the same terminal, run the commands below. When it prints `Ready on http://localhost:8787`, the server is running. Leave this terminal window open for the whole test; closing it stops the server. If it asks to install `wrangler`, answer **y**.",
+      "code": "cd workers/seed-bible-mcp\npnpm dlx wrangler@4.127.1 dev --env alpha"
+    },
+    {
+      "title": "Open MCP Inspector",
+      "body": "Open a **second** terminal window and run the command below. It opens a page in your browser (if not, open the address it prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). On that page set **Transport Type** to **Streamable HTTP**, set **URL** to `http://localhost:8787/mcp`, and choose **Connect**. Then open the **Tools** tab and choose **List Tools**.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "In the Tools list, click a tool's name (for example **fetchVerse**). Its boxes appear on the right. Type into the boxes the test names, leave the others empty, and choose **Run Tool**. The answer appears below, as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error message. Every test needs an internet connection, since the Bible text comes from bible.helloao.org."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The setup page",
+      "tests": [
+        {
+          "title": "The setup page describes the new link and verse features",
+          "steps": [
+            "In a new browser tab, open `http://localhost:8787/`.",
+            "Find the list of tools on the page."
+          ],
+          "expected": [
+            "A page explains what the Seed Bible MCP server is and how to connect it.",
+            "**fetchVerse** says: \"Returns the text of a verse, a range, or a list of verses.\"",
+            "**getSeedBibleLink** says: \"Gives a link that opens the passage in the Seed Bible reader with its verses highlighted, or the code to embed it in a website.\""
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading Bible text (fetchVerse)",
+      "intro": "Each test types a reference into **fetchVerse**'s **reference** box, leaves **translation** empty unless the test says otherwise, and chooses **Run Tool**.",
+      "tests": [
+        {
+          "title": "A single verse comes back as plain text",
+          "steps": ["Run **fetchVerse** with reference `John 3:16`."],
+          "expected": [
+            "The `text` is John 3:16 (\"For God so loved the world…\") with no \"16.\" in front of it.",
+            "The `title` is `JHN 3:16 (BSB)`."
+          ]
+        },
+        {
+          "title": "\"Hebrews\" is the book, not the Hebrew translation",
+          "why": "Before this change, \"Hebrews 11:1\" could be read as the Hebrew Old Testament translation.",
+          "steps": ["Run **fetchVerse** with reference `Hebrews 11:1`."],
+          "expected": [
+            "The `text` is English: \"Now faith is the assurance of what we hope for…\" (or very close).",
+            "The `title` is `HEB 11:1 (BSB)`."
+          ]
+        },
+        {
+          "title": "Abbreviations and one-chapter books work",
+          "steps": [
+            "Run **fetchVerse** with reference `Ps 23:1`.",
+            "Run it again with reference `Jude 3`."
+          ],
+          "expected": [
+            "`Ps 23:1` gives \"The LORD is my shepherd…\" with title `PSA 23:1 (BSB)`.",
+            "`Jude 3` gives Jude chapter 1, verse 3 (it starts \"Beloved…\"), with title `JUD 1:3 (BSB)`. It is not an error about Jude having only one chapter."
+          ]
+        },
+        {
+          "title": "A range that runs into the next chapter is read whole",
+          "steps": ["Run **fetchVerse** with reference `Romans 8:38-9:2`."],
+          "expected": [
+            "The `text` has four lines, starting `8:38.`, `8:39.`, `9:1.` and `9:2.`.",
+            "The `title` is `ROM 8:38-9:2 (BSB)`."
+          ]
+        },
+        {
+          "title": "A list of verses is read whole",
+          "steps": ["Run **fetchVerse** with reference `1 Cor 15:3-8, 20`."],
+          "expected": [
+            "The `text` has seven lines: verses 3, 4, 5, 6, 7, 8 and then 20 of 1 Corinthians 15.",
+            "The `title` is `1CO 15:3-8,20 (BSB)`."
+          ]
+        },
+        {
+          "title": "Part of a reference that isn't understood is named, not silently dropped",
+          "steps": ["Run **fetchVerse** with reference `John 3:16, 4:1`."],
+          "expected": [
+            "The `text` is only John 3:16.",
+            "There's a `note` that says `\", 4:1\" was not understood and was left out.`"
+          ]
+        },
+        {
+          "title": "Mistakes get a helpful message",
+          "steps": [
+            "Run **fetchVerse** with reference `Genesys 1:1`.",
+            "Run it with reference `Phil 1:1`.",
+            "Run it with reference `John 22:1`.",
+            "Run it with reference `John 3`."
+          ],
+          "expected": [
+            "`Genesys 1:1`: an error that ends \"Did you mean Genesis (GEN)?\"",
+            "`Phil 1:1`: an error saying it could mean Philippians (PHP) or Philemon (PHM), and to write more of the book's name.",
+            "`John 22:1`: an error \"John has 21 chapters.\"",
+            "`John 3`: an error saying it names no verse, and to use getBibleReference and fetchChapter for whole chapters."
+          ]
+        },
+        {
+          "title": "Other translations: a Spanish one works, a licensed one explains itself",
+          "steps": [
+            "Run **fetchVerse** with reference `Juan 3:16` and translation `spa_onbv`.",
+            "Run it with reference `John 3:16` and translation `NASB95`."
+          ],
+          "expected": [
+            "`Juan 3:16` gives John 3:16 in Spanish (it mentions \"Dios\").",
+            "`NASB95` gives an error saying it's licensed, so its text isn't in the Free Use Bible API, and that getSeedBibleLink can still open it in Seed Bible."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Whole passages (getBibleReference and fetchChapter)",
+      "tests": [
+        {
+          "title": "A reference turns into an id that fetches the passage",
+          "steps": [
+            "Run **getBibleReference** with query `Ps 23`.",
+            "Copy the `id` from the answer (it looks like `BSB:PSA:23`).",
+            "Run **fetchChapter** with that id."
+          ],
+          "expected": [
+            "**getBibleReference** gives one result with title `PSA 23 (BSB)`.",
+            "**fetchChapter** gives all six verses of Psalm 23, numbered `1.` to `6.`."
+          ]
+        },
+        {
+          "title": "Asking for a whole long book is refused politely",
+          "steps": [
+            "Run **getBibleReference** with query `Genesis`.",
+            "Run **fetchChapter** with the `id` it gives (`BSB:GEN:1-50`)."
+          ],
+          "expected": [
+            "**getBibleReference** gives a result for Genesis 1-50.",
+            "**fetchChapter** gives an error saying it covers 50 chapters and to ask for at most 5 at a time."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Seed Bible links (getSeedBibleLink)",
+      "intro": "These links open the live Seed Bible site (seedbible.org). Open each `url` from the answer in a new browser tab to check where it lands.",
+      "tests": [
+        {
+          "title": "A link opens the chapter with the verse highlighted",
+          "steps": [
+            "Run **getSeedBibleLink** with reference `John 3:16`.",
+            "Open the `url` in a new tab."
+          ],
+          "expected": [
+            "The `url` is `https://seedbible.org/en/AAB/john/3?verse=16`.",
+            "Seed Bible opens at John 3 with verse 16 highlighted."
+          ]
+        },
+        {
+          "title": "Verse lists and ranges into the next chapter",
+          "steps": [
+            "Run **getSeedBibleLink** with reference `Romans 8:28, 31, 38` and open the `url`.",
+            "Run it with reference `Romans 8:38-9:2` and open the `url`."
+          ],
+          "expected": [
+            "The first `url` ends `romans/8?verse=28,31,38` and Seed Bible highlights verses 28, 31 and 38 of Romans 8.",
+            "The second `url` ends `romans/8?verse=38-39`. Romans 8 opens with verses 38-39 highlighted, and the answer has a `note` saying Seed Bible opens one chapter at a time and the passage continues to ROM 9:2."
+          ]
+        },
+        {
+          "title": "Translation, language and display options",
+          "steps": [
+            "Run **getSeedBibleLink** with reference `John 3:16 WEB` and open the `url`.",
+            "Run it with reference `John 3` and translation `NASB2020`, and open the `url`.",
+            "Run it with reference `Psalm 23`, **lang** `es`, **theme** `dark` and **fontSize** `XL`, and open the `url`."
+          ],
+          "expected": [
+            "`John 3:16 WEB`: the `url` contains `/en/ENGWEBP/john/3` and opens in the World English Bible.",
+            "`NASB2020`: the `url` contains `/en/NASB2020/john/3` and opens John 3 in the NASB 2020 (no error, even though fetchVerse can't read it).",
+            "Spanish and dark: the `url` starts `https://seedbible.org/es/` and contains `app.themeId=dark` and `app.fontSize=XL`. Seed Bible opens Psalm 23 with Spanish menus and a Spanish translation, in the dark theme, with large text."
+          ]
+        },
+        {
+          "title": "Embed code and several references at once",
+          "steps": [
+            "Run **getSeedBibleLink** with reference `John 3` and **embed** turned on (true).",
+            "Run it with reference `John 3:16; Romans 8:28; Xyzzy 1`."
+          ],
+          "expected": [
+            "The embed answer's `url` ends `embed=minimal`, and there's an `iframe` that starts `<iframe` and has `title=\"John 3 on Seed Bible\"`. Opening the `url` shows a compact reader without the usual menus.",
+            "The second answer has a `links` list with three entries: a link for John 3:16, a link for Romans 8:28, and for `Xyzzy 1` an error saying it couldn't be read as a Bible reference."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verse of the day (getVerseOfTheDay)",
+      "tests": [
+        {
+          "title": "The verse of the day's link highlights its verse",
+          "why": "Before this change the verse of the day's Seed Bible link opened the chapter without highlighting the verse.",
+          "steps": [
+            "Run **getVerseOfTheDay** with **date** `2026-12-25`.",
+            "Open the `seedBibleUrl` from the answer."
+          ],
+          "expected": [
+            "The answer names the holiday (Christmas) and has the verse text.",
+            "The `seedBibleUrl` starts `https://seedbible.org/en/AAB/` and has `?verse=` with the verse number(s).",
+            "Seed Bible opens at that chapter with the verse of the day highlighted."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Using the server through a real AI app (Claude, ChatGPT): the tools behave the same there, but those apps can't reach a server running on your own computer. It can be tried on the alpha server once this is merged.",
+    "The signed-in Custom Branding and content library tools (`/account/mcp`): they now read passages through the same parser, but they're covered by automated tests and need extra setup to run locally.",
+    "Shared reading sessions, extension installs and extension sets in links: the automated tests check the addresses these build."
+  ]
+}
