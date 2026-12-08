@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: stop the desktop reader jumping left as the sidebar collapses on load",
+  "summary": "On a computer, the left sidebar used to appear wide for a moment and then shrink to a narrow strip of icons about half a second after the page loaded, which made the Bible text slide sideways. Now the page decides straight away whether the sidebar will be narrow and draws it that way from the very first moment, so the text stays put. When it can't be sure, the sidebar starts wide, as before.",
+  "generatedAt": "2026-12-08T14:42:14Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2331,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2331",
+    "branch": "ccr-d171410c-3iq41h",
+    "commit": "5e19831988ea8b309c51b970ac635e95e59fbe12"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/ccr-d171410c-3iq41h/5e19831988ea8b309c51b970ac635e95e59fbe12",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer",
+      "body": "These tests are about the desktop layout, so use a laptop or desktop computer with Chrome, Edge, Firefox or Safari. Keep the browser window wide (full screen is best) unless a test says otherwise."
+    },
+    {
+      "title": "Open a private window",
+      "body": "Open a new private window (Chrome/Edge: Ctrl+Shift+N, or Cmd+Shift+N on Mac; Firefox: Ctrl+Shift+P, or Cmd+Shift+P on Mac; Safari: Cmd+Shift+N). A private window acts like a brand-new visitor, which is what most tests need."
+    },
+    {
+      "title": "Open the preview",
+      "body": "Open the preview build link at the top of this page in the private window. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Know what to watch",
+      "body": "The thing to watch in every test is the **left edge of the Bible text** and the **width of the left sidebar** in the first second after the page appears. The jump this PR fixes is quick, so reload two or three times per test and watch closely. The sidebar's **Expand sidebar** / **Collapse sidebar** button is the small panel icon at its top-left corner."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The reader stays put while the page loads",
+      "tests": [
+        {
+          "title": "A new visitor sees the narrow sidebar from the first moment, and the text doesn't slide",
+          "why": "This is the main fix. Before, a new visitor saw a wide sidebar that shrank about half a second later, sliding all the text to the left.",
+          "before": "Use a fresh private window (close any other private windows first so nothing is remembered).",
+          "steps": [
+            "Open the preview link in the fresh private window and watch the left side of the page as it appears.",
+            "If a welcome tour or prompt appears, don't click anything in it yet.",
+            "Reload the page (F5, or Cmd+R on Mac) twice more and watch again each time."
+          ],
+          "expected": [
+            "From the moment the page appears, the sidebar is a narrow strip on the left. It never starts wide and then shrinks.",
+            "The Bible text does not slide left or right while the page finishes loading.",
+            "The narrow strip may be blank for a split second before its icons appear. That's fine, as long as its width doesn't change."
+          ]
+        },
+        {
+          "title": "Expanding the sidebar right after the page loads shows its full contents",
+          "why": "The early narrow strip hides the wide sidebar's contents. Clicking the button must hand control back to the app so the sidebar opens properly, not as an empty wide box.",
+          "before": "Continue in the same private window as the previous test.",
+          "steps": [
+            "Reload the page.",
+            "As soon as the page appears, click **Expand sidebar** (the panel icon at the top-left of the narrow strip)."
+          ],
+          "expected": [
+            "The sidebar opens wide and shows its normal contents (tabs, buttons and so on), not an empty wide panel.",
+            "Clicking **Collapse sidebar** shrinks it back to the narrow strip with its icons showing."
+          ]
+        },
+        {
+          "title": "A sidebar you left narrow stays narrow on reload, without a jump",
+          "before": "Continue in the same private window. Make sure the sidebar is narrow (click **Collapse sidebar** if it's wide).",
+          "steps": [
+            "Click **Expand sidebar**, then click **Collapse sidebar**, so the narrow choice is saved.",
+            "Reload the page and watch the left side."
+          ],
+          "expected": [
+            "The sidebar is narrow from the first moment and stays narrow.",
+            "The Bible text doesn't slide sideways during loading."
+          ]
+        },
+        {
+          "title": "A sidebar you left wide stays wide on reload, without a jump",
+          "why": "Checks the change doesn't wrongly draw the sidebar narrow and then widen it for people who chose the wide sidebar.",
+          "before": "Continue in the same private window.",
+          "steps": [
+            "Click **Expand sidebar** so the sidebar is wide.",
+            "Reload the page and watch the left side. Reload twice more."
+          ],
+          "expected": [
+            "The sidebar is wide from the first moment and stays wide.",
+            "It never flashes narrow, and the Bible text doesn't slide sideways."
+          ]
+        },
+        {
+          "title": "After skipping or finishing the welcome tour, the sidebar starts wide without a jump",
+          "why": "People who have seen or skipped the tour start with the wide sidebar (unless they chose otherwise). The early check must agree with that.",
+          "before": "Close all private windows, then open a new private window and open the preview link. If a welcome tour or a prompt offering a tour appears, skip it or close it (for example **Skip**, then **Just this one**). If no tour appears at all, mark this test Skip and say so in the notes. Do not click **Expand sidebar** or **Collapse sidebar** in this window.",
+          "steps": [
+            "After dismissing the tour, reload the page and watch the left side.",
+            "Reload once more."
+          ],
+          "expected": [
+            "The sidebar is wide from the first moment and stays wide.",
+            "It never starts narrow and then widens, and the Bible text doesn't slide sideways."
+          ]
+        },
+        {
+          "title": "Opening a shared playlist or reading plan link starts with the wide sidebar",
+          "why": "Visitors who arrive from a shared playlist or reading plan link start with the wide sidebar, so the early check leaves it wide for them.",
+          "before": "You need a link someone shared to a playlist or reading plan (it contains `/playlist/` or `/reading-plan/`), opened on the preview address. If you don't have one, mark this test Blocked. Close all private windows and open a new one.",
+          "steps": [
+            "Copy the shared link and replace its start (for example `https://seedbible.org`) with the preview build's address, keeping everything from the language code (like `/en/playlist/…`) onward. Open the result in the new private window.",
+            "Watch the left side as the page loads."
+          ],
+          "expected": [
+            "The sidebar is wide from the first moment and stays wide, with no jump in the page content."
+          ]
+        },
+        {
+          "title": "In a narrow browser window, the sidebar is narrow from the first moment even if you chose wide",
+          "why": "In a narrow desktop window (768 pixels wide or less, but not phone-sized), the app always shows the narrow sidebar. The early check must match.",
+          "before": "In a private window where you clicked **Expand sidebar** earlier (so the wide choice is saved). Make the browser window narrower by dragging its edge until it's roughly a third to half of a laptop screen wide, but not as thin as a phone.",
+          "steps": [
+            "Check the sidebar is narrow at this width. If it's still wide, make the window a bit narrower.",
+            "Reload the page and watch the left side."
+          ],
+          "expected": [
+            "The sidebar is narrow from the first moment and stays narrow; the text doesn't slide sideways.",
+            "Making the window wide again and reloading shows the wide sidebar again, without a jump."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The narrow sidebar's color is right in dark mode",
+          "why": "The early narrow strip draws its own background, which should match the theme.",
+          "before": "In any window where the sidebar starts narrow, switch the app to a dark theme in Settings (or set your computer to dark mode if the app follows the system).",
+          "steps": [
+            "Reload the page and watch the narrow sidebar as the page appears."
+          ],
+          "expected": [
+            "The narrow strip has the dark sidebar color from the start, with no bright light-colored strip flashing before it turns dark (a very brief flash that also happens on the rest of the page is not this PR's problem)."
+          ]
+        },
+        {
+          "title": "The phone layout is unchanged",
+          "before": "Use a phone and open the preview link in its browser.",
+          "steps": [
+            "Load the page and look at the screen while it appears.",
+            "Open and close the sidebar or menu the way you normally would on a phone."
+          ],
+          "expected": [
+            "The page looks and behaves as it does on the live site: no narrow strip squeezed on the left side, and the sidebar opens and closes normally."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A signed-in person who finished the tour on another device: the early check reads their saved profile on this device to start the sidebar wide. This is covered by automated tests, and it's hard to set up by hand without the tour also being remembered on this device.",
+    "Browsers that block site storage entirely: the sidebar should start wide, as before. Covered by reading the code, not by a manual test.",
+    "The measured layout-shift score (CLS) the PR description mentions: it needs developer tools to measure."
+  ]
+}
