@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: show the native app's build number in the Settings version label",
+  "summary": "In the Android and iOS apps, the version button at the bottom of **Settings** now shows the app's build number too, like `v1.22.0 · build 42 · abc1234`, and tapping it copies `v1.22.0 build 42 (<full commit>)`. This lets testers tell two builds of the same code apart and match the app to the build number in Google Play or TestFlight. The website is meant to look exactly as before. No issue is linked, so the expected results follow the pull request description.",
+  "generatedAt": "2026-12-08T04:05:37Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2329,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2329",
+    "branch": "feat/native-app-build-number",
+    "commit": "baf5526efb0e05a1e50504e8abb78fab93b5885a"
+  },
+  "links": [
+    {
+      "label": "Native Apps build for this commit (Android APK download)",
+      "url": "https://github.com/HelloAOLab/seed-bible/actions/runs/47983662753"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feat_native-app-build-number/baf5526efb0e05a1e50504e8abb78fab93b5885a",
+    "label": "Open the preview build (website)"
+  },
+  "setup": [
+    {
+      "title": "You need an Android phone for most tests",
+      "body": "The build number only appears in the phone apps, and before this pull request is merged the only app build you can install is an Android test build. iOS can only be checked after merging (see \"Not covered\" at the bottom). The website tests need any computer browser."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Android app",
+      "intro": "The version button in the Android app shows and copies the build number.",
+      "setup": [
+        {
+          "title": "Download the Android test build",
+          "body": "Open the Native Apps build link at the top of this page (sign in to GitHub if asked). If it still says it's running, wait until it finishes (usually 10–20 minutes) and reload. Scroll to **Artifacts** at the bottom and download the one named like `seed-bible-android-debug-1.22.0-<number>`. **Write down the number at the end of that name**: it's the build number the app should show. Unzip the download; inside is an `.apk` file."
+        },
+        {
+          "title": "Install it on your Android phone",
+          "body": "If Seed Bible is already installed on the phone (from Google Play or an earlier test build), uninstall it first: the test build can't install over it. Copy the `.apk` to the phone (for example, email it to yourself or use Google Drive), tap it, and allow installing apps from that source when Android asks. Then open **Seed Bible**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The version button shows the build number",
+          "steps": [
+            "In the Seed Bible app, open **Settings** (the gear icon).",
+            "Scroll to the very bottom and find the small version text under **Report a bug**."
+          ],
+          "expected": [
+            "It reads like `v1.22.0 · build <number> · <7 letters/numbers>`, for example `v1.22.0 · build 244 · baf5526`.",
+            "The number after **build** is the same number you wrote down from the download's name.",
+            "The last part is `baf5526`."
+          ]
+        },
+        {
+          "title": "Tapping the version button copies the build number too",
+          "before": "Tap the button only once: tapping it many times quickly does something else (turns on developer tools).",
+          "steps": [
+            "Tap the version text at the bottom of **Settings** once.",
+            "Open any app you can paste into (a notes app, or a new message) and paste."
+          ],
+          "expected": [
+            "Right after tapping, the button briefly says **Copied**, then goes back to the version text.",
+            "The pasted text reads like `v1.22.0 build <number> (baf5526efb0e05a1e50504e8abb78fab93b5885a)`, with the same build number as in the previous test and the full long commit code in brackets."
+          ]
+        },
+        {
+          "title": "The build number is still there after closing and reopening the app",
+          "steps": [
+            "Fully close Seed Bible (swipe it away from the recent apps list).",
+            "Open it again, then open **Settings** and scroll to the bottom."
+          ],
+          "expected": [
+            "The version text still includes `build <number>` with the same number."
+          ]
+        },
+        {
+          "title": "The label fits on a small screen and in dark mode",
+          "steps": [
+            "In **Settings**, switch the app to dark mode.",
+            "Scroll back to the bottom and look at the version text."
+          ],
+          "expected": [
+            "The whole label is readable in dark mode, sits on one line or wraps neatly, and isn't cut off at the screen edge."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Website (should not have changed)",
+      "intro": "The website has no build number, so its version button should look and copy exactly as before.",
+      "setup": [
+        {
+          "title": "Open the preview",
+          "body": "On a computer, open the preview build link at the top of this page in Chrome, Firefox or Safari. If it shows an error or doesn't load, wait a few minutes and reload. If it still looks like the old version, do a hard refresh: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The website's version button has no build number",
+          "steps": [
+            "Open **Settings** (the gear icon).",
+            "Scroll to the very bottom and find the small version text under **Report a bug**."
+          ],
+          "expected": [
+            "It reads `v1.22.0 · baf5526`, with no **build** part."
+          ]
+        },
+        {
+          "title": "Copying on the website still copies version and commit only",
+          "steps": [
+            "Click the version text once.",
+            "Paste into any text box (for example the browser's address bar, without pressing Enter)."
+          ],
+          "expected": [
+            "The button briefly says **Copied**.",
+            "The pasted text is `v1.22.0 (baf5526efb0e05a1e50504e8abb78fab93b5885a)`, with no **build** part."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The iOS app. Before merging, the only iOS build made for this pull request runs in Apple's simulator on a Mac, not on a phone. After it's merged into develop, the next TestFlight build can be checked the same way as the Android tests: the number after **build** should match the build number TestFlight shows.",
+    "Google Play Internal testing builds, for the same reason: they're only made after merging. Their number should match the one in Play Console.",
+    "What happens if the phone can't report a build number (the label should fall back to `v1.22.0 · <commit>`). That can't be triggered from the app; the pull request's automated tests cover it.",
+    "Other languages: only the English wording of the new label was added; translators add the rest later."
+  ]
+}
