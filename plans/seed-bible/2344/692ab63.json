@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Read MCP references with the app's parser",
+  "summary": "Seed Bible's MCP server lets AI assistants (like Claude) look up Bible passages. Before this change it misread references people type every day: \"Hebrews 11:1\" came from the Hebrew Old Testament, \"Ps 23\" and \"1 Cor 13:4\" weren't understood, and \"1 Corinthians 15:3-8, 20\" silently dropped verse 20. Now it reads references the same way the Seed Bible app does, including abbreviations, verse lists, passages that cross chapters and whole books. You test it by asking an AI assistant connected to a copy of the server running on your own computer.",
+  "generatedAt": "2026-12-08T19:55:03Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2344,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2344",
+    "branch": "fix/mcp-reference-parsing",
+    "commit": "692ab63b916edf3c8cd1fabbe300f229b333d096"
+  },
+  "links": [
+    {
+      "label": "Issue 2336: MCP Bible tools misread common references like \"Hebrews 11:1\", \"Ps 23\" and \"Jude\"",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2336"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why there's no preview link",
+      "body": "This change is in the MCP server, not in the Seed Bible website, and the preview builds only include the website. So you run the server on your own computer and connect an AI assistant to it. The steps below assume you've never used a terminal. You need a Mac, Windows or Linux computer and about 20 minutes for setup."
+    },
+    {
+      "title": "Install the tools",
+      "body": "Install Git (https://git-scm.com/downloads). Install Node.js: on Mac or Linux install nvm (https://github.com/nvm-sh/nvm), on Windows install nvm-windows (https://github.com/coreybutler/nvm-windows). Then open a terminal (Terminal on Mac, PowerShell on Windows) and run these commands one at a time.",
+      "code": "nvm install latest\nnvm use latest\ncorepack enable\ncorepack use pnpm@latest-10"
+    },
+    {
+      "title": "Get the pull request's code",
+      "body": "In the terminal, run these commands one at a time. They download Seed Bible and switch to this pull request's version.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2344/head:pr-2344\ngit checkout pr-2344\npnpm install"
+    },
+    {
+      "title": "Start the MCP server",
+      "body": "Run this command and leave the terminal window open while you test. When it's ready it prints a line mentioning `http://localhost:8787`. If it asks to install `wrangler`, answer yes.",
+      "code": "pnpm mcp:dev"
+    },
+    {
+      "title": "Connect Claude Code to it",
+      "body": "Install Claude Code (https://claude.com/claude-code) if you don't have it. Open a **second** terminal window, run the first command below to connect it to your local server, then run `claude` to start it. Type `/mcp` and check that **seed-bible-dev** shows as connected.",
+      "code": "claude mcp add --transport http seed-bible-dev http://localhost:8787/mcp\nclaude"
+    },
+    {
+      "title": "How to ask",
+      "body": "Start each request with \"Using the seed-bible-dev tools,\" so the assistant uses this server and not its own memory. If you want to see exactly what the server answered (for example an error or a note), add \"and show me the tool's exact result\". Claude Code shows each tool call it makes; check that a seed-bible-dev tool was used for every test."
+    }
+  ],
+  "sections": [
+    {
+      "title": "References from the issue's examples",
+      "intro": "Each of these failed or gave the wrong passage before this change.",
+      "tests": [
+        {
+          "title": "\"Hebrews 11:1\" comes from the English Bible, not the Hebrew Old Testament",
+          "why": "Before, the word \"Hebrews\" was mistaken for the Hebrew translation, and the lookup failed.",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Hebrews 11:1.`"
+          ],
+          "expected": [
+            "The assistant quotes \"Now faith is the assurance of what we hope for and the certainty of what we do not see.\" (or very close to it) from the BSB.",
+            "No error about the Hebrew Bible or a missing book."
+          ]
+        },
+        {
+          "title": "Abbreviations and a translation name are understood (\"Ps 23 WEB\")",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, look up Ps 23 WEB and quote it.`"
+          ],
+          "expected": [
+            "The assistant quotes Psalm 23 from the World English Bible, starting \"The LORD is my shepherd; I shall lack nothing.\"",
+            "It does not say it couldn't interpret the reference."
+          ]
+        },
+        {
+          "title": "Other common abbreviations work (\"Matt 5:3\", \"1 Cor 13:4\", \"Joh 3:16\")",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Matt 5:3, then 1 Cor 13:4, then Joh 3:16. Look each one up separately.`"
+          ],
+          "expected": [
+            "Matthew 5:3 starts \"Blessed are the poor in spirit\".",
+            "1 Corinthians 13:4 starts \"Love is patient, love is kind\".",
+            "John 3:16 starts \"For God so loved the world\".",
+            "None of the three fails or comes back as a different book."
+          ]
+        },
+        {
+          "title": "A book name with several words works (\"Song of Solomon 2:1\")",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Song of Solomon 2:1.`"
+          ],
+          "expected": [
+            "The assistant quotes \"I am a rose of Sharon, a lily of the valleys.\" (or very close)."
+          ]
+        },
+        {
+          "title": "A verse list keeps every verse (\"1 Corinthians 15:3-8, 20\")",
+          "why": "Before, verse 20 was dropped without saying so.",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote 1 Corinthians 15:3-8, 20 and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "Verses 3 to 8 are included, then verse 20 (\"But Christ has indeed been raised from the dead…\").",
+            "Verses 9 to 19 are **not** included."
+          ]
+        },
+        {
+          "title": "A passage across two chapters is read in full (\"Romans 8:38-9:2\")",
+          "why": "Before, this was read as verses \"38-9\" of Romans 8.",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Romans 8:38-9:2 and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "The result has four verses: Romans 8:38, 8:39, 9:1 and 9:2.",
+            "In the tool's exact result, each verse is numbered with its chapter, like `8:38.` and `9:1.`"
+          ]
+        },
+        {
+          "title": "A one-chapter book: \"Jude 3\" is verse 3, and the whole book comes back",
+          "why": "Before, \"Jude 3\" was read as chapter 3 of a book that has only one chapter, and \"Jude\" alone wasn't understood.",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Jude 3.`",
+            "Type: `Using the seed-bible-dev tools, give me the whole book of Jude.`"
+          ],
+          "expected": [
+            "Step 1 quotes one verse, starting \"Beloved, although I made every effort to write to you about the salvation we share…\" (or close).",
+            "Step 2 gives all 25 verses of Jude, ending with verse 25 (\"…for all eternity. Amen.\")."
+          ]
+        },
+        {
+          "title": "A whole book of several chapters comes back complete (\"Philippians 1-4\")",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, give me the whole book of Philippians.`"
+          ],
+          "expected": [
+            "The assistant gets all four chapters. The last verse is Philippians 4:23 (\"The grace of the Lord Jesus Christ be with your spirit. Amen.\" or close).",
+            "If the assistant first gets only chapter 1, the tool's result included a note telling it to ask for \"Philippians 1-4\", and asking that way returns all four chapters."
+          ]
+        },
+        {
+          "title": "A Seed Bible link for \"Joh 3\" opens John 3",
+          "why": "Before, this made the broken link `seedbible.org/BSB/JOH/3`.",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, give me a Seed Bible link to Joh 3.`",
+            "Open the link in your browser."
+          ],
+          "expected": [
+            "The link ends in `/BSB/JHN/3`.",
+            "Seed Bible opens at John chapter 3."
+          ]
+        },
+        {
+          "title": "A book name in Spanish works (\"Génesis 1:1\" in a Spanish Bible)",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Génesis 1:1 from the translation spa_onbv.`"
+          ],
+          "expected": [
+            "The assistant quotes Genesis 1:1 in Spanish (it starts \"En el principio…\" or similar).",
+            "No \"Unknown translation\" or \"could not interpret\" error."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Clear messages instead of wrong answers",
+      "intro": "For these, ask for the tool's exact result so you can read the server's own message.",
+      "tests": [
+        {
+          "title": "A book the translation doesn't have gets a plain message",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Hebrews 11:1 in Hebrew and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "The tool's result says `heb_wlc does not include Hebrews.`",
+            "No link to a page that doesn't exist."
+          ]
+        },
+        {
+          "title": "A chapter past the end of a book gets a plain message",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Romans 17:1 and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "The tool's result says `Romans has 16 chapters.`"
+          ]
+        },
+        {
+          "title": "A misspelled book gets a suggestion",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote Hebrws 11:1 and show me the tool's exact result. Don't correct my spelling before calling the tool.`"
+          ],
+          "expected": [
+            "The tool's result says it could not interpret the reference and asks `Did you mean Hebrews?`"
+          ],
+          "before": "The assistant may fix the typo on its own before calling the tool. If its tool call shows \"Hebrews\" instead of \"Hebrws\", ask again and insist it passes the text exactly as typed."
+        },
+        {
+          "title": "A book name on its own gives chapter 1 and says so",
+          "why": "Issue 2336 chose chapter 1 for a book on its own; the new note tells the assistant how to ask for the whole book.",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, call getBibleReference with \"Romans\" and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "The result is Romans chapter 1.",
+            "It includes a note like: Romans has 16 chapters; this is chapter 1. For the whole book, ask for \"Romans 1-16\"."
+          ]
+        },
+        {
+          "title": "A short name that fits two books is not guessed (\"Phil 1\")",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, call getBibleReference with \"Phil 1\" and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "The result lists two passages: Philippians 1 and Philemon 1."
+          ]
+        },
+        {
+          "title": "A sentence naming two references reads the first and mentions the second",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, call getBibleReference with \"Compare John 3:16 and 1 John 1:9\" and show me the tool's exact result.`"
+          ],
+          "expected": [
+            "The result is John 3:16.",
+            "It includes a note like: Also mentions 1 John 1:9; ask for it separately."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Simple full references still work",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, quote John 3:16, then Genesis 1:1-3, then Psalm 117.`"
+          ],
+          "expected": [
+            "All three come back with the right text: John 3:16, Genesis 1:1 to 1:3, and both verses of Psalm 117."
+          ]
+        },
+        {
+          "title": "The verse of the day still works",
+          "steps": [
+            "Type: `Using the seed-bible-dev tools, what is today's verse of the day?`"
+          ],
+          "expected": [
+            "The assistant gives a verse with its reference and text, with no error."
+          ]
+        },
+        {
+          "title": "Clean up",
+          "steps": [
+            "In the second terminal, quit Claude Code (type `/exit`).",
+            "Run `claude mcp remove seed-bible-dev`.",
+            "In the first terminal, stop the server with Ctrl+C."
+          ],
+          "expected": [
+            "`claude mcp remove` says seed-bible-dev was removed."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Seed Bible website's own passage box (in the content library editor) uses the same reference reader, which was reorganized here. It's meant to behave exactly as before, and automated tests check that; it isn't part of this plan.",
+    "Very long passages hitting Cloudflare's download limit: only happens on the real deployed server, and isn't practical to trigger by hand.",
+    "Old saved result ids (like `BSB:JHN:3`) still being readable: covered by automated tests.",
+    "The default translation for other languages (issue 2337) and the link format (issue 2338) are separate issues, not this pull request."
+  ]
+}
