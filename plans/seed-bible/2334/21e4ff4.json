@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Unify search across providers with Discover API",
+  "summary": "Search was rebuilt so extensions can add their own results next to Seed Bible's books and verses. For you as a reader, the reader's search panel and the search box on the Today screen should find the same books and verses as before, now grouped under a **Books** heading and a new **Verses** heading. The Today search box now also shows matching books and chapters, not just verses. No built-in extension adds search results yet, so these tests check that the familiar search still works and looks right.",
+  "generatedAt": "2026-12-08T17:20:59Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2334,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2334",
+    "branch": "claude/tender-bardeen-91sw4v",
+    "commit": "21e4ff4620f00f7472b9a071351ecf3c7d4b6e05"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_tender-bardeen-91sw4v/21e4ff4620f00f7472b9a071351ecf3c7d4b6e05",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the window at full width. Open the preview build with the button above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself, so you may see the old version at first. Do a hard refresh: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac. A private/incognito window also gives you a clean start. You don't need to sign in for any of these tests."
+    },
+    {
+      "title": "Know where the two search boxes are",
+      "body": "**Reader search:** while reading a chapter, choose the **Search** button (magnifying glass) in the toolbar. A search panel opens with a box at the bottom. **Today search:** the **Today** screen is the home screen the app opens on (the **Today** button in the toolbar brings you back to it). Its search box says **Search books, chapters, verses...**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Reader search panel",
+      "intro": "The search panel you open from the toolbar while reading.",
+      "tests": [
+        {
+          "title": "Typing a book name shows the book under Books and matching verses under Verses",
+          "why": "Books and verses now come from two separate sources that answer independently, so this checks both still show up, in the right order.",
+          "steps": [
+            "Open any chapter, then choose the **Search** button in the toolbar.",
+            "Type `John 3` and wait a moment."
+          ],
+          "expected": [
+            "While it looks, **Searching...** shows briefly.",
+            "A **BOOKS** heading comes first, with a result reading **John 3** and the line **Open chapter** under it.",
+            "Below it, a **VERSES** heading lists verses, each showing a reference and translation (like **John 3:16 • BSB**) with the verse text underneath.",
+            "Books are always above verses."
+          ]
+        },
+        {
+          "title": "Choosing a verse opens it in the reader",
+          "steps": [
+            "In the search panel, type `love is patient` and wait for results.",
+            "Click the first result under **VERSES** (it should be 1 Corinthians 13:4)."
+          ],
+          "expected": [
+            "The search panel closes.",
+            "The reader opens 1 Corinthians 13 and scrolls to verse 4, with that verse stood out from the rest (the other verses fade a little)."
+          ]
+        },
+        {
+          "title": "Choosing a book with no chapter opens its first chapter",
+          "steps": [
+            "Open search again and type `Romans` (no chapter number).",
+            "Click **Romans** under **BOOKS**."
+          ],
+          "expected": [
+            "The search panel closes and the reader shows **Romans 1**."
+          ]
+        },
+        {
+          "title": "The open-in-new-tab button opens the result in a new tab",
+          "why": "This button's tooltip used to say **Add** on verses and **Open chapter** on books; it now says **Open in New Tab** on both.",
+          "steps": [
+            "Open search and type `Psalm 23`.",
+            "Hover over the small box-with-arrow button at the right end of the **Psalm 23** book result, and read the tooltip.",
+            "Click it.",
+            "Open search again, type `shepherd`, and click the same button on any verse result."
+          ],
+          "expected": [
+            "The tooltip says **Open in New Tab**.",
+            "Each click adds a new tab showing that passage and switches to it. Your earlier tab is still there with the chapter you had open.",
+            "For the verse, the new tab scrolls to that verse."
+          ]
+        },
+        {
+          "title": "Arrow keys and Enter move through books and then verses",
+          "steps": [
+            "Open search and type `Mark 1`.",
+            "Press the **Down arrow** key a few times, then the **Up arrow** key once.",
+            "With a verse highlighted, press **Enter**."
+          ],
+          "expected": [
+            "The highlight starts on **Mark 1** under Books, then moves down into the verses one at a time, and back up with the Up arrow, as one list.",
+            "Enter opens the highlighted verse in the reader and closes the panel."
+          ]
+        },
+        {
+          "title": "Changing the search replaces the results with the new ones",
+          "why": "An older search is now cancelled when you keep typing. The old results stay on screen until the new ones arrive, so the list doesn't flash empty.",
+          "steps": [
+            "Open search and type `love`. Wait for verses.",
+            "Select the text in the box and type `faith` instead. Wait a couple of seconds.",
+            "Now type quickly, without pausing: delete it and type `grace`."
+          ],
+          "expected": [
+            "After each change, the verses end up matching the latest word (`faith`, then `grace`). Verses for an earlier word never come back after the new ones appear.",
+            "The list doesn't go blank between searches; the old results stay until new ones replace them."
+          ]
+        },
+        {
+          "title": "A search with no matches says so",
+          "steps": [
+            "Open search and type `zzqxv`."
+          ],
+          "expected": [
+            "After **Searching...**, the panel says **No matching verses.** with no headings."
+          ]
+        },
+        {
+          "title": "Clearing or closing search starts fresh",
+          "steps": [
+            "Open search, type `light`, and wait for results.",
+            "Press **Escape** (or close the panel), then open search again."
+          ],
+          "expected": [
+            "The panel opens with an empty box and no old results."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Today screen search",
+      "intro": "The search box near the top of the Today screen.",
+      "tests": [
+        {
+          "title": "Today search now shows matching books as well as verses",
+          "why": "New: before this change, the Today box listed verses only. It now uses the same search as the reader, so books and chapters show too.",
+          "steps": [
+            "Go to the **Today** screen.",
+            "Click the box that says **Search books, chapters, verses...** and type `Genesis 1`."
+          ],
+          "expected": [
+            "A list drops down under the box with a **BOOKS** heading (showing **Genesis 1**) above a **VERSES** heading with matching verses and their text."
+          ]
+        },
+        {
+          "title": "Choosing a Today result opens it",
+          "steps": [
+            "In the Today search box, type `Genesis 1` and click **Genesis 1** under Books.",
+            "Go back to **Today**. Check that the search box is empty, then type `in the beginning` and click a verse under **VERSES**."
+          ],
+          "expected": [
+            "The first click opens Genesis 1 in the reader.",
+            "Back on Today, the search box is empty.",
+            "The verse click opens that verse's chapter, scrolled to the verse."
+          ]
+        },
+        {
+          "title": "Today search with no matches says so",
+          "steps": [
+            "On **Today**, type `zzqxv` in the search box."
+          ],
+          "expected": [
+            "The drop-down says **No matching verses.**"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width and no connection",
+      "tests": [
+        {
+          "title": "Search works in the phone layout",
+          "before": "Make the browser window narrow (about as wide as a phone), or open the preview on a phone.",
+          "steps": [
+            "Open a chapter and open search from the toolbar.",
+            "Type `John 3`."
+          ],
+          "expected": [
+            "Search opens as a sheet from the bottom of the screen.",
+            "Books and Verses appear in one column, with nothing cut off on the right and no sideways scrolling."
+          ]
+        },
+        {
+          "title": "Searching with no internet shows a message instead of hanging",
+          "why": "Neither the PR nor any issue says what the message should say; this checks the panel doesn't stay on Searching... forever.",
+          "steps": [
+            "Open a chapter and open search.",
+            "Turn off Wi-Fi (or turn on airplane mode).",
+            "Type `mercy` and wait up to 30 seconds.",
+            "Turn Wi-Fi back on afterwards."
+          ],
+          "expected": [
+            "**Searching...** goes away and a message in red explains search didn't work (the wording may be technical, or **Search isn't working right now.**).",
+            "The app doesn't freeze, and after Wi-Fi is back, typing a new search works again."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Results added by extensions (people, places, videos, websites, cross references, study notes) and the three-to-a-row card layout for them on wide screens: no built-in extension adds search results yet, so there's nothing to see. Automated tests cover this.",
+    "That an abandoned search is cancelled behind the scenes (saves network use; not visible on screen).",
+    "The new **Verses** heading and the error message are only in English so far; other languages show them in English until translated."
+  ]
+}
