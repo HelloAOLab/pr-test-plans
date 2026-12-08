@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Unify shadow and font styling with theme variables",
+  "summary": "The playlist editor used to always draw itself in its own fonts (Lexend and Figtree) with fixed grey shadows and fixed grey hint text, whatever Custom Branding was in use. Now, when a Custom Branding picks its own **Default** font, the editor's buttons, labels and step list use that font, and the playlist's title uses the branding's **Book title** font. Without a branding font, the editor should look exactly as before. Its shadows and grey hint text now follow the app's theme, so they also adjust in dark mode.",
+  "generatedAt": "2026-12-08T18:26:21Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2343,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2343",
+    "branch": "claude/admiring-dijkstra-kq5lxz",
+    "commit": "80cd0c94c813f7882ca64107124536094a523ca4"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_admiring-dijkstra-kq5lxz/80cd0c94c813f7882ca64107124536094a523ca4",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer, with the window as wide as your screen allows. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. Seed Bible emails you a code, so have your inbox open. You need an account to make a playlist and a Custom Branding. A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Start a test playlist",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **+ Create**, then **Playlist**, and give it the title `Font test`. The playlist editor opens, with the list of steps on one side. Add one Scripture step (for example `John 3`) so the list isn't empty, then save the playlist (**Save Draft** is fine). You'll come back to this playlist in later tests: find it in **Your content** and choose to edit it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Without a Custom Branding: the editor looks as before",
+      "intro": "These tests use the app's normal look, with no Custom Branding link open.",
+      "tests": [
+        {
+          "title": "The editor keeps its own fonts",
+          "why": "When no branding picks a font, the editor should fall back to its own designed fonts, not the app's plain system font.",
+          "steps": [
+            "Open the `Font test` playlist in the editor.",
+            "Look at the editor's buttons and labels (for example **Add a step**), the step list, and the playlist's title at the top of the step list."
+          ],
+          "expected": [
+            "Buttons, labels and the step list are in the editor's usual rounded sans-serif fonts, the same as on the live site (https://seedbible.org) if you compare.",
+            "The playlist's title is in a serif font (letters with small strokes at the ends), as before."
+          ]
+        },
+        {
+          "title": "Shadows look soft and the same as before in light mode",
+          "before": "The app is in light mode.",
+          "steps": [
+            "In the editor, look at the edge of the step list panel.",
+            "Choose **Add a step** and look at the edges of the menu that opens. Then close the menu (press Esc or click elsewhere)."
+          ],
+          "expected": [
+            "The step list panel has a faint, soft shadow around it.",
+            "The **Add a step** menu has a soft shadow that lifts it off the page.",
+            "Neither shadow looks noticeably darker, harder or more colored than on the live site."
+          ]
+        },
+        {
+          "title": "Grey hint text in an empty note is readable",
+          "why": "This grey hint text used to be one fixed grey; it now follows the theme.",
+          "steps": [
+            "Open the `John 3` step in the editor.",
+            "Choose **Add note**, and leave the note's text box empty.",
+            "Look at the grey hint text shown inside the empty text box."
+          ],
+          "expected": [
+            "The hint text shows in grey, lighter than normal text but easy to read.",
+            "It disappears as soon as you type a letter, and comes back if you delete it."
+          ]
+        },
+        {
+          "title": "In dark mode, the shadows and hint text suit the dark background",
+          "why": "Shadows now use the theme's shadow color, which is much stronger in dark mode. Neither the PR nor an issue says exactly how dark they should look, so judge whether they look natural.",
+          "steps": [
+            "Switch the app to dark mode (in **Settings**, choose the **Dark** theme).",
+            "Open the `Font test` playlist in the editor again.",
+            "Look at the step list panel's edge and the **Add a step** menu, as in the earlier test.",
+            "Open the `John 3` step, choose **Add note** if there's no empty note, and look at its grey hint text."
+          ],
+          "expected": [
+            "The shadows are visible against the dark background, soft and not like a thick black outline.",
+            "The grey hint text is readable on the dark background: dimmer than normal text, but not so dark it nearly disappears.",
+            "Nothing shows a light-grey glow or a light-mode color."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "With a Custom Branding that picks its own fonts",
+      "setup": [
+        {
+          "title": "Switch back to light mode",
+          "body": "In **Settings**, choose the **Light** theme again."
+        },
+        {
+          "title": "Make a Custom Branding with distinctive fonts",
+          "body": "Open **Your content**, choose **+ Create**, then **Custom Branding**, and name it `Editor font test`. Under **Themes**, open a theme card (if there isn't one, choose **Add theme** first). Scroll to **Fonts**. Set **Default** to **Playfair Display** (a tall serif with thick and thin strokes) and **Book title** to **Cormorant Garamond** (a light, elegant serif). Wait a few seconds so it saves."
+        },
+        {
+          "title": "Use the branding",
+          "body": "Go back to the branding's main page and choose **Share**. A message says **Custom Branding link copied to clipboard**. Close the editor, paste the link into this tab's address bar, and press Enter. Check the address still starts with `https://alpha.seedbible.org/b/claude_admiring-dijkstra-kq5lxz/`. If it starts with something else (like `https://seedbible.org/`), replace everything before the `?` with the preview link from above, and press Enter. The app's ordinary text now shows in Playfair Display."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The editor's buttons, labels and step list use the branding's Default font",
+          "steps": [
+            "Without leaving this tab, open **Your content** and open the `Font test` playlist in the editor.",
+            "Look at the buttons and labels (for example **Add a step**) and the step list."
+          ],
+          "expected": [
+            "They show in Playfair Display (the same font as the rest of the app now uses), not in the editor's usual rounded sans-serif fonts.",
+            "If the app's ordinary text has gone back to its normal font, the branding is no longer active: mark this test Blocked and say so in the notes."
+          ]
+        },
+        {
+          "title": "The playlist's title uses the branding's Book title font",
+          "steps": [
+            "Look at the playlist's title (`Font test`) at the top of the step list."
+          ],
+          "expected": [
+            "The title is in Cormorant Garamond, the same font as the book titles in the reader (for example the big **John** heading above John 3), not in Playfair Display."
+          ]
+        },
+        {
+          "title": "Text you type into the editor is in the branding's font too",
+          "steps": [
+            "Open the `John 3` step and, in its note, type `Hello there`.",
+            "Choose **Add a step** and look at the menu that opens."
+          ],
+          "expected": [
+            "The labels and options in the **Add a step** menu are in Playfair Display.",
+            "Nothing in the editor is cut off, overlapping, or too big for its box because of the different font."
+          ]
+        },
+        {
+          "title": "A branding that keeps the stock Default font leaves the editor's own fonts",
+          "why": "The editor should only switch fonts when a branding actually picks one. **System UI** is the app's own stock font, so it counts as not picking one.",
+          "steps": [
+            "Open the `Editor font test` Custom Branding's theme, set **Default** to **System UI**, and leave **Book title** as Cormorant Garamond. Wait a few seconds so it saves.",
+            "Close the editor and open the branding link again (as in the section setup), then reload the page.",
+            "Open the `Font test` playlist in the editor."
+          ],
+          "expected": [
+            "The buttons, labels and step list are back in the editor's usual rounded sans-serif fonts, not the plain system font.",
+            "The playlist's title is still in Cormorant Garamond."
+          ]
+        },
+        {
+          "title": "On a phone-sized screen, the bottom bar has a soft shadow and the branding's font",
+          "before": "Set the branding's **Default** font back to **Playfair Display** and reopen the branding link, as before.",
+          "steps": [
+            "Make the browser window narrow, about the width of a phone (drag its edge until the step list becomes a sheet), or open the branding link on a phone and sign in there.",
+            "Open the `Font test` playlist in the editor and open a step.",
+            "Look at the bar along the bottom of the screen."
+          ],
+          "expected": [
+            "The bottom bar has a soft shadow along its top edge, separating it from the content above.",
+            "Its buttons are in Playfair Display."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The rest of the app looks the same without a branding",
+          "steps": [
+            "Open a new private/incognito window and open the preview link from above (not the branding link).",
+            "Read **John 3**, open **Settings**, and open the playlist editor for any playlist (sign in if needed)."
+          ],
+          "expected": [
+            "Fonts, colors and shadows everywhere look the same as on the live site.",
+            "The page doesn't flash one font and then swap to another after it loads."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The editor no longer downloads the Literata font, which it loaded but never used. Nothing on screen should change; you can't see this without developer tools.",
+    "The new rule that only a non-stock Default font switches the editor's fonts is also checked by automated tests."
+  ]
+}
