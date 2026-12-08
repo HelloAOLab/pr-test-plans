@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: catch and repair broken placeholders in translations",
+  "summary": "In many languages, counters like \"Day 3 of 30\" showed stray curly braces on screen, for example `{ 30 मध्ये { 3 }} दिन` in Nepali. This PR fixes 298 such strings across 28 languages and adds a check that stops broken ones from shipping again. These tests switch the app to Nepali and Hindi and check that the counters now show plain numbers with no `{` or `}`. You don't need to read either language: you're only looking for curly braces and for the numbers being there.",
+  "generatedAt": "2026-12-08T03:36:53Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2328,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2328",
+    "branch": "fix/i18n-placeholders",
+    "commit": "440931af8278b322875aebf2f5b3ccd2081d692d"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_i18n-placeholders/440931af8278b322875aebf2f5b3ccd2081d692d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Safari, Firefox or Edge. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh: Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Use an inbox you can check. The reading plan tests need you signed in."
+    },
+    {
+      "title": "Start a reading plan (if you don't have one)",
+      "body": "Open **Reading plans**, pick any plan with a fixed number of days (for example a 30-day plan) and start it. Do this while the app is still in English, so the buttons are easy to find."
+    },
+    {
+      "title": "How to change the app's language",
+      "body": "Open **Settings** (the gear icon) and use the **Language** dropdown. You can type the language's name to find it. Nepali is listed as **नेपाली**, Hindi as **हिन्दी**, and English as **English**. Once the app is in another language, **Settings** is still the gear icon, and **Language** is **भाषा** in both Nepali and Hindi."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Counters in Nepali",
+      "intro": "Nepali had the most visible broken counters.",
+      "setup": [
+        {
+          "title": "Switch to Nepali",
+          "body": "In **Settings** → **Language**, choose **नेपाली**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The reading plan day counter on your profile shows plain numbers",
+          "why": "This is the `Day {{day}} of {{total}}` counter. Before this PR, Nepali showed it as `{ 30 मध्ये { 3 }} दिन`.",
+          "before": "You've started a reading plan (see setup).",
+          "steps": [
+            "Open your profile (**प्रोफाइल**, from your account picture or the menu).",
+            "Find your reading plan in the reading plans list and look at the line under its name."
+          ],
+          "expected": [
+            "The line reads like `30 मध्ये दिन 3` (\"Day 3 of 30\"): the plan's total days, then the word दिन, then today's day number.",
+            "There is no `{` or `}` anywhere in it."
+          ]
+        },
+        {
+          "title": "The reading plan counter in Your content shows plain numbers",
+          "before": "You've started a reading plan (see setup).",
+          "steps": [
+            "Open **Your content** (**तपाईंको सामग्री**).",
+            "Find your reading plan in the list and look at the progress text on its row."
+          ],
+          "expected": [
+            "The row shows a day counter like `30 मध्ये दिन 3`, with no `{` or `}`. (A plan you go through at your own pace shows something like `2/10` instead, which is fine.)"
+          ]
+        },
+        {
+          "title": "The \"Show more languages\" count in the translation picker shows plain numbers",
+          "why": "This is the `Showing {{shown}} of {{total}}` text. Before this PR, Nepali showed it with stray braces, like `{ 40 मध्ये {{ 10 } देखाउँदै`.",
+          "steps": [
+            "Go back to reading any chapter.",
+            "Tap the translation name at the top of the page (for example **BSB**) to open the translation picker.",
+            "Scroll to the bottom of the list of languages."
+          ],
+          "expected": [
+            "At the bottom there's a **थप भाषाहरू देखाउनुहोस्** (\"Show more languages\") button with a count like `120 मध्ये 10 देखाउँदै`.",
+            "The count has no `{` or `}`. If there's no such button (every language already shows), mark this test **Skip** and say so in a note."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Counter in Hindi",
+      "intro": "The example from the PR description.",
+      "setup": [
+        {
+          "title": "Switch to Hindi",
+          "body": "In **Settings** → **भाषा**, choose **हिन्दी**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The reading plan day counter in Hindi shows plain numbers",
+          "why": "Before this PR, Hindi showed it as `30 में से 3 }`, with a stray brace and no word for \"day\".",
+          "before": "You've started a reading plan (see setup).",
+          "steps": [
+            "Open your profile (**प्रोफ़ाइल**).",
+            "Look at the line under your reading plan's name."
+          ],
+          "expected": [
+            "The line reads like `30 में से दिन 3` (\"Day 3 of 30\"), with no `{` or `}`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "English counters still read normally",
+          "steps": [
+            "In **Settings** → **भाषा**, choose **English**.",
+            "Open your profile and look at the reading plan line.",
+            "Open the translation picker and scroll to the bottom of the language list."
+          ],
+          "expected": [
+            "The profile shows a counter like **Day 3 of 30**.",
+            "The picker shows **Show more languages** with a count like **Showing 10 of 120** (if the button is there)."
+          ]
+        },
+        {
+          "title": "Menus and buttons in Nepali still show words, not codes",
+          "why": "The PR removed about 66 unused text entries from every language. If one was still in use, that spot would show a code like `delete-image` or nothing at all instead of a word.",
+          "steps": [
+            "Switch back to **नेपाली**.",
+            "Open **Settings**, your profile, **Your content** and a reading plan, and glance over the buttons, menus and headings."
+          ],
+          "expected": [
+            "Every label shows words (in Nepali or English). None shows a code made of lowercase English words joined by dashes, like `remove-save` or `open-settings`.",
+            "When you're done, switch the language back to **English**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new automatic check that stops a broken counter from being released. It runs when developers check their code, not in the app; the PR adds automated tests for it.",
+    "Most of the 298 fixed strings are in places that are hard to reach: admin-only content import screens, counters that only screen readers announce (audio playback position, tutorial step, character counts), and several languages beyond Nepali and Hindi. The PR says each fixed string was checked automatically for leftover braces.",
+    "Whether the new translations read naturally. They're machine translations; the PR suggests a native speaker of each language skim them before release.",
+    "The restored English \"2 Psalms\" label in the chapter picker for Psalms. English already showed \"2 Psalms\" before this PR through a built-in fallback, so nothing changes on screen."
+  ]
+}
