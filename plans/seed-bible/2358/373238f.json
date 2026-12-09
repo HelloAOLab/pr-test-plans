@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(mcp): build the integration reference's links in getSeedBibleLink",
+  "summary": "The Seed Bible MCP is the connector that lets AI assistants (like Claude) look up Bible verses and hand out Seed Bible links. Its link tool, **getSeedBibleLink**, used to link only to a whole chapter, always named a translation, took one reference at a time, and couldn't set anything else. Now it builds links in the form Seed Bible promises to keep working (`https://seedbible.org/?book=JHN&chapter=3&verse=16`), keeps the verses, leaves the translation to the reader unless one is asked for, gives one link per reference, accepts the licensed NASB and AMP translations, and can set the language, theme, text size, a shared session, extensions, and a compact layout for embedding (with the code to paste into a website). The verse of the day now links to its verse, not just its chapter.",
+  "generatedAt": "2026-12-09T23:12:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2358,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2358",
+    "branch": "feat/mcp-seed-bible-links",
+    "commit": "373238fd9ba378bb0cb618ed0cd02dc444f12b8b"
+  },
+  "links": [
+    {
+      "label": "Issue 2338: MCP getSeedBibleLink can't build most of the links the integration reference documents",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2338"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why this plan runs on your own computer",
+      "body": "This pull request only changes the MCP server, not the Seed Bible app, and the MCP server isn't deployed for pull requests. So you run it on your computer and ask it for links. The links it gives open the real Seed Bible at https://seedbible.org, which is where you check them. Setup takes about 15 minutes the first time and uses a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows). Copy each command exactly, press Enter, and wait for it to finish before the next one."
+    },
+    {
+      "title": "Install Git and Node.js",
+      "body": "Install Git from https://git-scm.com/downloads if you don't have it. Then install Node.js: on Mac or Linux install nvm from https://github.com/nvm-sh/nvm, on Windows install nvm-windows from https://github.com/coreybutler/nvm-windows. Close and reopen the terminal, then run this command.",
+      "code": "nvm install latest && nvm use latest"
+    },
+    {
+      "title": "Install pnpm",
+      "body": "pnpm is the tool Seed Bible uses to install its parts.",
+      "code": "corepack enable && corepack prepare pnpm@latest-10 --activate"
+    },
+    {
+      "title": "Download this pull request's code",
+      "body": "This makes a `seed-bible` folder in the folder your terminal is in, and switches it to this pull request's code. If you already have that folder from an earlier test, run `cd seed-bible` and then only the part starting at `git fetch`.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git && cd seed-bible && git fetch origin pull/2358/head:pr-2358 && git checkout pr-2358"
+    },
+    {
+      "title": "Install and start the MCP server",
+      "body": "The first command takes a few minutes. The second starts the server and keeps running; leave this terminal window open for the whole test. It's ready when it shows a line with `http://localhost:8787`.",
+      "code": "pnpm install\npnpm mcp:dev"
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "Open a **second** terminal window and run this command. If it asks to install a package, type `y` and press Enter. A web page opens in your browser (if not, open the address the terminal prints). On that page set **Transport Type** to **Streamable HTTP**, set **URL** to `http://localhost:8787/mcp`, and choose **Connect**. Then open the **Tools** tab and choose **List Tools**.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "How to run a tool and check a link",
+      "body": "In the **Tools** tab, click a tool's name (usually **getSeedBibleLink**). Its settings appear on the right. Fill in only the boxes a test mentions and leave the rest empty, then choose **Run Tool**. The answer appears underneath as text in curly brackets: each link is after `\"url\":`, and any explanation is after `\"note\":` or `\"error\":`. Before each test, clear the boxes you filled in for the previous one. To open a link, copy the address between the quote marks and paste it into a new browser tab. If seedbible.org looks out of date, a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac) fixes it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Links to a passage",
+      "tests": [
+        {
+          "title": "A verse gets a link to that verse, with no translation in it",
+          "why": "Issue 2338: links used the old `seedbible.org/BSB/JHN/3` form, dropped the verse, and always named a translation.",
+          "steps": [
+            "Click **getSeedBibleLink**.",
+            "In **reference**, type `John 3:16`.",
+            "Choose **Run Tool**.",
+            "Open the link in a new tab."
+          ],
+          "expected": [
+            "The link is exactly `https://seedbible.org/?book=JHN&chapter=3&verse=16` (no `translation=` part).",
+            "Seed Bible opens at John 3 with verse 16 highlighted, in the translation you normally read in (the AAB if you've never picked one)."
+          ]
+        },
+        {
+          "title": "A range and a list of verses are kept in the link",
+          "steps": [
+            "In **reference**, type `1 Cor 15:3-8, 20`.",
+            "Choose **Run Tool**, and open the link."
+          ],
+          "expected": [
+            "The link ends with `book=1CO&chapter=15&verse=3-8,20`.",
+            "Seed Bible opens at 1 Corinthians 15 with verses 3 to 8 and verse 20 highlighted."
+          ]
+        },
+        {
+          "title": "A book on its own opens chapter 1, with a note saying so",
+          "steps": [
+            "In **reference**, type `Romans`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?book=ROM&chapter=1`.",
+            "The note says `Romans has 16 chapters; this link opens chapter 1.`"
+          ]
+        },
+        {
+          "title": "A passage across two chapters opens the first, with a note saying where it ends",
+          "steps": [
+            "In **reference**, type `Romans 8:38-9:2`.",
+            "Choose **Run Tool**, and open the link."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?book=ROM&chapter=8&verse=38-39`.",
+            "The note says the link opens Romans 8 and the passage continues to Romans 9:2.",
+            "Seed Bible opens at Romans 8 with verses 38 and 39 highlighted."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Several references at once",
+      "tests": [
+        {
+          "title": "References separated by semicolons give one link each",
+          "why": "Issue 2338 asks for one link per reference in a single request.",
+          "steps": [
+            "In **reference**, type `John 3:16; Romans 8:28; Jude 3`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "There are three links, in this order: one ending `book=JHN&chapter=3&verse=16`, one ending `book=ROM&chapter=8&verse=28`, and one ending `book=JUD&chapter=1&verse=3`."
+          ]
+        },
+        {
+          "title": "A number after a semicolon is another chapter of the same book",
+          "steps": [
+            "In **reference**, type `Romans 8:28; 12`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "There are two links: one ending `book=ROM&chapter=8&verse=28`, and one ending `book=ROM&chapter=12` (Romans 12, not verse 12)."
+          ]
+        },
+        {
+          "title": "A reference it can't read gets an explanation beside the links it could make",
+          "steps": [
+            "In **reference**, type `John 3:16; the Gospels`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "There's a link ending `book=JHN&chapter=3&verse=16`.",
+            "Next to it is an entry for `the Gospels` with the error `Could not interpret \"the Gospels\" as a Bible reference.`"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Translations",
+      "tests": [
+        {
+          "title": "A translation written in the reference is kept in the link",
+          "steps": [
+            "In **reference**, type `Ps 23 WEB`.",
+            "Choose **Run Tool**, and open the link."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?translation=ENGWEBP&book=PSA&chapter=23`.",
+            "Seed Bible opens Psalm 23 in the World English Bible."
+          ]
+        },
+        {
+          "title": "The translation setting wins over one written in the reference",
+          "steps": [
+            "In **reference**, type `John 3:16 WEB`.",
+            "In **translation**, type `BSB`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?translation=BSB&book=JHN&chapter=3&verse=16` (BSB, not the WEB)."
+          ]
+        },
+        {
+          "title": "The licensed NASB and AMP translations work in links",
+          "why": "Issue 2338: these were refused as \"Unknown translation\", although Seed Bible offers them.",
+          "steps": [
+            "In **reference**, type `Romans 8:28`. In **translation**, type `NASB2020`. Choose **Run Tool**, and open the link.",
+            "Clear **translation**. In **reference**, type `Ps 23 AMP`. Choose **Run Tool**, and open the link."
+          ],
+          "expected": [
+            "The first link is `https://seedbible.org/?translation=NASB2020&book=ROM&chapter=8&verse=28`, and Seed Bible opens Romans 8 in the NASB 2020 with verse 28 highlighted.",
+            "The second link is `https://seedbible.org/?translation=AMP&book=PSA&chapter=23`, and Seed Bible opens Psalm 23 in the Amplified Bible.",
+            "Neither answer says the translation is unknown."
+          ]
+        },
+        {
+          "title": "Asking for a licensed translation's text explains it can only be linked",
+          "steps": [
+            "Click **fetchVerse**.",
+            "In **reference**, type `Romans 8:28`. In **translation**, type `NASB95`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The answer is the message `NASB95 is licensed, so its text isn't in the Free Use Bible API. getSeedBibleLink() can still open it on Seed Bible.`, not \"Unknown translation\" and not the text in another translation."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Language and display settings",
+      "tests": [
+        {
+          "title": "A Spanish reader gets Spanish menus, reading the reference in Spanish",
+          "steps": [
+            "Click **getSeedBibleLink**.",
+            "In **reference**, type `Juan 3:16`. In **language**, type `es`.",
+            "Choose **Run Tool**, and open the link in a **private/incognito window** (so your own saved translation doesn't get in the way)."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?book=JHN&chapter=3&verse=16&lang=es`.",
+            "Seed Bible opens John 3 with verse 16 highlighted, with its menus in Spanish and the text in a Spanish translation."
+          ]
+        },
+        {
+          "title": "A language name instead of a code is refused with a hint",
+          "steps": [
+            "In **reference**, type `John 3:16`. In **language**, type `Spanish`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The answer is the error `Unknown language \"Spanish\". Use a language code such as \"es\" or \"spa\"; listTranslations() shows each translation’s language.`"
+          ]
+        },
+        {
+          "title": "Theme, text size, menu size, screen and settings page all go into the link",
+          "steps": [
+            "In **reference**, type `John 3`.",
+            "Set **theme** to `dark`, **fontSize** to `XL`, **uiSize** to `L`, turn on **keepScreenAwake**, and set **settingsView** to `display-and-theme`.",
+            "Choose **Run Tool**, and open the link in a private/incognito window."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?book=JHN&chapter=3&app.themeId=dark&app.fontSize=XL&app.uiSize=L&app.keepScreenAwake=true&settingsView=display-and-theme`.",
+            "Seed Bible opens John 3 in the dark theme, with larger text and larger menus, and its settings open on **Display & Theme**."
+          ]
+        },
+        {
+          "title": "Embedding gives the compact layout and the code to paste into a website",
+          "steps": [
+            "In **reference**, type `John 3`. Set **theme** to `light` and turn on **embed**.",
+            "Choose **Run Tool**, and open the link."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?book=JHN&chapter=3&app.themeId=light&embed=minimal`.",
+            "The answer also has an `iframe` entry starting `<iframe` whose `src` is the same link (with `&amp;` in place of each `&`).",
+            "The link opens Seed Bible's compact reader at John 3, without the full app's menus."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shared sessions and extensions",
+      "tests": [
+        {
+          "title": "A session's share link puts that session in the link",
+          "before": "You need a shared reading session. In a normal browser window, open https://seedbible.org, sign in if asked, use the share button and choose **Start and share session**. Seed Bible says a link to join was copied to your clipboard.",
+          "steps": [
+            "In the Inspector, click **getSeedBibleLink**.",
+            "In **reference**, type `Psalm 23`. Click in **sessionId** and paste the session link you copied.",
+            "Choose **Run Tool**.",
+            "Open the link in a private/incognito window, or a different browser."
+          ],
+          "expected": [
+            "The link starts with `https://seedbible.org/?book=PSA&chapter=23&sessionId=session-` and ends with the same id as your share link.",
+            "The new window joins your shared session."
+          ]
+        },
+        {
+          "title": "Text that isn't a session is refused",
+          "why": "The AI must never make up a session id, so the tool rejects anything that can't be one.",
+          "steps": [
+            "In **reference**, type `John 3`. In **sessionId**, type `Wednesday Bible study`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The answer is the error `That isn’t a shared reading session. Copy the link from the session’s share button, or pass its session id.`"
+          ]
+        },
+        {
+          "title": "Extensions to install go into the link",
+          "steps": [
+            "In **reference**, type `John 3`. In **extensions**, enter `[\"word-study-extension\"]` (if the box shows a list with an add button instead, add one item, `word-study-extension`).",
+            "Choose **Run Tool**, and open the link in a private/incognito window."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/?book=JHN&chapter=3&autoinstall-word-study-extension=true`.",
+            "In Seed Bible's settings, under **Extensions**, **Word Study** shows as **Installed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Verse of the day",
+      "tests": [
+        {
+          "title": "The verse of the day links to its verse, not just its chapter",
+          "why": "Issue 2338: the verse of the day linked to the whole chapter.",
+          "steps": [
+            "Click **getVerseOfTheDay**. Leave every box empty.",
+            "Choose **Run Tool**, and open the address after `\"seedBibleUrl\":`."
+          ],
+          "expected": [
+            "The `seedBibleUrl` address contains `verse=` followed by the verse number (or range) of the verse shown in the answer, and names its translation (`translation=`).",
+            "Seed Bible opens at that chapter with the verse of the day highlighted."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Optional: with an AI assistant",
+      "intro": "Only if you use Claude Code. These check that an AI reads the new tool the way it's meant to.",
+      "setup": [
+        {
+          "title": "Connect Claude Code to your local server",
+          "body": "With `pnpm mcp:dev` still running, run this in another terminal, then start Claude Code (`claude`). When you're done, remove it with `claude mcp remove seed-bible-dev`.",
+          "code": "claude mcp add --transport http seed-bible-dev http://localhost:8787/mcp"
+        }
+      ],
+      "tests": [
+        {
+          "title": "Asking for a link in your own words gives the verse link",
+          "steps": [
+            "Ask: `Give me a Seed Bible link to John 3:16 and Romans 12, in a dark theme.`"
+          ],
+          "expected": [
+            "The assistant gives two links: one to John 3 with `verse=16` and one to Romans 12, both with `app.themeId=dark`."
+          ]
+        },
+        {
+          "title": "Asking for the AMP's text points you to a link instead",
+          "steps": ["Ask: `What does John 3:16 say in the AMP?`"],
+          "expected": [
+            "The assistant says it can't read the AMP's text but can give a Seed Bible link that opens it (and may offer the link)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Looking up a verse's text still works",
+          "steps": [
+            "Click **fetchVerse**.",
+            "In **reference**, type `John 3:16`. Leave the other boxes empty.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The answer has the text of John 3:16, and `metadata` shows the translation `AAB`."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The documentation changes (the MCP's README, its web page wording, the tool descriptions, and the integration reference's AI section) are text a reviewer can read in the pull request.",
+    "`extensionSet` (extensions published outside Seed Bible), a language whose menus Seed Bible doesn't have (Croatian, `hrv`), and each book list being downloaded only once for many references are covered by the automated tests.",
+    "Exact highlighting for passages across chapters in the Apocrypha or the Hebrew Psalms is known to be off by a verse or two and is left out of this pull request.",
+    "The live MCP at mcp.seedbible.io only changes after this is merged and deployed, so it isn't tested here."
+  ]
+}
