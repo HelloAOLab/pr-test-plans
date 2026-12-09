@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "MCP text tools default to Seed Bible's translation for the reader's language",
+  "summary": "The Seed Bible MCP is the connector that lets AI assistants (like Claude) look up Bible verses. When nobody named a translation, it always quoted the Berean Standard Bible (BSB), even though Seed Bible itself shows English readers the Accessible Ancients Bible (AAB) and Spanish readers the Nueva Biblia Viva. Now the MCP uses the same default as the app, and a new **language** setting lets an assistant ask for a language's default. The app's own code for picking a default was moved into a separate file so the MCP can share it; the app itself should behave exactly as before.",
+  "generatedAt": "2026-12-09T17:43:20Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2353,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2353",
+    "branch": "feat/mcp-default-translation",
+    "commit": "7376474c7965e0ab2d07bd071418ce2633a5b0bb"
+  },
+  "links": [
+    {
+      "label": "Issue 2337: MCP text tools default to BSB instead of Seed Bible's default for the reader's language",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2337"
+    },
+    {
+      "label": "MCP Inspector (the tool used to call the MCP by hand)",
+      "url": "https://modelcontextprotocol.io/docs/tools/inspector"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feat_mcp-default-translation/7376474c7965e0ab2d07bd071418ce2633a5b0bb",
+    "label": "Open the preview build (app checks only)"
+  },
+  "setup": [
+    {
+      "title": "Why most of this plan runs on your own computer",
+      "body": "The preview build above is the Seed Bible app, which is only used in the last section. The MCP server itself isn't deployed for pull requests, so to test it you run it on your computer. This takes about 15 minutes the first time and uses a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows). Copy each command exactly, press Enter, and wait for it to finish before the next one."
+    },
+    {
+      "title": "Install Git and Node.js",
+      "body": "Install Git from https://git-scm.com/downloads if you don't have it. Then install Node.js: on Mac or Linux install nvm from https://github.com/nvm-sh/nvm, on Windows install nvm-windows from https://github.com/coreybutler/nvm-windows. Close and reopen the terminal, then run this command.",
+      "code": "nvm install latest && nvm use latest"
+    },
+    {
+      "title": "Install pnpm",
+      "body": "pnpm is the tool Seed Bible uses to install its parts.",
+      "code": "corepack enable && corepack prepare pnpm@latest-10 --activate"
+    },
+    {
+      "title": "Download this pull request's code",
+      "body": "This makes a `seed-bible` folder in the folder your terminal is in, and switches it to this pull request's code.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git && cd seed-bible && git fetch origin pull/2353/head:pr-2353 && git checkout pr-2353"
+    },
+    {
+      "title": "Install and start the MCP server",
+      "body": "The first command takes a few minutes. The second starts the server and keeps running; leave this terminal window open for the whole test. It's ready when it shows a line with `http://localhost:8787`.",
+      "code": "pnpm install\npnpm mcp:dev"
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "Open a **second** terminal window and run this command. If it asks to install a package, type `y` and press Enter. A web page opens in your browser (if not, open the address the terminal prints). On that page set **Transport Type** to **Streamable HTTP**, set **URL** to `http://localhost:8787/mcp`, and choose **Connect**. Then open the **Tools** tab and choose **List Tools**.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "In the **Tools** tab, click a tool's name (for example **fetchVerse**). Its settings appear on the right. Fill in only the boxes a test mentions and leave the rest empty, then choose **Run Tool**. The answer appears underneath as text in curly brackets. The translation used is shown after `\"translation\":` inside `metadata`, and any explanation is after `\"note\":`. Before each test, clear the boxes you filled in for the previous one."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Default translation, by language",
+      "intro": "Uses the MCP Inspector page from setup.",
+      "tests": [
+        {
+          "title": "With no translation or language, the text is the AAB, not the BSB",
+          "why": "Issue 2337: English requests should get Seed Bible's English default, the AAB. Jude 3 is a verse where the AAB and BSB wording differ.",
+          "steps": [
+            "Click **fetchVerse**.",
+            "In **reference**, type `Jude 3`. Leave **translation** and **language** empty.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The text ends with `…the faith entrusted once for all to the holy ones.` (the BSB says `…to the saints`).",
+            "The translation shown under `metadata` is `AAB`."
+          ]
+        },
+        {
+          "title": "Spanish gets the Nueva Biblia Viva",
+          "steps": [
+            "Click **fetchVerse**.",
+            "In **reference**, type `John 3:16`. In **language**, type `es`.",
+            "Choose **Run Tool**.",
+            "Change **language** to `spa` and run it again.",
+            "Change **language** to `es-MX` and run it again."
+          ],
+          "expected": [
+            "All three times, the text starts with `Dios amó tanto al mundo, que dio a su único Hijo` (it may begin with a `»` mark).",
+            "The translation shown under `metadata` is `spa_onbv` each time.",
+            "There is no `note` saying Seed Bible has no default."
+          ]
+        },
+        {
+          "title": "Other languages get the app's default for them",
+          "steps": [
+            "Click **fetchVerse**, with **reference** `John 3:16`.",
+            "Run it with **language** `ar`, then `pt-BR`, then `ja`."
+          ],
+          "expected": [
+            "`ar`: the translation is `ARBNAV` and the text is in Arabic script.",
+            "`pt-BR`: the translation is `por_onbv` and the text is in Portuguese.",
+            "`ja`: the translation is `jpn_loc` and the text is in Japanese."
+          ]
+        },
+        {
+          "title": "A language with no default of its own gets the fallback, with a note",
+          "why": "Seed Bible has no Mongolian Bible set up, so the app shows those readers the Russian Synodal Bible. The MCP should do the same and say so.",
+          "steps": [
+            "Click **fetchVerse**, with **reference** `John 3:16` and **language** `mn`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The text starts with `Ибо так возлюбил Бог мир` and the translation is `rus_syn`.",
+            "The `note` says Seed Bible has no default translation for Mongolian, so this is the Russian Synodal Bible (rus_syn), and suggests `listTranslations` to look for a Mongolian one."
+          ]
+        },
+        {
+          "title": "A translation you name still wins over the language",
+          "steps": [
+            "Click **fetchVerse**, with **reference** `John 3:16`, **translation** `BSB` and **language** `es`.",
+            "Choose **Run Tool**.",
+            "Clear **translation**, change **reference** to `John 3:16 WEB`, keep **language** `es`, and run it again."
+          ],
+          "expected": [
+            "First run: the text is in English (`For God so loved the world…`) and the translation is `BSB`.",
+            "Second run: the text is in English and the translation is the World English Bible (shown as `ENGWEBP`)."
+          ]
+        },
+        {
+          "title": "A language name instead of a code is refused with a hint",
+          "steps": [
+            "Click **fetchVerse**, with **reference** `John 3:16` and **language** `Spanish`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "No Bible text. The answer says `Unknown language \"Spanish\"` and tells you to use a code such as `es` or `spa`."
+          ]
+        },
+        {
+          "title": "An unknown translation after a Spanish reference is refused, not read in the default",
+          "why": "Without this, \"Juan 3:16 RVR\" would quietly give the Nueva Biblia Viva text while the user thinks it's the Reina-Valera.",
+          "steps": [
+            "Click **fetchVerse**, with **reference** `Juan 3:16 RVR` and **language** `es`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "No Bible text. The answer says `Unknown translation \"RVR\"` and suggests `listTranslations()`."
+          ]
+        },
+        {
+          "title": "The language setting also works when finding a passage",
+          "steps": [
+            "Click **getBibleReference**.",
+            "In **query**, type `Psalm 23`. In **language**, type `es`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "One result whose `id` starts with `spa_onbv:`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Translations that don't have every book",
+      "intro": "The Japanese default (`jpn_loc`) is a New Testament only.",
+      "tests": [
+        {
+          "title": "An Old Testament verse in the Japanese default gives a clear message",
+          "steps": [
+            "Click **fetchVerse**, with **reference** `Genesis 1:1` and **language** `ja`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "No Bible text, and the MCP doesn't switch to a different translation.",
+            "The message says `jpn_loc does not include Genesis.` and tells you to find another Japanese translation with `listTranslations` and pass its id as translation."
+          ]
+        },
+        {
+          "title": "The verse of the day explains when the Japanese default lacks its book",
+          "why": "The verse for December 9, 2026 is Isaiah 53:5, which isn't in the Japanese New Testament. Before, this failed with a bare \"not found\" error.",
+          "steps": [
+            "Click **getVerseOfTheDay**.",
+            "In **date**, type `2026-12-09`. In **language**, type `ja`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "The answer names Isaiah 53:5 (shown as book `ISA`, chapter `53`, verse `5`).",
+            "`text` is `null`, and the `note` says `jpn_loc does not include Isaiah` and how to find another Japanese translation.",
+            "There is no `url` or `seedBibleUrl` link in the answer."
+          ]
+        },
+        {
+          "title": "The verse of the day in Spanish and with no language",
+          "steps": [
+            "Click **getVerseOfTheDay**, with **date** `2026-12-09` and **language** `es`. Choose **Run Tool**.",
+            "Clear **language** and run it again."
+          ],
+          "expected": [
+            "With `es`: Isaiah 53:5 in Spanish, the translation is `spa_onbv`, and there is a `seedBibleUrl` link.",
+            "With no language: Isaiah 53:5 in English, the translation is `AAB`, and opening the `seedBibleUrl` link shows Isaiah 53 on Seed Bible."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Seed Bible links",
+      "tests": [
+        {
+          "title": "A link with no translation points at the AAB",
+          "why": "Links don't take a language in this PR; issue 2338 will change links to leave the translation out.",
+          "steps": [
+            "Click **getSeedBibleLink**.",
+            "In **reference**, type `John 3`. Leave **translation** empty.",
+            "Choose **Run Tool**, then open the link it returns in your browser."
+          ],
+          "expected": [
+            "The link is `https://seedbible.org/AAB/JHN/3`.",
+            "It opens John 3 on Seed Bible in the Accessible Ancients Bible."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Optional: with an AI assistant",
+      "intro": "Skip this section (mark the tests Skip) if you don't use Claude Code.",
+      "setup": [
+        {
+          "title": "Connect Claude Code to your local MCP server",
+          "body": "With `pnpm mcp:dev` still running, run this in another terminal, then start Claude Code with `claude`. When you're finished, remove it with `claude mcp remove seed-bible-dev`.",
+          "code": "claude mcp add --transport http seed-bible-dev http://localhost:8787/mcp"
+        }
+      ],
+      "tests": [
+        {
+          "title": "Asking in English quotes the AAB",
+          "steps": [
+            "Ask: `Using the seed-bible-dev tools, what does Jude 3 say?`"
+          ],
+          "expected": [
+            "The quote ends `…the faith entrusted once for all to the holy ones`, not `…to the saints`."
+          ]
+        },
+        {
+          "title": "Asking in Spanish quotes the Nueva Biblia Viva",
+          "steps": [
+            "In a new conversation, ask: `¿Qué dice Juan 3:16? Usa las herramientas de seed-bible-dev.`"
+          ],
+          "expected": [
+            "The quote starts `Dios amó tanto al mundo, que dio a su único Hijo`. If the assistant quotes a different Spanish Bible, note in your result which one."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed in the app",
+      "intro": "The app's code for picking a default Bible was moved to a new file. These use the preview build, not your local copy.",
+      "setup": [
+        {
+          "title": "Open the preview in a private window",
+          "body": "Open a private/incognito window so the app has no saved settings, then open the preview build link at the top. If it shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A new English reader still gets the AAB",
+          "steps": [
+            "In the private window, open the preview build and open **John 3**.",
+            "Look at the translation name shown at the top of the reader."
+          ],
+          "expected": [
+            "The translation is the Accessible Ancients Bible (AAB), as on the live site.",
+            "John 3:16 reads in English."
+          ]
+        },
+        {
+          "title": "A Spanish reader still gets the Nueva Biblia Viva",
+          "steps": [
+            "Close the private window and open a new one.",
+            "Open the preview build link with `?lang=es` added to the end of the address, and press Enter.",
+            "Open **Juan 3**."
+          ],
+          "expected": [
+            "The app's menus are in Spanish.",
+            "The Bible text is the Nueva Biblia Viva: Juan 3:16 starts `Dios amó tanto al mundo, que dio a su único Hijo`."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The documentation updates (the worker README, the integration reference, and the MCP's own web page wording) are text changes; a reviewer can read them in the pull request.",
+    "Behavior when the translation list fails to download, and the less common language codes (`hrv`, `es_419`, look-alike names), are covered by the automated tests.",
+    "The live MCP at mcp.seedbible.io only changes after this is merged and deployed, so it isn't tested here."
+  ]
+}
