@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "theographic and reference extension now uses the seedbible datastore",
+  "summary": "Cross-references (the **References** extension) and the People, Places and Events cards (the **Theographic Data** extension) now save what they download in the same on-device storage as the rest of the app's study data, instead of each keeping its own. Nothing should look different: cards and the References pane should load as before, still work offline once seen, and the offer to save every cross-reference should still work (its size estimate goes from about 18 MB to about 19 MB). One visible side effect: cross-references saved by the older version are cleared once, and the T9 test checks what happens to someone who had downloaded them.",
+  "generatedAt": "2026-12-09T23:20:38Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2359,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2359",
+    "branch": "task/issue-2346",
+    "commit": "31b13683b68475b8b29c630a81baa116cad3584f"
+  },
+  "links": [
+    {
+      "label": "Issue 2346: Move the Theographic and References extensions onto the shared offline dataset store",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2346"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2346/31b13683b68475b8b29c630a81baa116cad3584f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Start in a private window and sign in",
+      "body": "Open the preview link in a private/incognito window, so nothing saved by earlier visits gets in the way. Sign in with your email address (you'll be sent a code, so use an inbox you can check). Installing extensions needs an account."
+    },
+    {
+      "title": "Install both extensions",
+      "body": "Open **Settings**, then **Extensions**. Under **Available**, install **References** and **Theographic Data** (if either is already under **Installed**, leave it). If a box titled **Save cross-references for offline use?** appears while you do this, choose **Not now** (the T7 test makes the offer again in a fresh window)."
+    },
+    {
+      "title": "Know how to go offline",
+      "body": "Some tests ask you to go offline. Turn off Wi-Fi on the computer (or unplug its network cable), and turn it back on when the test says so. Don't reload the page while offline unless the test asks you to."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Cross-references load",
+      "tests": [
+        {
+          "title": "The References pane shows a verse's cross-references",
+          "why": "Cross-references now come from the app's own data server instead of a fixed address, so this checks the new source serves them.",
+          "steps": [
+            "Open **John 3**.",
+            "Click verse 16 and open its cross-references (the **References** pane), the way you normally would, for example by tapping its cross-reference count.",
+            "Click one of the references listed, then use **Go to verse**."
+          ],
+          "expected": [
+            "The pane lists related verses (for example from Romans and 1 John), grouped under headings like **New Testament**, each with its verse text (a short **Loading verse text** message may show first).",
+            "No **Could not load the references for this verse.** message appears.",
+            "**Go to verse** takes you to that verse."
+          ]
+        },
+        {
+          "title": "Reference cards show in the Discover content",
+          "steps": [
+            "Open **Genesis 1** and scroll to the Discover content at the bottom of the chapter (or open **Discover**).",
+            "Tap the **References** chip if there is one, and open a reference card."
+          ],
+          "expected": [
+            "Reference cards for verses in Genesis 1 appear, each with a count like **12 cross-references**.",
+            "An opened card lists related verses with their text."
+          ]
+        },
+        {
+          "title": "A chapter you've already opened still shows cross-references offline",
+          "before": "You opened John 3 in the T1 test.",
+          "steps": [
+            "Go offline (turn Wi-Fi off).",
+            "Go to **John 3** again and open the cross-references for verse 16.",
+            "Now go to a book you haven't opened yet in this window, for example **Obadiah 1**, and try to open the cross-references for verse 1.",
+            "Go back online."
+          ],
+          "expected": [
+            "John 3:16's cross-references still show while offline.",
+            "Obadiah 1 (never opened, nothing downloaded) can't show its references while offline: you get **Could not load the references for this verse.** or similar, not a pane that keeps loading forever.",
+            "Once back online, Obadiah 1's references load when you open them again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "People, Places and Events (Theographic Data)",
+      "tests": [
+        {
+          "title": "People, Places and Events cards load",
+          "steps": [
+            "Open **John 2** and open **Discover** (or scroll to the Discover content at the bottom of the chapter).",
+            "Open the **People** section and click a card, for example **Mary** or **Jesus**.",
+            "Open the **Places** section and click the **Cana** card.",
+            "Open **Genesis 7** and open the **Events** section."
+          ],
+          "expected": [
+            "**People** and **Places** sections appear for John 2, each with a count.",
+            "A person card expands to show a short description and details, with no **Couldn't load details. Try again.** message.",
+            "The Cana card shows a small map with Cana marked in northern Israel.",
+            "Genesis 7 lists at least one event (such as the flood). If there's no Events section there, try **Exodus 14** and say so in your notes."
+          ]
+        },
+        {
+          "title": "Place outlines still draw on the map",
+          "why": "A place's outline (its shape on the map) comes from a file on another website, which now goes through the app's shared storage too.",
+          "steps": [
+            "Open **Acts 27**, open **Discover**, open **Places** and expand the **Crete** card.",
+            "Click **Open in map** in the corner of the small map, then close the window."
+          ],
+          "expected": [
+            "The whole island of Crete is drawn as an outline, south of Greece, both in the card and in the map window.",
+            "The page stays responsive."
+          ]
+        },
+        {
+          "title": "Cards you've already opened still show offline",
+          "before": "You opened John 2's People and Places in the T4 test.",
+          "steps": [
+            "Go offline (turn Wi-Fi off).",
+            "Go to another chapter, then back to **John 2**, open **Discover**, and open the **People** and **Places** sections and the cards you opened before.",
+            "Go back online."
+          ],
+          "expected": [
+            "The People and Places sections and the cards you opened before still show their details while offline, with no error message.",
+            "The map tiles behind Cana may not load offline; that's fine. Note it if the card itself shows an error."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Saving every cross-reference for offline use",
+      "setup": [
+        {
+          "title": "Use a new private window",
+          "body": "Close every private window from the earlier tests, then open a new private/incognito window, open the preview link and sign in. If **References** isn't installed in this account, install it from **Settings** › **Extensions**. The box **Save cross-references for offline use?** appears once per browser, the first time References runs."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The offer shows a size of about 19 MB",
+          "steps": [
+            "When **Save cross-references for offline use?** appears, read the text in the box and wait a few seconds."
+          ],
+          "expected": [
+            "The box says it keeps every cross-reference on your device, and after a moment shows a size like **About 19.4 MB of cross-references.** (any figure around 19 MB is fine; before this change it was around 18 MB). If it also offers a translation, that's fine.",
+            "It has **Not now** and **Download** buttons."
+          ]
+        },
+        {
+          "title": "Download finishes and cross-references then work offline everywhere",
+          "steps": [
+            "Choose **Download**.",
+            "Wait. A message **Downloading in the background…** shows, and later another message. This can take a few minutes; keep the tab open.",
+            "When it says the cross-references are available offline, go offline (turn Wi-Fi off).",
+            "Open a chapter you haven't opened in this window, for example **Obadiah 1** or **Jude 1**, and open the cross-references for verse 1. Also try one more book, for example **Lamentations 3**, verse 22.",
+            "Go back online."
+          ],
+          "expected": [
+            "The final message is **Cross-references are now available offline** (or **Cross-references and <translation> are now available offline**).",
+            "If instead it says **Saved … of … chapters. … couldn't be downloaded.** or **Couldn't download the cross-references…**, mark this test Fail and copy the message into your notes.",
+            "While offline, the cross-references for chapters you never opened show their list, with no error."
+          ]
+        },
+        {
+          "title": "Someone who downloaded cross-references with the old version",
+          "why": "This version clears cross-references saved by older versions once. Issue 2346 leaves open whether readers should be offered the download again, so this records what actually happens. The offer is only ever made once per browser, so it isn't expected to come back.",
+          "before": "This uses the live alpha app (the version before this change) and then the preview, in the same window. Close every private window first.",
+          "steps": [
+            "Open a new private/incognito window and go to https://alpha.seedbible.org (not the preview). Sign in and make sure **References** is installed.",
+            "When **Save cross-references for offline use?** appears, choose **Download** and wait for **Cross-references are now available offline**.",
+            "In the same window, open the preview link from the top of this page and reload once.",
+            "Go offline (turn Wi-Fi off). Open **Obadiah 1** (a chapter you haven't opened in this window) and open the cross-references for verse 1.",
+            "Go back online and reload."
+          ],
+          "expected": [
+            "In the preview, the **Save cross-references for offline use?** box does not appear again.",
+            "Offline, Obadiah 1's cross-references don't load (the old download was cleared): you see **Could not load the references for this verse.** or similar, not endless loading.",
+            "Back online, cross-references load normally. Write in your notes whether you think readers who downloaded before should be asked again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Uninstalling and reinstalling both extensions still works",
+          "steps": [
+            "Open **Settings** › **Extensions** and uninstall **References** and **Theographic Data**.",
+            "Close Settings, open **John 3** and look at Discover.",
+            "Install both again, without reloading, and look at **John 3** again."
+          ],
+          "expected": [
+            "After uninstalling, no **References**, **People** or **Places** content shows, and nothing shows an error.",
+            "After reinstalling, the reference cards and the **People** and **Places** sections come back without a reload."
+          ]
+        },
+        {
+          "title": "Cross-references and cards work at phone width",
+          "steps": [
+            "Open the preview on a phone, or make the browser window as narrow as it goes and reload.",
+            "Open **John 2** and tap verse 1. Swipe the verse sheet open and scroll down inside it.",
+            "Tap a **References** card and a **People** card in the sheet."
+          ],
+          "expected": [
+            "The sheet shows **References** and sections such as **People** and **Places** for John 2:1.",
+            "The cards open and show their content, with no error message and no endless loading."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That a saved file is fetched again after 30 days, that a 'nothing here' answer is remembered for one day, and that an out-of-date People/Places card is shown when offline: these need weeks to pass, so automated tests cover them.",
+    "The 3-second limit for when the device's storage won't open (some iOS Safari versions): this can't be triggered on purpose. Automated tests cover it.",
+    "That the old storage areas (seed-bible-references and seed-bible-theographic) are deleted from the device: checking needs browser developer tools. T9 covers the visible effect for cross-references.",
+    "That no extension imports code from another extension: checked by automated tests."
+  ]
+}
