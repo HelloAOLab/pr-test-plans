@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Prevent reader jump when highlighting a note from an annotated verse number",
+  "summary": "Since the last plan (commit `3a8b195`), a verse whose notes are too tall to fit in the panel no longer makes the Bible text jump, and on a phone a note is now centered between the top bar and the bottom toolbar. On a computer, clicking a verse number that has a note scrolls the small Discover panel to that note. Before this PR, clicking the same verse number again made the Bible text jump up a little each time, by a different amount for different notes. Now only the panel's note list scrolls and the Bible text stays still. The same fix applies to the **Replied to…** link inside a note thread. New tests: the one about a verse with many long notes, and the phone test for tapping a verse number.",
+  "generatedAt": "2026-12-09T19:45:40Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2349,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2349",
+    "branch": "fix/note-highlight-reader-jump",
+    "commit": "add59ae03ef00928d78d8165f0c31a41d62c1136"
+  },
+  "links": [
+    {
+      "label": "Issue 2326: Clicking on a noted verse number makes the reader jump",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2326"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_note-highlight-reader-jump/add59ae03ef00928d78d8165f0c31a41d62c1136",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the browser window maximized. Open the preview build with the button above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself, so you may see the old version at first. Do a hard refresh: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Choose **Log in** and sign in with your email. Seed Bible emails you a code, so use an address whose inbox you can check. You need to be signed in to write notes."
+    },
+    {
+      "title": "Write six notes in John 3",
+      "body": "Open **John 3**. Write a short note on each of these verses: **1**, **8**, **16**, **21**, **30** and **36** (click the verse, choose **Note** in the bar that appears, type something like `Test 16`, and save). Spreading the notes from the top of the chapter to the bottom makes the note list long enough to scroll, which is where the bug showed. Verse numbers that have a note get a small box around them. If you already have notes in John 3, that's fine; keep them."
+    },
+    {
+      "title": "Check the small Discover panel is showing",
+      "body": "With the window maximized, a small Discover panel should sit to the right of the Bible text, listing your notes. If you don't see it, turn on the **Discover content** button (compass icon) in the reader's toolbar."
+    },
+    {
+      "title": "How to tell whether the Bible text moved",
+      "body": "Before each click, pick a word in the Bible text that sits right at the top edge of the reading area, and watch it. If the word stays exactly where it is after the click, the text didn't move. If it slides up or out of view, the text jumped. The Discover panel scrolling on its own is expected and isn't a jump."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Discover panel beside the Bible text",
+      "intro": "The main fix: with the window maximized, the panel is to the right of the text.",
+      "tests": [
+        {
+          "title": "Clicking a boxed verse number scrolls the panel to its note and highlights it",
+          "steps": [
+            "Scroll the Bible text so verse **16** is about in the middle of the screen.",
+            "Click the boxed verse number **16**."
+          ],
+          "expected": [
+            "The note list in the Discover panel scrolls so your note on verse 16 is in view, near the middle of the list.",
+            "The note on verse 16 is briefly highlighted."
+          ]
+        },
+        {
+          "title": "Clicking the same verse number again doesn't move the Bible text",
+          "why": "This is the bug from issue 2326: the second and later clicks used to nudge the Bible text up a little every time.",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Pick a word at the top edge of the Bible text to watch (see setup).",
+            "Click the boxed verse number **16** again.",
+            "Click it three more times, pausing a second between clicks."
+          ],
+          "expected": [
+            "The Bible text doesn't move at all on any of these clicks; the word you're watching stays exactly where it was.",
+            "The note on verse 16 is highlighted again each time."
+          ]
+        },
+        {
+          "title": "Notes at the start and end of the list don't make the Bible text jump either",
+          "why": "Before the fix, notes at the very top or bottom of the list caused the biggest jumps, because the list can't center them.",
+          "steps": [
+            "Scroll the Bible text to the top of John 3 so verse **1** is on screen.",
+            "Click the boxed verse number **1** four times, watching a word at the top edge of the text.",
+            "Scroll the Bible text to the bottom of the chapter so verse **36** is on screen.",
+            "Click the boxed verse number **36** four times, again watching a word at the top edge."
+          ],
+          "expected": [
+            "For verse 1, the Discover panel shows the note on verse 1 (at the top of its list) and highlights it. The Bible text doesn't move on any click.",
+            "For verse 36, the Discover panel shows the note on verse 36 (at the bottom of its list) and highlights it. The Bible text doesn't move on any click."
+          ]
+        },
+        {
+          "title": "Clicking different verse numbers one after another keeps the Bible text still",
+          "steps": [
+            "Scroll the Bible text so verses **16** to **30** are on screen (or as many of them as fit).",
+            "Click the boxed verse numbers **16**, **21**, **30**, then **21** again, one after another, watching a word at the top edge of the text."
+          ],
+          "expected": [
+            "Each click scrolls the Discover panel's list to the matching note and highlights it.",
+            "The Bible text never moves."
+          ]
+        },
+        {
+          "title": "The Replied to you link in a thread jumps to that reply without moving the Bible text",
+          "why": "The PR applies the same fix to this link, which could move the Bible text the same way.",
+          "before": "You need the notes from setup.",
+          "steps": [
+            "In the Discover panel, find your note on verse **8** and choose **Reply**. Type `First reply` and save.",
+            "Open the note's replies (choose **1 reply** under the note if they're folded away), then choose **Reply** on `First reply`. Type `Second reply` and save.",
+            "Scroll the Discover panel's list a little so `First reply` is near the top or out of view.",
+            "Pick a word at the top edge of the Bible text to watch, then choose the **Replied to you** link on `Second reply`."
+          ],
+          "expected": [
+            "The Discover panel's list scrolls so `First reply` is in view, and it's briefly highlighted.",
+            "The Bible text doesn't move.",
+            "Choosing **Replied to you** a second time highlights `First reply` again, and the Bible text still doesn't move."
+          ]
+        },
+        {
+          "title": "A verse with several long notes doesn't make the Bible text jump",
+          "why": "New since commit `3a8b195`. The code review of that commit found that when a verse's notes together are taller than the panel, the Bible text still jumped on every click. Now the top of that verse's notes is lined up with the top of the list instead.",
+          "before": "Continue on the computer with the window maximized.",
+          "steps": [
+            "Click verse **21** in the Bible text and choose **Note**. Paste or type a long note, at least 10 lines (for example, copy the whole text of John 3:16–21 into it), and save. Do this three more times, so verse 21 has four long notes. Together they should be taller than the Discover panel.",
+            "Scroll the Discover panel's list back to its top.",
+            "Pick a word at the top edge of the Bible text to watch, then click the boxed verse number **21**.",
+            "Click it three more times, pausing a second between clicks."
+          ],
+          "expected": [
+            "On the first click, the Discover panel's list scrolls so the start of the verse 21 notes (the verse name and the first note) is at the top of the list, and they're highlighted.",
+            "The Bible text doesn't move on any of the clicks; the word you're watching stays exactly where it was."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Discover panel under the Bible text",
+      "intro": "In a medium-width window the panel moves below the Bible text. Here the page should still scroll to bring the note into view.",
+      "setup": [
+        {
+          "title": "Make the window medium width",
+          "body": "Un-maximize the browser window and drag its edge until it's roughly 800 to 1000 pixels wide (about two thirds of a laptop screen). You're at the right width when the small Discover panel moves from beside the Bible text to underneath it. Don't go narrower than that: much narrower and the app switches to its phone layout."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Clicking a boxed verse number brings its note into view below the text",
+          "steps": [
+            "Scroll to the top of **John 3**.",
+            "Click the boxed verse number **8**."
+          ],
+          "expected": [
+            "The page scrolls down so your note on verse 8 is fully visible on screen in the Discover panel under the text, and it's briefly highlighted."
+          ]
+        },
+        {
+          "title": "Clicking the same verse number again doesn't scroll the page any further",
+          "why": "Issue 2326 asks that clicks after the first one don't move the reader.",
+          "before": "Continue from the previous test, without scrolling.",
+          "steps": [
+            "Note what's on screen, then click the boxed verse number **8** again (scroll back up a little first if it's no longer visible, then click it twice).",
+            "Click it two more times."
+          ],
+          "expected": [
+            "After the click that brought the note into view, later clicks on the same verse number don't scroll the page. The note stays where it is and is highlighted again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone",
+      "intro": "On a phone the note should never end up hidden under the top bar or the bottom toolbar.",
+      "setup": [
+        {
+          "title": "Open the preview on a phone",
+          "body": "Open the same preview link on a phone and sign in with the same account. Open **John 3**. Your notes from setup are there. If the page looks old, close the tab and open the link again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Tapping a boxed verse number on a phone shows its whole note",
+          "why": "New since commit `3a8b195`: on a phone the note is now centered in the space between the top bar and the bottom toolbar, so it isn't hidden under either.",
+          "steps": [
+            "Scroll to the top of **John 3**.",
+            "Tap the boxed verse number **30**.",
+            "Tap it again twice."
+          ],
+          "expected": [
+            "Your note on verse 30 comes into view and is briefly highlighted.",
+            "None of the note is hidden under the bar at the top of the screen or the toolbar at the bottom.",
+            "The second and third taps don't scroll the page any further; the note is highlighted again."
+          ]
+        },
+        {
+          "title": "The Replied to you link on a phone shows the whole reply",
+          "before": "You need the two replies on verse 8 from the earlier test.",
+          "steps": [
+            "Tap the boxed verse number **8**. The notes for verse 8 open.",
+            "Open the note's replies if they're folded away, and scroll so `First reply` is out of view.",
+            "Tap **Replied to you** on `Second reply`."
+          ],
+          "expected": [
+            "`First reply` scrolls into view and is briefly highlighted.",
+            "The whole of `First reply` is visible: none of it is hidden under the bar at the top of the screen or the toolbar at the bottom."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "You can still scroll the Discover panel's list by hand",
+          "before": "Back on the computer, with the window maximized.",
+          "steps": [
+            "Click the boxed verse number **16**.",
+            "Scroll the Discover panel's note list up and down with your mouse wheel or trackpad."
+          ],
+          "expected": [
+            "The list scrolls freely and doesn't snap back to the note on verse 16.",
+            "Scrolling the Bible text still works normally too."
+          ]
+        },
+        {
+          "title": "With the small Discover panel turned off, a boxed verse number still opens its note",
+          "steps": [
+            "Turn off the **Discover content** button (compass icon) in the reader's toolbar, so the small panel beside the text disappears.",
+            "Click the boxed verse number **30**."
+          ],
+          "expected": [
+            "Discover opens on its notes, scrolled to your note on verse 30, and the note is briefly highlighted.",
+            "Turn the **Discover content** button back on when you're done."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A very short browser window (shorter than about 400 pixels). The PR says that there the side panel can reach past the bottom of the screen, and a note in the hidden part may still make the Bible text jump. That's a known limit the PR describes, not something this plan checks.",
+    "The exact scroll position math is checked by the PR's automated tests."
+  ]
+}
