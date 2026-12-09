@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: add friend content markers and backfill functionality",
+  "summary": "Adds a full profile page for friends. From a friend's profile card you can now choose **View full profile** to see their picture, name, location and description, the reading plan they're on, your friendship with them, and a searchable, filterable list of their notes, highlights and playlists. Your own Your content screen was reorganized behind the scenes to share its pieces with this page, so it should look and behave exactly as before.",
+  "generatedAt": "2026-12-09T20:51:34Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2356,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2356",
+    "branch": "issue-2004",
+    "commit": "d83e47eb0cc649114333c31ba02a7ddad56343e9"
+  },
+  "links": [
+    {
+      "label": "Issue 2004: A full profile page for friends",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2004"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/issue-2004/d83e47eb0cc649114333c31ba02a7ddad56343e9",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link above in Chrome, Edge, Firefox or Safari. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the normal app with no **View full profile** button anywhere, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). The app caches itself, so this is often needed."
+    },
+    {
+      "title": "Get two accounts, in two browsers",
+      "body": "You need two accounts, which this plan calls **You** and **Friend**. Each needs an email inbox you can check, because signing in sends a code by email. Use one normal browser window for You and a private/incognito window (or a different browser) for Friend, so both can be signed in at once. Open the preview link in both and sign in."
+    },
+    {
+      "title": "Make the two accounts friends",
+      "body": "Skip this if they're already friends. As You, open **Profile**, then **Friends**, choose **Add a friend**, type Friend's email and send the request. As Friend, open **Profile** → **Friends** and choose **Accept** on the request."
+    },
+    {
+      "title": "Give Friend some content, on the preview",
+      "body": "As Friend, **on the preview build**, open **John 3**, highlight verse 16 in any color, and add a note on verse 17 that says `Friend test note`. If Friend has a playlist, keep it; if not, create one called `Friend test playlist`. Also start a reading plan as Friend from **Reading plans** and mark the first day read, if you can. Then leave Friend's window open for at least 15 seconds. Why on the preview: only notes and highlights saved by this version (or updated by it about 10 seconds after signing in) carry the new label that lets friends find them all at once. Notes made only on the regular site and never opened on the preview won't show up yet."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening a friend's profile",
+      "tests": [
+        {
+          "title": "A friend's profile card offers View full profile, and it opens their page",
+          "why": "Issue 2004 asks for a way to open a friend's full profile from their profile card.",
+          "steps": [
+            "As You, open **Profile**, then **Friends**.",
+            "Tap Friend's name to open their profile card.",
+            "Choose **View full profile**."
+          ],
+          "expected": [
+            "The profile card has a **View full profile** button next to **Remove**.",
+            "The card closes and a full-screen page opens with Friend's name at the top.",
+            "The page shows Friend's picture (or initials), name, and their description and location if they set them.",
+            "There is no edit pencil or any other way to change Friend's details."
+          ]
+        },
+        {
+          "title": "The back button returns to Friends",
+          "before": "You're on Friend's full profile, opened from Friends as in the previous test.",
+          "steps": ["Tap the back arrow at the top left of the page."],
+          "expected": [
+            "The full profile closes and you're back on the Friends screen."
+          ]
+        },
+        {
+          "title": "Someone who isn't your friend has no View full profile button",
+          "why": "Out of scope in issue 2004: the page is for friends only.",
+          "before": "You need a profile card for someone you're not friends with, for example a person with a pending friend request in Friends. Skip this if you don't have one.",
+          "steps": [
+            "As You, open **Profile** → **Friends**.",
+            "Open the profile card of someone with a pending request (not a friend)."
+          ],
+          "expected": [
+            "The card shows the request actions as before (such as **Accept** or a waiting message), and no **View full profile** button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What the page shows",
+      "tests": [
+        {
+          "title": "Friend's reading plan card",
+          "why": "Issue 2004 asks the page to show what the friend is reading now, like your own My reading plans card.",
+          "before": "Friend started a reading plan during setup. If they couldn't, check the empty message instead.",
+          "steps": [
+            "As You, open Friend's full profile.",
+            "Look at the card under their name."
+          ],
+          "expected": [
+            "The card is titled **<Friend's name>'s reading plans** and shows their plan's name, a progress bar and a day count.",
+            "If Friend isn't on a plan, it says **<Friend's name> isn't reading a plan right now.** and isn't clickable."
+          ]
+        },
+        {
+          "title": "Friend's notes, highlights and playlists are listed",
+          "why": "Issue 2004 asks for a list of the friend's notes, highlights and playlists.",
+          "before": "Friend saved content on the preview during setup.",
+          "steps": [
+            "As You, open Friend's full profile and scroll below the reading plan card.",
+            "Wait for **Gathering <name>'s content…** (or **Looking through <name>'s content…**) to finish."
+          ],
+          "expected": [
+            "An **Annotations** section shows the note `Friend test note` on John 3:17.",
+            "A **Highlights** section shows John 3:16.",
+            "A **Playlists** section shows Friend's playlist.",
+            "None of your own notes or highlights appear here."
+          ]
+        },
+        {
+          "title": "The filter has no Saves option",
+          "why": "Issue 2004: saves stay private, so a friend's page has no Saves filter.",
+          "steps": [
+            "On Friend's full profile, open the filter dropdown under the search box (it shows **All**).",
+            "Pick each option in turn: **Annotations**, **Highlights**, **Playlists**, then **All**."
+          ],
+          "expected": [
+            "The options are **All**, **Annotations**, **Highlights** and **Playlists** only. There is no **Saves**.",
+            "Each option shows only that kind of content; **All** shows all three sections again."
+          ]
+        },
+        {
+          "title": "Search finds a note, a highlighted verse's words, and nothing for nonsense",
+          "steps": [
+            "On Friend's full profile, with **All** selected, type `Friend test` in the search box.",
+            "Clear it and type `everlasting` (a word in John 3:16, which Friend highlighted).",
+            "Clear it and type `zzqqxx`."
+          ],
+          "expected": [
+            "`Friend test` shows Friend's note (and the playlist, if you named it `Friend test playlist`).",
+            "`everlasting` shows the John 3:16 highlight, possibly after a short loading message while verse text is read.",
+            "`zzqqxx` shows **Nothing matches that search.**"
+          ]
+        },
+        {
+          "title": "Tapping a note or highlight opens the verse in the reader",
+          "why": "Issue 2004: tapping a note or highlight opens that verse in the reader, as Your content does.",
+          "steps": [
+            "On Friend's full profile, tap the John 3:16 highlight.",
+            "Go back to Friend's full profile (Profile → Friends → Friend → **View full profile**) and tap the passage on `Friend test note`."
+          ],
+          "expected": [
+            "Each time, the full profile closes and the reader opens at John 3 at that verse."
+          ]
+        },
+        {
+          "title": "A playlist plays from the friend's page",
+          "steps": [
+            "On Friend's full profile, tap Friend's playlist in the **Playlists** section."
+          ],
+          "expected": [
+            "The full profile closes and the playlist opens, as it does from Discover.",
+            "There are no edit or delete options for Friend's playlist."
+          ]
+        },
+        {
+          "title": "A friend with no content gets a clear empty message",
+          "before": "You need a friend who has no notes, highlights or playlists (a brand-new account made friends with You works). Skip this if you don't have one.",
+          "steps": [
+            "As You, open that friend's full profile and wait for loading to finish.",
+            "Switch the filter to **Annotations**, then **Highlights**, then **Playlists**."
+          ],
+          "expected": [
+            "With **All**: **<name> hasn't shared any notes, highlights or playlists yet.**",
+            "With each filter: **<name> hasn't written any notes yet.**, **<name> hasn't highlighted any verses yet.**, **<name> hasn't made any playlists yet.**"
+          ]
+        },
+        {
+          "title": "A failed load shows an error with Try again",
+          "why": "Issue 2004 asks that the page handle a failed read.",
+          "steps": [
+            "Open the preview in a fresh tab as You, then turn off Wi-Fi (or turn on airplane mode).",
+            "Open Profile → Friends → Friend → **View full profile**.",
+            "Turn Wi-Fi back on and choose **Try again**."
+          ],
+          "expected": [
+            "While offline, the page says **<Friend's name>'s notes and highlights couldn't be loaded.** with a **Try again** button (it may take a little while to appear).",
+            "After **Try again** with Wi-Fi back, Friend's content appears."
+          ]
+        },
+        {
+          "title": "The page works at phone width and in dark mode",
+          "steps": [
+            "Open Friend's full profile on a phone, or make the browser window as narrow as it goes.",
+            "Switch the app to dark mode and look at the page again."
+          ],
+          "expected": [
+            "Nothing is cut off or overlapping, and there's no sideways scrolling.",
+            "In dark mode all text is readable against the background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Removing a friend and signing out",
+      "intro": "Do these last: the first one ends the friendship.",
+      "tests": [
+        {
+          "title": "Removing the friend from their page hides their content",
+          "why": "Issue 2004: if you remove the friend while on their page, it should stop showing their content.",
+          "steps": [
+            "As You, open Friend's full profile.",
+            "Choose **Remove** on the page, then confirm in the **Remove friend?** dialog."
+          ],
+          "expected": [
+            "Friend's reading plan card and their notes, highlights and playlists disappear.",
+            "The page says **You'll see <Friend's name>'s notes, highlights and playlists here once you're friends.**"
+          ]
+        },
+        {
+          "title": "Signed out, the page asks you to sign in",
+          "before": "You need the page address of a friend's full profile. Copy it from the address bar while it's open (it contains `friend-profile=`).",
+          "steps": [
+            "Sign out of You.",
+            "Paste the copied address into the address bar and open it."
+          ],
+          "expected": [
+            "The page says **Sign in to see what your friends share.** and shows no notes, highlights or playlists."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Your own profile and Your content work as before",
+          "why": "Issue 2004: your own profile and Your content behave exactly as before. This PR rebuilt Your content from shared pieces.",
+          "steps": [
+            "Sign in as You. Open **Profile**.",
+            "Check the **My reading plans** card, then tap it.",
+            "Go back to **Profile** and open **Your content**.",
+            "Try each filter, including **Saves**, then search for one of your notes and for a word in a verse you highlighted.",
+            "Tap a note and a highlight."
+          ],
+          "expected": [
+            "**My reading plans** shows your current plan (or **You haven't started a plan yet.**) with **All plans**, and tapping it opens Reading plans.",
+            "Your content lists your notes, highlights, saves and playlists as before, filters and search work, and tapping an item opens its verse in the reader."
+          ]
+        },
+        {
+          "title": "New notes and highlights still save and appear in the reader",
+          "why": "This PR adds a second label to every note and highlight you save.",
+          "steps": [
+            "As You, open **Psalm 23**, highlight verse 1 and add a note to verse 2.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The highlight and note are still there after reloading, and both appear in **Your content**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The background step that adds the new label to notes and highlights saved before this version. It runs once per account per device, about 10 seconds after signing in, and is covered by automated tests; setup relies on it only indirectly.",
+    "The two temporary alternative ways of reading a friend's notes (adding `friend-notes=per-chapter` or `friend-notes=off` to the address). The code says these are only for comparison and will be removed before release.",
+    "How often a friend's content refreshes (at most every 30 seconds when you come back to it) and the limit on requests to the server. Hard to observe without developer tools.",
+    "Whether a separate person (not a friend) can read someone's content. Until shared data is made friends-only, this is a choice about what the app shows, not a security boundary."
+  ]
+}
