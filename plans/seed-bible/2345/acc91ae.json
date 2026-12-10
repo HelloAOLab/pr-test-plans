@@ -1,0 +1,398 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add Today screen layout editor for custom brandings",
+  "summary": "A Custom Branding's editor gets a new **Today screen** section. It shows the real Today screen, where the church can pick any section to move, hide or remove it, and add its own sections: an announcement (with an optional button and the days it shows), the newest items from its content library, and a featured reading plan. The church's sections sit together under a heading (\"From <branding name>\" unless the church writes one) that visitors can fold away, and visitors who open the branding's link see them on the Today screen, or under the Welcome screen on their first visit. No issue is linked to this pull request, so the tests check what the pull request description and the app's own text promise.",
+  "generatedAt": "2026-12-10T20:32:38Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2345,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2345",
+    "branch": "claude/vigilant-wright-shn06b",
+    "commit": "acc91ae7d0cbcd47557421c14e55c318fa503a4c"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_vigilant-wright-shn06b/acc91ae7d0cbcd47557421c14e55c318fa503a4c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an account whose email inbox you can check (Seed Bible sends a code by email). This is the church owner's account in the tests below."
+    },
+    {
+      "title": "Make a Custom Branding to test with",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Under **Branding**, choose **Create**, then **Custom Branding**, and name it `Grace Church`. A new branding is easiest, because the expected results assume nothing has been added to its Today screen yet. Its editor shows a list of rows such as **General**, **Themes** and **Content library**."
+    },
+    {
+      "title": "Publish two items in its content library",
+      "body": "In the branding's editor, open **Content library** (choose **Create content library** if it has none). Add a link item: **Link** `https://example.org/good-shepherd`, **Title** `Good Shepherd sermon`, **Passages it covers** `John 10:1-18`, and press **Publish**. Add a second one: **Link** `https://example.org/welcome`, **Title** `Welcome video`, **Passages it covers** `Psalm 23`, and press **Publish**. Do this in the preview build even if the library already has published items: the Today screen only lists items published with this new version."
+    },
+    {
+      "title": "Make a reading plan",
+      "body": "Open **Reading plans** and click **Create reading plan**. Name it `Advent readings` and continue to **Select readings**. In **Session 1**, add a **Scripture** reading `Luke 1`, then finish with **Create plan**. If you can't find **Reading plans** anywhere in the app, reading plans aren't turned on for your account: mark the reading plan tests **Blocked** and say so in a note."
+    },
+    {
+      "title": "Get back to the branding's editor",
+      "body": "Go back to **Settings** → **Profile** → **Your content**, and open **Grace Church** under **Branding**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The Today screen editor",
+      "tests": [
+        {
+          "title": "The editor has a Today screen section",
+          "steps": [
+            "Look at the list of rows in the Grace Church editor."
+          ],
+          "expected": [
+            "A **Today screen** row appears between **Icons** and **Extensions**.",
+            "On a phone-width window, where the rows show a short description, it reads **Add announcements, sermons and a reading plan**."
+          ]
+        },
+        {
+          "title": "Opening it shows the Today screen with the default sections",
+          "steps": [
+            "Click **Today screen**."
+          ],
+          "expected": [
+            "At the top: **Pick a section on the Today screen to change it, or drag it somewhere else. People who open your link see this layout.**, with an **Edit** / **Preview** switch (Edit is on).",
+            "Below, a picture of the Today screen, from top to bottom: the continue-reading card, a heading **From Grace Church** with an **Add a section for your church** button under it, the verse of the day, **Each person's bookmarks show here, once they have some.** (if you have no bookmarks), the search box, and the friends area."
+          ]
+        },
+        {
+          "title": "A built-in section can be picked and hidden, but not removed or edited",
+          "why": "Seed Bible's own sections show each person their own content, so a church can only move or hide them.",
+          "steps": [
+            "Click the search box section on the Today screen picture.",
+            "Look at the bar that appears along the bottom.",
+            "Click the bar's **Hide** button (an eye with a line through it)."
+          ],
+          "expected": [
+            "The search section gets a highlighted outline, and the bar shows **Search** and **Seed Bible · 4 of 5**, with **Move up**, **Move down**, **Hide** and **Done** (×) buttons. There is no **Remove** (bin) button and no **Edit** button.",
+            "After **Hide**, the search section is replaced by a dimmed line reading **Search (hidden)** with a **Show** button."
+          ]
+        },
+        {
+          "title": "Preview shows the screen without hidden sections",
+          "before": "The search section is still hidden from the last test.",
+          "steps": [
+            "Click **Preview** at the top.",
+            "Click **Edit**, then click **Show** on the **Search (hidden)** line."
+          ],
+          "expected": [
+            "In Preview, the screen looks like the real Today screen: no outlines, no bar, no **Add a section for your church** button, and no search box at all.",
+            "Back in Edit, after **Show**, the search box is back in its place."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adding the church's own sections",
+      "tests": [
+        {
+          "title": "Add an announcement",
+          "steps": [
+            "Click **Add a section for your church**.",
+            "Read the sheet that opens, then click **Announcement**.",
+            "In the settings sheet that opens, type `Christmas Eve service` as **Title**, `Join us at 6pm for carols and candles.` as **Message**, `Plan your visit` as **Button label**, and `https://example.org/christmas` as **Button link**.",
+            "Close the sheet."
+          ],
+          "expected": [
+            "The first sheet is titled **Add a section**, says **Added at the end of “From Grace Church”**, and lists **Announcement**, **Recent content** and **Featured reading plan**, each with a one-line description.",
+            "Choosing **Announcement** opens its settings at once, and the Today screen picture shows a card with the small label **Announcement** and **Write your announcement** in place of a title.",
+            "As you type, the card updates: it shows **Christmas Eve service**, the message, and a **Plan your visit** button.",
+            "The card sits under the **From Grace Church** heading."
+          ]
+        },
+        {
+          "title": "A bad button link and backwards dates are pointed out",
+          "steps": [
+            "Click the announcement card, then click **Edit** in the bar.",
+            "Clear **Button link** and type `example`.",
+            "Put `https://example.org/christmas` back.",
+            "Set **Show from** to 5 days from today and **Show until** to 2 days from today.",
+            "Clear **Show until**, and look at the announcement card on the Today screen picture."
+          ],
+          "expected": [
+            "With `example`, the field shows **Enter a web address, like https://example.org**.",
+            "With the backwards dates, **Show until** shows **Pick a day on or after the first day.**",
+            "With only **Show from** set, the card in the picture shows a note **Not showing yet: starts** followed by that date."
+          ]
+        },
+        {
+          "title": "Clear the dates so the announcement shows today",
+          "steps": [
+            "In the announcement's settings, clear **Show from** so both date fields are empty, then close the sheet."
+          ],
+          "expected": [
+            "The **Not showing yet** note disappears from the card."
+          ]
+        },
+        {
+          "title": "Add the newest content from the library",
+          "before": "You published **Good Shepherd sermon** and **Welcome video** in the setup.",
+          "steps": [
+            "Click **Add a section for your church**, then **Recent content**.",
+            "Look at the settings sheet and the Today screen picture.",
+            "Set **How many to show** to `1`, then back to `3`. Type `Latest sermons` as **Heading**, and close the sheet."
+          ],
+          "expected": [
+            "The settings have **Heading**, **Category** (with **All content** chosen) and **How many to show** (1 to 6).",
+            "Under the announcement, a section headed **Recent** lists **Welcome video** (Psalm 23) and **Good Shepherd sermon** (John 10:1–18), newest first.",
+            "With `1`, only **Welcome video** is listed; with `3`, both are back. The heading then reads **Latest sermons**."
+          ]
+        },
+        {
+          "title": "Add a featured reading plan",
+          "before": "You made **Advent readings** in the setup.",
+          "steps": [
+            "Click **Add a section for your church**, then **Featured reading plan**.",
+            "Look at the Today screen picture, then open the **Plan** drop-down and choose **Advent readings**. Close the sheet."
+          ],
+          "expected": [
+            "Before choosing, the new section is headed **Our reading plan** and says **Choose which plan to feature.**",
+            "The drop-down's hint reads **One of your published reading plans.**, and **Advent readings** is in it.",
+            "After choosing, a card shows **Advent readings** with a **Start the plan** button, as visitors will see it."
+          ]
+        },
+        {
+          "title": "Move a church section with the bar, in and out of the group",
+          "steps": [
+            "Click the announcement card. Read the bar.",
+            "Click **Move up** once, and look where the card is.",
+            "Click **Move down** once."
+          ],
+          "expected": [
+            "The bar shows **Christmas Eve service** and **Yours · 2 of 8**, with **Move up**, **Move down**, **Hide**, **Remove** (bin), **Edit** and **Done** buttons.",
+            "After **Move up**, the card is above the **From Grace Church** heading, outside the group.",
+            "After **Move down**, it is back inside the group, first under the heading."
+          ]
+        },
+        {
+          "title": "Drag a section to move it",
+          "steps": [
+            "Press and hold on the **Advent readings** card, drag it up above the **Latest sermons** section, and let go."
+          ],
+          "expected": [
+            "While you drag, a copy of the card follows the pointer and an empty space shows where it will land.",
+            "After letting go, the reading plan sits between the announcement and **Latest sermons**, and it is picked (outlined, with the bar showing it)."
+          ]
+        },
+        {
+          "title": "Rename the church group and let people fold it",
+          "steps": [
+            "Click the **From Grace Church** heading. Read the bar, then click **Edit**.",
+            "Type `This week at Grace` as **Heading**. Check that **People can fold it away** is switched on. Close the sheet."
+          ],
+          "expected": [
+            "The bar shows **From Grace Church** and **Church group · 3 sections**.",
+            "The settings sheet is titled **Church group** and shows **From Grace Church** greyed out in the empty **Heading** box.",
+            "The heading on the Today screen picture changes to **This week at Grace**."
+          ]
+        },
+        {
+          "title": "The editor's list counts the church's sections",
+          "steps": [
+            "Go back to the list of rows in the editor (on a phone-width window, where the rows show descriptions)."
+          ],
+          "expected": [
+            "The **Today screen** row reads **3 sections of your own**."
+          ]
+        },
+        {
+          "title": "Removing a section takes it off the screen",
+          "steps": [
+            "Open **Today screen** again, click **Add a section for your church**, then **Announcement**, and close the sheet without typing anything.",
+            "With the new empty announcement picked, click **Remove** (bin) in the bar."
+          ],
+          "expected": [
+            "The empty **Write your announcement** card disappears, the bar goes away, and the three other church sections are still there."
+          ]
+        },
+        {
+          "title": "The church can add up to 12 sections",
+          "why": "The Today screen limits a church to 12 sections of its own.",
+          "steps": [
+            "Click **Add a section for your church** and choose **Announcement**, closing each sheet, until the screen has 12 church sections (9 more).",
+            "Look at the end of the church group.",
+            "Remove the 9 empty announcements again with the bar's **Remove** button."
+          ],
+          "expected": [
+            "With 12, the **Add a section for your church** button is replaced by **The Today screen can have up to 12 of your sections. Remove one to add another.**",
+            "After removing one, the button comes back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What visitors see",
+      "setup": [
+        {
+          "title": "Open the branding as a visitor",
+          "body": "Go back to the branding's main page in the editor and choose **Share**. A message says **Custom Branding link copied to clipboard**. Open a private/incognito window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox), paste the link into its address bar, and press Enter. Check the address starts with `https://alpha.seedbible.org/b/claude_vigilant-wright-shn06b/`. If it starts with something else (like `https://seedbible.org/`), replace everything before the `?` with the preview link from above and press Enter. Don't sign in. Keep the editor open in your normal window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A first-time visitor sees the church's sections under the Welcome screen",
+          "steps": [
+            "In the private window, look at the Welcome screen and scroll below it."
+          ],
+          "expected": [
+            "Under the Welcome screen is the **This week at Grace** heading, followed by the **Christmas Eve service** announcement (with its **Plan your visit** button), the **Advent readings** card, and **Latest sermons** listing the two items.",
+            "No outlines, no bar, and no **Add a section for your church** button."
+          ]
+        },
+        {
+          "title": "Visitors can fold the church sections away, and it stays folded",
+          "steps": [
+            "Click the arrow button beside **This week at Grace** (its label is **Hide church sections**).",
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Click the arrow again (**Show church sections**)."
+          ],
+          "expected": [
+            "After the first click, only the heading is left; the three sections are folded away.",
+            "After reloading, they are still folded.",
+            "The last click brings them back."
+          ]
+        },
+        {
+          "title": "The announcement's button opens its link",
+          "steps": [
+            "Click **Plan your visit** on the announcement."
+          ],
+          "expected": [
+            "`https://example.org/christmas` opens in a new tab. Close that tab."
+          ]
+        },
+        {
+          "title": "A recent item about a passage opens that passage",
+          "steps": [
+            "Under **Latest sermons**, click **Good Shepherd sermon**."
+          ],
+          "expected": [
+            "The Bible reader opens at **John 10**."
+          ]
+        },
+        {
+          "title": "The full Today screen follows the church's layout",
+          "before": "You opened John 10 in the last test, so this visitor now has reading history.",
+          "steps": [
+            "Click **Today** in the toolbar below the reader."
+          ],
+          "expected": [
+            "The Today screen shows the continue-reading card first, then the **This week at Grace** group with its three sections, then Seed Bible's own sections below (search box, friends area)."
+          ]
+        },
+        {
+          "title": "The featured plan's button opens the plan",
+          "steps": [
+            "On the Today screen, click **Start the plan** on the **Advent readings** card."
+          ],
+          "expected": [
+            "Today closes and the **Advent readings** reading plan page opens."
+          ]
+        },
+        {
+          "title": "A visitor can dismiss the announcement, and a new title brings it back",
+          "steps": [
+            "Click **Today** again. Click the × (**Dismiss announcement**) on the **Christmas Eve service** card.",
+            "Reload the page and open **Today** again if needed.",
+            "In your normal window, change the announcement's **Title** to `Christmas Eve service at 6pm`. Wait a few seconds for it to save itself.",
+            "In the private window, open the Share link again (as in this section's setup), then open **Today**."
+          ],
+          "expected": [
+            "After dismissing, the announcement disappears and the other church sections stay.",
+            "After reloading, it is still gone.",
+            "With the new title, the announcement shows again, as **Christmas Eve service at 6pm**."
+          ]
+        },
+        {
+          "title": "Hidden sections, a future announcement and a fixed group don't show to visitors",
+          "steps": [
+            "In your normal window's Today screen editor: hide the search box section, set the announcement's **Show from** to tomorrow, and on the church group switch **People can fold it away** off. Wait a few seconds.",
+            "In the private window, open the Share link again, open a chapter, then click **Today**."
+          ],
+          "expected": [
+            "No search box section and no announcement are shown.",
+            "**This week at Grace** has no fold arrow beside it, and its two remaining sections show.",
+            "Afterwards, put things back in the editor: show the search box, clear **Show from**, and switch folding back on."
+          ]
+        },
+        {
+          "title": "An empty church group leaves no stray heading",
+          "steps": [
+            "In the editor, hide all three church sections (pick each one and click **Hide**). Wait a few seconds.",
+            "In the private window, open the Share link again, then **Today**.",
+            "In the editor, show the three sections again."
+          ],
+          "expected": [
+            "The visitor's Today screen has no **This week at Grace** heading at all, just Seed Bible's own sections."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phones and dark mode",
+      "tests": [
+        {
+          "title": "The editor works at phone width",
+          "steps": [
+            "In your normal window, make the window narrow, about the width of a phone (or open the editor on a phone).",
+            "Open **Today screen**, pick the **Advent readings** card, and look at the bar.",
+            "Press and hold a church section (on a phone, with your finger), drag it towards the bottom edge, and hold it there."
+          ],
+          "expected": [
+            "The bar's name, details and buttons fit on one line without spilling off the screen.",
+            "Holding near the edge scrolls the screen, so you can drop the section further down."
+          ]
+        },
+        {
+          "title": "The church sections are readable in dark mode",
+          "steps": [
+            "Switch Seed Bible to the dark theme (in **Settings**), then look at the Today screen editor and at the visitor's Today screen."
+          ],
+          "expected": [
+            "The announcement's title, message and button, the reading plan card's text, and the recent items are all easy to read against the dark background; nothing is dark text on a dark card."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The Today screen without a branding looks as before",
+          "steps": [
+            "In your normal window, close the branding editor, open the plain preview link (not the branding link), open any chapter, and click **Today**."
+          ],
+          "expected": [
+            "Today shows Seed Bible's usual sections in the usual order: continue reading, verse of the day, bookmarks (if you have any), search, and the friends area. No church heading."
+          ]
+        },
+        {
+          "title": "The content library's RSS feeds still have their words",
+          "why": "This pull request moved the feed wording around in the English text file, so a mistake there would show as a blank or a raw key name.",
+          "steps": [
+            "Open Grace Church's **Content library** and find the RSS feeds area."
+          ],
+          "expected": [
+            "It shows **RSS feeds**, **Follow the feed of a podcast, blog or video channel, and new entries are added to your library by themselves.**, a **Feed address** field and a **Find feed** button. No label looks like `custom-content-feed-…`."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Old or broken saved layouts (a section with a missing field, or a section type a future version adds) being tidied up when loaded: covered by unit tests.",
+    "The limit of 50 remembered dismissed announcements per browser: not practical to check by hand.",
+    "Recent content picking up to 6 items from each category when one category is much busier: covered by unit tests.",
+    "The pull request description says built-in sections can't be reordered, but the bar's **Move up** / **Move down** buttons do move them; the tests don't check how built-in sections move past each other, since neither the description nor an issue says which is intended."
+  ]
+}
