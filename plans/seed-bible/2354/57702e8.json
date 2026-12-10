@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add library playlists and reading plans to content libraries",
+  "summary": "A Custom Branding's content library can now hold playlists and reading plans, made in the same editors people use for their own. They start as private drafts only the library's owner can open, and get a shareable link once published. The library's **Add content** button now opens a page of choices: add a link, the three kinds of import, a new playlist, or a new reading plan. No issue is linked to this pull request, so the tests follow what the pull request describes.",
+  "generatedAt": "2026-12-10T20:58:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2354,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2354",
+    "branch": "claude/quirky-cerf-02e967",
+    "commit": "57702e8645e2da6ca86e4a281caee39fb3b78694"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_quirky-cerf-02e967/57702e8645e2da6ca86e4a281caee39fb3b78694",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Content libraries need an account."
+    },
+    {
+      "title": "Open a Custom Branding's content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Open one of your Custom Brandings under **Branding** (or choose **Create**, then **Custom Branding**, to make a test one). In its editor, choose **Content library**. If it has no library yet, choose **Create content library**. Use a test branding, since the tests add real playlists and plans to its library. Below, \"the library\" means this screen."
+    },
+    {
+      "title": "Have a private window ready",
+      "body": "Some tests open a link as someone who isn't signed in. For those, open a private window (Ctrl+Shift+N in Chrome or Edge on Windows, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox and Safari) and paste the link there."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The Add content page",
+      "tests": [
+        {
+          "title": "Add content opens a page of choices",
+          "steps": [
+            "In the library, choose **Add content**."
+          ],
+          "expected": [
+            "A page titled **Add content** opens, with a back arrow at the top.",
+            "Under **Links shown beside passages** you see **Add a link**, and (if imports are available for your account) **Paste links**, **YouTube playlist** and **Import a website**, each with a short line explaining it.",
+            "Under **Playlists & reading plans** you see **New playlist** and **New reading plan**.",
+            "The old row of **Paste links / YouTube playlist / Import a website** buttons no longer appears on the library screen itself."
+          ]
+        },
+        {
+          "title": "The back arrow returns one page at a time",
+          "steps": [
+            "On the **Add content** page, choose **Paste links** (skip this step and the next if it isn't shown).",
+            "Choose the back arrow at the top.",
+            "Choose the back arrow again."
+          ],
+          "expected": [
+            "After the first back arrow you're on the **Add content** choices again.",
+            "After the second you're back on the library screen."
+          ]
+        },
+        {
+          "title": "Add a link from Add content, then cancel",
+          "steps": [
+            "Choose **Add content**, then **Add a link**.",
+            "Without filling anything in, choose **Cancel** on the form."
+          ],
+          "expected": [
+            "The link form opens, and **Cancel** takes you back to the **Add content** choices (not straight to the library)."
+          ]
+        },
+        {
+          "title": "Editing an existing link and cancelling goes back to the library",
+          "why": "Checks that the form remembers where it was opened from each time, not just the first time.",
+          "before": "The library needs at least one link. If it has none, add one: **Add content** → **Add a link**, give it a title, a web address such as `https://example.com`, and the passage `John 3:16`, then save it. Do this right after the previous test, without reloading the page.",
+          "steps": [
+            "Back on the library screen, open one of the existing links to edit it (its **Edit** option, or select it in the list).",
+            "Choose **Cancel** on the form."
+          ],
+          "expected": [
+            "You go back to the library screen, not to the **Add content** page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists in the library",
+      "tests": [
+        {
+          "title": "Start a playlist and save it as a draft",
+          "steps": [
+            "In the library, choose **Add content**, then **New playlist**.",
+            "In the playlist editor that opens beside the reader, give it the title `Library test playlist`.",
+            "Add one step: choose **Add a step**, pick the Bible passage option, and choose `John 3:16`.",
+            "Choose **Save Draft** (next to **Save & Publish**)."
+          ],
+          "expected": [
+            "The Custom Branding editor closes while you make the playlist, and the playlist editor shows both a **Save Draft** and a **Save & Publish** button.",
+            "After **Save Draft**, a message says **Draft saved** and you're taken back to the library.",
+            "The library now has a **Playlists & reading plans** heading with a row for **Library test playlist**, marked **Draft**, reading **Playlist · 1 step** and the time you saved it.",
+            "The row has a **Publish** button (no **Share** button yet)."
+          ]
+        },
+        {
+          "title": "The draft playlist isn't in your own playlists",
+          "steps": [
+            "Close the Custom Branding editor and open **Discover**, then the list of your own playlists."
+          ],
+          "expected": [
+            "**Library test playlist** is not listed among your own playlists. It belongs to the library."
+          ]
+        },
+        {
+          "title": "Leaving the editor with unsaved changes can save the draft to the library",
+          "steps": [
+            "Go back to the library. Choose the **Library test playlist** title (or **…** then **Edit**).",
+            "Change the title to `Library test playlist 2`.",
+            "Close the playlist editor with its close button, without saving.",
+            "In the box that asks about unsaved changes, choose the option to save a draft."
+          ],
+          "expected": [
+            "You're back on the library, and the row now reads **Library test playlist 2**, still **Draft**.",
+            "Reload the page and reopen the library: the new title is still there. (The draft was saved to the library, not just to this browser.)"
+          ]
+        },
+        {
+          "title": "Publish a playlist from the library and share it",
+          "steps": [
+            "On the **Library test playlist 2** row, choose **Publish**.",
+            "Choose **Share** on the same row and copy the link.",
+            "Paste the link into a private window."
+          ],
+          "expected": [
+            "A message says **Published “Library test playlist 2”**, the row changes to **Published**, and **Publish** is replaced by **Share**.",
+            "The share link opens the playlist's page in the private window, with the John 3:16 step, even though nobody is signed in there."
+          ]
+        },
+        {
+          "title": "Unpublishing takes the playlist back to a private draft",
+          "before": "Keep the private window and the link from the previous test.",
+          "steps": [
+            "In the library, open the **…** menu on the **Library test playlist 2** row and choose **Unpublish**.",
+            "In the private window, reload the playlist link."
+          ],
+          "expected": [
+            "A message says **“Library test playlist 2” is a draft again**, and the row shows **Draft** with a **Publish** button.",
+            "In the private window the playlist no longer opens (you see an error or not-found message instead of its steps)."
+          ]
+        },
+        {
+          "title": "Editing a published playlist keeps it published",
+          "steps": [
+            "Publish **Library test playlist 2** again from its row.",
+            "Choose its title to edit it. Add a second step (any passage), then choose **Save & Publish**."
+          ],
+          "expected": [
+            "While editing a published library playlist, there's no **Save Draft** button, only **Save & Publish**.",
+            "After saving, a message says **Playlist published**, you return to the library, and the row reads **Published** · **Playlist · 2 steps**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading plans in the library",
+      "tests": [
+        {
+          "title": "Start a reading plan; it's kept as a draft while you work",
+          "steps": [
+            "In the library, choose **Add content**, then **New reading plan**.",
+            "In the reading plan editor, name it `Library test plan`. Don't add any readings yet.",
+            "Wait a second or two, then use the editor's back button to leave it."
+          ],
+          "expected": [
+            "The finish button at the bottom of the editor says **Publish plan** (not **Create plan**).",
+            "Leaving the editor takes you back to the library, which now lists **Library test plan** as **Draft** · **Reading plan**."
+          ]
+        },
+        {
+          "title": "A plan with nothing to read can't be published from the library",
+          "steps": [
+            "On the **Library test plan** row, choose **Publish**."
+          ],
+          "expected": [
+            "A message says **Give the plan a title and at least one reading before publishing it. Open it to finish it.**",
+            "The row stays **Draft**."
+          ]
+        },
+        {
+          "title": "Finish and publish the plan from its editor",
+          "steps": [
+            "Choose the **Library test plan** title to open it again.",
+            "Add one reading, for example `Psalm 23`.",
+            "Choose **Publish plan**."
+          ],
+          "expected": [
+            "You return to the library, and the row now shows **Published** with a **Share** button.",
+            "The plan is not added to your own list of reading plans (check the reading plans panel)."
+          ]
+        },
+        {
+          "title": "The published plan opens for anyone with its link",
+          "steps": [
+            "On the plan's row, choose **Share** and copy the link.",
+            "Paste it into a private window."
+          ],
+          "expected": [
+            "The plan's page opens with its name and the Psalm 23 reading, even though nobody is signed in there."
+          ]
+        },
+        {
+          "title": "Unpublish and delete the plan",
+          "steps": [
+            "Open the **…** menu on the plan's row and choose **Unpublish**.",
+            "Reload the plan's link in the private window.",
+            "Back in the library, open the **…** menu again and choose **Delete**, then confirm."
+          ],
+          "expected": [
+            "After **Unpublish**, the row shows **Draft**, and the link in the private window no longer opens the plan.",
+            "The delete box asks **Delete reading plan?** and says the link will stop working. After confirming, the row disappears."
+          ]
+        },
+        {
+          "title": "Delete a playlist",
+          "steps": [
+            "On the **Library test playlist 2** row, open the **…** menu and choose **Delete**, then confirm."
+          ],
+          "expected": [
+            "The box is titled **Delete playlist?** After confirming, the row disappears.",
+            "With no playlists or plans left, the **Playlists & reading plans** heading goes away too."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width and dark mode",
+      "tests": [
+        {
+          "title": "The library rows and Add content page fit on a phone",
+          "before": "Make a new draft playlist in the library so there's a row to look at (as in the first playlist test).",
+          "steps": [
+            "Open the preview on a phone (signed in with the same account), or make the browser window as narrow as it goes.",
+            "Open the library, then **Add content**.",
+            "Switch the app to dark mode in Settings and look at both screens again."
+          ],
+          "expected": [
+            "The playlist row's title, **Draft** label and **Publish** / **…** buttons all fit without running off the side of the screen.",
+            "The **Add content** choices are readable and tappable, with no text cut off.",
+            "In dark mode, all text is readable against the background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Your own playlists still save and publish as before",
+          "steps": [
+            "Close the Custom Branding editor. Open **Discover** and create a new playlist of your own (not from a library), with one passage step.",
+            "Choose **Save & Publish**."
+          ],
+          "expected": [
+            "There's no **Save Draft** button next to **Save & Publish** for your own playlist.",
+            "It saves and appears in your own playlists, as before."
+          ]
+        },
+        {
+          "title": "Your own reading plans still say Create plan",
+          "steps": [
+            "Open the reading plans panel and start a new plan of your own (not from a library). Name it and add one reading.",
+            "Look at the finish button, then choose it."
+          ],
+          "expected": [
+            "The button says **Create plan**, and the plan appears in your own reading plans."
+          ]
+        },
+        {
+          "title": "Importing links still works from the Add content page",
+          "before": "Only if **Paste links** shows on the Add content page.",
+          "steps": [
+            "In the library, choose **Add content**, then **Paste links**.",
+            "Paste `https://example.com/sermon-test` and start the import."
+          ],
+          "expected": [
+            "You're taken back to the library, which shows the import's progress, and a short note about what was started.",
+            "While it runs, the three import choices on **Add content** are greyed out with the message **An import is running. You can start another once it's done.**"
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Deleting a whole content library also deletes its playlists and reading plans. This is covered by automated tests; try it by hand only on a throwaway branding.",
+    "These playlists and plans aren't shown in Discover yet; the pull request says they're reached by their links only.",
+    "A library playlist or plan saved when the server refuses the write (it should show an error rather than look saved). Covered by automated tests; it can't be triggered from the app on purpose."
+  ]
+}
