@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(chat): enhance participant profile interactions and improve accessibility",
+  "summary": "In a chat, the name and picture above someone's messages now open their **Profile** card, where you can see who they are and add them as a friend. This works only for people signed in to an account: signed-out guests and the AI stay plain text and do nothing when clicked. Your own name (shown as **You**) opens a card that says **This is you.**",
+  "generatedAt": "2026-12-10T19:18:56Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2361,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2361",
+    "branch": "issue-2005",
+    "commit": "2677b4f2735c5eda66bc8d052067e8915b211947"
+  },
+  "links": [
+    {
+      "label": "Issue 2005: Open the profile card from chat",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2005"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/issue-2005/2677b4f2735c5eda66bc8d052067e8915b211947",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Get two accounts and three browser windows",
+      "body": "This plan uses three people, called **You**, **Friend** and **Guest**. You and Friend each need their own account, with an email inbox you can check (signing in sends a code by email). Guest stays signed out. Use a normal window for You, a private/incognito window of the same browser for Friend, and a different browser (or a phone) for Guest. It's best if You and Friend are **not** friends yet, but the tests say what to expect either way."
+    },
+    {
+      "title": "Open the preview in all three",
+      "body": "Open the preview link above in all three windows. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). The app caches itself, so this is often needed. Sign in as You in the normal window and as Friend in the private window. Leave Guest signed out."
+    },
+    {
+      "title": "Start a shared session and its chat",
+      "body": "As You, open **John 3** and press **Share session**, then copy the session link. Open that link in Friend's window and in Guest's window. If anyone is asked to **Choose a display name**, pick any name (or **Keep default**). Then in each window open **Chat** (a speech-bubble icon in the toolbar, or in its \"more\" menu) and open the session's chat from the chat list. Send one message from each person: `Hello from You`, `Hello from Friend`, `Hello from Guest`. If Guest can't open the chat or send a message while signed out, mark the Guest test Blocked and say so in its notes."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening someone's profile from chat",
+      "intro": "Do these as You, in the session's chat.",
+      "tests": [
+        {
+          "title": "Clicking a signed-in person's name opens their profile card",
+          "steps": [
+            "In the session chat, find Friend's message `Hello from Friend`.",
+            "Click Friend's name just above that message."
+          ],
+          "expected": [
+            "A **Profile** card opens over the page.",
+            "It shows Friend's picture and the name from Friend's **account** profile. This may differ from the name shown in the chat, which is the name Friend uses in the session. That's intended.",
+            "It shows Friend's **User ID** with a **Copy** button.",
+            "At the bottom it says **You're not friends yet.** with an **Add friend** button (or, if you were already friends, **You're friends with <name>.** with **Remove**)."
+          ]
+        },
+        {
+          "title": "Clicking a signed-in person's picture opens the same card",
+          "before": "Close the card from the previous test.",
+          "steps": [
+            "Click Friend's small round picture beside their `Hello from Friend` message."
+          ],
+          "expected": [
+            "The same **Profile** card for Friend opens."
+          ]
+        },
+        {
+          "title": "You can send a friend request from the card",
+          "before": "Skip this test if You and Friend are already friends.",
+          "steps": [
+            "Open Friend's profile card from their name in the chat.",
+            "Choose **Add friend**."
+          ],
+          "expected": [
+            "The bottom of the card changes to **Waiting for them to accept**, with **Copy link** and **Cancel** buttons.",
+            "Choosing **Cancel** puts it back to **You're not friends yet.** with **Add friend**."
+          ]
+        },
+        {
+          "title": "The name still looks like a name, not a button",
+          "steps": [
+            "Close any open card and look at Friend's name above their message.",
+            "Move the mouse over it without clicking."
+          ],
+          "expected": [
+            "The name is the same size and colour as the other names in the chat, with no box, border or grey background around it.",
+            "While the mouse is over it, the pointer becomes a hand and the name is underlined."
+          ]
+        },
+        {
+          "title": "Your own name and picture open a card that says This is you",
+          "steps": [
+            "Find your own `Hello from You` message. The name above it says **You**.",
+            "Click **You**.",
+            "Close the card and click your own picture beside the message."
+          ],
+          "expected": [
+            "Both open the **Profile** card with your own picture and name, your **User ID**, and the words **This is you.**",
+            "There are no friend buttons (no **Add friend**, **Remove** or **Cancel**)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "People without an account",
+      "tests": [
+        {
+          "title": "A signed-out guest's name and picture do nothing",
+          "why": "Issue 2005 asks that signed-out participants stay plain text, since they have no account and so no profile.",
+          "steps": [
+            "As You, find Guest's `Hello from Guest` message in the session chat.",
+            "Move the mouse over Guest's name, then click it.",
+            "Click Guest's picture beside the message."
+          ],
+          "expected": [
+            "The pointer stays a normal arrow (not a hand) and the name isn't underlined.",
+            "Nothing opens for either click."
+          ]
+        },
+        {
+          "title": "The AI's name and picture do nothing",
+          "why": "Issue 2005 asks that AI participants stay plain text.",
+          "before": "As You, the first time you chat with the AI you may be asked to confirm a short note about AI's limits. Tick the box and continue.",
+          "steps": [
+            "As You, start a new chat with the AI (or open an existing one).",
+            "Send `What is John 3:16 about? One sentence please.` and wait for the answer.",
+            "Click the AI's name above its answer, then click its picture."
+          ],
+          "expected": [
+            "The pointer stays a normal arrow over the AI's name.",
+            "Nothing opens for either click. In particular, your own profile does **not** open."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keyboard and screen reader",
+      "intro": "Use a computer with a keyboard. In Safari on a Mac, first turn on **Settings → Advanced → Press Tab to highlight each item on a webpage**, or Tab skips buttons. Chrome is easier.",
+      "tests": [
+        {
+          "title": "The name opens the card with the keyboard, and the picture isn't an extra stop",
+          "steps": [
+            "As You, open the session chat. Click on an empty part of the chat once.",
+            "Press Tab (Shift+Tab goes backwards) until Friend's name above `Hello from Friend` has a visible outline around it.",
+            "Press Enter.",
+            "Press Escape to close the card.",
+            "Tab back to Friend's name, then press Tab once more."
+          ],
+          "expected": [
+            "Friend's name gets a clear outline you can see.",
+            "Enter opens Friend's **Profile** card. Escape closes it.",
+            "On the last Tab, the outline moves on to the next thing in the chat. It never lands on Friend's picture."
+          ]
+        },
+        {
+          "title": "A screen reader announces the names as View … profile",
+          "before": "Needs a screen reader. On Mac, VoiceOver turns on and off with Cmd+F5. On Windows, Narrator turns on and off with Ctrl+Windows+Enter. Skip this test if you can't use one.",
+          "steps": [
+            "With the screen reader on, Tab to Friend's name in the session chat and listen.",
+            "Tab to your own name (**You**) and listen."
+          ],
+          "expected": [
+            "Friend's name is read as a button named **View <Friend's chat name>'s profile**.",
+            "Your own is read as a button named **View your profile**.",
+            "Guest's and the AI's names are read as plain text, not buttons."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width and dark mode",
+      "tests": [
+        {
+          "title": "At phone width the names fit and still open the card",
+          "why": "Issue 2005 asks for the layout to be checked at phone width, where the line with the name is tight.",
+          "steps": [
+            "As You, open the preview on a phone, or make the browser window as narrow as it goes.",
+            "Open the session chat and look at the names above each message.",
+            "Tap Friend's name, close the card, then tap Friend's picture."
+          ],
+          "expected": [
+            "Each name sits on one line above its messages. A name too long to fit ends in **…** instead of pushing the chat wider than the screen or making you scroll sideways.",
+            "Both taps open Friend's **Profile** card, and it fits on the screen."
+          ]
+        },
+        {
+          "title": "Dark mode looks right",
+          "steps": [
+            "Switch Seed Bible to dark mode in **Settings**.",
+            "Open the session chat, look at the names and pictures, and Tab to Friend's name."
+          ],
+          "expected": [
+            "Names are easy to read and look like the other text, with no light box behind them.",
+            "The outline around Friend's name is visible against the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Pictures beside messages are the same size and place as before",
+          "why": "The pictures are now wrapped in a clickable area, and the style that sizes them was changed to keep working.",
+          "steps": [
+            "As You, look at the session chat and at your AI chat."
+          ],
+          "expected": [
+            "Every picture beside a message (yours, Friend's, Guest's and the AI's) is the same small circle, lined up with its messages, with no button outline or background around it."
+          ]
+        },
+        {
+          "title": "Names in the session's people list still open profiles",
+          "steps": [
+            "As You, close the chat and find the people reading with you in the reader tab (use **Show participants** if they're hidden).",
+            "Click Friend's name there."
+          ],
+          "expected": [
+            "Friend's **Profile** card opens, as it did before this change.",
+            "Guest's name there is still plain text."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A group of messages written by more than one person: the app rarely shows one, so this can't be set up on purpose. In that case each name opens its own card, and the picture opens the card of the person it shows.",
+    "Closing the chat on a phone when opening a friend's full profile page: this build has no **View full profile** button yet, so there's nothing to reach.",
+    "The new automated tests for a user, an AI and a signed-out author, which run automatically."
+  ]
+}
