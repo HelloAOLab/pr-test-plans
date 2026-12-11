@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add service times and office hours to About card",
+  "summary": "A Custom Branding's About card can now show when the organization gathers (up to 8 **service times**, each with a name and a day/time) and its **office hours**. Both are filled in under the About fields in the branding editor's General section and appear in a new **Hours** list on the card, between the links and the contact details. The link rows in the same editor were reworked to share code with the new service rows, so the last section checks that links still reorder and remove as before.",
+  "generatedAt": "2026-12-11T20:41:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2416,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2416",
+    "branch": "claude/quirky-heisenberg-lf7m51",
+    "commit": "2ed6b197667ca16282caf2ed32d421cb874aecfb"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_quirky-heisenberg-lf7m51/2ed6b197667ca16282caf2ed32d421cb874aecfb",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Custom Branding is only available when signed in."
+    },
+    {
+      "title": "Open a test Custom Branding",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding** to make a test one (don't use a real branding: the tests change its About card). In its editor, next to **Logo**, choose **Upload a logo** and pick any picture (if a **Crop your logo** window appears, choose **Set logo**). Stay on the **General** section and scroll down to the **About** heading. Below, \"the editor\" means this screen and \"the preview\" means the card preview beside (or under) the About fields."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Service times",
+      "tests": [
+        {
+          "title": "The new Service times and Office hours fields appear in the About area",
+          "steps": [
+            "In the editor, scroll past **Links** in the About area."
+          ],
+          "expected": [
+            "There's a **Service times (Up to 8)** heading with the hint \"When you gather, like Sunday worship or a midweek Bible study.\" and an **Add service** button.",
+            "Below it is an **Office hours** box marked optional, with the hint \"For example: Mon–Thu, 9 AM–4 PM\".",
+            "The preview shows no Hours list yet."
+          ]
+        },
+        {
+          "title": "A service with a name and time shows on the card",
+          "steps": [
+            "Choose **Add service**.",
+            "In the new row, type `Sunday worship` in the first box and `Sundays, 10:30 AM` in the second.",
+            "Look at the preview."
+          ],
+          "expected": [
+            "After choosing **Add service**, a row appears with a dotted grip on the left, two boxes with the grey examples \"Sunday worship\" and \"Sundays, 10:30 AM\", and an **X** button on the right. The cursor is already in the first box.",
+            "The preview shows a calendar icon with **Sunday worship** in bold and \"Sundays, 10:30 AM\" under it, updating as you type."
+          ]
+        },
+        {
+          "title": "A service with only a time is called \"Service\"; one with only a name shows just the name",
+          "steps": [
+            "Choose **Add service**. Leave the first box empty and type `Wednesdays, 7 PM` in the second.",
+            "Choose **Add service** again. Type `Youth group` in the first box and leave the second empty.",
+            "Look at the preview."
+          ],
+          "expected": [
+            "The preview lists, in order: **Sunday worship** / Sundays, 10:30 AM; **Service** / Wednesdays, 7 PM; **Youth group** with no time under it."
+          ]
+        },
+        {
+          "title": "An empty or spaces-only service isn't shown",
+          "steps": [
+            "Choose **Add service** and leave both boxes empty.",
+            "Choose **Add service** again and type only a few spaces in both boxes.",
+            "Look at the preview."
+          ],
+          "expected": [
+            "Both new rows stay in the editor, but the preview shows no extra entries for them (still just the three services from before)."
+          ]
+        },
+        {
+          "title": "Services can be reordered by dragging and with the arrow keys",
+          "steps": [
+            "Drag the **Youth group** row by its dotted grip to the top of the service list.",
+            "Press Tab until the grip of any service row is focused (it gets a grey background), then press the Down arrow key, then the Up arrow key."
+          ],
+          "expected": [
+            "After the drag, **Youth group** is first in both the editor and the preview.",
+            "Each arrow key moves that service one place, the preview follows straight away, and the grip you were using stays focused in its new place so you can keep pressing arrows."
+          ]
+        },
+        {
+          "title": "Removing a service, and the limit of 8",
+          "steps": [
+            "Choose the **X** on the two empty rows you added earlier.",
+            "Choose **Add service** and fill each new row with any name until there are 8 rows.",
+            "Look for the **Add service** button.",
+            "Choose the **X** on one of the rows."
+          ],
+          "expected": [
+            "Each removed row disappears from the editor (and from the preview, if it was shown there).",
+            "With 8 rows, the **Add service** button is gone. After removing one it comes back.",
+            "The preview always matches the rows that have text."
+          ]
+        },
+        {
+          "title": "Very long service text is cut off at the limit and wraps on the card",
+          "steps": [
+            "In any service's name box, paste or type a long sentence of more than 60 characters, for example `Our very long combined worship service with communion and fellowship lunch afterwards`.",
+            "In its time box, type a long time of more than 100 characters, for example `First and third Sundays of every month at half past ten in the morning, except holidays and summer camp weeks`.",
+            "Look at the preview."
+          ],
+          "expected": [
+            "The name box stops accepting text at 60 characters, and the time box at 100.",
+            "In the preview the long text wraps onto several lines inside the card; nothing runs off the side or is hidden."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Office hours",
+      "tests": [
+        {
+          "title": "Office hours show on the card, including line breaks",
+          "steps": [
+            "In **Office hours**, type `Mon–Thu, 9 AM–4 PM`, press Enter, and type `Fri, 9 AM–12 PM`.",
+            "Look at the preview."
+          ],
+          "expected": [
+            "In the preview, after the services, there's a clock icon with **Office hours** in bold and the two lines under it, on two separate lines as typed."
+          ]
+        },
+        {
+          "title": "Office hours alone are enough to show the Hours list",
+          "steps": [
+            "Remove every service with its **X** button.",
+            "Look at the preview.",
+            "Then clear the **Office hours** box completely and look again."
+          ],
+          "expected": [
+            "With no services, the preview still shows the **Office hours** entry on its own.",
+            "With office hours cleared too, the Hours list is gone from the preview entirely, and the rest of the card (logo, name, links, contact details) looks as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Where people see it",
+      "setup": [
+        {
+          "title": "Fill in the card again",
+          "body": "Add two services (`Sunday worship` / `Sundays, 10:30 AM` and `Bible study` / `Wednesdays, 7 PM`) and office hours `Mon–Thu, 9 AM–4 PM`. Also add one link (**Add link**, label `Blog`, address `example.org/blog`) and an **Email** of `hello@example.org`, so the card has links, hours and contact details. Wait a few seconds for it to save."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Hours list sits between links and contact details",
+          "steps": [
+            "Look at the preview from top to bottom."
+          ],
+          "expected": [
+            "Order: logo and name, then links (**Blog**), then the two services and office hours, then the email address.",
+            "The icons and text in the Hours list line up the same way as the email row below them."
+          ]
+        },
+        {
+          "title": "The sidebar logo and the About page show the hours",
+          "steps": [
+            "Click the round logo at the top of the sidebar.",
+            "Close the pop-up, then open **Settings** and choose **About Seed Bible**."
+          ],
+          "expected": [
+            "The pop-up card shows both services and the office hours, like the preview.",
+            "The branding card at the top of the About page shows them too."
+          ]
+        },
+        {
+          "title": "The hours are saved: they survive a reload and a visitor sees them",
+          "steps": [
+            "Reload the page and open the branding's editor again (Settings, Profile, Your content, then the branding).",
+            "Copy the branding's share link (from its options menu in **Your content**).",
+            "Open a private/incognito window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox and Safari), paste the link and open it. Don't sign in.",
+            "When your logo appears above the welcome message, click it."
+          ],
+          "expected": [
+            "After reloading, the editor still shows both service rows (in the same order) and the office hours.",
+            "In the private window, the About card pop-up shows both services and the office hours."
+          ]
+        },
+        {
+          "title": "The hours are easy to read in dark mode",
+          "steps": [
+            "Switch the app to dark mode (in **Settings**, or set your computer to dark mode).",
+            "Look at the editor's preview, and open the card from the sidebar logo."
+          ],
+          "expected": [
+            "The service names, times, office hours and their icons are clearly readable on the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-width screens",
+      "setup": [
+        {
+          "title": "Make the window phone-sized",
+          "body": "Either open the preview on a phone and sign in there, or on a computer make the browser window as narrow as it will go (about the width of a phone). Open the same test branding's editor on the **General** section."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Service rows fit tidily on a narrow screen",
+          "why": "On narrow screens the link rows put the web address box on a second line so the X stays at the end of the first line. The service rows don't seem to get that same treatment, so the X may end up alone on a second line under the grip. The PR doesn't say how service rows should look on a phone, so judge whether it looks tidy and usable.",
+          "steps": [
+            "Scroll to **Service times** and look at the two service rows.",
+            "Compare them with the **Blog** link row above."
+          ],
+          "expected": [
+            "Each service row is tidy and usable: both boxes are wide enough to read what's in them, and the **X** (Remove) button is clearly part of its row (not stranded alone on its own line under the grip).",
+            "Nothing runs off the right edge of the screen."
+          ]
+        },
+        {
+          "title": "On a phone, the card sheet shows the hours",
+          "steps": [
+            "Go to **Today** (or open the share link in a phone-width private window) and tap your logo."
+          ],
+          "expected": [
+            "The card slides up from the bottom as a sheet and shows the services and office hours, fitting the screen width with no text cut off."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "The link rows' drag grip was rebuilt to share code with the new service rows.",
+      "tests": [
+        {
+          "title": "Links still reorder by drag and arrow keys, and remove",
+          "steps": [
+            "Back at normal computer width, add a second link (`Give`, `example.org/give`).",
+            "Drag the **Give** link by its grip above **Blog**.",
+            "Press Tab until a link's grip is focused, then press the Down arrow key.",
+            "Choose the **X** on the **Give** link."
+          ],
+          "expected": [
+            "Dragging and the arrow key both move the link, the preview follows straight away, and focus stays on the grip you moved.",
+            "Moving a link with the arrow keys doesn't move any service, and moving a service doesn't move any link.",
+            "The removed link disappears from the list and the preview."
+          ]
+        },
+        {
+          "title": "A branding without hours looks as before",
+          "steps": [
+            "Remove every service and clear **Office hours**, leaving the link and email.",
+            "Open the card from the sidebar logo."
+          ],
+          "expected": [
+            "The card shows the link and email as before, with no empty Hours area or extra gap between them."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Saved brandings with broken or too many services (for example edited by hand) are meant to keep only the valid ones, up to 8. That can't be set up from the app; automated tests cover it.",
+    "The new labels are only in English so far; other languages fall back to English until translators add them."
+  ]
+}
