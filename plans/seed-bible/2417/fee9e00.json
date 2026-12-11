@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add dark-theme logo support to custom branding",
+  "summary": "A Custom Branding can now have a second logo, **Logo for dark themes**, next to its main **Logo**. Whenever the theme on screen has a dark background, Seed Bible shows the dark-theme logo instead of the main one (in the sidebar, on Today, in the logo's pop-up card and on the About page). This is for logos that are hard to see on dark backgrounds, like dark lettering on a transparent background. The browser tab icon and link previews keep using the main logo.",
+  "generatedAt": "2026-12-11T20:46:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2417,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2417",
+    "branch": "claude/lucid-faraday-nt179b",
+    "commit": "fee9e000d9d229a97ecfb194e3eb6bcdcc8516fe"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_lucid-faraday-nt179b/fee9e000d9d229a97ecfb194e3eb6bcdcc8516fe",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Have two different pictures ready",
+      "body": "Save two pictures on your computer that look clearly different from each other, so you can always tell which one is showing. For example, one mostly black (this plays the main logo) and one mostly white or brightly colored (this plays the dark-theme logo). Any PNG or JPG works. Below they're called \"picture A\" (main) and \"picture B\" (dark)."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in and use the light theme",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Custom Branding is only available when signed in. Then open **Settings** → **Display & Theme** and choose the **Light** theme, so every test starts from light."
+    },
+    {
+      "title": "Create a test Custom Branding",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding** to make a test one (don't use a real branding: the tests change its logos). Its editor opens on the **General** section. Below, \"the editor\" means this screen. While the editor is open, the whole app shows the branding, including the round logo at the top of the sidebar."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Adding the two logos",
+      "tests": [
+        {
+          "title": "The editor has a new, optional dark-theme logo field",
+          "steps": [
+            "In the editor's **General** section, look below the **Logo** field."
+          ],
+          "expected": [
+            "Under **Logo** (with its **Upload a logo** button) there's a new field, **Logo for dark themes**.",
+            "It shows a moon icon, the title **Add a logo for dark themes**, and the hint \"Optional. Shown instead of your logo when the theme is dark, for a logo that's hard to see on dark backgrounds.\""
+          ]
+        },
+        {
+          "title": "Uploading the main logo works as before",
+          "steps": [
+            "Choose **Upload a logo** and pick picture A.",
+            "If a **Crop your logo** window appears, choose **Set logo**."
+          ],
+          "expected": [
+            "Picture A appears in the **Logo** field on a light background, with **Replace** and **Remove logo** buttons.",
+            "The **Logo for dark themes** field below is still empty.",
+            "The round logo at the top of the sidebar now shows picture A."
+          ]
+        },
+        {
+          "title": "Uploading a dark-theme logo shows it on a dark background in the editor",
+          "steps": [
+            "Choose **Add a logo for dark themes** and pick picture B.",
+            "Look at the title of the window that opens, then choose **Set logo**."
+          ],
+          "expected": [
+            "The upload window is titled **Upload logo for dark themes** (the crop step may show **Crop your logo**).",
+            "Picture B appears in the **Logo for dark themes** field on a near-black background, with its own **Replace** and **Remove logo** buttons.",
+            "The **Logo** field still shows picture A on a light background.",
+            "The sidebar logo still shows picture A, because the theme is light."
+          ]
+        },
+        {
+          "title": "The same picture can be used for both logos",
+          "why": "The PR handles uploading the same image twice (it reuses the file that's already there). This checks that it doesn't fail with an error.",
+          "steps": [
+            "In **Logo for dark themes**, choose **Replace** and pick picture A (the same one as the main logo), then **Set logo**.",
+            "Then choose **Replace** again and pick picture B, then **Set logo**."
+          ],
+          "expected": [
+            "Both uploads finish with no error message: the dark-theme field shows picture A, then picture B again.",
+            "The main **Logo** field keeps picture A throughout."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Which logo shows on screen",
+      "setup": [
+        {
+          "title": "Add a dark theme to the branding",
+          "body": "In the editor, open the **Themes** section and choose **Add theme**. A new theme opens. Set its **Based on** to **Dark**. Leave the first (light) theme as it is. Wait a few seconds for it to save."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A dark theme shows the dark-theme logo",
+          "steps": [
+            "With the new dark theme open in the editor (the app should look dark), look at the round logo at the top of the sidebar.",
+            "Click that logo."
+          ],
+          "expected": [
+            "The sidebar logo shows picture B.",
+            "The pop-up card that opens also shows picture B next to the branding's name."
+          ]
+        },
+        {
+          "title": "A light theme shows the main logo",
+          "steps": [
+            "Close the pop-up. In **Themes**, go back and open the first (light) theme.",
+            "Look at the sidebar logo, then click it."
+          ],
+          "expected": [
+            "The app looks light again, and the sidebar logo and its pop-up card show picture A.",
+            "Switching between the two themes swaps the logo straight away, with no reload."
+          ]
+        },
+        {
+          "title": "A light theme with a dark background counts as dark",
+          "why": "The PR picks the logo from the theme's actual background color, not from whether it's based on Light or Dark.",
+          "steps": [
+            "With the light theme open in the editor, find the **Surfaces** colors and change **App background** to a very dark color (for example `#111111`).",
+            "Look at the sidebar logo.",
+            "Then change **App background** back to a very light color (for example `#ffffff`) and look again."
+          ],
+          "expected": [
+            "With the dark background, the sidebar logo switches to picture B.",
+            "With the light background again, it switches back to picture A."
+          ]
+        },
+        {
+          "title": "The About page shows the logo for the current theme",
+          "steps": [
+            "Open the dark theme in the editor again.",
+            "Open **Settings** and choose **About Seed Bible**.",
+            "Then go back, open the light theme, and open **About Seed Bible** again."
+          ],
+          "expected": [
+            "With the dark theme, the branding card at the top of the About page shows picture B.",
+            "With the light theme, it shows picture A."
+          ]
+        },
+        {
+          "title": "The About preview in the editor matches the theme",
+          "steps": [
+            "Go to the editor's **General** section and scroll down to the **About** heading. Look at the card preview there.",
+            "Switch between the light and dark themes (in **Themes**) and look at the preview each time."
+          ],
+          "expected": [
+            "The preview card's logo is picture A while the light theme is open and picture B while the dark theme is open."
+          ]
+        },
+        {
+          "title": "The card in Your content uses the right logo for your app theme",
+          "steps": [
+            "Close the editor and go back to **Settings** → **Profile** → **Your content**. Look at the test branding's card.",
+            "Switch the app to the **Dark** theme (**Settings** → **Display & Theme**), go back to **Your content**, and look at the card again.",
+            "Switch the app back to **Light** afterwards."
+          ],
+          "expected": [
+            "With the app in Light, the card's small preview shows picture A.",
+            "With the app in Dark, the card's preview shows the dark theme's colors and picture B."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What visitors see",
+      "setup": [
+        {
+          "title": "Make the dark theme the dark default and copy the link",
+          "body": "Open the test branding's editor, go to **Themes**, open the dark theme's options menu and choose **Set as dark default** (skip this if it already says **Dark default**). Wait a few seconds for it to save. Back in **Your content**, open the branding's options menu (⋯) and choose **Share** to copy its link. Open a private/incognito window (not signed in) and paste the link there."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A signed-out visitor sees the main logo on a light theme",
+          "steps": [
+            "In the private window, make sure the theme is **Light** (**Settings** → **Display & Theme**).",
+            "Go to **Today** and look at the big logo on the welcome screen, then at the sidebar logo."
+          ],
+          "expected": [
+            "After the verse appears, the welcome screen fades in picture A where Seed Bible's seed logo usually is.",
+            "The sidebar logo also shows picture A."
+          ]
+        },
+        {
+          "title": "A signed-out visitor sees the dark-theme logo on a dark theme",
+          "steps": [
+            "In the private window, switch to the **Dark** theme in **Settings** → **Display & Theme**.",
+            "Go back to **Today** and look at the welcome screen logo and the sidebar logo. Click the sidebar logo."
+          ],
+          "expected": [
+            "The app uses the branding's dark theme, and the welcome screen logo, the sidebar logo and its pop-up card all show picture B."
+          ]
+        },
+        {
+          "title": "The browser tab icon keeps the main logo on a dark theme",
+          "why": "The tab icon and link previews aren't drawn on the app's theme, so the PR keeps the main logo there.",
+          "steps": [
+            "In the private window, still in the Dark theme, look at the small icon on the browser tab."
+          ],
+          "expected": [
+            "The tab icon is picture A (the main logo), not picture B. If your browser doesn't show it clearly, mark this Skip."
+          ]
+        },
+        {
+          "title": "On a phone-width screen, Today's header logo follows the theme",
+          "steps": [
+            "Make the private window as narrow as it will go (about the width of a phone), or open the link on a phone.",
+            "On **Today**, look at the small logo at the top of the screen, in the Dark theme, then switch to Light and look again."
+          ],
+          "expected": [
+            "In Dark it shows picture B; in Light it shows picture A.",
+            "Tapping it opens the branding's card as a sheet from the bottom, showing the same picture."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Removing a logo",
+      "setup": [
+        {
+          "title": "Back to the editor",
+          "body": "Close the private window. In your signed-in window, open the test branding's editor on the **General** section."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Removing the dark-theme logo keeps the main one, and dark themes fall back to it",
+          "steps": [
+            "In **Logo for dark themes**, choose **Remove logo**.",
+            "Open the dark theme in **Themes** and look at the sidebar logo."
+          ],
+          "expected": [
+            "The dark-theme field goes back to **Add a logo for dark themes**; the main **Logo** still shows picture A.",
+            "On the dark theme, the sidebar logo now shows picture A."
+          ]
+        },
+        {
+          "title": "Removing the main logo keeps the dark-theme one",
+          "steps": [
+            "Upload picture B again as the dark-theme logo.",
+            "In **Logo**, choose **Remove logo**.",
+            "Look at the sidebar logo with the dark theme open, then with the light theme open."
+          ],
+          "expected": [
+            "The **Logo** field goes back to **Upload a logo**; **Logo for dark themes** still shows picture B.",
+            "On the dark theme, the sidebar logo shows picture B.",
+            "On the light theme, the branding has no logo to show, so the sidebar shows what it shows for a branding with no logo (no picture B)."
+          ],
+          "why": "Neither the PR nor an issue says what a light theme should show when only a dark-theme logo is set. This checks what the code does: the dark logo is used only on dark themes."
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A branding with only a main logo looks the same on every theme",
+          "steps": [
+            "Upload picture A as the main **Logo** again and remove the dark-theme logo, so only the main logo is set.",
+            "Switch between the light and dark themes in **Themes** and look at the sidebar logo and its pop-up card."
+          ],
+          "expected": [
+            "Picture A shows on both themes, as it did before this change."
+          ]
+        },
+        {
+          "title": "Without a branding, Seed Bible's own logo is unchanged",
+          "steps": [
+            "Close the editor, then open Seed Bible's address without a branding link (for example, the preview link at the top of this page) in a new private window.",
+            "Look at the Today welcome screen and the sidebar, in Light and in Dark."
+          ],
+          "expected": [
+            "The Today welcome screen shows Seed Bible's animated seed logo, and nothing from the test branding appears, in either theme."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The `setCustomBrandingLogo` tool in the Seed Bible MCP server (for AI assistants) gained a `theme` option for setting the dark-theme logo. Testing it needs an AI assistant connected to the server, so it's covered by unit tests only.",
+    "Link previews (the image shown when the branding link is pasted into a chat app) keep using the main logo. This needs a deployed share link and a chat app, so it isn't tested here.",
+    "Deleting a branding now also deletes its dark-theme logo file. That can't be seen in the app."
+  ]
+}
