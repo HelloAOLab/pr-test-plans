@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add language and visibility controls to custom content items",
+  "summary": "Items in a Custom Branding's content library can now say what language they're in, and choose who sees them in Discover: readers of that language (the default), readers of one Bible translation, or everyone. A reader counts as reading a language when either their app or their Bible is in it. Every import (pasted links, a CSV file, a website, a YouTube playlist, an RSS feed) can also set the language and who sees it for everything it brings in. No linked issue was found, so expected results follow the PR description and the app's own wording.",
+  "generatedAt": "2026-12-11T17:58:16Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2299,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2299",
+    "branch": "claude/quirky-hopper-hf9mkf",
+    "commit": "54f9ad4ab94de67529781254c40061cf5064a537"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_quirky-hopper-hf9mkf/54f9ad4ab94de67529781254c40061cf5064a537",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Content libraries need an account."
+    },
+    {
+      "title": "Open a test Custom Branding's content library",
+      "body": "Open **Your content**, press **+ Create**, then **Custom Branding**. Name it `Language test` and press **Save**. In its editor choose **Content library**, then **Create content library**. Under **Categories**, type `Sermons` in the box and press **Add**. Below, \"the library\" means this screen. Use a test branding, since the tests add and publish real items."
+    },
+    {
+      "title": "Have a private window ready",
+      "body": "The Discover tests look at the library as a reader who isn't signed in. In the Custom Branding editor press **Share** (the link is copied), then open a private window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox) and paste the link there. Keep that window open."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Language and who sees it, on one item",
+      "tests": [
+        {
+          "title": "The item form has a Language and a Who sees it choice",
+          "steps": [
+            "In the library, press **Add content**.",
+            "Look below the usual fields (Title, Link, Passages it covers) for the new choices."
+          ],
+          "expected": [
+            "A **Language** dropdown, set to **Not set**. Its list has languages by their own names (for example **Español**, **Deutsch**, **English**), in alphabetical order.",
+            "A **Who sees it** dropdown set to **Readers of its language (default)**, with the hint \"With no language set, everyone reading its passages sees it.\""
+          ]
+        },
+        {
+          "title": "The hint under Who sees it follows your choices",
+          "before": "Still in the **Add content** form.",
+          "steps": [
+            "Set **Language** to **Español**.",
+            "Set **Who sees it** to **Always show**.",
+            "Set **Who sees it** back to **Readers of its language (default)**."
+          ],
+          "expected": [
+            "With Español and the default: \"Shown only to readers whose app or Bible is in Español.\"",
+            "With **Always show**: \"Shown to everyone reading its passages, whatever their language.\""
+          ]
+        },
+        {
+          "title": "Readers of one translation needs a translation before it can be saved",
+          "before": "Still in the **Add content** form. Fill in **Title** `Test`, **Link** `https://www.gotquestions.org/John-3-16.html` and **Passages it covers** `John 3:16` so the item could otherwise be published.",
+          "steps": [
+            "Set **Who sees it** to **Readers of one translation**.",
+            "Look at **Save draft** and **Publish**.",
+            "Press the **Translation** row (it says **Pick one**), search for `BSB` and pick it."
+          ],
+          "expected": [
+            "A **Translation** row appears saying **Pick one**, with \"Pick the translation it's for.\" under it. **Save draft** and **Publish** are greyed out.",
+            "The picker is a searchable list of translations grouped by language, like the reader's own translation picker.",
+            "After picking: the row shows **BSB**, the line under it says \"Shown only to readers of the Berean Standard Bible, whatever their language.\", and **Save draft** and **Publish** work again."
+          ]
+        },
+        {
+          "title": "Picking a translation fills in the language only when none is set",
+          "before": "Still in the same form.",
+          "steps": [
+            "Set **Language** back to **Not set**.",
+            "Open the **Translation** row and pick a Spanish translation (search `Reina` and pick any Reina-Valera).",
+            "Now set **Language** to **Deutsch**, and pick **BSB** again in the **Translation** row.",
+            "Press **Cancel** (don't keep this test item)."
+          ],
+          "expected": [
+            "After picking the Spanish translation, **Language** changes by itself from **Not set** to **Español**.",
+            "After picking BSB with Deutsch already chosen, **Language** stays **Deutsch**: a language you chose is never overwritten."
+          ],
+          "why": "The PR description doesn't say this; it checks the editor does what its design notes describe."
+        },
+        {
+          "title": "Publish four test items, and the list shows each one's audience",
+          "why": "The Discover tests below use these four items.",
+          "steps": [
+            "Press **Add content** and publish an item: Title `Spanish sermon`, Link `https://www.gotquestions.org/John-3-16.html`, Category `Sermons`, Passages `John 3:16`, Language **Español**, Who sees it **Readers of its language (default)**. Press **Publish**.",
+            "Publish `English sermon` the same way, with Link `https://www.gotquestions.org/born-again.html`, Language **English**, Who sees it default.",
+            "Publish `Everyone sermon`, Link `https://www.gotquestions.org/Psalm-23.html`, Language **Español**, Who sees it **Always show**.",
+            "Publish `BSB sermon`, Link `https://www.gotquestions.org/John-3-3.html` (any other article link works), Language **Not set**, Who sees it **Readers of one translation**, Translation **BSB**.",
+            "Look at the four rows in the **Content** list."
+          ],
+          "expected": [
+            "All four are marked **Published**.",
+            "Under each title: `Spanish sermon` shows **Español**; `English sermon` shows **English**; `Everyone sermon` shows **Español · always shown**; `BSB sermon` shows **BSB only**.",
+            "Opening `BSB sermon` with **Edit** shows **Language** filled in as **English** (taken from the BSB). Press **Cancel** to leave it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Who sees the items in Discover",
+      "intro": "Done in the private window from setup, which reads as someone who isn't signed in.",
+      "setup": [
+        {
+          "title": "Open John 3 in the private window",
+          "body": "Reload the private window so it picks up the newly published items. Go to **John 3** and open **Discover** from the toolbar. Make sure the app is in English (**Settings** → **Language**) and the Bible is the **BSB** (the translation name at the top of the reader; pick BSB there if it's something else)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "An English reader of the BSB sees everything except the Spanish item",
+          "steps": [
+            "In Discover on John 3, look at the **Sermons** filter or section."
+          ],
+          "expected": [
+            "`English sermon`, `Everyone sermon` and `BSB sermon` are listed.",
+            "`Spanish sermon` is not listed."
+          ]
+        },
+        {
+          "title": "Switching to another English Bible hides the BSB-only item",
+          "steps": [
+            "Change the Bible to the **WEB** (World English Bible) with the translation picker at the top of the reader.",
+            "Open **Discover** on John 3 again."
+          ],
+          "expected": [
+            "`BSB sermon` is gone, even though the WEB is English too.",
+            "`English sermon` and `Everyone sermon` are still listed; `Spanish sermon` still isn't."
+          ]
+        },
+        {
+          "title": "A Spanish Bible with an English app shows both languages",
+          "why": "A reader counts as reading a language when either their Bible or their app is in it.",
+          "steps": [
+            "Change the Bible to a Spanish one (search `Reina` in the translation picker). Keep the app in English.",
+            "Open **Discover** on John 3 again."
+          ],
+          "expected": [
+            "`Spanish sermon`, `English sermon` and `Everyone sermon` are listed.",
+            "`BSB sermon` is not listed."
+          ]
+        },
+        {
+          "title": "A Spanish app with the BSB shows everything",
+          "steps": [
+            "Change the Bible back to the **BSB**.",
+            "Open **Settings**, and under **Language** choose **Español**.",
+            "Go back to John 3 and open **Discover** (no reload)."
+          ],
+          "expected": [
+            "All four items are listed: `Spanish sermon` (app is Spanish), `English sermon` (Bible is English), `Everyone sermon` and `BSB sermon`.",
+            "This updates when the language changes, without reloading the page. If it only updates after a reload, mark this **Fail** and say so in a note.",
+            "Afterwards, set the app's language back to **English**."
+          ]
+        },
+        {
+          "title": "Changing an item back to its language drops the translation",
+          "steps": [
+            "In the library (your signed-in window), choose **Edit** on `BSB sermon`.",
+            "Change **Who sees it** to **Readers of its language (default)** and press **Publish** (or **Save**).",
+            "Open **Edit** on it again, and set **Who sees it** to **Readers of one translation**.",
+            "Press **Cancel**. Then in the private window, reload, set the Bible to the **WEB**, and open Discover on John 3."
+          ],
+          "expected": [
+            "After saving, its row shows **English** instead of **BSB only**.",
+            "When you choose **Readers of one translation** again, the **Translation** row says **Pick one**: the old BSB choice wasn't kept.",
+            "In the private window, `BSB sermon` now shows to a WEB reader, since it's set to English readers."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Choosing language and audience for an import",
+      "tests": [
+        {
+          "title": "Paste links has Language and Who sees it, and blocks an incomplete choice",
+          "steps": [
+            "In the library, under **Content**, choose **Paste links**.",
+            "Look at the new fields under the links box.",
+            "Paste `https://www.gotquestions.org/Romans-8-28.html` into the box. Set **Who sees it** to **Readers of one translation** and don't pick a translation yet."
+          ],
+          "expected": [
+            "A **Language** dropdown starting on **Find automatically**, with the hint \"Left on Find automatically, each link gets the language its page names, if it names one. A CSV's language column wins over this.\"",
+            "A **Who sees it** dropdown on **Readers of each one's language (default)**, with a hint that ends \"A CSV's translation column wins over this.\"",
+            "With **Readers of one translation** and no translation picked, **Import links** and **Upload CSV** are greyed out and the line says \"Pick the translation it's for.\""
+          ]
+        },
+        {
+          "title": "A language and audience chosen for an import land on the items",
+          "before": "Continues from the previous test.",
+          "steps": [
+            "Set **Who sees it** to **Always show**, and **Language** to **Português**.",
+            "Press **Import links** and wait for the import to finish.",
+            "Find the imported item (use **Show** → **Needs review** if needed)."
+          ],
+          "expected": [
+            "The imported item's row shows **Português · always shown**.",
+            "Opening it with **Edit** shows **Language** Português and **Who sees it** Always show."
+          ]
+        },
+        {
+          "title": "A CSV's language and translation columns work per row, and unknown ones are reported",
+          "before": "Make a plain-text file named `language-test.csv` (Notepad on Windows; on Mac, TextEdit with **Format → Make Plain Text**) with exactly these four lines, each on its own line: `url,title,passages,language,translation`, then `https://www.gotquestions.org/Romans-3-23.html,CSV Spanish,Romans 3:23,Spanish,`, then `https://www.gotquestions.org/Romans-6-23.html,CSV BSB,Romans 6:23,,BSB`, then `https://www.gotquestions.org/Romans-10-9.html,CSV unknown,Romans 10:9,Klingon,NIV`",
+          "steps": [
+            "Under **Paste links**, set **Language** back to **Find automatically** and **Who sees it** to **Readers of each one's language (default)**.",
+            "Press **Upload CSV** and choose `language-test.csv`. Wait for the import to finish."
+          ],
+          "expected": [
+            "A message says \"Languages we didn't recognize, so they were found automatically: Klingon.\" and \"Translations Seed Bible doesn't offer, so those links are shown by language instead: NIV.\"",
+            "`CSV Spanish` shows **Español** (the name \"Spanish\" was understood).",
+            "`CSV BSB` shows **BSB only**.",
+            "`CSV unknown` shows no **only** label; it may show a language if its page names one."
+          ]
+        },
+        {
+          "title": "The CSV note appears only on Paste links",
+          "why": "The newest commit moved the \"A CSV's translation column wins over this\" hint off forms that take no CSV.",
+          "steps": [
+            "Choose **YouTube playlist**, then **Import a website**, and read the hint under **Who sees it** on each (leave it on the default)."
+          ],
+          "expected": [
+            "Both read \"Each one is shown to readers of its language, or to everyone when it has none.\" with no mention of a CSV.",
+            "Each has a **Language** dropdown on **Find automatically**. The website one's hint says \"Left on Find automatically, each page gets the language it's written in.\"; the playlist one's says \"Left on Find automatically, each video gets the language YouTube lists for it, if its channel gave one.\""
+          ]
+        },
+        {
+          "title": "A YouTube playlist's preview shows each video's language",
+          "steps": [
+            "Choose **YouTube playlist** and paste the link of any public YouTube playlist of Bible teaching (one in English is fine). Press **Find videos**.",
+            "Look at the list of videos before importing.",
+            "Change **Language** to **English** and look again."
+          ],
+          "expected": [
+            "With **Find automatically**, videos whose channel listed a language show it after a dot, like \"John 3 · English\" or \"No passage found · English\". The passage and the language are separated, not run together (\"No passage foundEnglish\" would be a fail).",
+            "Some channels list no language; those videos show none. That's fine.",
+            "After choosing **English** for the whole import, the per-video languages disappear from the list."
+          ]
+        },
+        {
+          "title": "A website import remembers its language and audience",
+          "steps": [
+            "Choose **Import a website**. Type `gracechurch.org`, tick the permission box, set **Language** to **English** and **Who sees it** to **Readers of one translation** with Translation **BSB**.",
+            "Press **Find pages**, then import two or three pages.",
+            "Look at the site under **Your websites**."
+          ],
+          "expected": [
+            "**Find pages** stays greyed out while **Readers of one translation** has no translation picked.",
+            "The imported pages show **BSB only** in the list.",
+            "Under **Your websites**, gracechurch.org's line includes \"· English · BSB only\"."
+          ]
+        },
+        {
+          "title": "An RSS feed can choose who sees its entries",
+          "before": "Skip with **Blocked** if the library has no **RSS feeds** section.",
+          "steps": [
+            "Under **RSS feeds**, paste a podcast or blog feed address (for example `https://www.desiringgod.org/blog.rss`, or any feed you know) and press **Find feed**.",
+            "Set **Who sees it** to **Readers of one translation** and look at **Follow feed**. Then pick **BSB** and press **Follow feed**.",
+            "On the followed feed's row, change **Who sees it** to **Always show**. Reload the page and open the library again."
+          ],
+          "expected": [
+            "**Follow feed** is greyed out until a translation is picked.",
+            "After following, the feed's row shows **Who sees it** as **Readers of one translation** with **BSB**.",
+            "After the change and a reload, it shows **Always show**, and its other settings (New entries, Category for new entries) are unchanged."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width and dark mode",
+      "tests": [
+        {
+          "title": "The new fields fit on a phone and read well in dark mode",
+          "steps": [
+            "Make the browser window as narrow as it goes (or open the preview on a phone with the same account).",
+            "Open **Add content**, choose **Readers of one translation**, and open the **Translation** picker.",
+            "Switch to dark mode in **Settings** and look again, including the item rows with their **Español** / **BSB only** labels."
+          ],
+          "expected": [
+            "Nothing runs off the side of the screen; the translation picker can be searched and scrolled.",
+            "Text and the red warning text are readable on the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Items with no language still show to everyone",
+          "steps": [
+            "Publish an item `No language sermon` on John 3:16 with **Language** left at **Not set**.",
+            "In the private window, reload and open Discover on John 3, first with the BSB, then with a Spanish Bible and the app in **Español**."
+          ],
+          "expected": [
+            "`No language sermon` is listed both times."
+          ]
+        },
+        {
+          "title": "The Custom Branding's Default translation picker still works",
+          "why": "This picker was moved into a shared component used by the new Translation row.",
+          "steps": [
+            "In the Custom Branding editor, open **Default translation**.",
+            "Search for `KJV` and pick it.",
+            "Open it again and choose **Seed Bible's default**."
+          ],
+          "expected": [
+            "The picker opens with a search box and translations grouped by language, with **Seed Bible's default** at the top.",
+            "Picking KJV closes the picker and the row shows KJV. Choosing **Seed Bible's default** sets it back and closes the picker."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Language found automatically from a website page's text, an RSS feed's declared language, or a pasted link's page tags: these depend on what each outside page says, so they're checked by unit tests rather than here.",
+    "A filter value from a newer version of the app hiding the entry in an older one.",
+    "The import worker's database change for feeds (migration 0006) and the developer documentation updates."
+  ]
+}
