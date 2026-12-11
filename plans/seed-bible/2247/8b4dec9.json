@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add support for showing locally-saved content for a signed out user",
+  "summary": "Since the plan for commit `f7deca1`: the filter buttons became a dropdown, and sections that need an account are now hidden from it when you're signed out instead of showing a padlock; the offline list now refreshes by itself when the connection comes back; and highlights added to your account can be found by their verse's words. As a whole, this PR gives the signed-out Profile screen a **Your content** row that lists the highlights and notes saved on this device, with search, filters, edit and delete, and a sign-in message for sections that need an account. It also works offline: a signed-in person who opens **Your content** without internet sees what the device has saved, with a note saying so, instead of an error.",
+  "generatedAt": "2026-12-11T18:12:05Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2247,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2247",
+    "branch": "feature/signed-out-content",
+    "commit": "8b4dec952b047fdb723e3968c5b1bbaa58809468"
+  },
+  "links": [
+    {
+      "label": "Issue 2163: Let signed-out users open \"Your content\" and manage what they've made, including offline",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2163"
+    },
+    {
+      "label": "Decision to hide sign-in-only sections from the filter list",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2247#issuecomment-7565314509"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_signed-out-content/8b4dec952b047fdb723e3968c5b1bbaa58809468",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window",
+      "body": "Open a new private/incognito window (Ctrl+Shift+N in Chrome or Edge on Windows, Cmd+Shift+N on Mac; Cmd+Shift+P in Safari or Firefox on Mac) and use the **Open the preview build** button above in it. A private window starts you signed out with nothing saved, which the first tests need. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac). Keep this same window open for all the tests, because the highlights and notes you make are saved in it."
+    },
+    {
+      "title": "Know how to open Profile",
+      "body": "To open the **Profile** screen, click the account icon at the bottom-right of the sidebar. If you can't find it, add `?profile=open` to the end of the address in the address bar and press Enter."
+    },
+    {
+      "title": "Have an account you can sign in with",
+      "body": "Later tests sign in with your email, so you'll need an inbox you can check for the sign-in code. Use an account you don't mind adding a few test highlights and notes to."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Signed out: seeing what you've saved",
+      "intro": "Stay signed out for this whole section.",
+      "setup": [
+        {
+          "title": "Make some highlights and a note while signed out",
+          "body": "Open **John 3**. Click verse **16**, choose **Highlight** and pick any color. Do the same for verse **17**. Then click verse **3**, choose **Note**, type `Born again test note` and click **Save**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The signed-out Profile screen has a Your content row",
+          "steps": [
+            "Open **Profile**."
+          ],
+          "expected": [
+            "Under the **Log in** button there is a row titled **Your content** with the line **Highlights and notes saved on this device** under it."
+          ]
+        },
+        {
+          "title": "Your content lists this device's highlights and note, with a \"this device only\" card",
+          "steps": [
+            "On the Profile screen, click **Your content**."
+          ],
+          "expected": [
+            "A card near the top says **Saved on this device only** and **Sign in to back up your notes and highlights, and to use bookmarks, saves, playlists and reading plans.**, with a **Log in** button.",
+            "Your note `Born again test note` (John 3:3) is listed under **Annotations**.",
+            "The highlights on John 3:16 and John 3:17 are listed under **Highlights**.",
+            "There's no \"Your content couldn't be loaded.\" error."
+          ]
+        },
+        {
+          "title": "The filter dropdown offers only the sections that work signed out",
+          "why": "Changed since commit `f7deca1`: the filter buttons became a dropdown, and sections that need an account are now hidden from it instead of showing a padlock. This was agreed in the PR discussion (see the \"Decision to hide sign-in-only sections\" link at the top).",
+          "steps": [
+            "Click the filter dropdown next to the **Create** button (it shows **All**) to open its list."
+          ],
+          "expected": [
+            "The list has only **All**, **Annotations** and **Highlights**.",
+            "**Saves**, **Bookmarks**, **Playlists**, **Reading plans**, **Branding**, **Images** and **Extensions** are not in the list.",
+            "Close the list without changing it (press Esc, or choose **All**)."
+          ]
+        },
+        {
+          "title": "The Annotations and Highlights filters and the search box work",
+          "steps": [
+            "In the filter dropdown, choose **Annotations**. Then choose **Highlights**. Then choose **All**.",
+            "Click in the search box (it says **Search...**) and type `Born again`.",
+            "Clear the search box and type `zzzz`."
+          ],
+          "expected": [
+            "**Annotations** shows only the note; **Highlights** shows only the two highlights; **All** shows both, with the \"Saved on this device only\" card.",
+            "Searching `Born again` leaves only the note `Born again test note`.",
+            "Searching `zzzz` shows **Nothing matches that search.**"
+          ],
+          "why": "Changed since commit `f7deca1`: the filters are now picked from a dropdown instead of buttons."
+        },
+        {
+          "title": "Editing a note from Your content saves the change",
+          "before": "Clear the search box.",
+          "steps": [
+            "On the note `Born again test note`, open its **More options** (⋯) menu and choose **Edit**.",
+            "Change the text to `Born again test note edited` and save.",
+            "Go back to **Your content** if you left it."
+          ],
+          "expected": [
+            "The note now reads `Born again test note edited` in **Your content**, and the same text shows on John 3:3 in the reader."
+          ]
+        },
+        {
+          "title": "Deleting a highlight from Your content removes it",
+          "steps": [
+            "On the John 3:17 highlight, open its **More options** (⋯) menu and choose **Delete**.",
+            "Confirm the delete."
+          ],
+          "expected": [
+            "A confirmation says **Delete the highlight on John 3:17? This can't be undone.** (the reference may be written slightly differently).",
+            "After confirming, the John 3:17 highlight disappears from the list. The John 3:16 highlight is still there.",
+            "In the reader, verse 17 of John 3 is no longer highlighted."
+          ]
+        },
+        {
+          "title": "Clicking an item opens its passage",
+          "steps": [
+            "In **Your content**, click the John 3:16 highlight (not its ⋯ menu)."
+          ],
+          "expected": [
+            "The reader opens at John 3, showing verse 16."
+          ]
+        },
+        {
+          "title": "What you saved is still there after reloading the page",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Open **Profile**, then **Your content**."
+          ],
+          "expected": [
+            "The edited note and the John 3:16 highlight are still listed, with the \"Saved on this device only\" card."
+          ]
+        },
+        {
+          "title": "A signed-out person with nothing saved sees a short empty message",
+          "steps": [
+            "Open a private window in a **different browser** from the one you've been using (for example Firefox if you've been using Chrome) and open the preview link in it. Don't close your first private window: in most browsers, closing every private window erases what was saved in them, and the later tests need your highlights and note. If you only have one browser, mark this test **Skip**.",
+            "Open **Profile**, then **Your content**."
+          ],
+          "expected": [
+            "The \"Saved on this device only\" card is shown, followed by **Notes and highlights you make will show up here.**",
+            "It does not mention bookmarks, saves, playlists or reading plans in the empty message.",
+            "Close the other browser afterwards and go back to your first private window."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signed out and offline",
+      "setup": [
+        {
+          "title": "Load the page while online",
+          "body": "In the first private window, reload the page while you still have internet, and **don't** open Your content yet. The app has to be loaded before you go offline."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Your content still lists your highlights and note with no internet",
+          "steps": [
+            "Turn off Wi-Fi (or switch on airplane mode).",
+            "Open **Profile**, then **Your content**.",
+            "Turn Wi-Fi back on when you're done."
+          ],
+          "expected": [
+            "The edited note and the John 3:16 highlight are listed, with the \"Saved on this device only\" card.",
+            "There's no \"Your content couldn't be loaded.\" error.",
+            "If the app itself won't stay open without internet, mark this test **Blocked** and say so in the notes."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing in",
+      "tests": [
+        {
+          "title": "Before signing in, a highlight can be found by the words of its verse",
+          "why": "New since commit `f7deca1`. Sets up the test after next, which checks the same search still works once the highlight has been added to your account.",
+          "before": "Online, signed out, with **Your content** open in the first private window.",
+          "steps": [
+            "In the search box, type `loved`.",
+            "Clear the search box."
+          ],
+          "expected": [
+            "The John 3:16 highlight is listed (that verse says God so **loved** the world), even though you never typed that word yourself."
+          ]
+        },
+        {
+          "title": "Signing in from Your content offers to add your device content, then shows everything together",
+          "why": "Changed since commit `f7deca1`: the last check uses the filter dropdown instead of padlocked buttons. Issue 2163 asks that after sign-in the screen shows the combined list of account and device content.",
+          "before": "You're online, signed out, in the first private window with **Your content** open and the note and highlight from earlier still listed.",
+          "steps": [
+            "Click **Log in** on the \"Saved on this device only\" card.",
+            "Sign in with your email and the code from your inbox.",
+            "When a box titled **Sync device content?** asks whether to add your highlights and notes to your account, choose **Add to account**.",
+            "Look at **Your content** (open it again from **Profile** if it closed)."
+          ],
+          "expected": [
+            "The **Sync device content?** box appears after signing in.",
+            "After **Add to account**, Your content lists the edited note and the John 3:16 highlight **plus** anything your account already had, all in one list. You don't need to reload for the device items to appear.",
+            "The \"Saved on this device only\" card is gone.",
+            "Open the filter dropdown: it now also lists **Saves**, **Bookmarks**, **Playlists** and the other sections. Choosing **Bookmarks** shows your bookmarks (or its normal empty message). Choose **All** again afterwards."
+          ]
+        },
+        {
+          "title": "After adding it to your account, the highlight can still be found by its verse's words",
+          "why": "New since commit `f7deca1`: the earlier code review found that highlights added to the account this way couldn't be found by their verse's words until the page was reloaded. Commit `db8cff1` fixes that.",
+          "before": "Right after the previous test, still in **Your content**, without reloading, with **All** chosen.",
+          "steps": [
+            "In the search box, type `loved`.",
+            "Clear the search box."
+          ],
+          "expected": [
+            "The John 3:16 highlight is listed."
+          ]
+        },
+        {
+          "title": "Signed in and offline: shows the device's content with a note instead of an error",
+          "why": "Before this change, opening Your content offline while signed in showed \"Your content couldn't be loaded.\" Changed since commit `f7deca1`: leave Wi-Fi off at the end, because the next test turns it back on.",
+          "before": "Signed in, online. Reload the page and **don't** open Your content yet.",
+          "steps": [
+            "Turn off Wi-Fi (or switch on airplane mode).",
+            "Open **Profile**, then **Your content**.",
+            "Leave Wi-Fi off and **Your content** open for the next test."
+          ],
+          "expected": [
+            "A card says **Showing content saved on this device** and **Connect to the internet to see everything in your account.** It has an offline-cloud icon and **no** Log in button.",
+            "At least the John 3 note and highlight are listed. Items from your account that this device has never opened may be missing; that's expected.",
+            "There's no \"Your content couldn't be loaded.\" error.",
+            "If the app itself won't stay open without internet, mark this test **Blocked** and say so in the notes."
+          ]
+        },
+        {
+          "title": "Reconnecting brings back your whole account by itself",
+          "why": "New since commit `f7deca1`: the earlier code review found the offline card stayed after the connection came back, until you left and reopened the screen.",
+          "before": "Right after the previous test: signed in, Wi-Fi still off, **Your content** open with the \"Showing content saved on this device\" card on screen.",
+          "steps": [
+            "Without leaving **Your content**, turn Wi-Fi back on (or switch off airplane mode).",
+            "Wait up to 30 seconds."
+          ],
+          "expected": [
+            "The \"Showing content saved on this device\" card goes away by itself.",
+            "Anything from your account that was missing while offline now appears in the list, without closing or reopening the screen."
+          ]
+        },
+        {
+          "title": "Signing out doesn't leave your account's content on screen",
+          "before": "Online and signed in.",
+          "steps": [
+            "Open **Profile** and choose **Sign out**.",
+            "Open **Profile**, then **Your content**."
+          ],
+          "expected": [
+            "Your content is back to the signed-out view, with the \"Saved on this device only\" card, and the filter dropdown offers only **All**, **Annotations** and **Highlights**.",
+            "Your account's notes and highlights (including the ones you just added to it) are **not** listed, because they now belong to your account, not this device."
+          ],
+          "why": "Changed since commit `f7deca1`: checks the filter dropdown instead of padlocks."
+        }
+      ]
+    },
+    {
+      "title": "Looks right on small screens and in dark mode",
+      "tests": [
+        {
+          "title": "The device card fits a phone-width screen",
+          "why": "Changed since commit `f7deca1`: padlocked filter buttons no longer exist, so this checks the card and the toolbar.",
+          "before": "Signed out, with **Your content** open.",
+          "steps": [
+            "Make the browser window narrow, about the width of a phone (or open the preview on a phone).",
+            "Look at the \"Saved on this device only\" card and the toolbar with **Create** and the filter dropdown."
+          ],
+          "expected": [
+            "The card's text is readable and not cut off; the **Log in** button moves below the text instead of squeezing it.",
+            "The toolbar fits on screen with nothing cut off."
+          ]
+        },
+        {
+          "title": "Dark mode shows the device card clearly",
+          "why": "Changed since commit `f7deca1`: padlocked filter buttons no longer exist, so only the card is checked.",
+          "steps": [
+            "Switch the app to dark mode in Settings.",
+            "Look at **Your content** while signed out, including the \"Saved on this device only\" card."
+          ],
+          "expected": [
+            "The card's title, message, icon and **Log in** button are all easy to read against the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Signed in and online, Your content works as before",
+          "before": "Sign in again (choose **Don't add** if asked to sync device content) and stay online.",
+          "steps": [
+            "Open **Profile** and look at the **Your content** row.",
+            "Open **Your content** and, in the filter dropdown, choose **All**, **Annotations**, **Highlights**, **Saves** and then **Bookmarks**. Leave **Bookmarks** chosen for the next test."
+          ],
+          "expected": [
+            "The row's subtitle is **Create and manage your content** (not the signed-out wording).",
+            "No \"Saved on this device only\" or \"Showing content saved on this device\" card is shown.",
+            "The filter dropdown lists every section, and each one shows your content or its usual empty message."
+          ],
+          "why": "Changed since commit `f7deca1`: uses the filter dropdown, and ends on **Bookmarks** to set up the next test."
+        }
+      ]
+    },
+    {
+      "title": "Signing out while a sign-in-only section is chosen",
+      "tests": [
+        {
+          "title": "A section that needs an account asks you to sign in instead of showing an empty list",
+          "why": "Changed since commit `f7deca1`: signed out, these sections can no longer be picked from the dropdown, so this is now the only way to reach the message. Issue 2163 asks for a short \"Sign in to …\" message with a sign-in button, so the screen doesn't suggest content was lost.",
+          "before": "Right after the previous test: signed in and online, with **Bookmarks** chosen in Your content.",
+          "steps": [
+            "Open **Profile** and choose **Sign out**.",
+            "Open **Profile**, then **Your content**.",
+            "Open the filter dropdown and choose **All**, then open the dropdown again."
+          ],
+          "expected": [
+            "After signing out, **Bookmarks** is still chosen and the screen shows a large heading **Bookmarks need an account**, the line **Sign in to place bookmarks and pick up where you left off on any device.**, and a **Log in** button.",
+            "It does not show an empty-list message like \"No bookmarks yet.\", and the \"Saved on this device only\" card is not shown on this view.",
+            "After choosing **All**, the dropdown no longer offers **Bookmarks**: only **All**, **Annotations** and **Highlights**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The \"Your account couldn't be reached\" card with its **Try again** button, which appears when you're online but the server fails to answer. There's no reliable way to make the server fail from the app; it's covered by unit tests.",
+    "That the \"Saved on this device only\" card is hidden while the list loads and when loading fails. Loading is too quick to see, and a load failure can't be set up from the app.",
+    "Signing in with nothing saved on the device no longer reloads the list a second time. Nothing on screen shows the difference.",
+    "What happens when the browser's own storage for the app is broken or blocked (the code falls back to the server list when signed in); this can't be set up from the app.",
+    "The many lines moved around in the English translations file: only their order changed, and every existing text is unchanged.",
+    "The two shared controls this reuses (filter buttons and empty-state messages) gained new styling options; other screens using them should look the same, and that's covered by unit tests rather than by hand here.",
+    "Whether **Create → Playlist** should be offered while signed out: that's handled in a separate PR (2260)."
+  ]
+}
