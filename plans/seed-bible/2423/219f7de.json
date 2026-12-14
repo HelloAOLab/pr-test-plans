@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Stop reading history from writing into a disconnected document",
+  "summary": "While you read a chapter, Seed Bible records your reading time every few seconds. Before this change it kept trying to send those updates even with no connection, and they piled up and flooded the server all at once when the connection came back. Now reading done offline waits on your device and is sent in one go once you're back online, so no reading should be lost and your reading history should still show up on your other devices.",
+  "generatedAt": "2026-12-14T20:38:12Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2423,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2423",
+    "branch": "fix/reading-history-backlog",
+    "commit": "219f7de84d8a28aed0d5b270aaf1ba6acf53db8f"
+  },
+  "links": [
+    {
+      "label": "Related CasualOS change (casualos 951)",
+      "url": "https://github.com/casual-simulation/casualos/pull/951"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_reading-history-backlog/219f7de84d8a28aed0d5b270aaf1ba6acf53db8f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Two places to look from",
+      "body": "You need **two** browsers or devices signed in to the **same** account. Call them **Device A** (where you read, and where you'll turn the internet off and on, so a laptop or phone you can put in airplane mode or disconnect from Wi-Fi) and **Device B** (stays online the whole time and is used to check what reached the server). Two different browsers on one computer won't work, because turning off Wi-Fi disconnects both."
+    },
+    {
+      "title": "Open the preview on both",
+      "body": "Open the preview build link on Device A and Device B. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in on both",
+      "body": "Sign in with the same account on both devices (you'll get a code by email, so have your inbox handy). Reading history is only recorded while you're signed in."
+    },
+    {
+      "title": "Where reading history shows",
+      "body": "Choose **Today** in the toolbar. The card at the top says **CONTINUE WHERE YOU LEFT OFF** with the last chapter you read, and the reading timeline below it colours in the days you read. On Device B, reload the page before each check so it fetches the latest history."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Reading while online",
+      "tests": [
+        {
+          "title": "Reading while online still shows up on your other device",
+          "why": "Checks that the change didn't stop normal, connected reading from being saved.",
+          "steps": [
+            "On Device A, open **Psalm 23** and leave it on screen for about 30 seconds.",
+            "On Device B, reload the page and choose **Today**."
+          ],
+          "expected": [
+            "Device B's **CONTINUE WHERE YOU LEFT OFF** card shows **Psalms 23**.",
+            "Today's day in the reading timeline is coloured in."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading while offline",
+      "intro": "These tests follow on from each other; do them in order.",
+      "tests": [
+        {
+          "title": "Reading with the internet off still counts on the same device",
+          "why": "Reading done offline is saved on the device first, so nothing is lost while it waits.",
+          "steps": [
+            "On Device A, turn off Wi-Fi (or turn on airplane mode).",
+            "Open **John 3** and leave it on screen for about 1 minute.",
+            "Open **John 4** and leave it on screen for about 1 minute.",
+            "Choose **Today** on Device A."
+          ],
+          "expected": [
+            "The app keeps working while offline, with no error messages about reading history.",
+            "Device A's **CONTINUE WHERE YOU LEFT OFF** card shows **John 4**."
+          ]
+        },
+        {
+          "title": "Offline reading hasn't reached your other device yet",
+          "before": "Device A is still offline from the previous test.",
+          "steps": ["On Device B, reload the page and choose **Today**."],
+          "expected": [
+            "Device B's **CONTINUE WHERE YOU LEFT OFF** card still shows **Psalms 23**, not John."
+          ]
+        },
+        {
+          "title": "Offline reading is sent once you're back online",
+          "why": "This is the main fix: what waited on the device goes to the server once the connection is back. It's sent the next time a reading is saved, which happens every few seconds while a chapter is open.",
+          "before": "Device A is still offline.",
+          "steps": [
+            "On Device A, turn Wi-Fi back on (or turn off airplane mode) and wait until the app is connected again (about 10–20 seconds).",
+            "Open **John 5** and leave it on screen for about 30 seconds.",
+            "On Device B, reload the page and choose **Today**."
+          ],
+          "expected": [
+            "Device B's **CONTINUE WHERE YOU LEFT OFF** card shows **John 5**.",
+            "If you have the **Scripture Map** extension, John 3 and John 4 show as read on Device B as well."
+          ]
+        },
+        {
+          "title": "Nothing breaks after a long time offline",
+          "why": "The original problem was a tab left open for hours without a connection flooding the server on reconnect. This checks the long case doesn't hang the app or lose the reading.",
+          "steps": [
+            "On Device A, open **Romans 8**, then turn off Wi-Fi.",
+            "Leave Romans 8 on screen with the screen awake for at least 10 minutes.",
+            "Turn Wi-Fi back on, wait for the app to reconnect, and stay on Romans 8 for another 30 seconds.",
+            "On Device B, reload the page and choose **Today**."
+          ],
+          "expected": [
+            "Device A reconnects normally and stays responsive (pages open, scrolling is smooth).",
+            "Device B's **CONTINUE WHERE YOU LEFT OFF** card shows **Romans 8**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Reading while signed out isn't recorded",
+          "steps": [
+            "On Device A, sign out.",
+            "Open **Genesis 1** and leave it on screen for about 30 seconds.",
+            "Sign back in with the same account, then on Device B reload the page and choose **Today**."
+          ],
+          "expected": [
+            "Device B's **CONTINUE WHERE YOU LEFT OFF** card does not show **Genesis 1**; it still shows the last chapter you read while signed in."
+          ]
+        },
+        {
+          "title": "Reading in a private window still works online",
+          "why": "A private window may block the on-device storage that holds offline reading. When online, reading must still be saved straight to the server.",
+          "steps": [
+            "On Device A, open the preview link in a private/incognito window and sign in.",
+            "Open **Acts 2** and leave it on screen for about 30 seconds.",
+            "On Device B, reload the page and choose **Today**."
+          ],
+          "expected": [
+            "Device B's **CONTINUE WHERE YOU LEFT OFF** card shows **Acts 2**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Whether the CasualOS server now receives far fewer messages when a device reconnects. That needs server logs, so it's covered by the automated tests in the pull request instead.",
+    "A device that can't store anything on-device and is offline for a while: the code deliberately drops those few seconds and joins the reading back up once online. Hard to set up by hand; covered by an automated test.",
+    "Audio listening history is recorded through the same code but isn't tested separately here."
+  ]
+}
