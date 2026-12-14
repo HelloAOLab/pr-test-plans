@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Feature/2380",
+  "summary": "On a phone, tapping a footnote marker in the Bible text now opens the footnote in a sheet that slides up from the bottom of the screen, instead of a box in the middle. The footnote markers themselves are also smaller, raised, and sit right against the word they belong to, so they break up the verse text less. On a computer, footnotes still open in the same centered box as before.",
+  "generatedAt": "2026-12-14T04:14:20Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2420,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2420",
+    "branch": "feature/2380",
+    "commit": "3dabefc64de123896d73c40865b127b309863da4"
+  },
+  "links": [
+    {
+      "label": "Issue 2380: Show footnotes in a sheet on mobile",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2380"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2380/3dabefc64de123896d73c40865b127b309863da4",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Have a phone and a computer ready",
+      "body": "Most tests need a real phone (iPhone or Android). The phone layout only turns on when the screen is very narrow, about phone width, so a computer window usually can't get small enough. A few tests at the end use a computer."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link at the top of this page, on the phone first. If the preview shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. You don't need to sign in for any of these tests."
+    },
+    {
+      "title": "If it still looks like the old version",
+      "body": "The app saves a copy of itself, so you can see an older version. On a computer, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac). On a phone, close the tab and open the link again, or use a private/incognito tab."
+    },
+    {
+      "title": "Make sure footnotes are on",
+      "body": "Footnotes are on unless you turned them off. To check, open **Settings**, find **Scripture elements**, and make sure **Show footnotes** is switched on."
+    },
+    {
+      "title": "Go to a chapter with footnotes",
+      "body": "Open **John 3**. Footnotes appear in the text as a small ⓘ (info) icon after a word. If you don't see any, try another chapter, such as **Genesis 1** or **Matthew 5**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Footnote markers in the text",
+      "intro": "How the ⓘ markers look in the verses. Check these on the phone.",
+      "tests": [
+        {
+          "title": "Footnote markers are small and sit tight against their word",
+          "why": "Issue 2380: the markers broke up the verse text.",
+          "steps": [
+            "In **John 3**, look at a verse with a ⓘ marker.",
+            "Compare the line with the marker to the lines above and below it."
+          ],
+          "expected": [
+            "The ⓘ is small, raised a little above the line, and in the app's accent color, not the text color.",
+            "It sits right after the word it belongs to, with no gap in between, and a small space after it before the next word.",
+            "The line with the marker is the same height as the lines around it (the spacing between lines doesn't jump)."
+          ]
+        },
+        {
+          "title": "A marker never ends up alone at the start of a line",
+          "steps": [
+            "Scroll through **John 3** and look at every ⓘ marker.",
+            "Turn the phone sideways and back, so the lines wrap in different places, and look again."
+          ],
+          "expected": [
+            "Every ⓘ stays on the same line as the word just before it. None starts a new line by itself."
+          ]
+        },
+        {
+          "title": "Tapping the word before a marker doesn't open the footnote",
+          "why": "The marker has a larger invisible tap area for fingers, which is meant to stay off the word before it.",
+          "steps": [
+            "Tap the word just before a ⓘ marker (not the marker).",
+            "Tap the ⓘ marker itself with your finger."
+          ],
+          "expected": [
+            "Tapping the word does what tapping a verse normally does (the verse is selected), and no footnote opens.",
+            "Tapping the ⓘ opens the footnote on the first try, without needing to zoom in."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Footnotes on a phone",
+      "intro": "The main change. Use the phone.",
+      "tests": [
+        {
+          "title": "Tapping a marker opens the footnote in a sheet from the bottom",
+          "steps": [
+            "In **John 3**, tap a ⓘ marker."
+          ],
+          "expected": [
+            "A sheet slides up from the bottom of the screen, not a box in the middle.",
+            "Its title is the verse, for example **John 3:3**, and it has a ✕ button.",
+            "It shows the footnote's text, in the same text size as the Bible text.",
+            "The rest of the page behind it is dimmed."
+          ]
+        },
+        {
+          "title": "The ✕ button closes the sheet",
+          "before": "A footnote sheet is open.",
+          "steps": [
+            "Tap the ✕ in the sheet."
+          ],
+          "expected": [
+            "The sheet slides down and disappears.",
+            "Tapping the same ⓘ again opens it again."
+          ]
+        },
+        {
+          "title": "Tapping the dimmed page or dragging the sheet down closes it",
+          "steps": [
+            "Open a footnote.",
+            "Tap the dimmed area above the sheet.",
+            "Open a footnote again.",
+            "Put your finger on the small handle bar or the title at the top of the sheet and drag it down."
+          ],
+          "expected": [
+            "Both times, the sheet slides down and closes.",
+            "Dragging it only a little and letting go makes it spring back open instead."
+          ]
+        },
+        {
+          "title": "Opening a different footnote right as the sheet closes keeps the new one open",
+          "why": "The sheet takes a moment to slide away, and the page can be tapped during that time. The PR makes sure a footnote tapped then isn't closed by the slide finishing.",
+          "steps": [
+            "Open a footnote.",
+            "Tap ✕, and straight away, while the sheet is still sliding down, tap a different ⓘ marker that's visible on screen.",
+            "Try it once more, this time tapping the **same** ⓘ you just closed, as quickly as you can."
+          ],
+          "expected": [
+            "The footnote you tapped opens and stays open. The sheet doesn't close on its own a moment later.",
+            "It shows the right verse and text for the marker you tapped."
+          ]
+        },
+        {
+          "title": "A Bible reference in a footnote opens that passage",
+          "before": "Find a footnote whose text includes a Bible reference shown as a link (for example \"See Numbers 21:9\"). Try a few markers in **John 3**, or another chapter, until you find one. If you can't find any, mark this Skip and say so.",
+          "steps": [
+            "Tap the reference link in the footnote."
+          ],
+          "expected": [
+            "The sheet closes and the reader goes to that passage."
+          ]
+        },
+        {
+          "title": "The sheet is easy to read in dark mode",
+          "steps": [
+            "Open **Settings** and under **Themes** choose **Dark**.",
+            "Go back to **John 3** and open a footnote."
+          ],
+          "expected": [
+            "The sheet has a dark background with light text that's easy to read.",
+            "The ⓘ markers in the verses are still easy to see."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a computer",
+      "intro": "Use a computer with a normal-size browser window.",
+      "tests": [
+        {
+          "title": "On a computer, footnotes still open in a box in the middle",
+          "why": "Only phones get the sheet; the computer layout should be unchanged.",
+          "steps": [
+            "Open the preview link on a computer and go to **John 3**.",
+            "Click a ⓘ marker.",
+            "Close it with the ✕, then open another one and press **Esc**."
+          ],
+          "expected": [
+            "The footnote opens in a box in the middle of the screen, titled with the verse (for example **John 3:3**), as before this change.",
+            "Both the ✕ and **Esc** close it.",
+            "The ⓘ markers in the text look the same as on the phone: small, raised, tight against their word."
+          ]
+        },
+        {
+          "title": "Turning off footnotes hides the markers",
+          "steps": [
+            "Open **Settings**, and under **Scripture elements** switch off **Show footnotes**.",
+            "Go back to **John 3**.",
+            "Switch **Show footnotes** back on afterwards."
+          ],
+          "expected": [
+            "With it off, there are no ⓘ markers, and the words where they were have normal spacing (no leftover gaps).",
+            "With it back on, the markers return."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Footnotes in side-by-side passages inside a playing playlist (compare steps). The automated tests cover these.",
+    "Translations written right to left, such as Hebrew or Arabic."
+  ]
+}
