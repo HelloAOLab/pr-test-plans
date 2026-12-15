@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: sample Custom Brandings that a ministry can claim",
+  "summary": "Before this change, a Custom Branding (a ministry's own version of Seed Bible) made by someone at AO Lab could only belong to that person, and handing it over meant adding the ministry by user ID. Now an AI assistant can make a **sample** branding for a ministry. Anyone opening it sees a \"Sample prepared for … by AO Lab\" banner with a **Make it yours** button. Someone with an email address at the ministry's own domain signs in through it, the branding becomes theirs, and the person who made it is taken off its team. These tests need this pull request's server code running on alpha, which only happens once it's merged into develop (see setup).",
+  "generatedAt": "2026-12-15T21:56:02Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2429,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2429",
+    "branch": "claude/sample-brandings",
+    "commit": "045a430565a36e9ff1fb8939ba3e2ef2ede8a1ed"
+  },
+  "links": [
+    {
+      "label": "PR 2428: About card and extensions from the account MCP (this PR is stacked on it)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2428"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sample-brandings/045a430565a36e9ff1fb8939ba3e2ef2ede8a1ed",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "When these tests can be run",
+      "body": "Most of this change lives on two servers: the MCP server (what AI assistants talk to) and the content import server (which hands the sample over). Preview builds always use the alpha copies of those servers, and alpha only runs code that's been merged into `develop`. So until this pull request (and PR 2428 under it) is merged into develop, making a sample fails and every test below is **Blocked**. Once it's merged, wait about 10 minutes for alpha to update, then start. If you're unsure, try the first test: if `createCustomBranding` doesn't offer a **kind** box, alpha isn't updated yet."
+    },
+    {
+      "title": "What you need",
+      "body": "Two email inboxes you can check: (1) your **maker** address, any address, used to make the sample; and (2) a **claimer** address at an email domain you can receive mail at, such as your work address (`you@helloao.org`). The claimer address must be different from the maker address. You'll also want a third address at a **different** domain (for example a Gmail address) for the wrong-domain test. Use a desktop browser (Chrome, Edge, Firefox or Safari)."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server as the maker",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your **maker** address and the code it emails you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Open the **Tools** tab and choose **List Tools**."
+    },
+    {
+      "title": "How to run a tool",
+      "body": "In the **Tools** tab, click a tool's name. Its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Opening a sample's link on the preview",
+      "body": "The links the MCP server gives you start with `https://alpha.seedbible.org/?customization=…`. To see this pull request's exact version of the app, replace `https://alpha.seedbible.org/` with `https://alpha.seedbible.org/b/claude_sample-brandings/045a430565a36e9ff1fb8939ba3e2ef2ede8a1ed/` and keep everything from `?` on. If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). Open these links in a **private/incognito window** unless a test says otherwise, so you start signed out."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Making a sample (MCP)",
+      "tests": [
+        {
+          "title": "Making a sample gives back a claim link",
+          "why": "This is how an assistant prepares a Bible for a ministry. The domain decides who can claim it.",
+          "steps": [
+            "Run **createCustomBranding** with **name** `Test plan 2429`, **kind** `sample`, **preparedFor** `Test Ministry`, and **domain** set to your claimer address's domain (the part after `@`, for example `helloao.org`).",
+            "Copy the `id` (the **branding id**) and the `claimLink` from the answer and keep them handy."
+          ],
+          "expected": [
+            "The answer has no error.",
+            "It includes a `claimLink` that ends in `&claim=1`.",
+            "If instead it says service accounts aren't set up on the import server, mark this and the rest of the plan **Blocked** and paste the message in your notes."
+          ]
+        },
+        {
+          "title": "Listing samples shows the new sample with its details",
+          "steps": [
+            "Run **listCustomBrandings** with **kind** `sample`.",
+            "Run **listCustomBrandings** again with **kind** `standard`."
+          ],
+          "expected": [
+            "With `sample`, `Test plan 2429` is listed with `kind` `sample`, `preparedFor` `Test Ministry`, the domain you gave as `claimDomain`, and a `claimLink`.",
+            "With `standard`, `Test plan 2429` is not listed, and your ordinary brandings (if you have any) are."
+          ]
+        },
+        {
+          "title": "A sample needs a real domain, and only samples take one",
+          "steps": [
+            "Run **createCustomBranding** with **name** `Bad sample`, **kind** `sample`, **preparedFor** `Test Ministry`, and **domain** `not a domain`.",
+            "Run **createCustomBranding** with **name** `Bad sample`, **kind** `sample`, and **preparedFor** `Test Ministry`, with **domain** left empty.",
+            "Run **createCustomBranding** with **name** `Bad sample` and **domain** `example.org`, with **kind** left empty.",
+            "Run **listCustomBrandings** with nothing filled in."
+          ],
+          "expected": [
+            "The first answer is an error saying `\"not a domain\" isn't an email domain`.",
+            "The second is an error saying a sample needs preparedFor and domain.",
+            "The third is an error saying preparedFor and domain are only for kind \"sample\".",
+            "No branding called `Bad sample` appears in the list."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Claiming a sample (app)",
+      "tests": [
+        {
+          "title": "Anyone with the link sees the sample banner",
+          "before": "You need the sample from the first test.",
+          "steps": [
+            "In a private window, open the sample's ordinary link: the `claimLink` **without** the `&claim=1` at the end, changed to the preview address as in setup."
+          ],
+          "expected": [
+            "Seed Bible opens with the branding applied.",
+            "A banner reads **Sample prepared for Test Ministry by AO Lab**, with a **Make it yours** button.",
+            "No dialog opens by itself."
+          ]
+        },
+        {
+          "title": "The claim link opens the claim dialog straight away",
+          "steps": [
+            "In a new private window, open the full `claimLink` (with `&claim=1`), changed to the preview address."
+          ],
+          "expected": [
+            "A dialog titled **Make the Test Ministry Bible yours** opens by itself.",
+            "It says: \"Sign in with your email address at <your domain>. You'll become this Bible's manager, and you decide when to share it.\"",
+            "The email box shows `name@<your domain>` as a hint, with an **I agree to the Terms of service** checkbox, and **Cancel** and **Send code** buttons."
+          ]
+        },
+        {
+          "title": "An address at another domain is refused, and no email is sent",
+          "why": "Only someone with an address at the ministry's domain may claim it. The PR's own test list asks for this check.",
+          "steps": [
+            "In the claim dialog, type your **third** address (the one at a different domain), tick the terms checkbox, and choose **Send code**.",
+            "Type an address that only looks like your domain, such as `you@mail.<your domain>` (for example `you@mail.helloao.org`), and choose **Send code** again.",
+            "Check the third address's inbox (and spam folder) for a few minutes."
+          ],
+          "expected": [
+            "Both times, red text says \"Use an email address at <your domain> to claim this Bible.\" and the dialog stays on the email step.",
+            "No sign-in code arrives at the third address."
+          ]
+        },
+        {
+          "title": "The terms must be agreed to before a code is sent",
+          "steps": [
+            "In the claim dialog, type your **claimer** address, make sure the terms checkbox is **not** ticked, and choose **Send code**."
+          ],
+          "expected": [
+            "Red text says \"Please agree to the terms of service to continue.\"",
+            "The dialog stays on the email step and no code is emailed."
+          ]
+        },
+        {
+          "title": "A wrong code is refused, and the right one claims the Bible",
+          "steps": [
+            "Tick the terms checkbox and choose **Send code** with your **claimer** address.",
+            "Check that the dialog now says **Enter the login code** and \"We sent a login code to \"<your claimer address>\".\"",
+            "Type `000000` and choose **Claim this Bible**.",
+            "Type the code from the email in your claimer inbox instead, and choose **Claim this Bible**."
+          ],
+          "expected": [
+            "After the wrong code, red text says \"That code isn't right.\" and you stay on the code step.",
+            "After the right code, the dialog closes, you're signed in as the claimer, and the Custom Branding editor opens full screen on `Test plan 2429`.",
+            "The **Sample prepared for…** banner is gone."
+          ]
+        },
+        {
+          "title": "The maker is off the team and the claimer is its Manager",
+          "before": "You need the claimed branding from the previous test, still signed in as the claimer.",
+          "steps": [
+            "In the open editor, go to **People**.",
+            "Reload the page (keep the same `?customization=…` address, without `&claim=1`)."
+          ],
+          "expected": [
+            "People lists your claimer account as a Manager. Your **maker** account is not listed. (A Seed Bible service account may also be listed; that's expected.)",
+            "After reloading, there's still no sample banner."
+          ]
+        },
+        {
+          "title": "The maker no longer sees it as a sample",
+          "steps": [
+            "Back in the MCP Inspector (still signed in as the maker), run **listCustomBrandings** with **kind** `sample`.",
+            "Run **listCustomBrandings** with nothing filled in."
+          ],
+          "expected": [
+            "`Test plan 2429` is not in either list, since the maker was taken off its team."
+          ]
+        },
+        {
+          "title": "A claimed Bible can't be claimed again",
+          "steps": [
+            "In a new private window, open the same claim link again.",
+            "If a dialog or banner shows, try **Send code** with your claimer address."
+          ],
+          "expected": [
+            "No sample banner appears. If any claim dialog does appear, sending a code fails with \"This Bible was already claimed.\""
+          ]
+        },
+        {
+          "title": "Claiming while signed in to another account",
+          "why": "Someone already signed in is asked to sign in again, because the app's normal sign-in can't prove which domain their address is at.",
+          "before": "Make a second sample first: in the Inspector, run **createCustomBranding** with **name** `Test plan 2429 B`, **kind** `sample`, **preparedFor** `Test Ministry B`, and your claimer domain. Copy its `claimLink`.",
+          "steps": [
+            "In a normal (not private) window, open the preview and sign in with your **maker** address.",
+            "In the same window, open the new `claimLink` (changed to the preview address).",
+            "Read the dialog, then claim it with your **claimer** address and its emailed code."
+          ],
+          "expected": [
+            "The dialog also says \"You're signed in as <maker address>. To check your address, we'll send a new code even if it's the same one.\"",
+            "After claiming, you're signed in as the **claimer** (check the account menu), and the editor opens on `Test plan 2429 B`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Deleting a sample (MCP)",
+      "tests": [
+        {
+          "title": "Deleting needs confirm, and works only on unclaimed samples",
+          "steps": [
+            "Make a third sample: run **createCustomBranding** with **name** `Test plan 2429 C`, **kind** `sample`, **preparedFor** `Test Ministry C`, and your claimer domain. Copy its `id` and `claimLink`.",
+            "Run **deleteCustomBranding** with **brandingId** set to that id, and **confirm** left empty.",
+            "Run **deleteCustomBranding** again with the same id and **confirm** ticked (`true`).",
+            "Open its claim link (changed to the preview address) in a private window.",
+            "If you have an ordinary (not sample) branding, run **deleteCustomBranding** with its id and **confirm** ticked."
+          ],
+          "expected": [
+            "Without confirm, the answer is an error starting \"Nothing was deleted. Ask the user to confirm…\".",
+            "With confirm, the answer shows `deleted` and the name `Test plan 2429 C`.",
+            "The link no longer opens the branding (no sample banner; Seed Bible says the Custom Branding couldn't be found, or opens without it).",
+            "For an ordinary branding, the answer is an error saying it isn't a sample and to delete it in Seed Bible, and it still exists."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Ordinary brandings and normal sign-in still work",
+          "steps": [
+            "In the Inspector, run **createCustomBranding** with **name** `Test plan 2429 normal` and nothing else.",
+            "Open its `link` (changed to the preview address) in a private window.",
+            "Sign in through Seed Bible's normal sign-in (email and code) and sign out again."
+          ],
+          "expected": [
+            "The branding is made without error and its answer has no `claimLink`.",
+            "It opens with no sample banner.",
+            "Normal sign-in and sign-out work as before."
+          ]
+        },
+        {
+          "title": "Clean up",
+          "steps": [
+            "Signed in as the claimer in the app, delete `Test plan 2429` and `Test plan 2429 B` from your Custom Brandings.",
+            "Signed in as the maker, delete `Test plan 2429 normal` the same way."
+          ],
+          "expected": ["None of the test brandings are left in either account."]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The limits that take many tries to reach: a claim ends after 5 wrong codes or 30 minutes, at most 10 codes an hour per sample, and at most 25 unclaimed samples per person. These are checked by automated tests.",
+    "Two people claiming the same sample at the same moment, and a hand-over that fails halfway and is retried. Also covered by automated tests.",
+    "Making a sample when the import server has no service accounts set up (only seen if alpha isn't configured; the first test notes what to do).",
+    "Server-side setup: the new database table (migration 0008) and service account keys."
+  ]
+}
