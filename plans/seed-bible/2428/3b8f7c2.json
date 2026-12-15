@@ -1,0 +1,295 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(mcp): set a Custom Branding's About card and extensions from the account MCP",
+  "summary": "The Seed Bible MCP is the connector that lets AI assistants (like Claude) manage a person's Custom Brandings. Before this change, an assistant couldn't fill in a branding's **About card** (the card readers see when they tap the branding's logo) or choose which **extensions** the branding offers, so someone always had to finish those by hand in the app. This pull request adds three tools that do both: `updateCustomBrandingAbout`, `listAvailableExtensions` and `setCustomBrandingExtensions`. You'll call them yourself from a test page, then check the results in the Seed Bible app.",
+  "generatedAt": "2026-12-15T21:14:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2428,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2428",
+    "branch": "claude/friendly-ptolemy-rmndmc",
+    "commit": "3b8f7c2a99e1d0fc004b38d561697416d353795d"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_friendly-ptolemy-rmndmc/3b8f7c2a99e1d0fc004b38d561697416d353795d",
+    "label": "Open the preview build (the app, for checking results)"
+  },
+  "setup": [
+    {
+      "title": "Why most of this plan runs on your own computer",
+      "body": "This pull request changes the MCP server, not the Seed Bible app. The MCP server is only put online after a change is merged, so to test it first you run it on your computer. The preview build above is the Seed Bible app, which you use to check what the tools changed. Setup takes about 20 minutes the first time and uses a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows). Copy each command exactly, press Enter, and wait for it to finish before the next one."
+    },
+    {
+      "title": "You need a Seed Bible account",
+      "body": "The tools change Custom Brandings in your real Seed Bible account, so you sign in with an email address whose inbox you can check (Seed Bible emails you a sign-in code). The tests make a new branding just for testing, so your existing brandings aren't touched, and the last test deletes it."
+    },
+    {
+      "title": "Install Git and Node.js",
+      "body": "Install Git from https://git-scm.com/downloads if you don't have it. Then install Node.js: on Mac or Linux install nvm from https://github.com/nvm-sh/nvm, on Windows install nvm-windows from https://github.com/coreybutler/nvm-windows. Close and reopen the terminal, then run this command.",
+      "code": "nvm install latest && nvm use latest"
+    },
+    {
+      "title": "Install pnpm",
+      "body": "pnpm is the tool Seed Bible uses to install its parts.",
+      "code": "corepack enable && corepack prepare pnpm@latest-10 --activate"
+    },
+    {
+      "title": "Download this pull request's code",
+      "body": "This makes a `seed-bible` folder in the folder your terminal is in, and switches it to this pull request's code. If you already have that folder from an earlier test, run `cd seed-bible` and then only the part starting at `git fetch`.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git && cd seed-bible && git fetch origin pull/2428/head:pr-2428 && git checkout pr-2428"
+    },
+    {
+      "title": "Install and start the MCP server",
+      "body": "The first command takes a few minutes. The second starts the server and keeps running; leave this terminal window open for the whole test. It's ready when it shows a line with `http://localhost:8787`. If it asks to install `wrangler`, answer **y**.",
+      "code": "pnpm install\npnpm mcp:dev"
+    },
+    {
+      "title": "Open the MCP Inspector and sign in",
+      "body": "Open a **second** terminal window and run this command. If it asks to install a package, type `y` and press Enter. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). On that page set **Transport Type** to **Streamable HTTP**, set **URL** to `http://localhost:8787/account/mcp` (note the `/account` part), and choose **Connect**. Your browser goes to a Seed Bible sign-in page: enter your email, then the code Seed Bible emails you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Then open the **Tools** tab and choose **List Tools**.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "In the **Tools** tab, click a tool's name. Its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. Some boxes take a list: type exactly the text the test gives, starting with `[`. To set a box to `null`, type `null` (some Inspector versions show a **null** checkbox instead; tick it). Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Make a branding to test with",
+      "body": "Run **createCustomBranding** with **name** `Test plan 2428`. Copy the `id` from the answer and keep it somewhere handy: every test below calls it the **branding id**. Then run **setCustomBrandingLogo** with **brandingId** set to it and **url** `https://github.com/HelloAOLab.png`, so the branding has a logo to tap. Finally run **listCustomBrandings** and find `Test plan 2428`: copy its `link` (it looks like `https://seedbible.org/?customization=…`)."
+    },
+    {
+      "title": "How to open the app with the test branding",
+      "body": "Take the preview build link at the top of this page and add everything from the `?` onward from the branding's link. For example, if the link is `https://seedbible.org/?customization=abc.def`, open `https://alpha.seedbible.org/b/claude_friendly-ptolemy-rmndmc/3b8f7c2a99e1d0fc004b38d561697416d353795d?customization=abc.def`. Seed Bible opens with the branding's name and logo in the sidebar. If the preview shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version or doesn't show a change you just made, do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The About card (updateCustomBrandingAbout)",
+      "tests": [
+        {
+          "title": "Filling in the whole About card saves every part",
+          "steps": [
+            "Click **updateCustomBrandingAbout**.",
+            "Fill in: **brandingId** = the branding id; **website** = `https://example.org`; **description** = `A church that meets downtown.`; **links** = `[{\"label\":\"Give\",\"url\":\"https://example.org/give\"},{\"url\":\"https://www.youtube.com/@example\"}]`; **email** = `hello@example.org`; **phone** = `555-0100`; **address** = `1 Main St, Springfield`; **officeHours** = `Mon–Fri, 9 AM–5 PM`; **services** = `[{\"name\":\"Sunday Worship\",\"time\":\"Sundays, 10 AM\"},{\"time\":\"Wednesdays, 7 PM\"}]`.",
+            "Choose **Run Tool**.",
+            "Then run **getCustomBranding** with the branding id."
+          ],
+          "expected": [
+            "No error. The answer has `\"website\": \"https://example.org\"` and an `about` part with the description, both links (in that order), the email, phone, address, office hours and both services.",
+            "**getCustomBranding** shows the same `website` and `about`."
+          ]
+        },
+        {
+          "title": "Tapping the branding's logo in the app shows the About card",
+          "before": "The previous test is done.",
+          "steps": [
+            "Open the app with the test branding (see setup).",
+            "Tap the branding's logo in the sidebar.",
+            "Repeat on a phone, or with the browser window made narrow (about the width of a phone)."
+          ],
+          "expected": [
+            "A card opens (at the bottom of the screen on a phone) showing `A church that meets downtown.`, a **Visit website** link to example.org, the links **Give** and a YouTube link, the service times (**Sunday Worship**, Sundays, 10 AM, and a second one called **Service**, Wednesdays, 7 PM), the office hours, and the email, phone and address.",
+            "Nothing on the card is cut off or overlapping."
+          ]
+        },
+        {
+          "title": "Only the parts you pass change",
+          "steps": [
+            "Run **updateCustomBrandingAbout** with only **brandingId** and **phone** = `555-0199`."
+          ],
+          "expected": [
+            "The answer's `phone` is `555-0199`.",
+            "Everything else (website, description, links, email, address, office hours, services) is exactly as in the first test."
+          ]
+        },
+        {
+          "title": "null clears one part",
+          "steps": [
+            "Run **updateCustomBrandingAbout** with **brandingId** and **description** = `null`.",
+            "Reload the app with the test branding and tap the logo."
+          ],
+          "expected": [
+            "The answer's `about` has no `description`; the other parts are still there.",
+            "The About card no longer shows `A church that meets downtown.`, and still shows the rest."
+          ]
+        },
+        {
+          "title": "A seventh link is refused, and nothing is saved",
+          "why": "The app's own editor allows up to six links.",
+          "steps": [
+            "Run **updateCustomBrandingAbout** with **brandingId**, **phone** = `555-0123`, and **links** = `[{\"url\":\"https://a.example\"},{\"url\":\"https://b.example\"},{\"url\":\"https://c.example\"},{\"url\":\"https://d.example\"},{\"url\":\"https://e.example\"},{\"url\":\"https://f.example\"},{\"url\":\"https://g.example\"}]`.",
+            "Run **getCustomBranding** with the branding id."
+          ],
+          "expected": [
+            "The first call answers with an error about too many links (6 at most).",
+            "**getCustomBranding** still shows the two links from the first test and phone `555-0199`, not `555-0123`."
+          ]
+        },
+        {
+          "title": "With only a website left, the logo goes straight to the website",
+          "why": "The app's rule: when the About card has nothing but a website, tapping the logo opens the website instead of a card.",
+          "steps": [
+            "Run **updateCustomBrandingAbout** with **brandingId** and set **links**, **email**, **phone**, **address**, **officeHours** and **services** all to `null`.",
+            "Reload the app with the test branding and tap the logo."
+          ],
+          "expected": [
+            "The answer has `\"website\": \"https://example.org\"` and an empty `about` (`{}`).",
+            "Tapping the logo opens example.org (in a new tab) instead of a card."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Extensions (listAvailableExtensions and setCustomBrandingExtensions)",
+      "tests": [
+        {
+          "title": "Without a branding, it lists Seed Bible's built-in extensions",
+          "steps": [
+            "Run **listAvailableExtensions** with every box empty."
+          ],
+          "expected": [
+            "The answer lists 17 extensions, each with an `id`, a `name` and a `description`, and `\"builtIn\": true`. Among them: **Compare** (`compare-extension`), **Word Study** (`word-study-extension`) and **Bible Stack** (`bible-stack`).",
+            "None of them has a `mode`.",
+            "There are `notes` explaining the three modes (`available`, `auto`, `hidden`)."
+          ]
+        },
+        {
+          "title": "With the new branding, every extension is available by default",
+          "steps": [
+            "Run **listAvailableExtensions** with **brandingId** = the branding id."
+          ],
+          "expected": [
+            "Every extension has `\"mode\": \"available\"` and `\"followsDefault\": true`.",
+            "The answer has `\"defaultMode\": \"available\"`."
+          ]
+        },
+        {
+          "title": "Setting one extension to auto and another to hidden",
+          "steps": [
+            "Click **setCustomBrandingExtensions**.",
+            "Fill in **brandingId** and **extensions** = `[{\"id\":\"compare-extension\",\"mode\":\"auto\"},{\"id\":\"word-study-extension\",\"mode\":\"hidden\"}]`.",
+            "Choose **Run Tool**."
+          ],
+          "expected": [
+            "No error. **Compare** has `\"mode\": \"auto\"` and **Word Study** has `\"mode\": \"hidden\"`, both with `\"followsDefault\": false`.",
+            "The others are still `available`, following the default."
+          ]
+        },
+        {
+          "title": "The app offers the extensions the way the branding says",
+          "before": "The previous test is done.",
+          "steps": [
+            "Open a private/incognito window and open the app with the test branding there (see setup), so it starts with no extensions of your own.",
+            "Open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "**Compare** is already installed, without you choosing it.",
+            "**Word Study** isn't in the list at all.",
+            "Other extensions, such as **Bible Stack**, are listed for you to install yourself."
+          ]
+        },
+        {
+          "title": "The owner's Custom Branding editor shows the same choices",
+          "steps": [
+            "In your normal (signed-in) browser window, open **Settings** and find your **Custom Branding** list.",
+            "Open `Test plan 2428` and go to its **Extensions** section."
+          ],
+          "expected": [
+            "**Compare** shows **Auto-installed** and **Word Study** shows **Hidden**; the rest show **Available**.",
+            "The Extensions summary counts 1 auto and 1 hidden, with the rest available."
+          ]
+        },
+        {
+          "title": "Hiding everything else by default, and putting one back on the default",
+          "steps": [
+            "Run **setCustomBrandingExtensions** with **brandingId**, **defaultMode** = `hidden`, and **extensions** = `[{\"id\":\"word-study-extension\",\"mode\":\"default\"}]`.",
+            "In a new private window, open the app with the test branding and go to **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "The answer has `\"defaultMode\": \"hidden\"`. **Compare** is still `auto`. **Word Study** is `hidden` with `\"followsDefault\": true`, and so are the others.",
+            "In the app, **Compare** is installed and no other built-in extension is offered."
+          ]
+        },
+        {
+          "title": "auto can't be the default",
+          "why": "So nothing installs for every reader without someone choosing it.",
+          "steps": [
+            "Run **setCustomBrandingExtensions** with **brandingId** and **defaultMode** = `auto`."
+          ],
+          "expected": [
+            "An error saying the value isn't allowed (only `available` or `hidden`).",
+            "Running **listAvailableExtensions** with the branding id still shows `\"defaultMode\": \"hidden\"`."
+          ]
+        },
+        {
+          "title": "An id that isn't an extension is refused",
+          "steps": [
+            "Run **setCustomBrandingExtensions** with **brandingId** and **extensions** = `[{\"id\":\"not-a-real-extension\",\"mode\":\"auto\"}]`."
+          ],
+          "expected": [
+            "An error: `\"not-a-real-extension\" isn't a built-in extension or one from this branding's extension links. Use listAvailableExtensions() for the ids.`"
+          ]
+        },
+        {
+          "title": "Extension links that aren't extension sets are refused, and nothing is saved",
+          "steps": [
+            "Run **setCustomBrandingExtensions** with **brandingId** and **extensions** = `[{\"url\":\"http://example.com\"}]`.",
+            "Run it again with **extensions** = `[{\"url\":\"https://example.com\"}]`.",
+            "Run it again with only **brandingId** and **removeLinks** = `[\"https://example.com\"]`.",
+            "Run **listAvailableExtensions** with the branding id."
+          ],
+          "expected": [
+            "The `http://` link gets an error about the address (extension links must be `https://`).",
+            "The `https://example.com` link gets an error saying it isn't an extension link because it didn't answer with JSON.",
+            "Removing it gets an error saying the branding doesn't link to it and has no extension links (`none`).",
+            "**listAvailableExtensions** shows no `links` entries, and the extension modes are as in the earlier tests."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Logos still download from a web address, and private addresses are still refused",
+          "why": "The logo download's safety checks were moved into shared code that extension links now use too.",
+          "steps": [
+            "Run **setCustomBrandingLogo** with **brandingId** and **url** `https://github.com/HelloAOLab.png` again.",
+            "Run it with **url** `http://localhost/logo.png`."
+          ],
+          "expected": [
+            "The first works, and the logo still shows in the app with the test branding.",
+            "The second gets the error `Can't download images from localhost. Use a public URL, or pass the image as base64.`"
+          ]
+        },
+        {
+          "title": "The other branding tools still work",
+          "steps": [
+            "Run **updateCustomBranding** with **brandingId** and **name** = `Test plan 2428 renamed`.",
+            "Run **getCustomBranding** with the branding id."
+          ],
+          "expected": [
+            "The name is `Test plan 2428 renamed`, and **getCustomBranding** also shows `website`, `about`, themes and extension settings."
+          ]
+        },
+        {
+          "title": "Clean up",
+          "steps": [
+            "In the app (signed in), open **Settings**, find your **Custom Branding** list, and delete `Test plan 2428 renamed` from its options menu.",
+            "Stop the MCP server and the Inspector by pressing **Ctrl+C** in each terminal window."
+          ],
+          "expected": [
+            "The test branding is gone from your Custom Brandings."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Adding a working extension link (a hosted extension set) and setting its extensions: there's no public test link to use, so this is covered by the automated tests. Only the refusals are tested above.",
+    "The 280-character limit on the description and the other length limits, the 1 MB cap on extension links, and redirects to private addresses: covered by the automated tests.",
+    "That the copied list of built-in extensions matches the app: an automated test fails if it drifts.",
+    "The live MCP at mcp.seedbible.io only changes after this is merged and deployed, so it isn't tested here.",
+    "The README and the server's instructions to assistants are text changes a reviewer can read in the pull request."
+  ]
+}
