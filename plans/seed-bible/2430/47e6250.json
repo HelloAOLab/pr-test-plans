@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(seed-bible-mcp): sample Bible guidance, preview tool and private sample pages",
+  "summary": "This change helps an AI assistant build a **sample** Bible for a ministry (a Custom Branding prepared for them before they asked, which they can claim). It adds three things: a ready-made **build-sample-bible** prompt that walks the assistant through the whole job; a **getCustomBrandingPreview** tool that reports what a branding is still missing and links to its strongest chapters; and protection for unclaimed sample pages, so search engines are told not to list them and sites linked from them aren't told the sample's private address. Almost everything here runs on the alpha MCP server, which only updates once this PR (and PRs 2428 and 2429 under it) is merged into develop, so see the first setup step before starting.",
+  "generatedAt": "2026-12-15T22:22:33Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2430,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2430",
+    "branch": "claude/sample-guidance",
+    "commit": "47e6250921e5b171df4f0c80e6ce78833b6b6ffa"
+  },
+  "links": [
+    {
+      "label": "PR 2429: sample Custom Brandings that a ministry can claim (this PR is stacked on it)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2429"
+    },
+    {
+      "label": "PR 2428: About card and extensions from the account MCP",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2428"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sample-guidance/47e6250921e5b171df4f0c80e6ce78833b6b6ffa",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "When these tests can be run",
+      "body": "The prompt and the preview tool live on the MCP server (what AI assistants talk to). Its alpha copy only runs code that's been merged into `develop`. So until this pull request, PR 2429 and PR 2428 are all merged into develop, every MCP test below is **Blocked**. Once they're merged, wait about 10 minutes for alpha to update. Quick check: if the Inspector's **Prompts** tab has no `build-sample-bible`, alpha isn't updated yet. The two tests that read the page's response headers need a later step too, explained in their own section."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari) and two email inboxes you can check: your **maker** address (any address, used to make the test samples) and a **claimer** address at an email domain you receive mail at, such as your work address (`you@helloao.org`). The two must be different. The claimer address is only needed for the last test in the \"Sample pages\" section."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server as the maker",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your **maker** address and the code it emails you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. For a box that takes a list, type it with square brackets and quotes, like `[\"John 3:16\"]`. Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Opening a link on the preview",
+      "body": "Links the MCP server gives you start with `https://seedbible.org/?…` or `https://alpha.seedbible.org/?…`. To see this pull request's exact version of the app, replace everything before the `?` with `https://alpha.seedbible.org/b/claude_sample-guidance/47e6250921e5b171df4f0c80e6ce78833b6b6ffa/` and keep everything from `?` on. If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The build-sample-bible prompt (Inspector)",
+      "intro": "A prompt is a ready-made set of instructions an AI app can offer, often as a menu item or slash command.",
+      "tests": [
+        {
+          "title": "The prompt is offered, with its three boxes",
+          "steps": [
+            "Open the **Prompts** tab and choose **List Prompts**.",
+            "Click `build-sample-bible`."
+          ],
+          "expected": [
+            "`build-sample-bible` is in the list, described as building a sample Seed Bible for a ministry from its public website and media.",
+            "It has three boxes: **ministry** (required), **website** and **channels**."
+          ]
+        },
+        {
+          "title": "The prompt fills in the ministry and where to start",
+          "steps": [
+            "In `build-sample-bible`, type `Grace Test Fellowship` in **ministry** and `gracetest.org` in **website**. Leave **channels** empty.",
+            "Choose **Get Prompt**."
+          ],
+          "expected": [
+            "The text begins \"Build a sample Seed Bible for Grace Test Fellowship\".",
+            "Under \"Start from:\" there's a line `- Website: gracetest.org`, and no \"Media channels\" line.",
+            "It lists six numbered steps (research, check for an existing sample, create it, fill the content library, check it with getCustomBrandingPreview, report to the user), then Rules."
+          ]
+        },
+        {
+          "title": "Without a website or channels, there's no \"Start from\" part",
+          "steps": [
+            "Clear **website**, keep **ministry** as `Grace Test Fellowship`, and choose **Get Prompt** again."
+          ],
+          "expected": [
+            "The text has no \"Start from:\" heading and goes straight from the first sentence to \"Work through these steps in order.\""
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checking a branding with getCustomBrandingPreview (Inspector)",
+      "setup": [
+        {
+          "title": "Make a test sample",
+          "body": "In the **Tools** tab, run **createCustomBranding** with **name** `Test plan 2430`, **kind** `sample`, **preparedFor** `Test Ministry`, and **domain** set to your **claimer** address's domain (the part after `@`, for example `helloao.org`). Copy the `id` from the answer (it starts with `customization_`). The tests below call it the **sample id**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A brand-new sample shows what it's missing",
+          "steps": [
+            "Run **getCustomBrandingPreview** with **brandingId** set to the sample id."
+          ],
+          "expected": [
+            "`ready` is `false`.",
+            "`branding` shows the name `Test plan 2430`, kind `sample`, preparedFor `Test Ministry` and your claimer domain as `claimDomain`.",
+            "There's a `previewLink` and a `claimLink` (the claim link ends in `claim=1`).",
+            "In `checks`: `logo` is not ok and says to use setCustomBrandingLogo(); `lightTheme` is ok (\"Light mode uses “Light”\"); `darkTheme` is not ok and says dark mode falls back to “Light” and to add one with addCustomBrandingTheme(); `defaultTranslation`, `about` and `website` are not ok; `publishedContent` is not ok and says there's no content library yet; `waitingContent` is ok.",
+            "`content` is `null`."
+          ]
+        },
+        {
+          "title": "Filling in the basics turns those checks green",
+          "steps": [
+            "Run **setCustomBrandingLogo** with **brandingId** the sample id and **imageUrl** `https://upload.wikimedia.org/wikipedia/commons/4/47/PNG_transparency_demonstration_1.png`.",
+            "Run **addCustomBrandingTheme** with **brandingId** the sample id, **name** `Dark`, and **baseTheme** `dark`.",
+            "Run **updateCustomBranding** with **brandingId** the sample id and **defaultTranslationId** `BSB`.",
+            "Run **updateCustomBrandingAbout** with **brandingId** the sample id, **website** `https://example.org`, and **description** `A test ministry.`",
+            "Run **getCustomBrandingPreview** again with the sample id."
+          ],
+          "expected": [
+            "`logo`, `lightTheme`, `darkTheme` (\"Dark mode uses “Dark”\"), `defaultTranslation` (\"The default translation is BSB.\"), `about` and `website` (\"The website is https://example.org…\") are all ok.",
+            "`looks` shows `Light` for light and `Dark` for dark, each with a `logoUrl`. Open each logo address in a browser tab: it's the image you set.",
+            "`ready` is still `false`, because there's no content yet."
+          ]
+        },
+        {
+          "title": "Content counts, unmatched items and the strongest chapters",
+          "steps": [
+            "Run **createContentLibrary** with **branding** the sample id.",
+            "Run **addContent** with **branding** the sample id, **url** `https://en.wikipedia.org/wiki/John_3:16`, **passages** `[\"John 3:16\"]`, and **publish** ticked.",
+            "Run **addContent** with **branding** the sample id, **url** `https://en.wikipedia.org/wiki/Nicodemus`, **passages** `[\"John 3\"]`, and **publish** ticked.",
+            "Run **addContent** with **branding** the sample id, **url** `https://en.wikipedia.org/wiki/Psalm_23`, **passages** `[\"Psalm 23\"]`, and **publish** ticked.",
+            "Run **addContent** with **branding** the sample id, **url** `https://example.com/welcome`, **title** `Welcome`, and nothing else (leave **publish** unticked).",
+            "Run **getCustomBrandingPreview** again with the sample id."
+          ],
+          "expected": [
+            "`publishedContent` is ok and says \"3 published items across 2 chapters\".",
+            "`waitingContent` is not ok and says \"1 item is not published yet…\".",
+            "`content.items` shows a total of 4, with 3 `published` and 1 `draft` in `byStatus`.",
+            "`content.books` lists Psalms, then John (Bible order), each with 1 chapter with content.",
+            "`content.topChapters` lists John 3 first with 2 published items, then Psalm 23 with 1.",
+            "`content.unmatched` has a count of 1 and lists `Welcome`.",
+            "If the `Welcome` item got passages anyway (the tool reads them from its title and description when none are given), note it: then unmatched is 0, which is also right."
+          ]
+        },
+        {
+          "title": "A strongest-chapter link opens that chapter with the branding",
+          "before": "Uses the answer from the previous test.",
+          "steps": [
+            "Copy the `link` of the first entry in `topChapters` (John 3).",
+            "Change it to the preview address (see setup) and open it."
+          ],
+          "expected": [
+            "The link contains `translation=BSB`, `book=JHN`, `chapter=3` and `customization=`.",
+            "Seed Bible opens at John 3 in the BSB, with the `Test plan 2430` sample's logo and colors, the sample banner, and the two published items beside the chapter."
+          ]
+        },
+        {
+          "title": "An unknown branding gives a clear error",
+          "steps": [
+            "Run **getCustomBrandingPreview** with **brandingId** `customization_doesnotexist`."
+          ],
+          "expected": [
+            "The answer is an error: \"You have no Custom Branding with id \"customization_doesnotexist\". Use listCustomBrandings() to see their ids.\""
+          ]
+        },
+        {
+          "title": "The preview works for an ordinary branding too",
+          "steps": [
+            "Run **createCustomBranding** with **name** `Test plan 2430 normal` and nothing else. Copy its `id`.",
+            "Run **getCustomBrandingPreview** with that id."
+          ],
+          "expected": [
+            "The answer has kind `standard`, a `previewLink`, and **no** `claimLink`, `preparedFor` or `claimDomain`.",
+            "The checks are filled in the same way as for the new sample in the first test of this section."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sample pages stay out of search results",
+      "intro": "Uses the `Test plan 2430` sample and `Test plan 2430 normal` from the section above.",
+      "tests": [
+        {
+          "title": "A sample's page tells search engines not to list it",
+          "steps": [
+            "Run **listCustomBrandings** and copy the link for `Test plan 2430`. Change it to the preview address (see setup).",
+            "Open it in a private/incognito window. The page shows the sample banner.",
+            "View the page's source: press Ctrl+U (Windows) or Cmd+Option+U (Mac), or right-click the page and choose **View Page Source**.",
+            "In the source, search (Ctrl+F or Cmd+F) for `noindex`."
+          ],
+          "expected": [
+            "The source has `<meta name=\"robots\" content=\"noindex\">`."
+          ]
+        },
+        {
+          "title": "An ordinary branding's page has no such tag",
+          "steps": [
+            "Open the link for `Test plan 2430 normal`, changed to the preview address, in a private/incognito window.",
+            "View the page source and search for `noindex`."
+          ],
+          "expected": [
+            "`noindex` isn't found, and the page opens with that branding as normal."
+          ]
+        },
+        {
+          "title": "A sample's page sends the privacy headers, and an ordinary one doesn't",
+          "why": "Search engines also read instructions sent alongside the page (headers), and the referrer header is what tells a linked site where a visitor came from. The part of the web server that sends these headers is deployed from `main`, separately from preview builds, so they only appear after this change is released.",
+          "before": "Mark this test **Blocked** until this change has reached `main` (ask the developer if you're not sure). Then use the ordinary `https://alpha.seedbible.org/?customization=…` links (not the preview address).",
+          "steps": [
+            "In a terminal, run `curl -sI \"<the sample's link>\"` with the `Test plan 2430` link between the quotes. On Windows PowerShell, type `curl.exe` instead of `curl`.",
+            "Run it again with the `Test plan 2430 normal` link."
+          ],
+          "expected": [
+            "For the sample, the output includes `x-robots-tag: noindex, nofollow` and `referrer-policy: no-referrer`, and `content-type` is still `text/html…`.",
+            "For the ordinary branding, neither of those two lines appears."
+          ]
+        },
+        {
+          "title": "Once claimed, the page is listed normally again",
+          "why": "The protection is only for samples nobody has agreed to yet. After a ministry claims one, it's their own Bible.",
+          "steps": [
+            "In a private window, open the `Test plan 2430` sample's `claimLink`, changed to the preview address.",
+            "Claim it with your **claimer** address and the code emailed to it.",
+            "Open the sample's ordinary link (without `claim=1`), changed to the preview address, in a new private window.",
+            "View the page source and search for `noindex`."
+          ],
+          "expected": [
+            "The sample banner is gone, and `noindex` isn't found in the source."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building a sample with an AI assistant (optional)",
+      "intro": "Needs an AI app that can connect to a custom MCP server and use its prompts, such as Claude with a custom connector. Skip this section if you don't have one.",
+      "setup": [
+        {
+          "title": "Connect the assistant",
+          "body": "Add a custom connector (in Claude: **Settings**, then **Connectors**, then **Add custom connector**) with the address `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and sign in with your **maker** address when asked. Pick a real ministry with a public website and a YouTube channel to test with."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The assistant builds a sample and reports what it guessed",
+          "steps": [
+            "Start the **Build a sample Bible** prompt (in Claude, from the **+** menu under the connector's name) and give it the ministry's name and website.",
+            "Let it work. Answer any questions it asks.",
+            "When it's done, open the links it reports, changed to the preview address."
+          ],
+          "expected": [
+            "It finds the ministry's email domain, or asks you for it, rather than guessing.",
+            "It checks for an existing sample before making a new one.",
+            "It runs getCustomBrandingPreview before reporting.",
+            "Its report has the sample's link, its claim link, the strongest chapters with links, and a list of anything it guessed (such as the translation, colors, or a logo that's hard to read on one theme).",
+            "The sample has the ministry's logo, light and dark themes, an About card, and a few dozen content items that are individual teachings tied to clear passages. Note any full service livestreams, worship sets, announcements or items with generic titles like \"Sunday Service\": the prompt asks it to leave those out."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Clean up",
+      "tests": [
+        {
+          "title": "Remove the test brandings",
+          "steps": [
+            "Signed in as the **claimer** in the app, delete `Test plan 2430` from your Custom Brandings.",
+            "Signed in as the **maker**, delete `Test plan 2430 normal` the same way.",
+            "If you ran the optional section, run **deleteCustomBranding** with the assistant's sample id and **confirm** ticked."
+          ],
+          "expected": ["None of the test brandings are left in either account."]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That the server's built-in instructions mention the prompt and the preview tool: the Inspector doesn't show them clearly, and a unit test checks them.",
+    "That every tool the prompt names exists on the server: a unit test checks this.",
+    "The limit noted in the PR: if the records server is slow and the web server gives up waiting for the branding, that page goes out without the noindex tag or headers. This can't be set up on purpose from the app."
+  ]
+}
