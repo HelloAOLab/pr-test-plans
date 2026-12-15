@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Reuse an existing tab instead of opening a new one",
+  "summary": "Since the last plan (commit `fdd3ee1`), Community feed items, the **CONTINUE WHERE YOU LEFT OFF** card and notes opened from Today now switch to an open tab on that chapter whatever translation it's in; with two tabs on the same chapter you stay on the one you're looking at; tapping a verse card no longer clears verses you had selected; and opening a note from Today no longer opens the content panel in your own tab. Overall: before this PR, tapping a passage on the **Today** screen always opened a brand-new tab, even if one was already showing that chapter. Now it switches to the tab that's already there. Tabs playing a playlist or in a shared session are never taken over, from Today or from the sidebar's bookmarks: a new tab opens instead.",
+  "generatedAt": "2026-12-15T13:22:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2421,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2421",
+    "branch": "feature/2366",
+    "commit": "1c600c53b6dddb30399044dfaced34eb7680b7e0"
+  },
+  "links": [
+    {
+      "label": "Issue 2366: Reuse an existing tab instead of opening a new one",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2366"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2366/1c600c53b6dddb30399044dfaced34eb7680b7e0",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer (a phone is only needed for one test near the end). If the page shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If it looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. Signing in is needed for the **VERSE OF THE DAY** card and for bookmarks to show on Today. A private/incognito window gives you a clean start if you want one."
+    },
+    {
+      "title": "Read a couple of chapters first",
+      "body": "Open **John 3**, then **Psalm 23**, and stay on each for a few seconds. This gives you reading history, so the Today screen shows its full layout (with **CONTINUE WHERE YOU LEFT OFF**) instead of the first-visit welcome screen."
+    },
+    {
+      "title": "Bookmark John 3 and Psalm 23",
+      "body": "On **John 3**, use the bookmark button above the chapter (**Bookmark this chapter**) to place a bookmark. Do the same on **Psalm 23**. You can have up to 5 bookmarks; if you're at the limit, move or remove one first."
+    },
+    {
+      "title": "How to open Today, and how to count tabs",
+      "body": "Open the Today screen with the **Today** button in the reader's toolbar. Throughout the tests, keep an eye on the row of tabs at the top of the reader: most tests are about whether a new tab appears there or not. Close extra tabs between tests if the row gets crowded, but keep the ones a test asks for."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Today switches to a tab you already have open",
+      "intro": "The main fix: Today no longer piles up duplicate tabs.",
+      "setup": [
+        {
+          "title": "Start with two tabs",
+          "body": "Have exactly two tabs open: one on **John 3** and one on **Genesis 1**. Select the **Genesis 1** tab. Use the same translation for both (the one you normally read)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Tapping a bookmark on Today switches to the tab already on that chapter",
+          "why": "This is the exact case issue 2366 reports: the same bookmark switched tabs from the sidebar but opened a new tab from Today.",
+          "before": "Two tabs open (John 3 and Genesis 1), with Genesis 1 selected.",
+          "steps": [
+            "Select **Today** in the toolbar.",
+            "Under **BOOKMARKS**, tap your **John 3** bookmark."
+          ],
+          "expected": [
+            "Today closes and the reader shows John 3.",
+            "The existing **John 3** tab is now the selected tab.",
+            "There are still only two tabs. No new John 3 tab appeared."
+          ]
+        },
+        {
+          "title": "Doing it again and again never adds tabs",
+          "why": "Issue 2366 says \"each visit\" opened a new tab, so repeat visits matter.",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Select the **Genesis 1** tab.",
+            "Open **Today** and tap the **John 3** bookmark.",
+            "Repeat both steps two more times."
+          ],
+          "expected": [
+            "Each time, you land on the same John 3 tab.",
+            "At the end there are still only two tabs."
+          ]
+        },
+        {
+          "title": "The \"Continue where you left off\" card switches to the open tab",
+          "before": "Read John 3 for a few seconds so it's the most recent chapter you read, then select the **Genesis 1** tab without reading it (switch away within a second or two).",
+          "steps": [
+            "Open **Today**.",
+            "Under **CONTINUE WHERE YOU LEFT OFF**, find **John 3** and tap it. If the card shows a different chapter, use that chapter instead and make sure you have a tab open on it first."
+          ],
+          "expected": [
+            "You land on the existing tab for that chapter.",
+            "No new tab appears."
+          ],
+          "why": "Changed since commit `fdd3ee1`: this card used to reuse a tab only if it was in the app's default translation. It now reuses an open tab on the chapter in any translation. A later test checks that case directly."
+        },
+        {
+          "title": "The verse of the day switches to the open tab and jumps to the verse",
+          "why": "This card opens a single verse, so a reused tab should also scroll to that verse.",
+          "steps": [
+            "Open **Today** and look at **VERSE OF THE DAY**. Note the reference under the verse (for example \"Romans 8:28\").",
+            "Close Today and open that chapter in a tab (for example **Romans 8**). Scroll to the very top of the chapter.",
+            "Select a different tab (for example **Genesis 1**).",
+            "Open **Today** and tap the verse of the day's reference."
+          ],
+          "expected": [
+            "You land on the tab you opened in step 2. No new tab appears.",
+            "The chapter scrolls to the verse of the day, and the verse is briefly highlighted."
+          ]
+        },
+        {
+          "title": "A community feed item switches to the open tab",
+          "why": "Changed since commit `fdd3ee1`: feed items used to reuse a tab only if it was in the app's default translation; now any translation works. Issue 2366 names Today → family first, so this is the headline case. Feed items read like \"Sam read John 3\" or \"Sam noted on John 3\".",
+          "before": "Skip this test (mark it Skip) if the **COMMUNITY** section on Today shows nothing for you, for example because you have no friends on Seed Bible yet.",
+          "steps": [
+            "Open **Today** and scroll down to **COMMUNITY**. Pick an item and note its chapter.",
+            "Close Today and open that chapter in a tab, in any translation. Then select a different tab.",
+            "Open **Today** again and tap the same item."
+          ],
+          "expected": [
+            "You land on the tab you opened in step 2.",
+            "No new tab appears. (If the item was a note, the note may also open; that's fine.)"
+          ]
+        },
+        {
+          "title": "Community and \"Continue where you left off\" reuse a tab in a different translation, and keep its translation",
+          "why": "New since commit `fdd3ee1`. These cards don't name a translation, so any open tab on the chapter counts. Before, a reader using anything other than the app's default translation (AAB in English) still got a new tab every time.",
+          "before": "Close any other tabs on John 3 so only one is left.",
+          "steps": [
+            "Switch the **John 3** tab to a translation other than **AAB** (any one) and read it for a few seconds, so it's your most recent chapter.",
+            "Select a different tab.",
+            "Open **Today** and tap **John 3** under **CONTINUE WHERE YOU LEFT OFF**.",
+            "If **COMMUNITY** has an item on a chapter you can open, repeat with that: open the chapter in a non-AAB translation, select a different tab, then tap the item on Today."
+          ],
+          "expected": [
+            "You land on your existing John 3 tab. No new tab appears.",
+            "The tab is still in the translation you chose; it did not switch to AAB.",
+            "The same for the Community item, if you tried one."
+          ]
+        },
+        {
+          "title": "A chapter you don't have open still opens a new tab",
+          "before": "No tab is open on **Psalm 23**.",
+          "steps": [
+            "Open **Today** and tap your **Psalm 23** bookmark."
+          ],
+          "expected": [
+            "A new tab opens on Psalm 23 and is selected.",
+            "Your other tabs are unchanged."
+          ]
+        },
+        {
+          "title": "The same chapter in a different translation opens a new tab",
+          "why": "Bookmarks remember their translation, so for a bookmark a tab only counts as \"already open\" if it shows the same chapter in the same translation. Issue 2366 doesn't say what should happen with a different translation; this checks what the code does.",
+          "steps": [
+            "Switch the **John 3** tab to a different translation (any one). Leave your John 3 bookmark as it was.",
+            "Select another tab, open **Today**, and tap the **John 3** bookmark."
+          ],
+          "expected": [
+            "A new tab opens on John 3 in the bookmark's translation.",
+            "The tab you switched to the other translation is left as it was."
+          ]
+        },
+        {
+          "title": "With two tabs on the same chapter, you stay on the one you're looking at",
+          "why": "New since commit `fdd3ee1`. Before, Today picked the first matching tab in the row, so you could be moved to a different copy of the chapter and lose your place.",
+          "before": "Close all tabs on Genesis 1 except one.",
+          "steps": [
+            "Open a second tab on **Genesis 1** (same translation as the first). Scroll this second tab down to about the middle of the chapter.",
+            "With the second tab still selected, open **Today**. If you have no Genesis 1 bookmark, place one first with **Bookmark this chapter**.",
+            "Tap the **Genesis 1** bookmark under **BOOKMARKS**."
+          ],
+          "expected": [
+            "The second Genesis 1 tab (the one you were on) is still selected, still scrolled to the middle.",
+            "No new tab appears."
+          ]
+        },
+        {
+          "title": "The verse of the day keeps verses you had selected in the reused tab",
+          "why": "New since commit `fdd3ee1`. Before, reusing a tab to jump to a verse reloaded the chapter, which cleared any verses you had selected.",
+          "steps": [
+            "Open the verse of the day's chapter in a tab (as in the earlier verse of the day test).",
+            "Tap a verse other than the verse of the day so it's selected and the options for the selected verse appear.",
+            "Open **Today** and tap the verse of the day's reference."
+          ],
+          "expected": [
+            "You land on the same tab, which scrolls to the verse of the day.",
+            "The verse you selected in step 2 is still selected."
+          ]
+        },
+        {
+          "title": "Opening a note from Today doesn't open the content panel in your own tab",
+          "why": "New since commit `fdd3ee1`. Before, opening a note into a tab you already had turned on the inline content panel in that tab and left it on.",
+          "before": "Skip this test (mark it Skip) if **COMMUNITY** on Today has no \"noted on\" item. In **Settings**, turn on **Show discovered content**.",
+          "steps": [
+            "On Today, find a \"… noted on …\" item under **COMMUNITY** and note its chapter.",
+            "Close Today and open that chapter in a tab. Make sure the content panel beside the text is closed. Then select a different tab.",
+            "Open **Today** and tap the note item."
+          ],
+          "expected": [
+            "You land on the tab you opened in step 2. No new tab appears.",
+            "The content panel in that tab stays closed, the way you left it."
+          ]
+        },
+        {
+          "title": "Back still returns to Today after switching to an open tab",
+          "before": "A tab is open on John 3 in your bookmark's translation (the new tab from the different-translation test works; close other extras if you like). Select a different tab.",
+          "steps": [
+            "Open **Today** and tap the **John 3** bookmark.",
+            "Press the browser's Back button (or Alt+Left on Windows, Cmd+[ on Mac)."
+          ],
+          "expected": [
+            "One Back press brings you back to the Today screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlist and shared-session tabs are never taken over",
+      "intro": "Issue 2366's exception: even if such a tab shows the same chapter, a new tab opens instead. This now applies to the sidebar's bookmarks and saves too.",
+      "tests": [
+        {
+          "title": "A tab playing a playlist is not reused from Today",
+          "steps": [
+            "Open **Discover**, find any playlist under **Playlists**, and play it.",
+            "When the playlist tab shows its first chapter, place a bookmark on that chapter with **Bookmark this chapter**. Note the chapter.",
+            "Open **Today** and, under **BOOKMARKS**, tap the bookmark you just made."
+          ],
+          "expected": [
+            "A **new** tab opens on that chapter and is selected.",
+            "Select the playlist tab again: it is still playing the playlist on the same step, not knocked off it."
+          ]
+        },
+        {
+          "title": "A tab in a shared session is not reused from Today",
+          "steps": [
+            "Open a tab on **John 3** (in your bookmark's translation) and close any other John 3 tabs.",
+            "In the John 3 tab, choose **Share**, then **Start and share session**. Close the share window once the session has started.",
+            "Open **Today** and tap the **John 3** bookmark."
+          ],
+          "expected": [
+            "A **new** tab opens on John 3 and is selected.",
+            "Select the session tab again: it is still in the session and still on John 3."
+          ]
+        },
+        {
+          "title": "A tab in a shared session is not reused from the sidebar's bookmarks",
+          "why": "Before this change the sidebar's bookmarks would switch to any tab on the same chapter, session or playlist tabs included. Now they follow the same exception as Today.",
+          "before": "The shared session tab on John 3 from the previous test is still open. Close the extra John 3 tab that test opened.",
+          "steps": [
+            "Select a tab other than the session tab.",
+            "Open **Bookmarks** in the sidebar and choose the **John 3** bookmark."
+          ],
+          "expected": [
+            "A **new** tab opens on John 3.",
+            "The session tab is unchanged and still in the session."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The sidebar's bookmarks still switch to a normal open tab",
+          "before": "End the shared session from the previous section (closing the session tab ends it). Have a normal tab on **Psalm 23** and select a different tab.",
+          "steps": [
+            "Open **Bookmarks** in the sidebar and choose the **Psalm 23** bookmark."
+          ],
+          "expected": [
+            "You land on the existing Psalm 23 tab. No new tab appears."
+          ]
+        },
+        {
+          "title": "In a split view, Today brings forward the pane already showing the chapter",
+          "steps": [
+            "Use **Select pane layout** to choose a two-pane, side-by-side layout.",
+            "Show **John 3** in the left pane and **Genesis 1** in the right pane. Click in the right pane so it's the one in focus.",
+            "Open **Today** and tap the **John 3** bookmark."
+          ],
+          "expected": [
+            "The left pane (already showing John 3) becomes the focused pane.",
+            "The right pane still shows Genesis 1. John 3 was not moved into it."
+          ]
+        },
+        {
+          "title": "On a phone, Today switches to the open tab too",
+          "before": "Open the preview link on a phone (or make your browser window very narrow) and sign in with the same account.",
+          "steps": [
+            "Open **John 3**, then open another chapter in a new tab.",
+            "Open **Today** and tap the **John 3** bookmark."
+          ],
+          "expected": [
+            "You land on the John 3 tab you already had. No new tab appears."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Tabs that only exist inside one pane of a split view (hidden from the tab row) are now reused when a pane shows them, by focusing that pane. That case is hard to reach on purpose and is covered by automated tests.",
+    "Moving the tab-reuse logic into its own file is an internal tidy-up with nothing to see."
+  ]
+}
