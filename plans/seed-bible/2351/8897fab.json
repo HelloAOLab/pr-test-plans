@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add studio service accounts for long-running imports and feeds",
+  "summary": "Imports and RSS feeds in a shared Custom Branding's content library are meant to run as the team's own \"Seed Bible importer\" account, so they keep going after the person who started them is signed out. If a team removes that importer, the content library and People screens show a warning, and a Manager can choose **Add it back**. **Heads up:** the preview build talks to the shared alpha import service, which only gets new code once a pull request is merged into develop. So in the preview, imports still run the old way, and the warning can't appear. These tests check that the app side of the change doesn't break importing, feeds or the People screen; the new importer behavior is listed under \"Not covered\" and needs checking after merge.",
+  "generatedAt": "2026-12-15T17:44:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2351,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2351",
+    "branch": "claude/gallant-mendel-1p3grw",
+    "commit": "8897fabc32add1985a4cab3505d7579c4b9b6e5d"
+  },
+  "links": [
+    {
+      "label": "CasualOS pull request 941: service accounts (what this builds on)",
+      "url": "https://github.com/casual-simulation/casualos/pull/941"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_gallant-mendel-1p3grw/8897fabc32add1985a4cab3505d7579c4b9b6e5d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Content libraries need an account."
+    },
+    {
+      "title": "Have a shared test Custom Branding with a content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Under **Branding**, choose **Create**, then **Custom Branding**, to make a test one (don't use a real one: the tests add links and a feed to its library). In its editor, open **People** and choose **Share with others**. You're now its Manager. Then choose **Content library**, and if it has no library yet, choose **Create content library**. Below, \"the shared branding\" means this one and \"the library\" means its **Content library** screen."
+    },
+    {
+      "title": "Have a second, private test branding",
+      "body": "Make one more test Custom Branding the same way, but **don't** share it. Give it a content library too. Below it's called \"the private branding\"."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Importing in a shared branding",
+      "intro": "The app now tells the import service which team a library belongs to. These check that importing still works with that added.",
+      "tests": [
+        {
+          "title": "Pasted links import into the shared branding's library",
+          "why": "Starting an import now sends the team along with the links. The import must still start and finish.",
+          "steps": [
+            "Open the shared branding's library.",
+            "Choose **Add content**, then **Paste links**.",
+            "Paste these two lines: `https://www.youtube.com/watch?v=dQw4w9WgXcQ` and `https://example.com/importer-test`",
+            "Choose **Import links**.",
+            "Wait until the progress message stops changing (up to a minute or two)."
+          ],
+          "expected": [
+            "A message like \"Importing 0 of 2 · 0 failed. This keeps going if you close this page.\" appears, and the count goes up.",
+            "It ends with \"Import finished: … added for review, … couldn't be imported.\"",
+            "The imported links show up in the library, waiting for review.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "An import keeps going after you leave the page",
+          "steps": [
+            "In the shared branding's library, start another **Paste links** import with `https://example.com/importer-test-2` and `https://example.com/importer-test-3`.",
+            "Right after choosing **Import links**, close the Custom Branding editor.",
+            "Wait a minute, then open the shared branding's library again."
+          ],
+          "expected": [
+            "The import has finished (or is still counting up), and the new links are in the library.",
+            "You're not asked to continue a paused import."
+          ]
+        },
+        {
+          "title": "Following an RSS feed works in the shared branding",
+          "why": "Adding a feed now also sends the team.",
+          "steps": [
+            "In the shared branding's library, find **RSS feeds**.",
+            "In **Feed address**, type `https://feeds.npr.org/510289/podcast.xml` and choose **Find feed**.",
+            "Choose **Follow feed**."
+          ],
+          "expected": [
+            "The feed appears in the list under **RSS feeds**.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "Website import still starts in the shared branding",
+          "steps": [
+            "In the shared branding's library, choose **Add content**, then **Import a website**.",
+            "Type `example.com` and start looking up its pages."
+          ],
+          "expected": [
+            "It starts looking up pages and then shows what it found (it may find few or none for this site). It doesn't show an error about the request."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "No warning when nothing is wrong",
+      "intro": "The new \"Seed Bible importer was removed from this team\" warning should only ever show when a team took the importer out. In the preview it should never show.",
+      "tests": [
+        {
+          "title": "The library screen shows no importer warning",
+          "steps": [
+            "Open the shared branding's library and look at the top of the screen, above the summary line.",
+            "Do the same in the private branding's library."
+          ],
+          "expected": [
+            "Neither screen shows a red warning saying \"Seed Bible importer was removed from this team\", and there's no **Add it back** button.",
+            "The library looks the same as it did before this change."
+          ]
+        },
+        {
+          "title": "The People screen shows no importer warning and lists people as before",
+          "steps": [
+            "In the shared branding's editor, open **People**."
+          ],
+          "expected": [
+            "You see \"Everyone here can edit this Custom Branding. Managers can also add and remove people.\" and yourself in the list, marked \"(you)\".",
+            "There's no red \"Seed Bible importer was removed from this team\" warning and no **Add it back** button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Someone who isn't a Manager",
+      "setup": [
+        {
+          "title": "Add a second account as an Editor",
+          "body": "You need a second Seed Bible account (a different email). In a private window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox and Safari), open the preview link and sign in with it. Open **Friends** and copy its user ID. Back in your main window, in the shared branding's **People**, paste it under **Add someone**, pick **Editor** as the role, and choose **Add**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "An Editor can import into the shared branding",
+          "why": "Teams work differently for Managers and Editors in the new code, so check an Editor isn't blocked.",
+          "steps": [
+            "In the private window (the second account), open **Settings**, **Profile**, **Your content**, and open the shared branding.",
+            "Choose **Content library**, then **Add content**, then **Paste links**.",
+            "Paste `https://example.com/editor-import-test` and choose **Import links**."
+          ],
+          "expected": [
+            "The import starts and finishes with \"Import finished: …\". The link shows up in the library.",
+            "No importer warning appears on the library or **People** screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Importing in a private branding works as before",
+          "steps": [
+            "Open the private branding's library.",
+            "Choose **Add content**, then **Paste links**, paste `https://example.com/private-import-test`, and choose **Import links**."
+          ],
+          "expected": [
+            "The import finishes with \"Import finished: …\" and the link is in the library."
+          ]
+        },
+        {
+          "title": "Removing someone from the People screen still works",
+          "before": "Do this last: it removes the second account added above.",
+          "steps": [
+            "In your main window, open the shared branding's **People**.",
+            "Choose the remove button next to the second account (\"Remove …\")."
+          ],
+          "expected": [
+            "The second account disappears from the list.",
+            "No importer warning appears."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Imports and feeds running as the team's own \"Seed Bible importer\" account, and so carrying on after the starter is signed out. The preview uses the shared alpha import service, which is only updated when code is merged into develop, and the feature also needs a signing key set up on both the import service and CasualOS (see the PR's Setup section). Check it on alpha after merge and setup.",
+    "The \"Seed Bible importer was removed from this team\" warning, the different wording a Manager and an Editor see, the **Add it back** button and its \"The importer is back…\" message, and paused imports and feeds carrying on after it. These only appear once the updated import service is running and a team has removed the importer, so they can't be reached from this preview. Unit tests cover them.",
+    "The \"Seed Bible importer\" member being added to a team on a Manager's first import, and session renewal every hour: server-side, covered by the import service's unit tests.",
+    "Imports started from the Seed Bible MCP tools, and the key-making script for setup: developer tooling."
+  ]
+}
