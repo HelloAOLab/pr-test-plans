@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Show saved highlights after a page refresh",
+  "summary": "Before this change, refreshing the page sometimes left your saved highlights off the chapter until you went to another chapter and came back. Now the chapter text shows first and your highlights appear a moment later, every time. The bug depends on timing, so it showed most on slow phones; refreshing several times is the best way to check it.",
+  "generatedAt": "2026-12-15T18:16:42Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2426,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2426",
+    "branch": "fix/highlights-after-hydration",
+    "commit": "f2cf2a2a82773546b9ceca696b3f73915cefc0b6"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_highlights-after-hydration/f2cf2a2a82773546b9ceca696b3f73915cefc0b6",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer. One test near the end also uses a phone. If the page shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If it looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. A private/incognito window gives you a clean start if you want one."
+    },
+    {
+      "title": "Highlight two verses in John 3",
+      "body": "Open **John 3**. Tap or click verse 4, choose **Highlight**, and pick a color. Do the same for verse 16 with a different color. Both verses should now show their highlight color."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Highlights show after a refresh",
+      "intro": "The main fix: saved highlights are there every time the page reloads.",
+      "tests": [
+        {
+          "title": "Highlights show after one refresh",
+          "why": "This is the bug the PR fixes: a refresh sometimes dropped the highlights from the page.",
+          "before": "You're signed in, on **John 3**, with verses 4 and 16 highlighted.",
+          "steps": [
+            "Refresh the page (F5, or Cmd+R on Mac).",
+            "Watch verses 4 and 16 as the page loads."
+          ],
+          "expected": [
+            "The chapter text appears, and within a moment verses 4 and 16 show their highlight colors.",
+            "Each verse has the color you picked for it."
+          ]
+        },
+        {
+          "title": "Highlights show on every one of ten refreshes",
+          "why": "The bug depended on timing, so it didn't happen every time. Repeating the refresh is what catches it.",
+          "before": "Continue on **John 3** from the previous test.",
+          "steps": [
+            "Refresh the page, wait until the chapter shows, and check verses 4 and 16.",
+            "Repeat this nine more times (ten refreshes in total)."
+          ],
+          "expected": [
+            "On every refresh, both highlights appear without you doing anything else.",
+            "You never have to go to another chapter and back to make them show."
+          ]
+        },
+        {
+          "title": "Highlights show when you open the chapter's address directly",
+          "why": "Opening a link to a chapter loads the page from scratch, the same situation as a refresh.",
+          "steps": [
+            "Copy the address from the browser's address bar while on **John 3**.",
+            "Close the tab, open a new browser tab, paste the address, and press Enter."
+          ],
+          "expected": [
+            "John 3 opens and verses 4 and 16 show their highlight colors."
+          ]
+        },
+        {
+          "title": "Highlights show after a refresh on a phone",
+          "why": "The PR says slow phones are where this bug showed up in real use.",
+          "before": "On a phone, open the preview link and sign in with the same account. Open **John 3**.",
+          "steps": [
+            "Check that verses 4 and 16 are highlighted.",
+            "Refresh the page five times (pull down on the page, or use the browser's reload button), checking each time."
+          ],
+          "expected": [
+            "Every time, the highlights on verses 4 and 16 appear shortly after the text."
+          ]
+        },
+        {
+          "title": "Highlights show after a refresh while signed out",
+          "why": "Signed-out highlights are saved on the device and load the same fast way that caused the bug.",
+          "before": "Open a new private/incognito window on the computer and open the preview link there. Don't sign in.",
+          "steps": [
+            "Open **Psalm 23** and highlight verse 1.",
+            "Refresh the page five times, checking verse 1 each time."
+          ],
+          "expected": [
+            "Verse 1 shows its highlight color after every refresh."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Nearby highlight features the change touches.",
+      "tests": [
+        {
+          "title": "A new highlight appears straight away",
+          "why": "The change only holds back saved highlights while the page is first loading. Highlighting after that must still be instant.",
+          "before": "Signed in, on **John 3**, after the page has fully loaded.",
+          "steps": [
+            "Tap or click verse 5, choose **Highlight**, and pick a color."
+          ],
+          "expected": [
+            "Verse 5 shows the color immediately, without a refresh."
+          ]
+        },
+        {
+          "title": "Clearing a highlight is remembered after a refresh",
+          "before": "Continue on **John 3**.",
+          "steps": [
+            "Tap or click verse 5, and choose **Clear highlight**.",
+            "Refresh the page."
+          ],
+          "expected": [
+            "Verse 5 has no highlight right after you clear it.",
+            "After the refresh, verse 5 is still not highlighted, and verses 4 and 16 still are."
+          ]
+        },
+        {
+          "title": "Highlights show in more than one tab after a refresh",
+          "why": "Every tab's reader uses the same code, so each should show its own highlights.",
+          "before": "Signed in, with a tab on **John 3** (verses 4 and 16 highlighted).",
+          "steps": [
+            "Open a second tab in the reader and go to **Psalm 23**. Highlight verse 2.",
+            "Refresh the page.",
+            "Switch between the two reader tabs."
+          ],
+          "expected": [
+            "Both reader tabs come back after the refresh.",
+            "John 3 shows verses 4 and 16 highlighted, and Psalm 23 shows verse 2 highlighted."
+          ]
+        },
+        {
+          "title": "Highlights look right in dark mode after a refresh",
+          "steps": [
+            "Switch the app to dark mode in its settings.",
+            "Go to **John 3** and refresh the page."
+          ],
+          "expected": [
+            "Verses 4 and 16 show their highlight colors in dark mode, and the text is easy to read on them."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Passages shown side by side in a playlist's **Compare** step use the same fix. They aren't tested here because setting one up takes a playlist with a compare step; the code change is the same for both passages.",
+    "Highlights from people in a shared session and from extensions were never held back by this change, and aren't tested here.",
+    "The warnings the fix removes from the browser's developer console are a developer check, so they're left out. The PR's own unit test covers the case where highlights finish loading before the page takes over."
+  ]
+}
