@@ -1,0 +1,380 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Merge Search into Discover (one button, popup on desktop)",
+  "summary": "Search and Discover are now one place. The toolbar has a single **Discover** button instead of separate Search and Discover buttons, and every Discover surface has a search box at the top. On a computer the button opens Discover as a popup over the reader; on a phone it opens the full-screen Discover pane. One test (in \"Showing and hiding the panel beside the text\") is expected to fail: issue 2357 asks for a show/hide toggle in the reader's quick toolbar, and this PR removes that button instead, so a Fail there isn't your mistake.",
+  "generatedAt": "2026-12-15T13:59:15Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2412,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2412",
+    "branch": "claude/happy-archimedes-4mukf6",
+    "commit": "633f46b7ce9cd2cb980f66fa9cc2e7ed65e86e4e"
+  },
+  "links": [
+    {
+      "label": "Issue 2357: Build the combined discover + search panel and window",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2357"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_happy-archimedes-4mukf6/633f46b7ce9cd2cb980f66fa9cc2e7ed65e86e4e",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the browser window wide (full screen is best). Open the preview link above. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves itself in your browser, so it can keep showing the old version. Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. You're on the new version when the toolbar has a **Discover** button (a magnifying glass with a compass needle inside) and no separate **Search** button."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email (you'll get a code by email, so you need an inbox you can check). Some tests use a note, which needs an account. A private/incognito window gives you a clean start if anything looks odd."
+    },
+    {
+      "title": "Open John 3",
+      "body": "Use the book selector to open **John 3**. Most tests start from here."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The Discover button on a computer",
+      "intro": "One button now opens Discover as a popup over the reader, ready to search.",
+      "tests": [
+        {
+          "title": "The toolbar has one Discover button and no Search button",
+          "why": "Issue 2357: there is no more search tool, only a combined tool with the magnifying glass + compass icon labeled \"Discover\".",
+          "steps": [
+            "Look at the reader's toolbar.",
+            "Hover over the button with the magnifying glass + compass icon."
+          ],
+          "expected": [
+            "There is one button with a magnifying glass that has a compass needle inside, and its label or tooltip says **Discover**.",
+            "There is no separate **Search** button, and no second Discover button with a plain compass icon."
+          ]
+        },
+        {
+          "title": "Discover opens as a popup with the cursor in the search box",
+          "steps": [
+            "Click the **Discover** button.",
+            "Without clicking anything else, type `love`."
+          ],
+          "expected": [
+            "A popup opens centered over the reader, the way the book selector opens.",
+            "Its search box at the top shows the hint **Search verses, notes, and more**.",
+            "The letters you typed appear in the search box straight away (you didn't have to click in it first).",
+            "The chapter's Discover content is replaced by a list of search results."
+          ]
+        },
+        {
+          "title": "Search results can be used with the keyboard",
+          "before": "The popup is open with `love` typed in the search box, from the previous test.",
+          "steps": [
+            "Press the **Down arrow** key two or three times.",
+            "Press the **Up arrow** key once.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "Each arrow press moves a highlight between the results.",
+            "Enter opens the highlighted result: the reader goes to that passage and the verse is briefly highlighted.",
+            "The popup closes."
+          ]
+        },
+        {
+          "title": "Clicking a search result opens it and closes the popup",
+          "steps": [
+            "Go back to **John 3**.",
+            "Click **Discover** and type `light`.",
+            "Click any result in the list."
+          ],
+          "expected": [
+            "The reader goes to that passage and briefly highlights the verse.",
+            "The popup closes.",
+            "Click **Discover** again: the search box is empty."
+          ]
+        },
+        {
+          "title": "Escape clears the search first, then closes the popup",
+          "steps": [
+            "Click **Discover** and type `faith`.",
+            "Press **Esc** once.",
+            "Press **Esc** again."
+          ],
+          "expected": [
+            "The first Esc empties the search box and the chapter's Discover content comes back; the popup stays open.",
+            "The second Esc closes the popup."
+          ]
+        },
+        {
+          "title": "Clicking outside the popup or pressing Discover again closes it",
+          "steps": [
+            "Click **Discover** to open the popup.",
+            "Click on the darkened area outside the popup.",
+            "Click **Discover** to open it again.",
+            "Click the **Discover** button once more."
+          ],
+          "expected": [
+            "Clicking outside closes the popup.",
+            "The second press of the Discover button closes the popup it opened."
+          ]
+        },
+        {
+          "title": "A search with no matches says so",
+          "steps": [
+            "Click **Discover** and type `qqqzzzxxx`."
+          ],
+          "expected": [
+            "After a moment the popup says **No matching verses.** (it doesn't stay blank or keep spinning)."
+          ]
+        },
+        {
+          "title": "The Up arrow key opens Discover search",
+          "why": "The keyboard shortcut that used to open the old search panel now opens Discover.",
+          "steps": [
+            "Close the popup if it's open.",
+            "Click on an empty part of the page (not on a verse) so nothing is selected.",
+            "Press the **Up arrow** key."
+          ],
+          "expected": [
+            "The Discover popup opens with the cursor in its search box."
+          ]
+        },
+        {
+          "title": "The popup's content sits in columns on a wide screen",
+          "steps": [
+            "With the browser window wide, open **John 3** and click **Discover**.",
+            "Look at the categories in the popup (for example cross references, study notes, videos).",
+            "Make the browser window narrower step by step, watching the popup."
+          ],
+          "expected": [
+            "On a wide window, the categories sit side by side in columns, and no category is split across two columns.",
+            "As the window narrows, the columns drop to fewer and finally one, and nothing overlaps or gets cut off."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that close the popup on their own",
+      "intro": "The popup covers the reader, so it steps aside when you go somewhere from inside it.",
+      "setup": [
+        {
+          "title": "Make a note on John 3",
+          "body": "Select a verse in **John 3** (for example verse 16), make a note on it with a few words like `Testing Discover`, and close the note editor. You need this note for the first test below."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Clicking a note in the popup closes it and shows the verse",
+          "before": "You need the note on John 3 from this section's setup.",
+          "steps": [
+            "On **John 3**, click **Discover**.",
+            "Find your note in the popup's notes category and click it."
+          ],
+          "expected": [
+            "The popup closes and the reader shows the verse the note is on."
+          ]
+        },
+        {
+          "title": "A note's ⋮ menu opens in front of the popup",
+          "why": "Menus used to open behind popups like this one.",
+          "steps": [
+            "On **John 3**, click **Discover**.",
+            "On your note in the popup, click the **⋮** (three dots) button."
+          ],
+          "expected": [
+            "The note's menu appears in front of the popup, fully visible and clickable.",
+            "Press **Esc** or click elsewhere to close the menu without choosing anything."
+          ]
+        },
+        {
+          "title": "Following a cross reference closes the popup",
+          "steps": [
+            "On **John 3**, click **Discover**.",
+            "Click any cross reference that goes to a different chapter."
+          ],
+          "expected": [
+            "The reader moves to that chapter and the popup closes."
+          ]
+        },
+        {
+          "title": "Creating a note from the popup opens it in the side pane",
+          "steps": [
+            "On **John 3**, click **Discover**.",
+            "Click the **+ Create** button in the popup."
+          ],
+          "expected": [
+            "The popup closes and the note editor opens in the Discover side pane beside the reader (not inside the popup).",
+            "Close the note editor without saving anything you don't want to keep."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Showing and hiding the panel beside the text",
+      "intro": "On a computer, a smaller Discover panel can sit beside the scripture. It now always has a search box and shows on every chapter.",
+      "setup": [
+        {
+          "title": "Turn the panel on",
+          "body": "Open **Settings**, find the **Discovered Content** heading, and make sure **Show discovered content** is switched on. Then close Settings and open **John 3**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The panel beside the text has a search box that works",
+          "steps": [
+            "On **John 3**, look at the Discover panel beside (or below) the scripture.",
+            "Click its search box and type `shepherd`.",
+            "Click any result."
+          ],
+          "expected": [
+            "The panel has a search box at the top with the hint **Search verses, notes, and more**.",
+            "Typing swaps the panel's content for search results.",
+            "Clicking a result goes to that passage, briefly highlights the verse, and empties the search box. The panel stays where it is."
+          ]
+        },
+        {
+          "title": "The panel shows even on a chapter with nothing to discover",
+          "why": "Before, the panel disappeared on chapters with no content. Now it stays so search is always within reach.",
+          "steps": [
+            "Open a short chapter with little attached content, for example **3 John 1** or **Obadiah 1**.",
+            "Look beside the scripture."
+          ],
+          "expected": [
+            "The Discover panel is still there with its search box, even if it has little or no other content."
+          ]
+        },
+        {
+          "title": "The panel's X hides it and switches the setting off",
+          "steps": [
+            "On **John 3**, click the **X** at the top of the Discover panel beside the scripture (its tooltip says **Hide Discover panel**).",
+            "Open **Settings** and look at **Show discovered content**."
+          ],
+          "expected": [
+            "The panel disappears from beside the scripture.",
+            "In Settings, **Show discovered content** is now off."
+          ]
+        },
+        {
+          "title": "The popup's button brings the panel back",
+          "before": "The panel is hidden, from the previous test.",
+          "steps": [
+            "Close Settings and go back to **John 3**.",
+            "Click **Discover** to open the popup.",
+            "Next to **+ Create**, click the button with tooltip **Show Discover beside the text**.",
+            "Open **Settings** and look at **Show discovered content**."
+          ],
+          "expected": [
+            "The popup closes and the Discover panel is back beside the scripture.",
+            "In Settings, **Show discovered content** is on again.",
+            "Open the popup once more: the **Show Discover beside the text** button is no longer there, since the panel is already showing."
+          ]
+        },
+        {
+          "title": "The reader's quick toolbar has a toggle that hides and shows the panel",
+          "why": "Issue 2357 asks that the compact Discover panel can still be hidden \"by using the toggle in the quick toolbar\"; the code at this commit removes the quick toolbar's compass button and uses the panel's X and the popup's button instead. This test is expected to fail.",
+          "steps": [
+            "On **John 3**, look at the small row of tool buttons in the reader's header (the quick toolbar above the scripture).",
+            "Look for a button that hides and shows the Discover panel beside the text, and click it twice if you find one."
+          ],
+          "expected": [
+            "The quick toolbar has a Discover toggle (issue 2357 asks for this).",
+            "Clicking it hides the Discover panel beside the text, and clicking it again shows it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "intro": "On a phone, Discover opens full screen instead of as a popup.",
+      "setup": [
+        {
+          "title": "Open the preview on your phone",
+          "body": "On your phone's browser, open the same preview link from the top of this page and sign in with the same account. If it looks like the old version, close the tab and open the link again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The bottom bar's Discover tab opens full-screen Discover, ready to type",
+          "steps": [
+            "Open **John 3**.",
+            "Look at the bottom bar.",
+            "Tap **Discover** in the bottom bar.",
+            "Type `love` without tapping the search box first."
+          ],
+          "expected": [
+            "The bottom bar has a **Discover** tab with the magnifying glass + compass icon, where **Search** used to be.",
+            "Discover fills the screen with a search box at the top, and the keyboard is up with the cursor in the search box. (Some phones won't raise the keyboard on their own; if so, note it, then tap the box and carry on.)",
+            "Typing shows search results in place of the chapter's content."
+          ]
+        },
+        {
+          "title": "Opening a result on a phone closes Discover and shows the verse",
+          "before": "Full-screen Discover is open with results, from the previous test.",
+          "steps": [
+            "Tap any result."
+          ],
+          "expected": [
+            "Discover closes, the reader shows that passage, and the verse is briefly highlighted."
+          ]
+        },
+        {
+          "title": "Tapping the Discover tab again closes it",
+          "steps": [
+            "Tap **Discover** in the bottom bar to open it.",
+            "Tap **Discover** in the bottom bar again."
+          ],
+          "expected": [
+            "The second tap closes Discover and you're back at the reader."
+          ]
+        },
+        {
+          "title": "Clicking a note on a phone closes Discover so the verse shows",
+          "before": "You need the note on John 3 from the \"Things that close the popup on their own\" section.",
+          "steps": [
+            "Open **John 3** and tap **Discover** in the bottom bar.",
+            "Tap your note."
+          ],
+          "expected": [
+            "Discover closes and the reader shows the verse the note is on."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Discover still works in dark mode",
+          "steps": [
+            "On your computer, switch Seed Bible to dark mode in **Settings**.",
+            "Open **John 3**, click **Discover**, and type `love`.",
+            "Look at the popup and at the panel beside the scripture."
+          ],
+          "expected": [
+            "The popup, its search box and its results are readable in dark colors, with no white boxes or text you can't read.",
+            "Switch back to your usual theme afterward if you like."
+          ]
+        },
+        {
+          "title": "The browser Back button closes the popup",
+          "steps": [
+            "On your computer, open **John 3** and click **Discover**.",
+            "Press the browser's **Back** button."
+          ],
+          "expected": [
+            "The popup closes and you stay on **John 3** (you don't leave the app or jump to an earlier chapter)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Issue 2357 also asks for computers to always use the smaller Discover panel and phones to always use the full one. The PR says this is left for a later change, so it isn't tested here.",
+    "If someone had customized or hidden the old Search button, that setting no longer applies to anything. This needs an account with an old customization, so it isn't tested here.",
+    "Extensions that ask to open search now open Discover search. That needs a special extension, so it's covered by the automated tests instead.",
+    "The fix that stops the navigation code from looping in automated tests (\"Cycle detected\") has no visible effect in the app."
+  ]
+}
