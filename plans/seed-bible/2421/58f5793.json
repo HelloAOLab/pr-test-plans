@@ -190,17 +190,17 @@
           ]
         },
         {
-          "title": "Opening a note from Today switches to your open tab and shows the note beside the text",
-          "why": "Changed since commit `1c600c5`: on that commit the content panel stayed closed in a tab you already had. Bringing the branch up to date turned that back: the panel now opens beside the note's verse, the same as when the note opens in a new tab. Issue 2366 doesn't say which is wanted, so this checks what the code does now. Notes also now open in the translation they were written in, which is why step 1 opens the tab from the note itself.",
+          "title": "Opening a note from Today switches to your open tab and shows the note beside its verse",
+          "why": "Changed since commit `1c600c5`: on that commit, a note opened into a tab you already had left the content panel wherever you'd put it, so the note could show up under the whole chapter, far from its verse. Now it always moves the panel beside the text, the same as when the note opens in a new tab or when you tap a verse number in the reader. Notes also now open in the translation they were written in, which is why step 1 opens the tab from the note itself.",
           "before": "Skip this test (mark it Skip) if **COMMUNITY** on Today has no \"noted on\" item. In **Settings**, turn on **Show discovered content**.",
           "steps": [
             "On Today, tap a \"… noted on …\" item under **COMMUNITY**. Note which tab it opened.",
-            "In that tab, close the content panel beside the text. Then select a different tab.",
+            "In that tab, use the **Discover content** quick tool so the content panel sits below the chapter text instead of beside it. Then select a different tab.",
             "Open **Today** and tap the same note item."
           ],
           "expected": [
             "You land on the tab from step 1. No new tab appears.",
-            "The content panel opens beside the text in that tab, showing the note."
+            "The content panel is beside the chapter text again, showing the note next to its verse."
           ]
         },
         {
