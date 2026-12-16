@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Todays community feed never shows friends notes",
+  "summary": "Before this change, the **COMMUNITY** feed on the Today page showed your friends' reading but never their notes, because the app asked for friends' notes in a way the server only allows for your own account. Now it asks for friends' notes in a way the server permits, so a friend's notes should appear in the feed next to their reading and your own notes. Your own notes are read the same way as before.",
+  "generatedAt": "2026-12-16T11:37:57Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2434,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2434",
+    "branch": "feature/2411",
+    "commit": "51a96ace89aac4ec929c12bf390bcce0f55fa628"
+  },
+  "links": [
+    {
+      "label": "Issue 2411: Today's community feed never shows friends' notes",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2411"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2411/51a96ace89aac4ec929c12bf390bcce0f55fa628",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in two browsers",
+      "body": "Most tests need two accounts that are friends, so you'll use two browsers side by side: for example Chrome and Firefox, or a normal window and a private/incognito window. Open the **Open the preview build** link above in both. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in with a different account in each browser",
+      "body": "In each browser, click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. Use a different email address in each browser; you need to be able to check both inboxes. The tests call the first browser **you** and the second browser **your friend**."
+    },
+    {
+      "title": "Make the two accounts friends",
+      "body": "If the two accounts aren't friends yet: in your friend's browser, open **Friends** from the Today page, copy the friend link it offers, and open that link in your browser to send a request. Accept the request in your friend's browser (it shows under **Friend requests**). Both accounts should now list each other under **Friends**."
+    },
+    {
+      "title": "How to write a note",
+      "body": "Open a chapter, select a verse in the text, choose **Note** in the verse toolbar, type the text, and click **Save**. The note appears in the Discover panel beside the text."
+    },
+    {
+      "title": "Where the feed is",
+      "body": "Open the **Today** page and scroll down to the **COMMUNITY** section. The activity card has **All / Notes / Reading** pills and a **History** button (a clock icon) at the top. A note shows as a line like **Name noted on Psalm 23:1**, sometimes followed by `•` and a translation's short name, with the note's text quoted underneath."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A friend's notes in the COMMUNITY feed",
+      "intro": "The main fix: friends' notes now appear in your feed.",
+      "tests": [
+        {
+          "title": "A note your friend writes shows in your COMMUNITY feed",
+          "why": "This is what issue 2411 is about: friends' notes never showed in the feed, only their reading.",
+          "steps": [
+            "In **your friend's** browser, open **Psalm 23** and write a note on verse **1**: `Friend feed note`.",
+            "In **your** browser, open the **Today** page (if it was already open, go to another page and back) and scroll to **COMMUNITY**.",
+            "Make sure the **All** pill is selected and look through the feed."
+          ],
+          "expected": [
+            "There is a line reading **<your friend's name> noted on Psalm 23:1**, with your friend's picture or initial beside it.",
+            "`Friend feed note` is quoted under that line."
+          ]
+        },
+        {
+          "title": "The Notes pill shows your friend's notes together with your own",
+          "before": "Do the previous test first.",
+          "steps": [
+            "In **your** browser, open **John 3** and write a note on verse **16**: `My feed note`.",
+            "Go back to **Today** and scroll to **COMMUNITY**.",
+            "Click the **Notes** pill."
+          ],
+          "expected": [
+            "Both notes are listed: **You noted on John 3:16** with `My feed note`, and **<your friend's name> noted on Psalm 23:1** with `Friend feed note`.",
+            "Only note lines are listed; no reading lines."
+          ]
+        },
+        {
+          "title": "Your friend's replies show too",
+          "before": "Do the previous test first.",
+          "steps": [
+            "In **your friend's** browser, open **John 3**. In the Discover panel, click **Reply** under `My feed note`, type `Friend reply`, and click **Reply**.",
+            "In **your** browser, go to another page, then back to **Today**, and look at **COMMUNITY** with **Notes** selected."
+          ],
+          "expected": [
+            "There is a line reading **<your friend's name> replied on John 3:16**, with `Friend reply` quoted under it."
+          ]
+        },
+        {
+          "title": "Clicking a friend's note opens the verse",
+          "before": "You need `Friend feed note` from the first test.",
+          "steps": [
+            "In **your** browser, on **Today** → **COMMUNITY**, click **Psalm 23:1** in your friend's note line."
+          ],
+          "expected": [
+            "The reader opens **Psalm 23** at verse **1**, and `Friend feed note` shows in the Discover panel."
+          ]
+        },
+        {
+          "title": "A note your friend writes while you're away from Today appears when you come back",
+          "why": "The feed keeps notes it has already loaded for a short while, and loads them afresh each time Today opens. This checks a friend's new note isn't left out.",
+          "before": "Have **Today** open in **your** browser.",
+          "steps": [
+            "In **your friend's** browser, open **Romans 8** and write a note on verse **28**: `Second friend note`.",
+            "In **your** browser, open any chapter in the reader, then go back to **Today** and look at **COMMUNITY** with **Notes** selected."
+          ],
+          "expected": [
+            "**<your friend's name> noted on Romans 8:28** with `Second friend note` is listed, without needing to reload the page."
+          ]
+        },
+        {
+          "title": "Friends' notes show under the right day in History",
+          "before": "You need the notes from the earlier tests, all written today.",
+          "steps": [
+            "In **your** browser, on **Today** → **COMMUNITY**, click the **History** button (clock icon) next to the pills.",
+            "In the timeline that opens, click today's date.",
+            "Click a day well before today on which neither of you wrote notes."
+          ],
+          "expected": [
+            "With today picked, your friend's notes (`Friend feed note`, `Second friend note`, `Friend reply`) are listed with yours, and a date label shows today's date.",
+            "With the earlier day picked, those notes are not listed. If nothing else happened that day, the card says **No activity in this time frame yet.** (or **No notes in this time frame yet.** with **Notes** selected)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Removing a friend",
+      "intro": "Do this section after the others that need two accounts, since it ends the friendship.",
+      "tests": [
+        {
+          "title": "After removing a friend, their notes leave your feed",
+          "steps": [
+            "In **your** browser, open **Friends**, find your friend, choose **Remove friend**, and confirm in the **Remove friend?** box.",
+            "Go to **Today** and look at **COMMUNITY** with **All** selected. If their notes are still there, reload the page and look again."
+          ],
+          "expected": [
+            "Your friend's notes and replies are no longer listed. Your own `My feed note` is still there.",
+            "Note in the results whether you needed to reload for them to go."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone-sized screen",
+      "tests": [
+        {
+          "title": "Friends' notes show in the feed on a phone-sized screen",
+          "before": "Do this before the **Removing a friend** section, or make the accounts friends again first.",
+          "steps": [
+            "Open the preview on a phone and sign in with **your** account, or make your browser window very narrow, about the width of a phone.",
+            "Open **Today** and scroll to **COMMUNITY**.",
+            "Tap **Notes**."
+          ],
+          "expected": [
+            "Your friend's note lines are listed with their quoted text, as on a wide screen.",
+            "Long lines wrap neatly; nothing is cut off or overlaps the time on the right."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "No permission errors (optional)",
+      "intro": "This uses the browser's developer console. Skip it (mark **Skip**) if you'd rather not.",
+      "tests": [
+        {
+          "title": "Opening Today doesn't log 'not_authorized' errors for friends",
+          "why": "Issue 2411 lists this under \"Done when\": no `not_authorized` errors for friends' records when Today opens.",
+          "before": "The two accounts must be friends (do this before **Removing a friend**).",
+          "steps": [
+            "In **your** browser, open the developer console: press F12 (or Ctrl+Shift+J on Windows, Cmd+Option+J on Mac in Chrome; Cmd+Option+C in Safari after enabling the Develop menu) and click the **Console** tab.",
+            "Reload the page, then open **Today** and scroll to **COMMUNITY**.",
+            "Look through the console messages (you can type `not_authorized` into its filter box)."
+          ],
+          "expected": [
+            "There is no message containing `not_authorized`, and no message saying **Could not read … notes for the community feed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Friends' reading still shows in the feed",
+          "steps": [
+            "In **your friend's** browser, open **Mark 1** and read for a minute or so, scrolling through the chapter.",
+            "In **your** browser, go to **Today** → **COMMUNITY** and click the **Reading** pill. Reload if needed."
+          ],
+          "expected": [
+            "A line like **<your friend's name> read Mark 1** is listed. (If you both read the same chapter, it may instead say you both read it.)"
+          ]
+        },
+        {
+          "title": "Your own notes still show when you have no friends",
+          "why": "Your own notes are still read the old way, so the feed should look the same for someone without friends.",
+          "steps": [
+            "In a fresh private/incognito window, sign in with a third email address that has no friends (or skip this test if you don't have one).",
+            "Open **Genesis 1**, write a note on verse **1**: `Solo note`.",
+            "Open **Today** and look at **COMMUNITY**."
+          ],
+          "expected": [
+            "**You noted on Genesis 1:1** with `Solo note` is listed."
+          ]
+        },
+        {
+          "title": "Your content still lists all your notes",
+          "why": "The code that gathers all your notes for **Your content** was changed in this PR.",
+          "steps": [
+            "In **your** browser, open **Your content** and pick the **Annotations** filter."
+          ],
+          "expected": [
+            "Your notes from these tests (`My feed note`, and `Solo note` if you used that account) are listed. Your friend's notes are not listed here."
+          ]
+        },
+        {
+          "title": "Signed out, Today still loads",
+          "steps": [
+            "In a private/incognito window where you're not signed in, open the preview and go to **Today**."
+          ],
+          "expected": [
+            "The Today page loads without an error message. The **COMMUNITY** section shows no one's notes."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Older notes a friend wrote before notes were given the label that lets friends list them all at once: they only show in your feed after your friend's own app has updated their older notes in the background. That depends on when your friend last used the app, so it can't be set up reliably by hand.",
+    "A feed with many friends at once, where some friends' notes load after others, and leaving Today while they're still loading. Covered by automated tests.",
+    "One friend's notes failing to load (for example their records can't be reached): the rest of the feed should still show. This can't be triggered from the app; it's covered by an automated test.",
+    "A link that points your notes at a shared group record (`annotationRecordKey` in the address): the feed should still show your own notes, not the group's. This is a developer-only option, covered by an automated test.",
+    "A small tidy-up in the reading plan page code with no visible effect."
+  ]
+}
