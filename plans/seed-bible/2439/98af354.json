@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(today): open profile cards from the community feed, and keep the feed on coming back",
+  "summary": "Since the plan for commit `d10382e`, two fixes to coming back with Back: the older lines **See more** revealed now update too (a friend's deleted or edited older note used to stay on screen), and after Back puts the page back in place, scrolling that you didn't start with a click or key in Today (like find-in-page) is now remembered. Two changes to the **COMMUNITY** feed on the Today page. Clicking a friend's name or picture in a feed line now opens their profile card (your own name and picture do nothing). And when you leave Today, for example by opening a friend's note, then press the browser's Back button, the feed now comes back exactly as you left it (same lines, same pill, same scroll position) instead of reloading from the top. No linked issue: the expected results come from the pull request's description.",
+  "generatedAt": "2026-12-16T19:49:17Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2439,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2439",
+    "branch": "feature/community-feed-profile-cards",
+    "commit": "98af354f2f7b5aa6c2d66e53f2d5ab633b8dd2bb"
+  },
+  "links": [
+    {
+      "label": "PR 2434: Today's community feed never shows friends' notes (this builds on it)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2434"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_community-feed-profile-cards/98af354f2f7b5aa6c2d66e53f2d5ab633b8dd2bb",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in two browsers",
+      "body": "You need two accounts that are friends, so use two browsers side by side: for example Chrome and Firefox, or a normal window and a private/incognito window. Open the **Open the preview build** link above in both. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in with a different account in each browser",
+      "body": "In each browser, click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. Use a different email address in each browser; you need to be able to check both inboxes. The tests call the first browser **you** and the second browser **your friend**. It helps if your friend's account has a profile picture or a distinctive name, so you can recognize their card."
+    },
+    {
+      "title": "Make the two accounts friends",
+      "body": "If the two accounts aren't friends yet: in your friend's browser, open **Friends** from the Today page, copy the friend link it offers, and open that link in your browser to send a request. Accept the request in your friend's browser (it shows under **Friend requests**). Both accounts should now list each other under **Friends**."
+    },
+    {
+      "title": "Give the feed something to show",
+      "body": "In **your friend's** browser: open **Colossians 3** and stay on it for a few seconds (this counts as reading it), then select verse **1**, choose **Note** in the verse toolbar, type `Feed card note`, and click **Save**. Also open and read three or four other chapters (for example **Psalm 1**, **Psalm 2**, **Psalm 3**, **John 1**) so the feed is long enough to scroll. In **your** browser: open **Colossians 3** and stay on it for a few seconds too, so you and your friend both read it today."
+    },
+    {
+      "title": "Where the feed is",
+      "body": "Open the **Today** page (the **Today** button in the sidebar or bottom bar) and scroll down to the **COMMUNITY** section. The activity card has **All / Notes / Reading** pills and a **History** button (a clock icon) at the top. Lines look like **Name noted on Colossians 3:1** or **Name read Psalm 1**, with the person's picture on the left."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening profile cards from the feed",
+      "intro": "Do these in **your** browser unless a step says otherwise.",
+      "tests": [
+        {
+          "title": "Clicking a friend's name opens their profile card",
+          "steps": [
+            "Open **Today** and scroll to **COMMUNITY**, with **All** selected.",
+            "Find a line about your friend, such as **<your friend's name> noted on Colossians 3:1**.",
+            "Hover over your friend's name, then click it."
+          ],
+          "expected": [
+            "On hover, the name gets underlined, showing it can be clicked.",
+            "A profile card for your friend opens over the Today page, showing their name and picture. It looks the same as the card that opens when you click them on the **Friends** screen.",
+            "The Today page is still behind the card; it didn't close."
+          ]
+        },
+        {
+          "title": "Clicking a friend's picture opens their profile card",
+          "before": "Close the card from the previous test.",
+          "steps": [
+            "In the same line, click your friend's picture on the left."
+          ],
+          "expected": [
+            "The same profile card for your friend opens."
+          ]
+        },
+        {
+          "title": "\"View full profile\" on the card goes to your friend's page",
+          "steps": [
+            "Open your friend's card from the feed again (name or picture).",
+            "Click **View full profile**."
+          ],
+          "expected": [
+            "The Today page closes and your friend's full profile page opens."
+          ]
+        },
+        {
+          "title": "Your own name and picture can't be clicked",
+          "before": "You need a line about yourself, such as **You read Colossians 3**. Pick **Reading** if you can't find one.",
+          "steps": [
+            "Go back to **Today** → **COMMUNITY**.",
+            "Hover over **You** in one of your own lines, then click it.",
+            "Click your own picture in that line."
+          ],
+          "expected": [
+            "**You** is bold but doesn't underline on hover, and nothing opens when you click it.",
+            "Nothing opens when you click your own picture."
+          ]
+        },
+        {
+          "title": "In a line several people share, each friend's name opens their own card",
+          "why": "Lines like \"You and Jonah both read Colossians 3\" used to have the names as one block of text.",
+          "before": "Setup had you and your friend both read **Colossians 3** today. If you have more friends who read it too, even better.",
+          "steps": [
+            "On **Today** → **COMMUNITY**, find the line **You and <your friend's name> both read Colossians 3** (or **… all read …** with three or more people). You may need **Reading** selected.",
+            "Click your friend's name in that line.",
+            "Close the card, then click your friend's picture in the overlapping stack of pictures on the left."
+          ],
+          "expected": [
+            "Clicking your friend's name opens **their** card.",
+            "Clicking their picture in the stack opens their card too.",
+            "**You** and your own picture in that line open nothing.",
+            "If more than one friend is named, each name opens that friend's own card, and words like `and` and commas between the names stay plain text."
+          ]
+        },
+        {
+          "title": "Keyboard: Tab reaches friends' names but not their pictures",
+          "why": "The picture is a mouse/touch shortcut on purpose; the name is the stop for keyboard and screen reader users.",
+          "steps": [
+            "On **Today** → **COMMUNITY**, click on an empty part of the page just above the feed, then press **Tab** repeatedly and watch where the focus outline goes.",
+            "When the outline is on your friend's name, press **Enter**."
+          ],
+          "expected": [
+            "The focus moves to your friend's name (underlined with an outline) and to the passage links like **Colossians 3:1**, but never stops on anyone's picture or on **You**.",
+            "Pressing **Enter** on your friend's name opens their profile card."
+          ]
+        },
+        {
+          "title": "Feed pictures look right in light and dark mode",
+          "why": "Feed pictures now use the same picture style as the profile screen and chat: a colored ring around each one.",
+          "steps": [
+            "Look at the pictures in the **COMMUNITY** feed, including the overlapping stack on a shared line.",
+            "Switch the app to dark mode (in **Settings**, change the theme) and look again."
+          ],
+          "expected": [
+            "Each picture is a circle with a colored ring, like your picture on the **You** button. People without a photo show an animal icon instead.",
+            "In a shared line, the overlapping pictures are clearly separated from each other.",
+            "Both look clean in light and dark mode, with nothing cut off or misaligned."
+          ]
+        },
+        {
+          "title": "Names and pictures work on a phone-sized screen",
+          "steps": [
+            "Use a phone, or make the browser window very narrow (about the width of a phone).",
+            "Open **Today** → **COMMUNITY** and tap your friend's name, then close the card and tap their picture."
+          ],
+          "expected": [
+            "Both open your friend's profile card, and the card fits on the screen.",
+            "Feed lines with long names wrap neatly, without overlapping the pictures."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Coming back to Today with Back",
+      "intro": "\"Back\" means the browser's Back button (or Alt+Left on Windows, Cmd+[ on Mac; on Android, the system back gesture).",
+      "tests": [
+        {
+          "title": "Back from a friend's note shows the feed exactly as you left it",
+          "why": "Before this change, coming back showed placeholder lines, reloaded the whole feed and jumped to the top of the page.",
+          "steps": [
+            "Open **Today** and scroll down to **COMMUNITY**.",
+            "Click **See more** at the bottom of the feed once (if it's there).",
+            "Click the **Notes** pill.",
+            "Scroll so that your friend's **Feed card note** line is partway down the screen, and note what's at the top of the screen.",
+            "Click **Colossians 3:1** in that line. The reader opens at that verse.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "Today reappears straight away with the same lines showing, including the older ones **See more** revealed. There are no gray placeholder lines and no \"Loading activity…\" message.",
+            "**Notes** is still the selected pill.",
+            "The page is scrolled to where you left it, with the same line at the top of the screen (it may take a moment to settle there)."
+          ]
+        },
+        {
+          "title": "A friend's new note appears after coming back, without the feed blinking",
+          "why": "Coming back keeps the old lines on screen while the feed checks for new activity, then swaps in the new list all at once.",
+          "before": "Have **Today** → **COMMUNITY** open in **your** browser with **All** selected.",
+          "steps": [
+            "In **your** browser, click a passage in any feed line to open it in the reader.",
+            "In **your friend's** browser, open **Romans 8**, select verse **28**, and save a note: `Came back note`.",
+            "In **your** browser, press **Back** and watch the feed for about 10 seconds."
+          ],
+          "expected": [
+            "The feed shows your earlier lines at once. Lines don't disappear and reappear while it updates.",
+            "Within a few seconds, **<your friend's name> noted on Romans 8:28** with `Came back note` appears at the top of the feed."
+          ]
+        },
+        {
+          "title": "Older lines from See more also update after coming back",
+          "why": "New since commit `d10382e`: coming back used to refresh only the last few days, so an older line **See more** had loaded kept showing a note your friend had since deleted or edited.",
+          "before": "This needs your friend to have a note from **more than three days ago**, which only an account used before today has. If neither account has one, mark this test **Skip**.",
+          "steps": [
+            "In **your** browser, open **Today** → **COMMUNITY**, pick **Notes**, and click **See more** until your friend's older note (from more than three days ago) shows.",
+            "Click a passage in a feed line to open it in the reader.",
+            "In **your friend's** browser, open that older note's verse and delete the note.",
+            "In **your** browser, press **Back** and watch the feed for about 10 seconds."
+          ],
+          "expected": [
+            "The feed comes back at once with the older lines still there (no blinking or placeholder lines), at the same scroll position.",
+            "Within a few seconds, the deleted note's line disappears from the feed, while the other older lines stay."
+          ]
+        },
+        {
+          "title": "Opening Today fresh starts at the top",
+          "steps": [
+            "On **Today**, scroll down to **COMMUNITY**.",
+            "Open any chapter from the sidebar or book list (not with Back).",
+            "Click the **Today** button to open Today again."
+          ],
+          "expected": [
+            "Today opens at the top of the page, not where you scrolled to before."
+          ]
+        },
+        {
+          "title": "Reloading Today starts at the top",
+          "steps": [
+            "On **Today**, scroll down to **COMMUNITY**.",
+            "Reload the page (F5 or Ctrl+R on Windows, Cmd+R on Mac)."
+          ],
+          "expected": [
+            "After it loads, Today is at the top of the page."
+          ]
+        },
+        {
+          "title": "Back returns to the day you picked in History",
+          "why": "Opening History also used to scroll the whole Today page around, pulling it away from where you were.",
+          "steps": [
+            "On **Today** → **COMMUNITY**, scroll so the feed is in the middle of the screen, then click the **History** button (clock icon).",
+            "Watch the page as the timeline opens.",
+            "In the timeline, click a day that has activity (for example today). The feed shows that day's lines.",
+            "Click a passage in one of those lines to open it in the reader.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "When History opens, the timeline slides sideways to the latest day, but the page itself doesn't jump up or down.",
+            "After **Back**, History is still open on the day you picked, with that day's lines showing.",
+            "The page is scrolled to where you left it."
+          ]
+        },
+        {
+          "title": "Forward after Back keeps working",
+          "before": "Do this right after the previous test.",
+          "steps": [
+            "Press the browser's **Forward** button.",
+            "Press **Back** again."
+          ],
+          "expected": [
+            "Forward takes you to the passage you had opened.",
+            "Back brings Today back again, in the same place and state."
+          ]
+        },
+        {
+          "title": "Back works on a phone-sized screen",
+          "steps": [
+            "On a phone, or with a phone-narrow browser window, open **Today** and scroll down to **COMMUNITY**.",
+            "Tap a passage in one of the lines, then go back (browser Back, or the system back gesture on Android)."
+          ],
+          "expected": [
+            "Today comes back with the same lines and at the same scroll position."
+          ]
+        },
+        {
+          "title": "After coming back, a new place you scroll to is the one Back remembers",
+          "why": "New since commit `cb396e0`: after Back puts the page back in place, only scrolling you do yourself is saved, so this checks your own scrolling still counts.",
+          "steps": [
+            "Open **Today**, scroll down to **COMMUNITY**, click a passage in any feed line, then press **Back**. Today comes back where you were.",
+            "Now scroll yourself to a different spot (for example a bit further up), and note which line is at the top of the screen.",
+            "Click a passage in a feed line near the top of the screen to open it.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "Today comes back at the **new** spot you scrolled to in step 2, not the first one."
+          ]
+        },
+        {
+          "title": "A place find-in-page scrolls to after coming back is the one Back remembers",
+          "why": "New since commit `d10382e`: once Back had put the page back in place, scrolling that didn't start with a click, key, mouse wheel or touch inside Today (find-in-page, a screen reader) wasn't saved, so the next Back went to the older spot.",
+          "before": "Use a computer for this test, so the sidebar is visible.",
+          "steps": [
+            "Open **Today** and scroll to the top part of **COMMUNITY**. Click a passage in any feed line, then press **Back** and wait a few seconds until the page settles where you were.",
+            "Without clicking in the Today page, press Ctrl+F (Cmd+F on Mac) and search for a word that appears **further down** the feed, below the screen (for example `Psalm` or your friend's name), pressing Enter until the page jumps down to a match. Close the find bar, then wait two seconds.",
+            "Note which line is at the top of the screen.",
+            "Click any chapter in the sidebar or book list (outside the Today page) to open it in the reader.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "Today comes back at the spot find-in-page took you to in step 2, with the same line at the top of the screen, not the spot from step 1."
+          ]
+        },
+        {
+          "title": "On a slow connection, a second Back still lands in the right place",
+          "why": "New since commit `cb396e0`: if the feed was slow to fill when you came back, the page stopped partway down, and that partway spot replaced the real one, so every later Back stopped short too. This only shows up when the feed takes more than about 3 seconds to load, so it may be hard to trigger; it should pass either way.",
+          "before": "Easiest on a phone on weak mobile data (for example with Wi-Fi off and a poor signal), or with an account that has many friends.",
+          "steps": [
+            "Open **Today**, scroll far down into **COMMUNITY** (click **See more** first if it's there), and note which line is at the top of the screen.",
+            "Click a passage in a feed line, then press **Back**. Don't touch or scroll the page; just wait about 10 seconds.",
+            "Press **Forward**, then **Back** again, and wait again without touching the page."
+          ],
+          "expected": [
+            "After the second **Back**, the page ends up with the same line at the top of the screen that you noted in step 1, even if the first **Back** stopped partway down."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing out, switching accounts, and leaving quickly",
+      "intro": "New since commit `30596b7`. Do these in **your** browser unless a step says otherwise, and before the last section (which removes the friendship).",
+      "tests": [
+        {
+          "title": "Signing in as a different account starts the feed fresh",
+          "why": "New since commit `30596b7`: the kept feed used to be able to carry one account's lines and choices over to the next account signed in on the same device.",
+          "before": "You need your friend's email inbox for this test, since you'll sign in as your friend in **your** browser.",
+          "steps": [
+            "In **your** browser, open **Today** → **COMMUNITY**, click **See more** (if it's there), click the **Notes** pill, then click **History** (clock icon) and pick a day in the timeline.",
+            "Click your profile picture in the left sidebar (on a narrow screen, tap **You**) and choose **Sign out**.",
+            "Log in again in the same browser, this time with **your friend's** email address.",
+            "Open **Today** and scroll to **COMMUNITY**."
+          ],
+          "expected": [
+            "The feed starts fresh: **All** is the selected pill, History is closed, and the extra lines from **See more** aren't there.",
+            "Lines are from your friend's point of view: your friend's activity says **You** (for example **You noted on Colossians 3:1**), and your activity shows under your name.",
+            "None of the lines or choices from your own account are left over."
+          ]
+        },
+        {
+          "title": "Switching back to your own account starts fresh again",
+          "before": "Do this right after the previous test.",
+          "steps": [
+            "Sign out, then log in again with **your own** email address.",
+            "Open **Today** → **COMMUNITY**."
+          ],
+          "expected": [
+            "**All** is selected and History is closed (the **Notes** pill and History day you picked before logging out are not restored).",
+            "Your own activity shows as **You** again, and your friend's lines show under their name."
+          ]
+        },
+        {
+          "title": "Signing in as someone else in another tab clears this tab's feed",
+          "why": "New since commit `30596b7`: the commit says the feed also resets when another tab signs in as a different account.",
+          "steps": [
+            "In **your** browser, open **Today** → **COMMUNITY** and leave it open.",
+            "Open a second tab in the same browser with the preview link. In that tab, sign out and log in with **your friend's** email address.",
+            "Go back to the first tab and look at **COMMUNITY** (reload it if nothing has changed after a few seconds)."
+          ],
+          "expected": [
+            "The first tab no longer shows your own account's feed as **You**: it shows your friend's point of view (or a fresh, loading feed), never a mix of both accounts.",
+            "Afterwards, log back in as **yourself** in either tab before going on."
+          ]
+        },
+        {
+          "title": "Leaving Today right away doesn't lose friends' notes",
+          "why": "New since commit `30596b7`: if Today closed before a friend's notes finished loading, coming back could show a feed missing their notes, or without **See more**. On a fast connection this may be hard to trigger; it should pass either way.",
+          "steps": [
+            "Open any chapter in the reader, then reload the page there.",
+            "Click the **Today** button, and within about a second click any chapter in the sidebar or book list to leave Today.",
+            "Press **Back** and wait about 10 seconds, watching **COMMUNITY** with **All** selected."
+          ],
+          "expected": [
+            "Your friend's **noted on Colossians 3:1** line (with `Feed card note`) appears in the feed.",
+            "**See more** shows at the bottom if there's more activity than fits, the same as when you open Today normally and wait."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The COMMUNITY card in a Custom Branding's Today screen preview",
+      "intro": "New since commit `cb396e0`. Do this in **your** browser. You'll make a Custom Branding (a church's own look for Seed Bible); it's just for testing and you can delete it afterwards.",
+      "setup": [
+        {
+          "title": "Open a Custom Branding's Today screen editor",
+          "body": "Open a chapter in the reader first, so the Today page is **not** open. Then open **Settings** → **Profile** → **Your content**. Under **Branding**, choose **Create**, then **Custom Branding**, and name it `Feed test` (or open one you already have). In its editor, click the **Today screen** row, then switch the **Edit** / **Preview** switch at the top to **Preview**. Scroll the preview down to its **COMMUNITY** card."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Friends' notes, History and See more work in the preview",
+          "why": "New since commit `cb396e0`: with Today closed, the preview's card skipped reading some friends' notes, so History showed an empty day and **See more** added nothing. With only one or two friends this may have worked before too; it shows most with five or more friends who write notes.",
+          "steps": [
+            "In the preview's **COMMUNITY** card, with **All** selected, look for your friend's line with `Feed card note`.",
+            "Click **History** (clock icon) and pick today in the timeline.",
+            "Close History, then click **See more** at the bottom of the card (if it's there)."
+          ],
+          "expected": [
+            "Your friend's **noted on Colossians 3:1** line with `Feed card note` shows in the card, the same as on the real Today page.",
+            "In History, today shows your and your friend's activity, not a message saying there's nothing for that day.",
+            "**See more** adds older lines (or disappears once there's nothing older), rather than doing nothing each time you click it."
+          ]
+        },
+        {
+          "title": "The real Today page is fine after using the preview",
+          "before": "Do this right after the previous test.",
+          "steps": [
+            "Leave the branding editor and click the **Today** button.",
+            "Scroll to **COMMUNITY** and click **History**, then pick today."
+          ],
+          "expected": [
+            "The feed shows your friend's note line, and History's today shows activity straight away, with no empty-day message first."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Clicking a passage in the feed still opens it in the reader",
+          "steps": [
+            "On **Today** → **COMMUNITY**, click **Colossians 3:1** in your friend's note line."
+          ],
+          "expected": [
+            "Today closes and the reader opens **Colossians 3** at verse **1**, with `Feed card note` in the Discover panel."
+          ]
+        },
+        {
+          "title": "The feed starts over when a friend is removed, and fills in when you sign back in",
+          "why": "The kept feed is supposed to reset when the people in it change. Do this last: it removes the friendship.",
+          "steps": [
+            "In **your** browser, open **Friends**, open your friend, and choose **Remove friend**.",
+            "Open **Today** → **COMMUNITY**.",
+            "Sign out, then sign back in, and open **Today** → **COMMUNITY** again."
+          ],
+          "expected": [
+            "After removing the friend, their lines no longer show in your feed (only your own).",
+            "After signing out, nobody's activity from your account is left showing, and after signing back in the feed starts fresh (**All** selected, History closed).",
+            "After signing back in, your own activity shows in the feed again."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A friend's picture that fails to load falling back to the animal icon: there's no easy way to make a picture fail on purpose. Unit tests cover the shared picture component.",
+    "Screen readers skipping feed pictures: checked by unit tests (the pictures are hidden from screen readers on purpose, since the name next to them does the same job).",
+    "How names are joined in other languages (for example the word for \"and\"): the joining comes from the browser's built-in list formatting and is covered by unit tests.",
+    "The feed starting over when the day changes (after midnight) while Today is closed: impractical to test by hand."
+  ]
+}
