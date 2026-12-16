@@ -1,0 +1,418 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(samples): showcase pages for sample brandings",
+  "summary": "A **sample** Bible is a Custom Branding someone prepares for a ministry before the ministry asks for it. This change adds a **showcase page** for each sample: a private page, drawn in the sample's own colors and logo, that its maker sends to the ministry. It shows a personal note, the sample's reader in a light frame and a dark frame (each switchable between Desktop and Phone), buttons to open or claim the Bible, a way to contact the maker, and a way for the ministry to have the sample removed. You make the page with two new MCP tools (`createBrandingShowcase` and `updateBrandingShowcase`), then open it in the app. Like PR 2430 below it, almost everything here needs the import server and MCP server, which only update once this stack of pull requests is merged into develop, so read the first setup step before starting.",
+  "generatedAt": "2026-12-16T14:13:08Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2436,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2436",
+    "branch": "claude/sample-showcase",
+    "commit": "6a1c5a6bd070db95caf220e8bfb666a5abb7917c"
+  },
+  "links": [
+    {
+      "label": "PR 2430: sample Bible guidance (this PR is stacked on it)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2430"
+    },
+    {
+      "label": "PR 2429: sample brandings and claiming",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2429"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sample-showcase/6a1c5a6bd070db95caf220e8bfb666a5abb7917c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "When these tests can be run",
+      "body": "The showcase page is stored by Seed Bible's **import server**, and made through the **MCP server** (what AI assistants talk to). The alpha copies of both only run code that's been merged into `develop`, and this pull request adds a new table to the import server's database that only gets created then. So until this pull request and the ones under it (PR 2428, PR 2429 and PR 2430) are all merged into develop, every test below is **Blocked**: put \"waiting for merge\" in the notes. Once they're merged, wait about 10 minutes for alpha to update. Quick check: if the Inspector's tool list (below) has no `createBrandingShowcase`, alpha isn't updated yet."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser, and two email inboxes you can check: your **maker** address (any address, used to make the test samples) and a **claimer** address at an email domain you receive mail at, such as your work address (`you@helloao.org`). The two must be different. The claimer address is only needed for the \"After the ministry claims it\" section."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server as the maker",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your **maker** address and the code it emails you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. To set a box to `null`, type `null` (some Inspector versions show a **null** checkbox instead; tick it). Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Make a test sample",
+      "body": "Run **createCustomBranding** with **name** `Grace Test 2436`, **kind** `sample`, **preparedFor** `Grace Test Ministry`, and **domain** set to your **claimer** address's domain (the part after `@`, for example `helloao.org`). Copy the `id` from the answer (it starts with `customization_`). The tests call it the **sample id**. To make it look like a real sample, also run **setCustomBrandingLogo** with **brandingId** set to the sample id and **url** `https://github.com/HelloAOLab.png`."
+    },
+    {
+      "title": "Opening a link on the preview",
+      "body": "Links the MCP server gives you start with `https://seedbible.org/?…` or `https://alpha.seedbible.org/?…`. To see this pull request's exact version of the app, replace everything before the `?` with `https://alpha.seedbible.org/b/claude_sample-showcase/6a1c5a6bd070db95caf220e8bfb666a5abb7917c/` and keep everything from `?` on. If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). Open showcase links in a **private/incognito window**, so you see them signed out, as the ministry would."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Making the showcase page (Inspector)",
+      "tests": [
+        {
+          "title": "Making a showcase gives back its link",
+          "before": "You need the sample id from setup.",
+          "steps": [
+            "Run **createBrandingShowcase** with **brandingId** set to the sample id, **note** `We loved your teaching on grace and set this up for your church to try.`, **contactName** `Craig`, **contactEmail** your maker address, and **passage** `John 3:16-17`.",
+            "Copy the `showcaseLink` from the answer and keep it handy. The tests below call it the **showcase link**."
+          ],
+          "expected": [
+            "The answer has no error.",
+            "It shows `preparedFor` `Grace Test Ministry`, your note, `contact` with name `Craig` and your email, `passage` `John 3:16-17`, and `claimed` `false`.",
+            "The `showcaseLink` contains `?customization=` and `&showcase=` followed by a long random code."
+          ]
+        },
+        {
+          "title": "A sample can have only one showcase",
+          "steps": [
+            "Run **createBrandingShowcase** again with **brandingId** set to the sample id and nothing else."
+          ],
+          "expected": [
+            "The answer is an error saying this sample already has a showcase and to change it instead."
+          ]
+        },
+        {
+          "title": "Only samples get a showcase",
+          "steps": [
+            "Run **createCustomBranding** with **name** `Plain Test 2436` (no kind, no preparedFor). Copy its `id`.",
+            "Run **createBrandingShowcase** with **brandingId** set to that id."
+          ],
+          "expected": [
+            "The answer is an error: \"\"Plain Test 2436\" isn't a sample. Showcase pages are only for samples.\""
+          ]
+        },
+        {
+          "title": "Passages the page can't show are refused",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **passage** `John 3:16-4:2`.",
+            "Run it again with **passage** `John 3; Romans 8`.",
+            "Run it again with **passage** `hello`."
+          ],
+          "expected": [
+            "The first is an error saying the passage runs into another chapter and to pick one within one chapter.",
+            "The second and third are errors saying it isn't one passage, with examples like \"John 3:16-17\" or \"Psalm 23\".",
+            "Nothing changed: run **updateBrandingShowcase** with only **brandingId** and the passage is still `John 3:16-17`."
+          ]
+        },
+        {
+          "title": "An email needs a name to go with it",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id, **contactName** `null`, and **contactEmail** your maker address."
+          ],
+          "expected": [
+            "The answer is an error: \"A contact email needs a contactName to go with it.\""
+          ]
+        },
+        {
+          "title": "Only brandingId gives the link back without changing anything",
+          "steps": [
+            "Run **updateBrandingShowcase** with only **brandingId** set to the sample id."
+          ],
+          "expected": [
+            "The answer has no error and the same `showcaseLink` as before, with the note, Craig, and `John 3:16-17` unchanged."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What the ministry sees (desktop)",
+      "intro": "Open the showcase link, changed to the preview address, in a private window on a computer.",
+      "tests": [
+        {
+          "title": "The page shows the sample's name, logo, note and heading",
+          "steps": [
+            "In a new private window, open the showcase link changed to the preview address."
+          ],
+          "expected": [
+            "Instead of the usual Bible reader, a single page opens in the sample's colors, with the GitHub logo and `Grace Test 2436` at the top.",
+            "Above the heading: **A private preview for Grace Test Ministry**. The heading reads **Meet the Grace Test 2436 Bible**.",
+            "Below it: \"We set up Seed Bible with your name, your colors and your teaching beside the text. Take a look around, and make it yours if you'd like it.\"",
+            "Your note appears as a quote, signed **— Craig**.",
+            "The browser tab's title is **Meet the Grace Test 2436 Bible**.",
+            "No \"Make it yours\" claim banner floats over the page."
+          ]
+        },
+        {
+          "title": "The light frame shows the chosen passage, on Desktop",
+          "steps": [
+            "Scroll to the section **Your teaching, beside the text**.",
+            "Look at the frame below it."
+          ],
+          "expected": [
+            "The text says \"Here's John 3:16-17 as your people would read it, with your look and your library.\"",
+            "A **Show it on** switch with **Desktop** and **Phone**, set to **Desktop**.",
+            "A wide window-shaped frame shows Seed Bible reading **John 3** at verses 16–17, in the sample's light look, without Seed Bible's sidebar.",
+            "No \"Make it yours\" banner appears inside the frame."
+          ]
+        },
+        {
+          "title": "The Desktop/Phone switch changes the frame's shape",
+          "steps": [
+            "In the light frame's switch, choose **Phone**.",
+            "Choose **Desktop** again."
+          ],
+          "expected": [
+            "With **Phone**, the frame becomes a narrow phone-shaped frame showing the same passage, laid out as on a phone.",
+            "With **Desktop**, it goes back to the wide window.",
+            "The dark frame further down doesn't change when you switch the light one."
+          ]
+        },
+        {
+          "title": "The dark frame shows the dark look",
+          "steps": [
+            "Scroll to **On every screen, day and night**.",
+            "Try its **Phone** and **Desktop** switch too."
+          ],
+          "expected": [
+            "The text says \"It works on phones, tablets and computers, and has a dark look for reading at night.\"",
+            "The frame shows the same passage in the sample's dark look (dark background), and switches shape like the light one."
+          ]
+        },
+        {
+          "title": "Open your Bible opens the sample",
+          "steps": [
+            "Scroll to **It's yours if you want it**.",
+            "Read the small print under the buttons.",
+            "Choose **Open your Bible**, look, then go back."
+          ],
+          "expected": [
+            "The small print says \"Seed Bible is free and open source. Claiming it makes you its owner, and you decide when to share it.\"",
+            "**Open your Bible** opens the full Seed Bible reader with the sample's name, logo and colors (the sample's own page, not the showcase).",
+            "Going back shows the showcase page again."
+          ]
+        },
+        {
+          "title": "Make it yours opens the claim dialog",
+          "steps": [
+            "Choose **Make it yours**.",
+            "Look at what opens, then choose **Cancel** and go back."
+          ],
+          "expected": [
+            "The sample's reader opens with a dialog titled **Make the Grace Test Ministry Bible yours** (the same claim dialog as the sample's claim link from PR 2429), asking you to sign in with an email address at your claimer domain."
+          ]
+        },
+        {
+          "title": "Questions? Talk to Craig opens an email",
+          "steps": [
+            "At the bottom of the page, find **Questions? Talk to Craig**.",
+            "Click it."
+          ],
+          "expected": [
+            "It's a link. Clicking it opens your email app (or asks which app to use) with a new message to your maker address."
+          ]
+        },
+        {
+          "title": "The link preview says it's a private preview",
+          "why": "When the link is pasted into a chat or email, this is the preview card the ministry sees.",
+          "steps": [
+            "Paste the showcase link (changed to the preview address) into a chat app that shows link previews, such as Slack or Discord, or into https://www.opengraph.xyz.",
+            "If none of those is available, on the showcase page press Ctrl+U (Cmd+Option+U on Mac) to see the page source, and use Ctrl+F (Cmd+F) to search for `og:title`, `og:description` and `noindex`."
+          ],
+          "expected": [
+            "The title is **Meet the Grace Test 2436 Bible** and the description is **A private preview prepared by AO Lab**.",
+            "In the page source, a `robots` line contains `noindex`, telling search engines not to list the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changing the showcase",
+      "tests": [
+        {
+          "title": "Changes show on the page, and null removes a part",
+          "steps": [
+            "In the Inspector, run **updateBrandingShowcase** with **brandingId** set to the sample id, **contactEmail** `null`, and **passage** `Psalm 23`.",
+            "Reload the showcase page.",
+            "Run **updateBrandingShowcase** again with **brandingId** and **note** `null`, and **contactName** `null`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "After the first change: the frames show **Psalm 23** and the text says \"Here's Psalm 23 as your people would read it…\". **Questions? Talk to Craig** is still shown but is plain text, not a link.",
+            "After the second change: the note quote and the **Questions? Talk to Craig** line are both gone. The rest of the page is unchanged.",
+            "The showcase link stays the same throughout."
+          ]
+        },
+        {
+          "title": "With no passage set, the frames open at John 3",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** and **passage** `null`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The frames show **John 3** from its start, and the text says \"Here's John 3 as your people would read it…\"."
+          ]
+        },
+        {
+          "title": "A name ending in \"Bible\" isn't doubled",
+          "steps": [
+            "Run **updateCustomBranding** with **brandingId** set to the sample id and **name** `Grace Test Bible`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The heading and the tab title read **Meet the Grace Test Bible**, not \"Meet the Grace Test Bible Bible\"."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Get the link onto your phone",
+          "body": "Send yourself the showcase link (changed to the preview address), for example by email, and open it in your phone's browser. Use a private tab if your browser has one."
+        }
+      ],
+      "tests": [
+        {
+          "title": "On a phone the frames start on Phone, and the page fits",
+          "steps": [
+            "Open the showcase link on your phone.",
+            "Scroll through the whole page.",
+            "In one frame's switch, choose **Desktop**."
+          ],
+          "expected": [
+            "Both switches start on **Phone**, showing the phone-shaped frame.",
+            "Nothing runs off the side of the screen; you never need to scroll sideways. The buttons and text are readable.",
+            "**Desktop** shows the wide frame, still fitting on the screen (the page doesn't scroll sideways)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Removing the preview",
+      "intro": "The ministry can turn the sample down from the page. Anyone with the link can do this, on purpose.",
+      "setup": [
+        {
+          "title": "Make a second sample to remove",
+          "body": "In the Inspector, run **createCustomBranding** with **name** `Remove Test 2436`, **kind** `sample`, **preparedFor** `Remove Test Ministry`, and your claimer domain. Copy its `id` and its `link`. Then run **createBrandingShowcase** with **brandingId** set to that id and **contactName** `Craig`. Copy its `showcaseLink`. The tests call these the **second sample** and **second showcase link**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Removing asks first, and Keep it changes nothing",
+          "steps": [
+            "Open the second showcase link (changed to the preview address) in a private window.",
+            "At the bottom, choose **Prefer we remove this preview?**",
+            "Choose **Keep it**."
+          ],
+          "expected": [
+            "A dialog titled **Remove this preview?** says \"This deletes the sample Bible and this page for good. Nothing is kept.\", with **Keep it** and a red **Remove the preview** button.",
+            "**Keep it** closes the dialog, and the page is unchanged."
+          ]
+        },
+        {
+          "title": "Removing deletes the page and the sample",
+          "steps": [
+            "Choose **Prefer we remove this preview?** again, then **Remove the preview**.",
+            "Reload the page.",
+            "Open the second sample's own `link` (changed to the preview address).",
+            "In the Inspector, run **listCustomBrandings** with **kind** `sample`."
+          ],
+          "expected": [
+            "The page says **This preview has been removed** and \"The sample Bible and this page are gone for good. Thank you for taking a look.\"",
+            "After reloading, it says **This preview isn't available** and \"It may have been removed, or the link may be incomplete.\"",
+            "The sample's own link no longer opens the `Remove Test 2436` branding.",
+            "`Remove Test 2436` is no longer in the list."
+          ]
+        },
+        {
+          "title": "A wrong or incomplete link says the preview isn't available",
+          "steps": [
+            "Open the first showcase link (changed to the preview address), but delete the last few characters of the code after `showcase=`.",
+            "Open it again with everything from `&showcase=` removed."
+          ],
+          "expected": [
+            "With the damaged code, the page says **This preview isn't available** and \"It may have been removed, or the link may be incomplete.\"",
+            "With `&showcase=` removed, the ordinary sample reader opens (with its \"Make it yours\" banner), not the showcase page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "After the ministry claims it",
+      "setup": [
+        {
+          "title": "Claim the first sample",
+          "body": "This uses your **claimer** address. On the first showcase page, choose **Make it yours** and follow the claim dialog: sign in with your claimer address, tick the terms box, and enter the code it emails you. When it's done, the Bible is yours as the claimer."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The same link now says the Bible is live",
+          "steps": [
+            "Open the first showcase link (changed to the preview address) in a new private window.",
+            "Choose the button on the page."
+          ],
+          "expected": [
+            "Above the heading: **Claimed by Grace Test Ministry**. The heading reads **This Bible is now live**.",
+            "There's one button, **Open the Grace Test Bible**, and no frames, note, **Make it yours** or remove link.",
+            "The button opens the Bible in Seed Bible."
+          ]
+        },
+        {
+          "title": "A claimed sample's showcase can't be changed",
+          "steps": [
+            "In the Inspector (still signed in as the maker), run **updateBrandingShowcase** with **brandingId** set to the first sample id and **note** `Too late`."
+          ],
+          "expected": [
+            "The answer is an error saying the sample was claimed, so its showcase can't be changed. (If instead it says you can't find or manage the branding, that's fine too: the claimer owns it now.)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "An ordinary sample link still shows the claim banner",
+          "steps": [
+            "Run **createCustomBranding** with **name** `Banner Test 2436`, **kind** `sample`, **preparedFor** `Banner Test Ministry`, and your claimer domain. Copy its `link`.",
+            "Open the link (changed to the preview address) in a private window."
+          ],
+          "expected": [
+            "The normal Seed Bible reader opens with the sample's name, and the sample's \"Make it yours\" banner shows as before this change."
+          ]
+        },
+        {
+          "title": "Opening Seed Bible normally is unchanged",
+          "steps": [
+            "Open the preview build link with nothing added to it.",
+            "Open a chapter."
+          ],
+          "expected": [
+            "The usual reader opens, with the sidebar. No showcase page appears."
+          ]
+        },
+        {
+          "title": "Clean up",
+          "steps": [
+            "In the Inspector, run **deleteCustomBranding** with **confirm** ticked (`true`) for `Banner Test 2436`.",
+            "Delete `Plain Test 2436` in Seed Bible (signed in as the maker, from the Custom Branding list).",
+            "The claimed `Grace Test Bible` now belongs to your claimer account; delete it in Seed Bible signed in as the claimer if you don't need it."
+          ],
+          "expected": [
+            "The test brandings no longer appear in **listCustomBrandings**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That removing a preview posts a message to the maker's Discord channel: testers can't see that channel. Automated tests check it.",
+    "That a failed delete on the import server keeps the page, and a removal that fails shows an error in the dialog: this can't be set up on purpose from the app. Automated tests cover it.",
+    "The `x-robots-tag` and `referrer-policy` headers the page is sent with: reading headers needs browser developer tools. Automated tests check them.",
+    "The `build-sample-bible` prompt's new step (make a showcase with a note the user agreed to): it's instructions to an AI assistant, which a reviewer can read in the pull request.",
+    "The \"Start with a series\" section and preview expiry from the design: the PR says these aren't built yet."
+  ]
+}
