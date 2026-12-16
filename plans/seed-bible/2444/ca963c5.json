@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Extract websocket auth logic into watchWebsocketAuth",
+  "summary": "This changes how the app logs in to the live connection that powers shared reading sessions and live syncing. Before, if the server refused the app's login (for example because the session had been ended on the server), the app kept sending the same refused login over and over in the background and the person was never told. Now it stops after the first refusal, signs the person out with the message **You've been signed out. Please sign in again.**, and reconnects as soon as they sign in again. The refusal itself can't be set up from the app, so these tests check that everyday live features still connect normally, signed in and signed out, and that nobody gets signed out when they shouldn't.",
+  "generatedAt": "2026-12-16T21:20:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2444,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2444",
+    "branch": "claude/charming-hypatia-qethf2",
+    "commit": "ca963c526d8e4902a447f1e1d2f3620d7e6e7c86"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_charming-hypatia-qethf2/ca963c526d8e4902a447f1e1d2f3620d7e6e7c86",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If it looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Have a second window ready",
+      "body": "Several tests need a second person. You can play both parts yourself: use a normal window for yourself and a private/incognito window (Ctrl+Shift+N on Windows, Cmd+Shift+N on Mac in Chrome and Edge; Ctrl+Shift+P / Cmd+Shift+P in Firefox) as the other person, side by side. A phone or a second computer works too."
+    },
+    {
+      "title": "Sign in in the normal window",
+      "body": "In the normal window, sign in with your email. You'll get a code by email, so use an inbox you can check. Leave the private window signed out for now."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Live features connect while signed in",
+      "intro": "These all depend on the live connection whose login this PR changes.",
+      "tests": [
+        {
+          "title": "A shared session starts and a guest can join and follow along",
+          "steps": [
+            "In the normal (signed-in) window, open **John 3**.",
+            "Choose **Share**, then **Start and share session**. Copy the link to join the session (you'll see **A link to join the shared session was copied to your clipboard**, or a link/QR code you can copy).",
+            "Paste the link into the private window's address bar and open it.",
+            "In the normal window, go to **John 4**."
+          ],
+          "expected": [
+            "The private window joins the session and shows John 3, without asking you to sign in.",
+            "When the normal window moves to John 4, the private window follows within a few seconds.",
+            "No **You've been signed out** message appears in either window."
+          ]
+        },
+        {
+          "title": "Signing in in the guest window keeps the session working",
+          "why": "Signing in hands the live connection a new login. The new code is meant to pick up the new login and carry on.",
+          "before": "Continue from the previous test, with both windows in the session.",
+          "steps": [
+            "In the private window, sign in with a **different** email from the normal window if you have one (otherwise the same email is fine).",
+            "In the normal window, go to **John 5**."
+          ],
+          "expected": [
+            "Signing in works, and the private window is still in the session afterwards (rejoin with the link if signing in took you out of it).",
+            "The private window follows the move to John 5.",
+            "No **You've been signed out** message appears."
+          ]
+        },
+        {
+          "title": "Ending the session still works",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "In the normal window, end the session (**End Session**, then confirm **End session** if asked)."
+          ],
+          "expected": [
+            "The session ends in both windows and each goes back to normal reading.",
+            "Nobody is signed out."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing out and back in",
+      "tests": [
+        {
+          "title": "Signing out yourself shows no surprise message",
+          "why": "The \"signed out\" message is only for sign-outs the app does on its own. Choosing **Sign out** yourself shouldn't show it.",
+          "steps": [
+            "In the normal window, choose **Sign out**.",
+            "Open **Psalm 23** and scroll a little."
+          ],
+          "expected": [
+            "You are signed out and the reader keeps working.",
+            "The message **You've been signed out. Please sign in again.** does **not** appear, and the sign-in box doesn't keep popping up on its own."
+          ]
+        },
+        {
+          "title": "Signing back in reconnects live features",
+          "before": "Continue from the previous test (signed out in the normal window).",
+          "steps": [
+            "Sign in again in the normal window.",
+            "Start a new shared session on **Psalm 23** (**Share**, then **Start and share session**) and open its link in the private window."
+          ],
+          "expected": [
+            "The private window joins and follows along, as in the first test.",
+            "No **You've been signed out** message appears."
+          ]
+        },
+        {
+          "title": "Signing out in one tab doesn't trap the other tab in a loop",
+          "before": "Signed in in the normal window. End any session from the last test.",
+          "steps": [
+            "Open the preview link in a second tab of the **same** normal window, so both tabs are signed in.",
+            "In the second tab, choose **Sign out**.",
+            "Switch to the first tab and wait about 30 seconds."
+          ],
+          "expected": [
+            "The first tab shows you as signed out too (reload it if it doesn't update by itself).",
+            "The first tab doesn't keep showing the sign-in box or the **You've been signed out** message over and over. At most one message appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Nobody gets signed out when they shouldn't",
+      "intro": "The new code signs people out when the server refuses their login. These check that ordinary connection hiccups don't count as a refusal.",
+      "tests": [
+        {
+          "title": "Losing the internet briefly doesn't sign you out",
+          "before": "Signed in in the normal window.",
+          "steps": [
+            "Start a shared session on **John 1** and open its link in the private window.",
+            "On the computer running the normal window, turn off Wi-Fi (or unplug the network cable) for about 30 seconds, then turn it back on.",
+            "Wait up to a minute, then go to **John 2** in the normal window."
+          ],
+          "expected": [
+            "The normal window is still signed in, and no **You've been signed out** message appears.",
+            "The session picks up again (you may see **You rejoined the session**), and the private window follows the move to John 2."
+          ]
+        },
+        {
+          "title": "Leaving the app open for a while doesn't sign you out",
+          "before": "Signed in in the normal window. End any session from the last test.",
+          "steps": [
+            "Leave the normal window open on any chapter for at least 15 minutes. Putting the computer to sleep for part of that time is a good extra check.",
+            "Come back and open **Romans 8**. Then start a shared session and open its link in the private window."
+          ],
+          "expected": [
+            "You are still signed in, with no **You've been signed out** message.",
+            "The shared session works and the private window follows along."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The exact case this PR fixes: the server refusing the app's live-connection login (for example when a session is ended on the server while the app is open). There's no way to make that happen from inside the app, so it's checked by the PR's automated tests. When it happens, the person should see **You've been signed out. Please sign in again.** once, and the sign-in box.",
+    "Shared documents opened from another person's account through the live connection are handled by the same code but have no separate visible entry point beyond the shared session tests above."
+  ]
+}
