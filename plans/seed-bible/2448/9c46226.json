@@ -1,0 +1,318 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: Add publisher submissions and admin review for extension releases",
+  "summary": "This pull request lets extension publishers upload compiled extension packages from **Extensions → My submissions**, track review status, withdraw pending releases, and read private rejection feedback. Administrators can inspect submitted files and permissions, reject with feedback, approve or restore exact releases, and edit store placement and featuring from **Admin → Extension submissions** (and verification badges stay separate and specific to each release). It is part 2 of 4 for issue 2451 and builds on pull request 2446; the storefront that displays and installs approved registry extensions is in pull request 2449, so this plan checks publication using the registry's public catalog file instead.",
+  "generatedAt": "2026-12-17T15:39:26Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2448,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2448",
+    "branch": "vu/extension-store-moderation",
+    "commit": "9c46226c1866b41941b9af91d4fa9ce19cdb6386"
+  },
+  "links": [
+    {
+      "label": "Issue 2451: Proposal: Extension marketplace for Seed Bible",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2451"
+    },
+    {
+      "label": "PR 2446: Load approved extensions from a static registry (base PR)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2446"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why this plan runs on your computer",
+      "body": "This pull request comes from an external fork, so there is no online preview link. It includes a local registry mode (`pnpm dev:registry`) that lets you switch between a simulated **Publisher**, **Administrator**, and **Anonymous reader** without needing AWS credentials or a Seed Bible account. Use a desktop browser (Chrome, Edge, Firefox, or Safari) in a fresh or private/incognito window."
+    },
+    {
+      "title": "Install the required tools (first time only)",
+      "body": "Install **Git** (https://git-scm.com/downloads), **Bun** (https://bun.sh), **Node.js** (https://nodejs.org — via nvm on Mac/Linux or nvm-windows on Windows), **pnpm 10** (run `corepack use pnpm@latest-10` after installing Node), and **mkcert** (https://github.com/FiloSottile/mkcert#installation). Then run the command below once in your terminal so your browser trusts the local HTTPS certificate.",
+      "code": "mkcert -install"
+    },
+    {
+      "title": "Download the repository and check out this pull request",
+      "body": "Open a terminal (Terminal on Mac, PowerShell or Command Prompt on Windows). If you do not already have a copy of Seed Bible, run all four commands. If you already have the folder, skip the first two and run the last two inside it.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2448/head:pr-2448\ngit checkout pr-2448"
+    },
+    {
+      "title": "Install dependencies and clear any old local registry data",
+      "body": "Run `pnpm install` to download project packages. If you ran the local registry before, the reset command gives you a clean slate.",
+      "code": "pnpm install\npnpm dev:registry:reset"
+    },
+    {
+      "title": "Start the local registry server",
+      "body": "Start the server and leave this terminal window open. When it prints `Upload both files from a version folder in ...` and `Seed Bible dev server running at https://127.0.0.1:8443`, open https://127.0.0.1:8443 in a fresh browser window or profile. If the page still shows an older version of the app, do a hard refresh (**Cmd+Shift+R** on Mac, **Ctrl+Shift+R** on Windows and Linux). Do not share or expose this local address over the internet.",
+      "code": "pnpm dev:registry"
+    },
+    {
+      "title": "Locate the generated demo extension files",
+      "body": "Starting the server creates two sample release folders in your home directory: `1.0.0` (no permissions) and `2.0.0` (requests reading position permission). On Mac and Linux they are inside `~/.seed-bible/dev-registry/samples/` (press **Cmd+Shift+.** in the Mac file picker to show hidden folders starting with a dot). On Windows they are inside `C:\\Users\\<your-name>\\.seed-bible\\dev-registry\\samples\\`."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Submitting and withdrawing an extension (Publisher)",
+      "intro": "Checks uploading a compiled release, seeing validation errors, keeping pending releases private, and withdrawing.",
+      "tests": [
+        {
+          "title": "Open My submissions and confirm the empty state",
+          "why": "Verifies the publisher entry point appears when the registry matches the app's own address and shows a clean empty state.",
+          "steps": [
+            "Open **Settings** (or the sidebar navigation) and open **Extensions**.",
+            "In the left sidebar of the Extensions page, select **My submissions**.",
+            "Check that **Local registry identity** is set to **Publisher**."
+          ],
+          "expected": [
+            "The **My submissions** panel opens with a **Back to extensions** button at the top.",
+            "You see the **Submit an extension** form with **Compiled files**, **Category**, a collapsed **Keep an existing HTTPS source** section, and **Submit for review**.",
+            "Under **My submissions**, you see `No submissions yet.`"
+          ]
+        },
+        {
+          "title": "Submitting an incomplete package shows an error",
+          "why": "Publishers should get actionable feedback instead of a silent failure when they forget the JavaScript bundle or manifest.",
+          "steps": [
+            "In **Submit an extension**, click **Compiled files** and select only `extension-set.json` from the `1.0.0` sample folder (leave out `demo.js`).",
+            "Click **Submit for review**."
+          ],
+          "expected": [
+            "The submission is rejected and an error message appears telling you to select the packaged JavaScript file and all referenced images.",
+            "No new entry appears under **My submissions**."
+          ]
+        },
+        {
+          "title": "Submit version 1.0.0 and confirm it stays out of the public catalog",
+          "why": "Core submission flow: a pending release must wait in private review and not appear publicly.",
+          "steps": [
+            "In **Submit an extension**, click **Compiled files** and select both `extension-set.json` and `demo.js` from the `1.0.0` sample folder.",
+            "Leave **Category** on `other` (or choose `tools`).",
+            "Click **Submit for review**.",
+            "Open a new browser tab and visit https://127.0.0.1:8443/extension-registry/v1/catalog.json.",
+            "Use your browser's find shortcut (**Cmd+F** on Mac, **Ctrl+F** on Windows) to search for `Registry demo`."
+          ],
+          "expected": [
+            "In Seed Bible, the status line near the top shows `Saved.`",
+            "Under **My submissions**, an expanded entry appears titled `Registry demo · 1.0.0 · pending` with a **Withdraw** button.",
+            "In `catalog.json`, built-in extensions such as `bible-stack` are listed, and `Registry demo` does not appear."
+          ]
+        },
+        {
+          "title": "Withdraw a pending submission",
+          "why": "Publishers must be able to cancel a submission that has not been reviewed yet.",
+          "before": "Version 1.0.0 from the previous test must be pending.",
+          "steps": [
+            "In **My submissions**, click **Withdraw** on `Registry demo · 1.0.0 · pending`."
+          ],
+          "expected": [
+            "The status line shows `Saved.`",
+            "The entry updates to `Registry demo · 1.0.0 · withdrawn` (and collapses).",
+            "When you expand it, the **Withdraw** button is gone."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reviewing, rejecting, and approving (Administrator)",
+      "intro": "Checks the administrator review queue, bundle download, private feedback, updates, and rollback.",
+      "tests": [
+        {
+          "title": "Inspect a resubmitted release and download its bundle as text",
+          "why": "Reviewers must be able to inspect publisher metadata, permissions, and the exact code without executing it.",
+          "steps": [
+            "With **Local registry identity** set to **Publisher**, select both files in the `1.0.0` sample folder again and click **Submit for review**.",
+            "Change **Local registry identity** to **Administrator**.",
+            "Look at the expanded `Registry demo · 1.0.0 · pending` entry under **Review queue and history**.",
+            "Expand **Release details and permissions**.",
+            "Click **Download bundle as text**."
+          ],
+          "expected": [
+            "The submission shows the publisher account (`local-publisher`), source URL, and release ID.",
+            "Under **Release details and permissions**, **This release** displays the manifest JSON including `version: \"1.0.0\"` and empty `permissions: []`.",
+            "Your browser downloads a `.txt` file (not `.js`) containing the extension's compiled JavaScript."
+          ]
+        },
+        {
+          "title": "Reject a submission with private feedback and read it as the publisher",
+          "why": "Rejections must require a reason and deliver that feedback to the publisher without publishing the release.",
+          "before": "Version 1.0.0 from the previous test must be pending.",
+          "steps": [
+            "As **Administrator**, check the **Reject** button while **Private feedback for rejection** is empty, then type a few spaces and check again.",
+            "Clear the spaces and type `Please double-check the description before resubmitting.`",
+            "Click **Reject**.",
+            "Switch **Local registry identity** back to **Publisher**.",
+            "Expand the rejected `Registry demo · 1.0.0 · rejected` entry."
+          ],
+          "expected": [
+            "The **Reject** button stays disabled when the feedback box is empty or contains only spaces.",
+            "After clicking **Reject**, the status changes to `rejected` and the status line shows `Saved.`",
+            "As **Publisher**, the rejected entry displays your exact feedback text."
+          ]
+        },
+        {
+          "title": "Resubmit and approve version 1.0.0, then confirm it appears in the public catalog",
+          "why": "Verifies the full publish loop from resubmission to public availability.",
+          "steps": [
+            "As **Publisher**, select both files in the `1.0.0` sample folder and click **Submit for review**.",
+            "Switch **Local registry identity** to **Administrator**.",
+            "On the new `Registry demo · 1.0.0 · pending` entry, click **Approve release**.",
+            "Switch to your https://127.0.0.1:8443/extension-registry/v1/catalog.json tab, reload it, and search for `Registry demo`."
+          ],
+          "expected": [
+            "The entry updates to `Registry demo · 1.0.0 · approved`.",
+            "Under **Store placement**, a new entry `Registry demo · Listed` appears.",
+            "In `catalog.json`, `Registry demo` now appears with `\"version\":\"1.0.0\"`."
+          ]
+        },
+        {
+          "title": "Submit version 2.0.0, compare permissions against version 1.0.0, and approve",
+          "why": "Reviewers must see what changed between the live release and a proposed update, and pending updates must not replace the live release early.",
+          "before": "Version 1.0.0 must be approved and listed.",
+          "steps": [
+            "Switch **Local registry identity** to **Publisher**.",
+            "Select both `extension-set.json` and `demo.js` from the `2.0.0` sample folder and click **Submit for review**.",
+            "Switch **Local registry identity** to **Administrator**.",
+            "Expand **Release details and permissions** on `Registry demo · 2.0.0 · pending`.",
+            "Reload `catalog.json` before approving to confirm version 1.0.0 is still live.",
+            "Back in Seed Bible, click **Approve release** on version 2.0.0, then reload `catalog.json`."
+          ],
+          "expected": [
+            "Under **Release details and permissions**, both **Currently published** (version 1.0.0 with `permissions: []`) and **This release** (version 2.0.0 with `reading:position`) are shown.",
+            "Before approval, `catalog.json` still lists version `1.0.0`.",
+            "After approval, `catalog.json` lists version `2.0.0`."
+          ]
+        },
+        {
+          "title": "Restore the earlier approved version 1.0.0 from history",
+          "why": "Administrators must be able to roll back to a previously approved snapshot.",
+          "before": "Both version 1.0.0 and version 2.0.0 must be approved, with 2.0.0 currently live.",
+          "steps": [
+            "As **Administrator**, expand the approved `2.0.0` entry under **Review queue and history** and check its buttons.",
+            "Expand the approved `1.0.0` entry and click **Restore this release**.",
+            "Reload `catalog.json`."
+          ],
+          "expected": [
+            "The currently live `2.0.0` entry does not show a **Restore this release** button.",
+            "The older approved `1.0.0` entry shows **Restore this release**.",
+            "After clicking it, `catalog.json` returns to version `1.0.0`, and `2.0.0` now shows **Restore this release** instead."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Store placement, curation, and conflicts (Administrator)",
+      "intro": "Checks unlisting, featuring, validation of editorial inputs, and safe handling of concurrent edits.",
+      "tests": [
+        {
+          "title": "Unlist and re-list an approved extension",
+          "why": "Unlisting must hide an extension from public discovery without deleting its approved release files.",
+          "before": "Registry demo must be approved and listed.",
+          "steps": [
+            "As **Administrator**, scroll to **Store placement** and expand `Registry demo · Listed`.",
+            "Uncheck **Show in store** and click **Save placement**.",
+            "Reload `catalog.json` and search for `Registry demo`.",
+            "Back in Seed Bible, expand `Registry demo · Unlisted`, check **Show in store**, and click **Save placement**.",
+            "Reload `catalog.json` again."
+          ],
+          "expected": [
+            "When unchecked and saved, the summary changes to `Registry demo · Unlisted` and `Registry demo` disappears from `catalog.json`.",
+            "When checked again and saved, the summary returns to `Registry demo · Listed` and `Registry demo` reappears in `catalog.json`."
+          ]
+        },
+        {
+          "title": "Validate featured rank and promotional copy, then save and clear featuring",
+          "why": "Editorial curation must reject malformed copy and duplicate ranks while letting admins feature and unfeature listings.",
+          "before": "Have any small PNG image (under 1 MiB) ready on your computer to upload as artwork.",
+          "steps": [
+            "As **Administrator**, under **Store placement**, expand `Registry demo · Listed`.",
+            "Enter `3` in **Featured rank · clear to remove**, type `Explore the demo` (without `en=`) in **Promotional copy · one locale per line**, and click **Save placement**.",
+            "Change the promotional copy to `en=Explore the demo`, select your PNG file under **Artwork · PNG up to 1 MiB**, change **Featured rank** to `1` (already used by `bible-stack`), and click **Save placement**.",
+            "Change **Featured rank** to `3` and click **Save placement**.",
+            "Expand the entry again, clear the **Featured rank** field completely, and click **Save placement**."
+          ],
+          "expected": [
+            "Step 2 fails with `Use one locale=message per line.`",
+            "Step 3 fails with `Choose an unused featured rank.`",
+            "Step 4 succeeds, shows `Saved.`, and updates the summary to show `Featured` with rank 3.",
+            "Step 5 removes featuring and returns the summary to `Registry demo · Listed`."
+          ]
+        },
+        {
+          "title": "Detect competing changes across two browser tabs",
+          "why": "Optimistic locking must stop a reviewer from acting on a stale queue state.",
+          "steps": [
+            "Open https://127.0.0.1:8443 in a second tab (same browser profile), open **Extensions → My submissions**, and switch **Local registry identity** to **Administrator** in both tabs.",
+            "In Tab 1, under **Store placement**, expand `Registry demo · Listed`, change **Category** to `study`, and click **Save placement**.",
+            "In Tab 2 (without clicking **Refresh**), expand `Registry demo · Listed`, change **Category** to `games`, and click **Save placement**.",
+            "In Tab 2, click **Refresh** at the top of the panel."
+          ],
+          "expected": [
+            "Tab 1 saves and shows `Saved.`",
+            "Tab 2 does not overwrite Tab 1's change; instead it shows `The registry changed. Refresh before making another decision.`",
+            "After clicking **Refresh** in Tab 2, `Registry demo` shows the updated `study` category from Tab 1."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Appearance and layout",
+      "intro": "Checks readability and responsiveness of the new panel.",
+      "tests": [
+        {
+          "title": "Check My submissions in dark mode and a narrower desktop window",
+          "why": "Ensures inputs, dropdowns, buttons, and long JSON/URLs stay readable without awkward overflow.",
+          "steps": [
+            "Switch Seed Bible to **Dark** theme (in **Settings → Display & Theme**).",
+            "Return to **Extensions → My submissions** and inspect the form, file input, **Category** dropdown, **Local registry identity** dropdown, and an expanded **Administrator** entry with **Release details and permissions** open.",
+            "Resize the browser window down to a narrower desktop width (around 800 px wide) and check the panel."
+          ],
+          "expected": [
+            "Text, borders, dropdown options, and JSON blocks remain readable in dark mode with no invisible text.",
+            "Long URLs, release IDs, and JSON wrap inside their boxes without pushing buttons off-screen or forcing sideways scrolling of the whole page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Spot-checks nearby features touched by this pull request.",
+      "tests": [
+        {
+          "title": "Existing Extensions page still works normally",
+          "why": "Confirms adding My submissions did not break searching, filtering, or opening existing extensions.",
+          "steps": [
+            "In **My submissions**, switch **Local registry identity** to **Anonymous reader** (confirm the submission form disappears).",
+            "Click **Back to extensions**.",
+            "Try the sidebar filters (**All**, **Installed**, **Available**, **Built-in**) and type `Bible` in the search box.",
+            "Click an existing built-in extension card to open its info page, then navigate back."
+          ],
+          "expected": [
+            "Switching to **Anonymous reader** hides the submission and review forms.",
+            "Filters, counts, search results, and opening a built-in extension's info page all work as usual."
+          ]
+        },
+        {
+          "title": "My submissions stays hidden when the registry is not configured",
+          "why": "Ensures deployments and local runs without EXTENSION_REGISTRY_URL do not show broken submission controls.",
+          "steps": [
+            "Stop the local registry server in your terminal (**Ctrl+C**).",
+            "Start the normal dev server with `pnpm dev` and open the address it prints in the terminal (for example `http://localhost:5173`).",
+            "Open **Extensions**."
+          ],
+          "expected": [
+            "There is no **My submissions** link in the Extensions sidebar."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Installing and running the approved **Registry demo** extension from the **Extensions** storefront — the storefront UI that displays hosted registry listings is in pull request 2449, not this pull request.",
+    "Accessing **My submissions** on a phone-width mobile screen — mobile Settings opens its own extensions view rather than the desktop Extensions page; mobile storefront and submission access is part of pull request 2449.",
+    "Real self-hosted HTTPS proof verification (`seed-bible-verification.txt` hosted on a public HTTPS server within 15 minutes), which requires a publicly reachable HTTPS domain.",
+    "Production authentication, studio admin role checks, blocking an administrator from approving or restoring their own real submission, private feedback isolation between two real publisher accounts, and real private CasualOS audit events — local mode uses two fixed simulated tokens (`local-publisher` and `local-admin`).",
+    "Release-specific verification badges and **Admin → Verified extensions** display of historical snapshots, which require signing in to CasualOS with extension-review permissions.",
+    "Private S3 bucket conditional writes, server-side SSRF/DNS checks, Dockerfile artwork copy, CI/CD workflow exclusion, and service worker routing — covered by automated unit tests and staging deployment rehearsal."
+  ]
+}
