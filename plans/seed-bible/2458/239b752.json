@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Extract Bible passages from YouTube playlist video descriptions",
+  "summary": "When you import a YouTube playlist into a content library, each video used to be matched to a passage only from its title, so a sermon called \"Finding rest when life is loud\" showed **No passage found** even when its description said \"Text: Matthew 11:28-30\". Now the video's full description is read too: the title's passages come first, then the description's (most mentioned first), up to ten per video. A verse that appears in more than half of a playlist's descriptions (like a channel's \"verse of the year\" sign-off) is left out. No issue is linked to this pull request, so the tests follow what the pull request describes.",
+  "generatedAt": "2026-12-17T19:04:28Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2458,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2458",
+    "branch": "claude/laughing-dirac-6qtfbg",
+    "commit": "239b7524d05cc9aff1c4927c60547cfb162f59cf"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_laughing-dirac-6qtfbg/239b7524d05cc9aff1c4927c60547cfb162f59cf",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Content libraries need an account."
+    },
+    {
+      "title": "Open a test Custom Branding's content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Open one of your Custom Brandings under **Branding** (or choose **Create**, then **Custom Branding**, to make a test one). In its editor, choose **Content library**. If it has no library yet, choose **Create content library**. Use a test branding, since one test imports real videos into its library. Below, \"the library\" means this screen."
+    },
+    {
+      "title": "Find a sermon playlist on YouTube to test with",
+      "body": "In another tab, open https://www.youtube.com and search for something like `church sermon series playlist`. Filter the results to **Playlists**. You want a public playlist where at least some videos have titles that **don't** name a Bible passage (for example \"Finding rest when life is loud\"), but whose descriptions **do** (for example \"Scripture: Matthew 11:28-30\"). To check, open a video and choose **...more** under it to read its whole description. Note down two or three such videos and the passages their descriptions name. Copy the playlist's link (the address bar should contain `list=`). Some tests below need a particular kind of playlist; if you can't find one, mark that test **Skip** and say so in a note."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Passages found in video descriptions",
+      "intro": "These tests look at the list of videos the import shows before anything is imported.",
+      "tests": [
+        {
+          "title": "A video whose title names no passage gets the passages its description names",
+          "why": "This is the main change. Before, these videos showed **No passage found**.",
+          "steps": [
+            "In the library, choose **Add content**, then **YouTube playlist**.",
+            "Paste your playlist's link into **Playlist link** and choose **Find videos**.",
+            "Find one of the videos you noted (title names no passage, description does) in the list."
+          ],
+          "expected": [
+            "The playlist's name appears as a heading, followed by a list of its videos.",
+            "Next to that video, instead of **No passage found**, you see the passage(s) its description names, for example **Matthew 11:28-30**.",
+            "The line at the top (\"… of … videos were matched to a passage.\") counts those videos as matched."
+          ]
+        },
+        {
+          "title": "A video with no passage in its title or description still says No passage found",
+          "steps": [
+            "In the same list, look for a video whose description names no Bible passage at all (an announcement, a worship song, a short clip). Check its description on YouTube if you're not sure."
+          ],
+          "expected": [
+            "That video shows **No passage found**.",
+            "The line at the top includes \"The rest are imported for you to add passages to, or to ask the AI about.\""
+          ]
+        },
+        {
+          "title": "The title's passage comes first, and no passage is listed twice",
+          "before": "You need a video whose title names a passage (like \"Romans 8 - Life in the Spirit\") and whose description names that passage again plus at least one other. Many sermon playlists have these. If you can't find one, mark this **Skip**.",
+          "steps": [
+            "Find that video in the list."
+          ],
+          "expected": [
+            "The first passage shown is the one from the title.",
+            "The other passages from the description follow it.",
+            "The title's passage isn't shown a second time, even though the description names it too."
+          ]
+        },
+        {
+          "title": "A passage near the end of a long description is still found",
+          "why": "The library item keeps only the start of a long description, so this passage would be lost if it weren't read at this step.",
+          "before": "You need a video with a long description (you have to scroll after choosing **...more** on YouTube) where the only Bible passage is near the bottom. If you can't find one, mark this **Skip**.",
+          "steps": [
+            "Find that video in the list."
+          ],
+          "expected": [
+            "The passage from the bottom of its description is shown next to it."
+          ]
+        },
+        {
+          "title": "A video whose description lists many passages shows at most ten",
+          "before": "You need a video whose description names more than ten different passages (for example a Bible-in-a-year or a study with a long reading list). If you can't find one, mark this **Skip**.",
+          "steps": [
+            "Find that video in the list and count the passages next to it."
+          ],
+          "expected": [
+            "No more than ten passages are shown for that video.",
+            "If a passage is named several times in the description, it's among the first ones shown."
+          ]
+        },
+        {
+          "title": "A verse repeated in most of the playlist's descriptions is left out",
+          "why": "Many channels end every description with the same verse (a \"verse of the year\" or a church motto). That verse isn't what each video is about.",
+          "before": "You need a playlist of three or more videos where more than half of the descriptions name the same verse (often in a sign-off at the bottom, like \"Our verse for 2026: Joshua 1:9\"). If you can't find one, mark this **Skip**.",
+          "steps": [
+            "Paste that playlist's link and choose **Find videos** (choose **Cancel** first if you're still looking at another playlist).",
+            "Look at the passages next to each video."
+          ],
+          "expected": [
+            "The repeated verse is not shown next to any video (unless a video's title names it).",
+            "Each video's own passages (the ones that differ from video to video) still show."
+          ]
+        },
+        {
+          "title": "The video list fits on a phone and reads well in dark mode",
+          "why": "Videos can now show several passages each, so their rows are longer than before.",
+          "steps": [
+            "With a playlist's video list showing, make the browser window as narrow as it goes (or open the preview on a phone, signed in with the same account).",
+            "Find a video with several passages.",
+            "Switch the app to dark mode in **Settings** and look again."
+          ],
+          "expected": [
+            "The passages wrap onto more lines rather than running off the side of the screen, and the video's title stays readable.",
+            "If a language shows after the passages (like \" · English\"), it's separated from the last passage, not run into it.",
+            "In dark mode, all text and passage labels are readable."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "After importing",
+      "tests": [
+        {
+          "title": "Imported videos keep the passages found in their descriptions",
+          "before": "Use a playlist that isn't too long (under about 30 videos), since every video is added to the test library.",
+          "steps": [
+            "With your playlist's video list showing, note the passages next to one video that was matched only from its description.",
+            "Choose **Import … videos** at the bottom and wait for the import to finish.",
+            "In the library's **Content** list, find that video (use **Show**, then **Needs review**, if needed).",
+            "Choose **Edit** on it and look at **Passages it covers**, then choose **Cancel**."
+          ],
+          "expected": [
+            "A message says the links are being imported, and the import's progress shows in the library.",
+            "Once done, the video is in the list marked **Needs review**, showing the same passages it had in the preview list.",
+            "**Passages it covers** in its edit form lists those same passages."
+          ]
+        },
+        {
+          "title": "Videos already imported aren't listed again",
+          "steps": [
+            "Choose **Add content**, then **YouTube playlist**, paste the same playlist link again and choose **Find videos**."
+          ],
+          "expected": [
+            "The message says the playlist's videos are already in your library (for example \"… already in your library aren't listed.\"), and those videos aren't in the list.",
+            "If every video was imported, **Import** is greyed out. Choose **Cancel**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Playlists whose titles name the chapter are still matched from the titles",
+          "steps": [
+            "On YouTube, find a playlist that walks through a book chapter by chapter, with titles like \"Gospel of Mark - Chapter 1\", \"Chapter 2\" and so on (search for `Gospel of Mark chapter 1 playlist`).",
+            "In the library, choose **Add content**, then **YouTube playlist**, paste its link and choose **Find videos**."
+          ],
+          "expected": [
+            "Each video's first passage is the chapter its title names (for example **Mark 1**, **Mark 2**), even for titles that only say \"Chapter 3\".",
+            "Any extra passages after it come from that video's description."
+          ]
+        },
+        {
+          "title": "The language and Who sees it choices still work",
+          "steps": [
+            "With a playlist's video list showing, look at the **Language** dropdown (on **Find automatically**) and the video rows.",
+            "Set **Language** to **English** and look again. Then choose **Cancel**."
+          ],
+          "expected": [
+            "With **Find automatically**, videos whose channel listed a language show it after a dot, after their passages (or after **No passage found**).",
+            "After choosing **English**, the per-video languages disappear from the list.",
+            "**Who sees it** is still shown under **Language**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Two-video playlists that share a passage keep it on both videos (the repeated-verse rule needs at least three videos). This is checked by automated tests; finding such a playlist on YouTube is hard.",
+    "Chapters spelled out in words in a description (\"Chapter 3\" with no book) are deliberately not read. This is checked by automated tests.",
+    "Importing a playlist through the AI assistant's tools (not the app's Add content page) now gets description passages too, but there's no way to check that from the app.",
+    "Changes to code comments in the import service."
+  ]
+}
