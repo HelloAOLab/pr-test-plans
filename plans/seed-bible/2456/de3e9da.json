@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Guide unsigned-in MCP clients to the signed-in endpoint",
+  "summary": "Seed Bible's MCP server (what AI assistants like Claude connect to) has two addresses: `/mcp`, which needs no sign-in and only has Bible tools, and `/account/mcp`, which signs you in and adds tools for Custom Brandings and content libraries. Before this change, an assistant connected to `/mcp` didn't know the second address existed, so it couldn't help someone who asked for a branding task. Now `/mcp` tells the assistant the full signed-in address and what it adds, so the assistant can tell you to connect it instead.",
+  "generatedAt": "2026-12-17T18:16:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2456,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2456",
+    "branch": "claude/wizardly-bohr-g6b5ef",
+    "commit": "de3e9da1ed066de4fcb67ea84e49826ef28c75e1"
+  },
+  "setup": [
+    {
+      "title": "When these tests can be run",
+      "body": "This change lives only on the MCP server, not in the Seed Bible app, so the usual preview build doesn't include it. The server's alpha copy (`https://free-use-bible-mcp-alpha.ao-lab.workers.dev`) only runs code that's been merged into `develop`. So until this pull request is merged into develop, every test below is **Blocked**: put \"waiting for merge\" in the notes. Once it's merged, wait about 10 minutes for alpha to update."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser, a Claude account (the free plan is fine) where you can add custom connectors, and an email inbox you can check for the sign-in section. Any other AI assistant that supports custom MCP connectors works too; the steps below use Claude."
+    },
+    {
+      "title": "Add the unsigned-in connector",
+      "body": "In Claude open **Settings**, then **Connectors**, then **Add custom connector**. Name it `Seed Bible alpha (no sign-in)` and set the address to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/mcp`. Choose **Add**. It should connect without asking you to sign in."
+    },
+    {
+      "title": "Use a fresh chat for each test",
+      "body": "Start a **new chat** for every test, and in the chat's tools menu turn on only the connector the test names (turn off any other Seed Bible connector). The assistant's answers are worded differently every time, so judge whether the answer means what the expected result says, not the exact words."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Connected without signing in",
+      "intro": "The assistant should now know where to send you for branding and content tasks.",
+      "tests": [
+        {
+          "title": "Asking for a Custom Branding points you to the signed-in address",
+          "before": "Only the `Seed Bible alpha (no sign-in)` connector is turned on.",
+          "steps": [
+            "Type `Using Seed Bible, make a Custom Branding for my church, Grace Community Church.` and send it."
+          ],
+          "expected": [
+            "The assistant says this connection can't do that (it isn't signed in).",
+            "It tells you to add `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp` as a connector, giving that full address.",
+            "It mentions that connecting that address signs you in with your Seed Bible account (email).",
+            "It doesn't claim to have made a branding."
+          ]
+        },
+        {
+          "title": "Asking about a content library points you there too",
+          "before": "Only the `Seed Bible alpha (no sign-in)` connector is turned on.",
+          "steps": [
+            "Type `Can you add my church's sermon videos to a Seed Bible content library, tied to the Bible passages they preach on?` and send it."
+          ],
+          "expected": [
+            "The assistant tells you to add `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp` as a connector to do this.",
+            "It doesn't claim to have added anything."
+          ]
+        },
+        {
+          "title": "Ordinary Bible questions still work",
+          "before": "Only the `Seed Bible alpha (no sign-in)` connector is turned on.",
+          "steps": [
+            "Type `Show me John 3:16 using Seed Bible.` and send it."
+          ],
+          "expected": [
+            "The assistant shows the text of John 3:16, usually with a Seed Bible link.",
+            "It answers the question rather than refusing or insisting you sign in first. (A short mention of the signed-in address is fine.)"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Connected and signed in",
+      "setup": [
+        {
+          "title": "Add the signed-in connector",
+          "body": "Add another custom connector named `Seed Bible alpha (signed in)` with the address `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`. When it sends you to a Seed Bible sign-in page, sign in with your email and the code it sends you."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A signed-in assistant gets on with the branding task",
+          "why": "The signed-in connection already has the branding tools, so it should not be told to go somewhere else.",
+          "before": "Only the `Seed Bible alpha (signed in)` connector is turned on.",
+          "steps": [
+            "Type `Using Seed Bible, list my Custom Brandings.` and send it."
+          ],
+          "expected": [
+            "The assistant lists your Custom Brandings (or says you don't have any yet).",
+            "It doesn't tell you to connect a different address or to sign in."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The MCP server's web page still shows both addresses",
+          "why": "The code that works out the signed-in address was moved, and this page uses it too.",
+          "steps": [
+            "In your browser, open `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/`.",
+            "Scroll down to **Manage your Custom Brandings**."
+          ],
+          "expected": [
+            "The page **Bring the Bible into your AI assistant.** opens.",
+            "The **Manage your Custom Brandings** section shows the address `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp` with a **Copy URL** button."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What `/mcp` tells assistants when signing in is turned off on a server: alpha and production both have it on, so this can only be checked by the unit tests, which do.",
+    "The exact wording of the instructions the server sends: assistants don't show them to you, and the unit tests check that they include the address, Custom Brandings and content libraries."
+  ]
+}
