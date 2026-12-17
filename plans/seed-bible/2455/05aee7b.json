@@ -1,0 +1,254 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Issue 2341",
+  "summary": "Extensions can now see and build playlists, the way they already work with saves, but only with the user's permission. This PR also adds a new **Sermon Series Builder** extension that uses it: you plan a series week by week (passage, big idea, discussion questions, sermon link) and save it as a new playlist or add it to one of yours. Before an extension saves any web link into a playlist, Seed Bible shows you every link and asks first, because people you share the playlist with will see them.",
+  "generatedAt": "2026-12-17T16:58:12Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2455,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2455",
+    "branch": "issue-2341",
+    "commit": "05aee7be10f5bb3f00f92bf50b7701c50b389655"
+  },
+  "links": [
+    {
+      "label": "Issue 2341: Extensions can't read or build playlists",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2341"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/issue-2341/05aee7be10f5bb3f00f92bf50b7701c50b389655",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Why these tests need a computer setup",
+      "body": "The new **Sermon Series Builder** extension isn't part of the preview build: extensions like it are always loaded from their own web address, and this one hasn't been published anywhere yet. So the tests run Seed Bible and the extension on your own computer. This takes about 20 minutes the first time. If you can't do it, you can still do the last section (**Things that should not have changed**) in the preview build using the button above, and mark the other tests **Blocked**."
+    },
+    {
+      "title": "Install the tools (once)",
+      "body": "Install **Git** (https://git-scm.com/downloads), **Node.js version 24.15 or newer** (https://nodejs.org), and **Bun version 1.3.14 or newer** (https://bun.sh). Then open a terminal (on Mac: the **Terminal** app; on Windows: **PowerShell**) and turn on pnpm, the tool the project uses, with the command below.",
+      "code": "corepack enable"
+    },
+    {
+      "title": "Download this pull request's code",
+      "body": "In the terminal, run these commands one at a time. They download Seed Bible into a folder called `seed-bible` and switch it to this pull request's code.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2455/head:pr-2455\ngit checkout pr-2455"
+    },
+    {
+      "title": "Install and build",
+      "body": "Still in the `seed-bible` folder, run these one at a time. Each can take a few minutes. Warnings in yellow are normal; stop and note the message if one ends in a red error.",
+      "code": "pnpm install\npnpm build:seed-bible-package\npnpm build:extension-tools"
+    },
+    {
+      "title": "Start Seed Bible with the extension",
+      "body": "Run the commands below. When it's ready (the terminal prints a line starting with `[dev] Ready`), your browser opens Seed Bible at an address starting with `http://localhost:3002/`. If no browser opens, copy that full address from the terminal into Chrome, Edge or Firefox. Leave the terminal open while you test; closing it stops Seed Bible.",
+      "code": "cd packages/sermon-series-extension\npnpm dev"
+    },
+    {
+      "title": "Sign in",
+      "body": "In the Seed Bible page that opened, open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Use an inbox you can check."
+    },
+    {
+      "title": "Have one playlist of your own",
+      "body": "Open **Playlists** and make a playlist named `My test playlist` with one Bible passage step in it (any passage), then save it. A later test adds a series to it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Installing the extension and its permissions",
+      "tests": [
+        {
+          "title": "The install screen asks to see your playlists, in plain words",
+          "why": "Issue 2341 asks for playlist access behind permissions the user agrees to, with consent text for the new permissions.",
+          "steps": [
+            "When the page first opens from `pnpm dev`, look at the screen asking you to add **Sermon Series Builder**. (If you already added it, open **Settings**, then **Extensions**, remove it, and run the `pnpm dev` address again.)",
+            "Read the list of what it can do."
+          ],
+          "expected": [
+            "Under **Right away**, the group heading reads **Your highlights, notes, saves and playlists**, and lists **See your playlists**.",
+            "Under **Only if you agree later**, it lists **Make playlists and add steps to yours**, marked **Sensitive**.",
+            "After you choose **Allow**, a **Sermon series** button appears among the reader's tool buttons."
+          ]
+        },
+        {
+          "title": "Your own playlists appear under Save to",
+          "why": "Checks the extension can list your playlists (sb.playlists.list).",
+          "steps": [
+            "Choose the **Sermon series** tool button. A side panel opens.",
+            "Open the **Save to** dropdown."
+          ],
+          "expected": [
+            "The first choice is **A new series**, followed by `My test playlist` and any other playlists you made yourself.",
+            "Playlists other people shared with you are not listed (issue 2341 asked whether to include them; this PR shows only your own)."
+          ]
+        },
+        {
+          "title": "The first save asks for permission, and saying no saves nothing",
+          "steps": [
+            "In the panel, keep **Save to** on **A new series**.",
+            "Under the form, read the note above the main button, then choose **Allow saving to playlists**.",
+            "In the window that appears, choose to decline (for example **Not now**)."
+          ],
+          "expected": [
+            "Before choosing, the note reads: **Seed Bible will ask you first. This extension can only make playlists and add steps to yours; it never changes or removes steps.**",
+            "After declining, the panel shows **Saving to playlists wasn't allowed, so nothing was saved.**",
+            "The button still reads **Allow saving to playlists**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Building and saving a series",
+      "intro": "These tests build on each other, so do them in order.",
+      "tests": [
+        {
+          "title": "Missing or wrong fields are pointed out before saving",
+          "steps": [
+            "Choose **Allow saving to playlists** again, and this time allow it. The button changes to **Save series**.",
+            "Leave **Series title** empty. In **Week 1**, leave **Book** on **Choose a book**, type `abc` in **Chapter**, type `5` in **From verse** and `2` in **To verse**, and type `http://example.com` in **Sermon link**.",
+            "Choose **Save series**."
+          ],
+          "expected": [
+            "Nothing is saved. The panel shows **Fix the fields marked above, then save again.**",
+            "The fields show: **Give the series a title.**, **Choose a book.**, **Enter a chapter number.**, **Check the verses: use numbers, and the last can't come before the first.**, and **Use a full link that starts with https://**"
+          ]
+        },
+        {
+          "title": "Your draft is kept when you close the panel",
+          "steps": [
+            "Fix the form: **Series title** `Advent test series`; Week 1 **Theme** `Hope`, **Book** Isaiah, **Chapter** `9`, **From verse** `2`, **To verse** `7`, **Big idea** `Light comes into darkness.`, **Discussion questions** `Where do you need hope?` and, on a new line, `What does this promise mean to you?`; clear **Sermon link**.",
+            "Choose **Add week**. In Week 2, set **Book** John, **Chapter** `1`, and **Sermon link** `https://www.youtube.com/watch?v=test123`.",
+            "Close the side panel, wait a few seconds, and choose the **Sermon series** tool button again."
+          ],
+          "expected": [
+            "Everything you typed, both weeks included, is still there."
+          ]
+        },
+        {
+          "title": "Saving a link shows you the link first; Cancel saves nothing",
+          "why": "Issue 2341 raises that a link an extension writes reaches everyone the playlist is shared with. This PR shows the user every link before saving.",
+          "steps": [
+            "Choose **Save series**.",
+            "Read the window that appears, then choose **Cancel**."
+          ],
+          "expected": [
+            "A window titled **Sermon Series Builder** says: **Sermon Series Builder wants to save this link in your playlist “Advent test series”. Anyone you share the playlist with will see it.**",
+            "It lists the link with its title **Week 2: sermon** and the full address, with the site name (`www.youtube.com`) in bold.",
+            "After **Cancel**, the panel shows **You didn't approve the links, so nothing was saved.** In **Playlists**, there is no `Advent test series`."
+          ]
+        },
+        {
+          "title": "Saving a new series makes a playlist with the right steps",
+          "steps": [
+            "Choose **Save series** again, and this time choose **Save links**.",
+            "Open **Playlists** and open `Advent test series`."
+          ],
+          "expected": [
+            "The panel says **Saved “Advent test series” with 4 steps.** and shows **Copy share link** and **Start a new series**.",
+            "The playlist has 4 steps in this order: Isaiah 9:2–7 headed **Week 1: Hope** with the note `Light comes into darkness.`; a **Discuss** step with `1. Where do you need hope?` and `2. What does this promise mean to you?` on separate lines; John 1 headed **Week 2**; and a link step **Week 2: sermon** to the YouTube address."
+          ]
+        },
+        {
+          "title": "Copy share link copies the playlist's link",
+          "steps": [
+            "Back in the extension panel, choose **Copy share link**.",
+            "Paste into a new browser tab's address bar and press Enter."
+          ],
+          "expected": [
+            "A message **Share link copied.** appears.",
+            "The pasted link opens the `Advent test series` playlist page."
+          ]
+        },
+        {
+          "title": "A series can be added to a playlist you already have",
+          "why": "Checks adding steps to an existing playlist (sb.playlists.addItems).",
+          "steps": [
+            "In the panel, choose **Start a new series**.",
+            "Set **Save to** to `My test playlist`. (The title and description fields disappear.)",
+            "In Week 1, set **Book** Psalms and **Chapter** `23`. Leave everything else empty.",
+            "Choose **Add to playlist**, then open `My test playlist` in **Playlists**."
+          ],
+          "expected": [
+            "No link window appears, since there are no links. The panel says **Added 1 step to “My test playlist”.**",
+            "The playlist has its original step first, then Psalm 23 headed **Week 1**. Nothing that was there before has changed or disappeared."
+          ]
+        },
+        {
+          "title": "Adding to a playlist you're editing is refused, not lost",
+          "why": "If the extension added steps while the editor is open, the editor's own save would drop them, so the PR refuses instead.",
+          "steps": [
+            "Open `My test playlist` in **Playlists** and start editing it, leaving the editor open.",
+            "In the extension panel, choose **Start a new series**, set **Save to** to `My test playlist`, and fill Week 1 with **Book** Romans, **Chapter** `8`.",
+            "Choose **Add to playlist**.",
+            "Close the editor without changes, then choose **Add to playlist** again."
+          ],
+          "expected": [
+            "The first try shows **The series couldn't be saved right now. Make sure you're signed in, and close the playlist if it's open in the editor.**",
+            "The second try says **Added 1 step to “My test playlist”.**, and Romans 8 is now the playlist's last step."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signed out",
+      "setup": [
+        {
+          "title": "Sign out",
+          "body": "Open **Settings** and sign out. Keep the same browser window and the `pnpm dev` terminal running."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Signed out, the extension can't see or save playlists",
+          "why": "Issue 2341 asks that signed-out calls fail the same way saves do.",
+          "steps": [
+            "Open the **Sermon series** panel and open the **Save to** dropdown.",
+            "Set it to **A new series**, fill **Series title** `Signed out test`, Week 1 **Book** John, **Chapter** `3`, and choose the save button (it may read **Save series** or **Allow saving to playlists**; if it asks for permission, allow it, then choose **Save series**)."
+          ],
+          "expected": [
+            "**Save to** lists only **A new series**; none of your playlists show.",
+            "Saving fails with **The series couldn't be saved right now. Make sure you're signed in, and close the playlist if it's open in the editor.**",
+            "After signing back in, there's no `Signed out test` playlist."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "These work in the local run or in the preview build.",
+      "tests": [
+        {
+          "title": "Saving a playlist in the editor still lists it as yours",
+          "why": "The PR moved the code that adds a just-saved playlist to your list, so it's shared with the extension path.",
+          "steps": [
+            "Signed in, open **Playlists** and make a new playlist named `Editor check` with one passage step, then save it.",
+            "Go back to your list of playlists without reloading the page."
+          ],
+          "expected": [
+            "`Editor check` appears in your playlists straight away, once (not twice).",
+            "Editing it again, changing its title to `Editor check 2` and saving updates the same entry instead of adding a second one."
+          ]
+        },
+        {
+          "title": "Other extensions' install screens still read correctly",
+          "steps": [
+            "Open **Settings**, then **Extensions**, and open an extension that uses your highlights, notes or saves (for example one that can see your notes) to see its permission list."
+          ],
+          "expected": [
+            "The group heading reads **Your highlights, notes, saves and playlists**, and the permissions listed under it are the same as before (no playlist permissions show for extensions that don't ask for them)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Reading one playlist's steps (`sb.playlists.get`): the Sermon Series Builder doesn't use it, so there's no way to see it in the app. Automated tests cover it.",
+    "What an extension is refused when it sends bad steps (non-https links, more than 200 steps at once, a passage that ends before it starts, a playlist over 1,000 steps): the Sermon Series Builder checks its own form first, so a tester can't reach these. Automated tests cover them.",
+    "An extension trying to show the link window without you clicking anything in it, or two link windows at once: needs a purpose-built extension; covered by automated tests.",
+    "The developer documentation changes (`docs/extension-api.md`, `docs/extension-security.md`, `docs/developer-guide.md`).",
+    "Other languages: only the English text was added; translations come later.",
+    "Starting or controlling playback from an extension: issue 2341 lists it as a later step."
+  ]
+}
