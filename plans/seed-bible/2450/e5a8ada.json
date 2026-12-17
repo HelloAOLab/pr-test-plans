@@ -1,0 +1,291 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: Let sandboxed extensions open approved websites in isolated reader panes",
+  "summary": "This pull request lets sandboxed extensions open declared HTTPS websites in isolated panes owned by Seed Bible, using a required `embed:external` permission and an explicit `embedOrigins` list. Administrators see added, retained, and removed websites when reviewing submissions, readers approve new sites at install or update and can opt in per site to skip the **Load website** prompt for manual opens, and floating panes clamp to fit narrow screens. It is part 4 of 4 for issue 2451 and builds on pull requests 2446, 2448, and 2449.",
+  "generatedAt": "2026-12-17T16:11:04Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2450,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2450",
+    "branch": "vu/external-embeds",
+    "commit": "e5a8ada9326b8b51bb7f0b8aeb3026faafc593d1"
+  },
+  "links": [
+    {
+      "label": "Issue 2451: Proposal: Extension marketplace for Seed Bible",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2451"
+    },
+    {
+      "label": "PR 2446: Load approved extensions from a static registry (base PR)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2446"
+    },
+    {
+      "label": "PR 2448: Add publisher submissions and admin review (base PR)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2448"
+    },
+    {
+      "label": "PR 2449: Add the Extensions storefront (base PR)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2449"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why this plan runs on your computer",
+      "body": "This pull request comes from an external fork, so there is no online preview build. It includes a local registry mode (`pnpm dev:registry`) that lets you switch between a simulated **Publisher**, **Administrator**, and **Anonymous reader** without AWS credentials or a Seed Bible account. Use a desktop browser (Chrome, Edge, Firefox, or Safari) in a fresh or private/incognito window."
+    },
+    {
+      "title": "Install the required tools (first time only)",
+      "body": "Install **Git** (https://git-scm.com/downloads), **Bun** (https://bun.sh), **Node.js** (https://nodejs.org — via nvm on Mac/Linux or nvm-windows on Windows), **pnpm 10** (run `corepack use pnpm@latest-10` after installing Node), and **mkcert** (https://github.com/FiloSottile/mkcert#installation). Then run the command below once so your browser trusts the local HTTPS certificate.",
+      "code": "mkcert -install"
+    },
+    {
+      "title": "Download the repository and check out this pull request",
+      "body": "Open a terminal (Terminal on Mac, PowerShell or Command Prompt on Windows). If you do not already have a copy of Seed Bible, run all four commands. If you already have the folder, skip the first two and run the last two inside it.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2450/head:pr-2450\ngit checkout pr-2450"
+    },
+    {
+      "title": "Install dependencies and clear old local registry data",
+      "body": "Run `pnpm install` to download project packages. The reset command gives you a clean local registry if you ran it before.",
+      "code": "pnpm install\npnpm dev:registry:reset"
+    },
+    {
+      "title": "Create the four website-embed test releases",
+      "body": "The built-in demo extensions do not request website embeds. Run this command inside the `seed-bible` folder to generate four small test packages (`1.0.0`, `2.0.0`, `3.0.0`, and `invalid`) inside `~/.seed-bible/dev-registry/embed-samples/` (on Windows: `C:\\Users\\<your-name>\\.seed-bible\\dev-registry\\embed-samples\\`). Press **Cmd+Shift+.** in the Mac file picker if hidden folders are not shown.",
+      "code": "bun -e \"import { build } from 'esbuild'; import { createHash } from 'node:crypto'; import { mkdir, writeFile } from 'node:fs/promises'; import { homedir } from 'node:os'; import { join } from 'node:path'; const root = join(homedir(), '.seed-bible', 'dev-registry', 'embed-samples'); const src = 'import { defineExtension } from ' + JSON.stringify('seed-bible/extensions') + '; export default defineExtension({ main: async sb => { const open = async (title, url, size) => { try { await sb.embeds.open({ title, url, placement: ' + JSON.stringify('floating') + ', size }); } catch (e) { await sb.app.toast(String(e && e.code ? e.code : e)); } }; await sb.tools.registerToolbarTool({ id: ' + JSON.stringify('site1') + ', title: ' + JSON.stringify('Open example.org') + ', icon: { material: ' + JSON.stringify('public') + ' }, onSelect: () => open(' + JSON.stringify('Example site') + ', ' + JSON.stringify('https://example.org') + ', { width: 760, height: 620 }) }); await sb.tools.registerToolbarTool({ id: ' + JSON.stringify('site2') + ', title: ' + JSON.stringify('Open example.com') + ', icon: { material: ' + JSON.stringify('language') + ' }, onSelect: () => open(' + JSON.stringify('Second site') + ', ' + JSON.stringify('https://example.com') + ', { width: 640, height: 480 }) }); void sb.embeds.open({ title: ' + JSON.stringify('Startup site') + ', url: ' + JSON.stringify('https://example.org') + ', placement: ' + JSON.stringify('floating') + ', size: { width: 420, height: 320 } }).catch(() => {}); } });'; const res = await build({ stdin: { resolveDir: process.cwd(), contents: src }, bundle: true, write: false, format: 'esm' }); const js = res.outputFiles[0].contents; const integrity = 'sha384-' + createHash('sha384').update(js).digest('base64'); const cases = [['1.0.0', '1.0.0', ['https://example.org']], ['2.0.0', '2.0.0', ['https://EXAMPLE.ORG:443/', 'https://example.com']], ['3.0.0', '3.0.0', ['https://example.com']], ['invalid', '1.0.0', ['https://*.example.org']]]; for (const [dir, version, embedOrigins] of cases) { const out = join(root, dir); await mkdir(out, { recursive: true }); const meta = { id: 'embed-demo', version, translations: { en: { title: 'Embed Demo With A Very Long Extension Name For Narrow Screens', description: 'Opens approved example websites in isolated panes.' } }, permissions: ['embed:external'], embedOrigins, integrity }; await writeFile(join(out, 'demo.js'), js); await writeFile(join(out, 'extension-set.json'), JSON.stringify({ id: meta.id, extensions: [{ url: './demo.js', meta }] }, null, 2)); } console.log('Created embed samples in', root);\""
+    },
+    {
+      "title": "Start the local registry server",
+      "body": "Start the server and leave this terminal open. When it prints the sample folder path and server address, open https://127.0.0.1:8443 in a fresh or private/incognito browser window. If the page shows an older version of the app or fails right away, wait a moment and do a hard refresh (**Cmd+Shift+R** on Mac, **Ctrl+Shift+R** on Windows and Linux). Do not expose this local address over the internet.",
+      "code": "pnpm dev:registry"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Submitting and reviewing website access",
+      "intro": "Checks that invalid website declarations are rejected and that administrators see a clear website access summary when reviewing a release.",
+      "tests": [
+        {
+          "title": "Submitting a wildcard website origin is rejected",
+          "why": "Verifies the server blocks wildcard origins before creating a submission in the review queue.",
+          "steps": [
+            "Open Seed Bible at https://127.0.0.1:8443, go to **Settings** → **Extensions**, and select **My submissions**.",
+            "Confirm **Local registry identity** is set to **Publisher**.",
+            "In **Submit an extension**, pick any **Category** (for example **Tools**).",
+            "Under **Compiled files**, select both `extension-set.json` and `demo.js` from `embed-samples/invalid/`.",
+            "Select **Submit for review**."
+          ],
+          "expected": [
+            "An error message appears explaining that the manifest is invalid and mentioning embedded website origins.",
+            "No submission is added under **Submission history**."
+          ]
+        },
+        {
+          "title": "Administrator sees added websites on a new submission and approves it",
+          "why": "Confirms the **External websites** comparison appears only in the administrator view, shows added origins as plain text (not clickable links or embedded frames), and lets the admin publish release 1.0.0.",
+          "steps": [
+            "Still in **My submissions** as **Publisher**, select both `extension-set.json` and `demo.js` from `embed-samples/1.0.0/` and choose **Submit for review**.",
+            "Open the new **Pending review** entry under **Submission history** while still **Publisher**.",
+            "Switch **Local registry identity** to **Administrator** and look at the pending submission for **Embed Demo With A Very Long Extension Name For Narrow Screens** (`1.0.0`).",
+            "Select **Approve release**."
+          ],
+          "expected": [
+            "In the **Publisher** view, the **External websites** summary does not appear.",
+            "In the **Administrator** view, the pending submission is expanded and shows an **External websites** section tagged `embed:external` with **Added** listing `https://example.org` as plain text (not a link or preview frame).",
+            "After clicking **Approve release**, the submission status changes to **Approved**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Installing and loading an embedded website",
+      "intro": "Checks store preview details, install consent defaults, the manual Load website gate, and per-site auto-load toggling.",
+      "tests": [
+        {
+          "title": "Store details and install dialog show the exact site and leave auto-load unchecked",
+          "why": "Ensures readers see which site the extension can open before installing and that skipping the prompt is strictly opt-in.",
+          "before": "Release `1.0.0` from the previous test must be approved.",
+          "steps": [
+            "Switch **Local registry identity** back to **Anonymous reader** (or click **Back to extensions**) and return to the **Extensions** store.",
+            "Find and open **Embed Demo With A Very Long Extension Name For Narrow Screens** under **Available**.",
+            "Check the **What it can do** section on the detail page.",
+            "Select **Install**.",
+            "Leave **Skip the prompt when I open this site** unchecked and select **Install** in the dialog."
+          ],
+          "expected": [
+            "The detail page lists **The internet** with `Show pages from https://example.org when you choose to load them`.",
+            "The install dialog lists the same line under **The internet**, with an **unchecked** box labeled **Skip the prompt when I open this site**, and the notice: `The site will receive your IP address and the page URL. Depending on your browser, it may also receive cookies.`",
+            "After clicking **Install**, the extension installs without error."
+          ]
+        },
+        {
+          "title": "Opening a website waits for Load website, and undeclared sites are blocked",
+          "why": "Verifies the host does not contact a site until the reader clicks **Load website**, keeps the origin visible while loaded, and rejects sites not in `embedOrigins`.",
+          "before": "Release `1.0.0` must be installed with auto-load turned off.",
+          "steps": [
+            "Close the **Extensions** page to view the Bible reader. If the **Startup site** floating pane opened on install, close it using its **Close** button.",
+            "Select the **Open example.org** toolbar tool (globe icon).",
+            "Observe the floating pane before clicking anything inside it.",
+            "Select **Load website**.",
+            "Close the pane, then select the **Open example.com** toolbar tool (language icon)."
+          ],
+          "expected": [
+            "Before clicking **Load website**, the pane header shows `Example site`, the extension name badge, and a **Close** button; below the header is a bar showing `https://example.org`, the privacy notice, and a **Load website** button. The website itself is not loaded yet.",
+            "After clicking **Load website**, the `https://example.org` bar remains visible at the top of the pane and the Example Domain page loads underneath.",
+            "Clicking **Open example.com** does not open a pane and displays a toast containing `permission_denied`."
+          ]
+        },
+        {
+          "title": "Turning on auto-load skips the prompt for manual clicks, but not on startup",
+          "why": "Confirms per-site opt-in saves in Permissions and applies to manual tool clicks while background startup opens still require confirmation.",
+          "before": "Release `1.0.0` must be installed.",
+          "steps": [
+            "Open **Settings** → **Extensions**, open **Embed Demo With A Very Long Extension Name For Narrow Screens**, and go to its **Permissions** tab.",
+            "Turn **on** the switch labeled **Skip the prompt when I open this site** for `https://example.org`.",
+            "Return to the reader and select **Open example.org**.",
+            "Close the pane and reload the browser page (do not hard-clear storage)."
+          ],
+          "expected": [
+            "In **Permissions**, the banner says `Choose which sites open without a prompt. Background requests still ask first.` before toggling, and `Saved. This applies the next time you open the site.` after toggling.",
+            "Clicking **Open example.org** opens the pane and loads `https://example.org` right away without showing the **Load website** prompt.",
+            "After reloading the page, the automatic **Startup site** pane still stops at the **Load website** prompt instead of loading immediately."
+          ]
+        },
+        {
+          "title": "Turning off auto-load in Permissions takes effect without restarting",
+          "why": "Verifies readers can revoke automatic loading for a site and the next open waits for confirmation again.",
+          "before": "Auto-load for `https://example.org` must be turned on from the previous test.",
+          "steps": [
+            "Close the **Startup site** pane.",
+            "Open **Settings** → **Extensions** → **Embed Demo With A Very Long Extension Name For Narrow Screens** → **Permissions**.",
+            "Turn **off** the switch for `https://example.org`.",
+            "Return to the reader and select **Open example.org**."
+          ],
+          "expected": [
+            "The status message shows `Saved. This applies the next time you open the site.` (it does not say the extension restarted).",
+            "Selecting **Open example.org** opens the pane and waits at the **Load website** prompt again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Updating and removing website origins",
+      "intro": "Checks the administrator diff for updates, declining an added site, accepting an added site, and removing a site.",
+      "tests": [
+        {
+          "title": "Administrator sees added and retained sites with normalized comparison",
+          "why": "Verifies that `https://EXAMPLE.ORG:443/` is treated as retained alongside the live `https://example.org`, while the raw manifest keeps the publisher's exact spelling.",
+          "before": "Release `1.0.0` must be approved and installed.",
+          "steps": [
+            "Open **Settings** → **Extensions** → **My submissions** as **Publisher**.",
+            "Select both `extension-set.json` and `demo.js` from `embed-samples/2.0.0/` and choose **Submit for review**.",
+            "Switch **Local registry identity** to **Administrator** and inspect the new `2.0.0` pending submission.",
+            "Expand **Release details and permissions** under that submission.",
+            "Select **Approve release**."
+          ],
+          "expected": [
+            "Under **External websites**, **Added** lists `https://example.com` and **Retained** lists `https://example.org` (normalized, lowercase, without `:443/`).",
+            "Under **Release details and permissions**, **This release** still displays the original `https://EXAMPLE.ORG:443/` spelling.",
+            "After clicking **Approve release**, `2.0.0` becomes **Approved**."
+          ]
+        },
+        {
+          "title": "Declining an update that adds a website keeps the previous release and grants",
+          "why": "Ensures cancelling an update dialog preserves the pinned `1.0.0` version, discards any checked auto-load box, and keeps the new site blocked.",
+          "before": "Release `1.0.0` must be installed and `2.0.0` must be approved.",
+          "steps": [
+            "Return to **Extensions** and open **Embed Demo With A Very Long Extension Name For Narrow Screens**.",
+            "Select **Review update**, then select **Update**.",
+            "Inspect the sites listed in the update permission dialog.",
+            "Check **Skip the prompt when I open this site** for `https://example.com`, then select **Cancel**.",
+            "Return to the reader and select **Open example.com**."
+          ],
+          "expected": [
+            "The update dialog shows **only** `https://example.com` (it does not re-list `https://example.org`), with its checkbox initially unchecked.",
+            "After clicking **Cancel**, `1.0.0` remains installed and clicking **Open example.com** still fails with a `permission_denied` toast."
+          ]
+        },
+        {
+          "title": "Accepting an update allows the new site, and removing a site clears its preference",
+          "why": "Verifies accepting adds `https://example.com` without carrying over the cancelled checkbox, and that removing `https://example.org` in `3.0.0` shows as Removed in Admin and drops it from Permissions.",
+          "before": "Release `1.0.0` must still be installed and `2.0.0` approved.",
+          "steps": [
+            "Open the extension's **Permissions** tab and turn **on** auto-load for `https://example.org`.",
+            "Select **Review update**, then **Update**. Confirm the `https://example.com` checkbox starts unchecked again, leave it unchecked, and select **Allow**.",
+            "Return to the reader and select **Open example.com** (it should open and wait for **Load website**). Close the pane.",
+            "In **My submissions**, submit `embed-samples/3.0.0/` as **Publisher**, switch to **Administrator**, verify the **External websites** section, and select **Approve release**.",
+            "Return to the extension's page in **Extensions**, select **Review update**, and click **Update**.",
+            "Open the extension's **Permissions** tab."
+          ],
+          "expected": [
+            "After approving `2.0.0`, `https://example.com` opens a pane waiting for **Load website**, while `https://example.org` keeps its saved auto-load setting.",
+            "In **Administrator** review for `3.0.0`, **External websites** shows **Retained**: `https://example.com` and **Removed**: `https://example.org`.",
+            "Installing `3.0.0` succeeds without prompting for new website permissions.",
+            "In **Permissions**, `https://example.org` is no longer listed; only `https://example.com` appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Layout, pane limits, and things that should not have changed",
+      "intro": "Checks narrow screens, dark mode, the five-pane limit, and nearby features untouched by website embeds.",
+      "tests": [
+        {
+          "title": "Floating website pane fits narrow screens and stays readable in dark mode",
+          "why": "Verifies `fitFloatingPane` and the header badge truncation keep the origin, extension badge, and **Close** button reachable when the window shrinks.",
+          "before": "Release `3.0.0` (or `2.0.0`) must be installed.",
+          "steps": [
+            "On a wide window (wider than 1000 px), select **Open example.com** to open the floating pane.",
+            "Slowly narrow the browser window down to about 420–500 px wide (and below 450 px tall).",
+            "Try dragging the pane's bottom-right resize handle slightly inward.",
+            "Widen the browser window back out past 1000 px.",
+            "Switch Seed Bible to **Dark** theme in **Settings** and view both the **Load website** prompt and the loaded pane."
+          ],
+          "expected": [
+            "When the window is narrow, the entire floating pane stays inside the visible window instead of overflowing off the right or bottom edge.",
+            "The long extension name badge is truncated with an ellipsis (`…`), while the pane title, `https://example.com` bar, and **Close** button remain visible and clickable.",
+            "Resizing starts smoothly from the visible edge rather than jumping unexpectedly.",
+            "In dark mode, the origin bar, divider, notice text, and **Load website** button are clearly readable with no mismatched light-on-light or dark-on-dark colors."
+          ]
+        },
+        {
+          "title": "Website panes share the five-pane limit and stay on screen on repeated opens",
+          "why": "Confirms an extension cannot open more than five panes at once and that closing/reopening panes repeatedly does not cascade them off-screen.",
+          "before": "Close all open floating panes first.",
+          "steps": [
+            "Select **Open example.com** five times in a row.",
+            "Select **Open example.com** a sixth time.",
+            "Close all five panes, then repeat opening and closing a pane 6–7 times."
+          ],
+          "expected": [
+            "Five floating panes open in a neat cascade.",
+            "The sixth click does not open a sixth pane and displays a toast containing `limit_exceeded`.",
+            "After closing and reopening panes, new panes restart near the top-left cascade instead of drifting further down and right off the screen."
+          ]
+        },
+        {
+          "title": "Extensions without website access work as before",
+          "why": "Regression check ensuring the **External websites** section and embed settings do not appear on ordinary extensions, and standard floating/side panes still work.",
+          "steps": [
+            "In **My submissions** as **Publisher**, submit the built-in sample `samples/1.0.0/` (from `~/.seed-bible/dev-registry/samples/1.0.0/`).",
+            "Switch to **Administrator** and inspect the pending **Registry demo** (`1.0.0`) submission, then approve it.",
+            "Install **Registry demo** from the **Extensions** store and open its star toolbar tool.",
+            "Also open any normal floating pane (or an existing extension pane) and drag it by its header to move it, then close it."
+          ],
+          "expected": [
+            "The **External websites** section does not appear on the **Registry demo** submission in the **Administrator** view.",
+            "**Registry demo** installs and opens its `Hello from Registry demo 1.0.0!` side pane normally.",
+            "Dragging and closing the floating pane work without errors."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Self-hosted publisher proof invalidation when only `embedOrigins` changes (covered by server unit tests; requires hosting a live external HTTPS manifest and verification file).",
+    "Exact SHA-256 release digest binding, preserving older snapshots after an origin-only update, and concurrent admin approval conflicts (covered by schema and server unit tests).",
+    "Low-level browser isolation guarantees: omitting cookies (`credentialless`), omitting the `Referer` header, blocking off-origin HTTP redirects, and blocking cross-origin script navigation (verified in Chromium during development and via unit tests on the wrapper iframe attributes and CSP).",
+    "Extension CLI validation (`seed-bible-extension-scripts`) and SDK test host (`createTestHost`) behavior for `sb.embeds.open` (covered by unit tests).",
+    "Screen reader speech linking the origin text to the **Load website** button and iframe via `aria-describedby` (covered by unit tests; testers with VoiceOver or NVDA can optionally spot-check it)."
+  ]
+}
