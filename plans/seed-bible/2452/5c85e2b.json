@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Scrollbar makes the layout shift on the extension screen",
+  "summary": "On a computer, the Extensions screen used to jump sideways when you switched between **All** and **Installed**, because the scrollbar appeared and disappeared and took its width from the page. Now the scrollbar's space is always kept free, so the content stays still. The same fix applies to the other full-screen pages that share this layout: Custom Branding and Admin.",
+  "generatedAt": "2026-12-17T14:28:51Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2452,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2452",
+    "branch": "feature/2392",
+    "commit": "5c85e2bd98dd25a6c23a3569a55593993718d08b"
+  },
+  "links": [
+    {
+      "label": "Issue 2392: Scrollbar makes the layout shift on the extension screen (desktop)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2392"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2392/5c85e2bd98dd25a6c23a3569a55593993718d08b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer, not a phone",
+      "body": "This bug only happens on a desktop or laptop. Use Chrome, Edge or Firefox on Windows if you can, because Windows always shows scrollbars."
+    },
+    {
+      "title": "On a Mac, make scrollbars always show",
+      "body": "Macs normally hide scrollbars until you scroll, and then the bug can't be seen at all. Open the Apple menu → **System Settings** → **Appearance**, and set **Show scroll bars** to **Always**. Reload the browser tab afterwards. You can set it back when you're done."
+    },
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link above in a normal-size browser window. If it shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If the page looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Open the Extensions screen",
+      "body": "Open **Settings** (the gear icon), then choose **Extensions**. A full-screen page opens with filters down the left (**All**, **Installed**, **Available**, and under **Made by**: **Seed Bible** and **Others, from a link**) and the list of extensions on the right."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Extensions screen",
+      "intro": "The screen the issue is about.",
+      "tests": [
+        {
+          "title": "Switching between All and Installed no longer makes the page jump sideways",
+          "why": "This is exactly what issue 2392 reports.",
+          "before": "You're on the Extensions screen. The **All** list should be long enough to scroll; the **Installed** list usually isn't. If you have no extensions installed, install one or two from **All** first.",
+          "steps": [
+            "Click **All**. Note where the search box, the filter list on the left, and the extension cards sit horizontally (for example, line up the edge of a card with something on your screen).",
+            "Click **Installed**.",
+            "Click **All** again, then **Installed** again, a few times."
+          ],
+          "expected": [
+            "The search box, filter list and cards stay in exactly the same left-right position every time. Nothing jumps or slides sideways.",
+            "When the list is short, an empty strip the width of a scrollbar may show at the right edge. That's intended: the space is kept free for the scrollbar."
+          ]
+        },
+        {
+          "title": "The other filters don't make the page jump either",
+          "before": "You're on the Extensions screen.",
+          "steps": [
+            "Click **All**, then **Available**, then **Seed Bible**, then **Others, from a link**, then **All** again, watching the content each time."
+          ],
+          "expected": [
+            "The content stays in the same left-right position for every filter, including one that shows **There are no extensions here yet.**"
+          ]
+        },
+        {
+          "title": "Searching down to a few results or none doesn't make the page jump",
+          "before": "You're on the Extensions screen with **All** selected.",
+          "steps": [
+            "Click in the search box and type `zzzz` (something that matches nothing).",
+            "Delete the text again so the full list comes back."
+          ],
+          "expected": [
+            "While typing, the list shrinks to a \"no matches\" message, and the search box and filters don't move sideways.",
+            "When the text is cleared and the full list returns, nothing moves sideways either."
+          ]
+        },
+        {
+          "title": "A long list still scrolls normally",
+          "before": "You're on the Extensions screen with **All** selected.",
+          "steps": [
+            "Scroll down with the mouse wheel or trackpad to the bottom of the list.",
+            "Drag the scrollbar back up to the top."
+          ],
+          "expected": [
+            "The scrollbar is visible at the right edge and works. You can reach the last extension in the list and get back to the top.",
+            "The scrollbar doesn't cover the right edge of any card."
+          ]
+        },
+        {
+          "title": "No jump in a narrow window",
+          "why": "In a narrow window the filters move above the list instead of beside it.",
+          "steps": [
+            "Make the browser window narrow (about half your screen width) until the filters sit above the list.",
+            "Switch between **All** and **Installed** a few times."
+          ],
+          "expected": [
+            "The content stays in place left to right, and there's no sideways scrollbar along the bottom of the page."
+          ]
+        },
+        {
+          "title": "The reserved scrollbar space looks right in dark mode",
+          "steps": [
+            "Open **Settings** → **Display & Theme** and choose the dark theme.",
+            "Open **Settings** → **Extensions** again and click **Installed**."
+          ],
+          "expected": [
+            "The empty strip at the right edge (where the scrollbar goes) matches the page's dark background. There's no white or light band down the side."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other pages with the same layout",
+      "intro": "Custom Branding and Admin use the same full-screen layout, so they got the same fix.",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "Open **Settings** (the gear icon), choose to sign in, enter your email address, then type the code that arrives in your inbox. Use an inbox you can check. Switch back to the light theme if you like."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Switching sections in the Custom Branding editor doesn't make the page jump",
+          "steps": [
+            "Open your profile, then **Your content**.",
+            "Click **Create** and choose **Custom Branding**. (If it says it opens another site, use an existing Custom Branding from your content list instead, if you have one.)",
+            "In the editor, click through the sections in the list on the left, including at least one long section and one short one."
+          ],
+          "expected": [
+            "The section list and the content beside it stay in the same left-right position as you switch sections. Nothing jumps sideways."
+          ]
+        },
+        {
+          "title": "Switching sections on the Admin page doesn't make the page jump (admins only)",
+          "before": "Only Seed Bible team admins see an **Admin** row on their profile. If you don't have it, mark this test **Skip**.",
+          "steps": [
+            "Open your profile and choose **Admin**.",
+            "Click through the sections in the list on the left."
+          ],
+          "expected": [
+            "The content stays in the same left-right position as you switch sections."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The short \"Checking your access…\" and \"You don't have access\" screens on the Admin page, and the \"Loading your Custom Branding…\" screen. They were adjusted so their content stays centred, but they're either too brief to see or not reachable for most testers.",
+    "Safari versions older than 18.2 don't support the setting this fix uses, so the jump may still happen there."
+  ]
+}
