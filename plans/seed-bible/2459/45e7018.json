@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add playlist management tools to MCP server",
+  "summary": "Seed Bible's MCP server (what AI assistants like Claude talk to) gets five new tools for playlists: make one with a title, description, cover and steps (passages with notes, videos and links, and notes), change its steps in one go, publish it, list them and show one with its share link. A playlist can live in your own account (public straight away) or in a Custom Branding's content library (a draft until published), and a published library playlist can be featured on a sample's showcase page. The app's own playlist code was also reorganized slightly, so the last section checks playlists in the app still work.",
+  "generatedAt": "2026-12-17T19:18:29Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2459,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2459",
+    "branch": "claude/tender-johnson-si3ssb",
+    "commit": "45e7018771e0c11750c42e45119e43956c508934"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_tender-johnson-si3ssb/45e7018771e0c11750c42e45119e43956c508934",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "When these tests can be run",
+      "body": "Most of this change lives on the **MCP server**, not in the Seed Bible app. The server's alpha copy (`https://free-use-bible-mcp-alpha.ao-lab.workers.dev`) only runs code that's been merged into `develop`. So until this pull request is merged, every test in the first three sections is **Blocked**: put \"waiting for merge\" in the notes. Once it's merged, wait about 10 minutes for alpha to update. Quick check: if the Inspector's tool list (below) has no `createPlaylist`, alpha isn't updated yet. The last section (\"Things that should not have changed\") uses the preview build and can be tested right away."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari) and an email inbox you can check, to sign in to Seed Bible."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your email and the code it sends you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. Boxes that take a list (**steps**, **changes**) are text boxes: copy the test's text into them exactly, including the square brackets. Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Opening a link on the preview",
+      "body": "Share links the MCP server gives you start with `https://seedbible.org/en/playlist/…`. To open them in this pull request's version of the app, replace `https://seedbible.org` with `https://alpha.seedbible.org/b/claude_tender-johnson-si3ssb/45e7018771e0c11750c42e45119e43956c508934` and keep everything after it (from `/en/playlist/` on). If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). Tests say whether to open a link in a **private/incognito window** (signed out) or a normal window where you're signed in to the preview with the same email as the Inspector."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Playlists in your own account",
+      "tests": [
+        {
+          "title": "Making a playlist with steps gives back a public playlist and its link",
+          "steps": [
+            "Run **createPlaylist** with **title** `Test Series 2459`, **description** `A short test series.`, **coverImage** `https://github.com/HelloAOLab.png`, and **steps** set to:",
+            "[{\"type\": \"passage\", \"passage\": \"John 3:16-21\", \"noteTitle\": \"Main point\", \"note\": \"God so loved the world.\\n\\nHe sent his Son to save it.\"}, {\"type\": \"link\", \"url\": \"https://www.youtube.com/watch?v=jNQXAC9IVRw\", \"title\": \"Sermon video\"}, {\"type\": \"note\", \"title\": \"Discuss\", \"text\": \"What stood out to you?\"}]",
+            "Copy the `playlist` value (the playlist's id) and the `shareLink` from the answer. The tests below call them the **playlist id** and the **share link**."
+          ],
+          "expected": [
+            "The answer has no error.",
+            "It shows `published` `true`, `inLibraryOf` `null` and `stepCount` `3`.",
+            "`steps` lists: No. 1 a `passage` `John 3:16-21` with `noteTitle` `Main point` and the note's two paragraphs; No. 2 a `link` titled `Sermon video`; No. 3 a `note` titled `Discuss`.",
+            "`coverImage` is a link, but not the `github.com` one you gave (it was copied into Seed Bible).",
+            "`shareLink` starts with `https://seedbible.org/en/playlist/` and ends with `/test-series-2459`."
+          ]
+        },
+        {
+          "title": "The playlist opens and plays in the app for someone signed out",
+          "before": "You need the share link from the previous test.",
+          "steps": [
+            "Open the share link on the preview (see setup) in a **private/incognito window**.",
+            "Look at the playlist's page.",
+            "Start the playlist and go through all three steps."
+          ],
+          "expected": [
+            "The page shows the title **Test Series 2459**, the description, the GitHub logo as the cover, and **3 items**.",
+            "Step 1 shows **John 3:16-21** with a note headed **Main point** with two separate paragraphs.",
+            "Step 2 plays the YouTube video inside the step, titled **Sermon video**.",
+            "Step 3 shows a note headed **Discuss** with `What stood out to you?`."
+          ]
+        },
+        {
+          "title": "Your playlists are listed, newest first",
+          "steps": [
+            "Run **listPlaylists** with every box empty."
+          ],
+          "expected": [
+            "The answer has no error.",
+            "`Test Series 2459` is first in `playlists`, with the same share link as before."
+          ]
+        },
+        {
+          "title": "Several step changes in one call are all saved together",
+          "why": "Every step number in one call means the step's number before the call, so the changes don't shift each other.",
+          "steps": [
+            "Run **updatePlaylist** with **playlist** set to the playlist id and **changes** set to:",
+            "[{\"action\": \"delete\", \"steps\": [3]}, {\"action\": \"update\", \"step\": 1, \"passage\": \"John 3:16-17\"}, {\"action\": \"add\", \"after\": 1, \"steps\": [{\"type\": \"note\", \"text\": \"Pray together.\"}]}, {\"action\": \"move\", \"step\": 2, \"before\": 1}]",
+            "Copy the `updatedAt` value from the answer. The next tests call it the **saved time**.",
+            "Reload the playlist's page in the private window."
+          ],
+          "expected": [
+            "The answer has no error and shows `stepCount` `3`.",
+            "`steps` is now, in order: the `link` **Sermon video**; the `passage` `John 3:16-17` (still with its **Main point** note); a `note` with `Pray together.`.",
+            "The **Discuss** note is gone.",
+            "The page in the private window shows the same three steps in the same order."
+          ]
+        },
+        {
+          "title": "A call with one bad change saves nothing",
+          "steps": [
+            "Run **updatePlaylist** with **playlist** set to the playlist id, **title** `Should not save`, and **changes** set to:",
+            "[{\"action\":\"delete\",\"steps\":[9]}]",
+            "Then run **getPlaylist** with **playlist** set to the playlist id."
+          ],
+          "expected": [
+            "The first call answers with an error saying the playlist had 3 steps, so it has no step 9.",
+            "`getPlaylist` still shows the title `Test Series 2459` and the same three steps as after the previous test."
+          ]
+        },
+        {
+          "title": "Changes based on an old read are refused",
+          "before": "You need the saved time from the step-changes test.",
+          "steps": [
+            "Run **updatePlaylist** with **playlist** set to the playlist id and **title** `Renamed once`.",
+            "Run **updatePlaylist** again with **playlist** set to the playlist id, **title** `Renamed twice`, and **ifUnchangedSince** set to the saved time (the older one, not the `updatedAt` the first call just gave).",
+            "Run **getPlaylist** with the playlist id."
+          ],
+          "expected": [
+            "The first call works and shows the title `Renamed once`.",
+            "The second call answers with an error saying the playlist has been changed since then, so nothing was changed.",
+            "`getPlaylist` shows the title `Renamed once`."
+          ]
+        },
+        {
+          "title": "A step with two passages is refused and nothing is made",
+          "steps": [
+            "Run **createPlaylist** with **title** `Bad Passage 2459` and **steps** set to:",
+            "[{\"type\":\"passage\",\"passage\":\"John 3:16; Romans 5:8\"}]",
+            "Run **listPlaylists** with every box empty."
+          ],
+          "expected": [
+            "**createPlaylist** answers with an error saying `John 3:16; Romans 5:8` isn't one passage, and to give one per step.",
+            "There's no `Bad Passage 2459` in the list."
+          ]
+        },
+        {
+          "title": "A playlist in your own account can't be made a draft",
+          "steps": [
+            "Run **publishPlaylist** with **playlist** set to the playlist id and **unpublish** ticked (set to `true`)."
+          ],
+          "expected": [
+            "An error says a playlist in your own account is always public and can't be made a draft."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists in a sample's content library",
+      "setup": [
+        {
+          "title": "Make a test sample with a library",
+          "body": "Run **createCustomBranding** with **name** `Playlist Test 2459`, **kind** `sample`, **preparedFor** `Playlist Test Ministry`, and **domain** `example.org`. Copy the `id` from the answer (it starts with `customization_`); the tests call it the **sample id**. Then run **createContentLibrary** with **branding** set to the sample id."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A library playlist starts as a draft",
+          "steps": [
+            "Run **createPlaylist** with **title** `Library Series 2459` and **brandingId** set to the sample id (no steps).",
+            "Copy its `playlist` value and `shareLink`. The tests below call them the **library playlist id** and **library share link**."
+          ],
+          "expected": [
+            "The answer has no error.",
+            "It shows `published` `false`, `stepCount` `0`, and `inLibraryOf` filled in (not `null`).",
+            "A `note` says it's a draft only the library's team can open, and to publish it before sharing it.",
+            "The `shareLink` contains `?customization=`."
+          ]
+        },
+        {
+          "title": "An empty playlist can't be published",
+          "steps": [
+            "Run **publishPlaylist** with **playlist** set to the library playlist id."
+          ],
+          "expected": [
+            "An error says to give the playlist a title and at least one step before publishing it."
+          ]
+        },
+        {
+          "title": "A draft can't be opened by someone signed out",
+          "steps": [
+            "Run **updatePlaylist** with **playlist** set to the library playlist id and **changes** set to:",
+            "[{\"action\":\"add\",\"steps\":[{\"type\":\"passage\",\"passage\":\"Psalm 23\",\"note\":\"The Lord is my shepherd.\"}]}]",
+            "Open the library share link on the preview in a **private/incognito window**."
+          ],
+          "expected": [
+            "The update answers with no error and `stepCount` `1`, still `published` `false`.",
+            "The private window doesn't show the playlist's steps; it shows a message that the playlist can't be found or opened."
+          ]
+        },
+        {
+          "title": "Publishing lets anyone with the link open it, in the sample's look",
+          "steps": [
+            "Run **publishPlaylist** with **playlist** set to the library playlist id.",
+            "Reload the library share link in the private window.",
+            "Run **listPlaylists** with **brandingId** set to the sample id."
+          ],
+          "expected": [
+            "The publish answer shows `published` `true` and no draft note.",
+            "The private window now shows **Library Series 2459** with its Psalm 23 step, with the sample's **Sample prepared for Playlist Test Ministry** banner.",
+            "The list shows `Library Series 2459` with `published` `true`."
+          ]
+        },
+        {
+          "title": "The published playlist can be featured on the sample's showcase page",
+          "steps": [
+            "Run **createBrandingShowcase** with **brandingId** set to the sample id, **contactName** `Tester`, and **playlist** set to the library share link.",
+            "Copy the `showcaseLink`, open it on the preview (replace everything before the `?` with the preview address) in the private window."
+          ],
+          "expected": [
+            "The showcase answer has no error.",
+            "The showcase page features **Library Series 2459**, and opening it from there plays its Psalm 23 step."
+          ]
+        },
+        {
+          "title": "Unpublishing takes it back to a draft",
+          "steps": [
+            "Run **publishPlaylist** with **playlist** set to the library playlist id and **unpublish** ticked (`true`).",
+            "Reload the library share link in the private window."
+          ],
+          "expected": [
+            "The answer shows `published` `false` with the draft note.",
+            "The private window no longer shows the playlist's steps."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "These use the preview build and can be tested before the merge.",
+      "setup": [
+        {
+          "title": "Sign in on the preview",
+          "body": "Open the preview build in a normal window and sign in with your email and the code it sends you."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Making and editing a playlist in the app still works",
+          "why": "The app's playlist definitions were moved to a new file so the MCP server could share them.",
+          "steps": [
+            "Open the menu and go to **Playlists**. Make a new playlist titled `App Test 2459`.",
+            "Choose **Add item**, type `John 3:16` and add it. Add a second item: a **Link** to `https://www.youtube.com/watch?v=jNQXAC9IVRw` with **Embed this link** on.",
+            "Open the first item's edit screen, choose **Add a note**, type `App note`, and save.",
+            "Wait for **Saved**, then reload the page and play the playlist."
+          ],
+          "expected": [
+            "The editor shows **Saved** with no error.",
+            "After the reload the playlist still has both items; John 3:16 shows **App note** beside it, and the video plays inside the step."
+          ]
+        },
+        {
+          "title": "A playlist made before this change still opens and plays",
+          "before": "Use any playlist you or someone else made before today (on alpha), for example one in your **Playlists** list or from your playlist history.",
+          "steps": [
+            "Open it on the preview and play it from start to finish."
+          ],
+          "expected": [
+            "It opens with all its steps and plays through to **Playlist finished**, as it did before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What an AI assistant like Claude does when asked in plain words to make a playlist: answers vary each time. The tests call the tools directly so the results are checkable.",
+    "Limits such as 200 steps per playlist, 50 steps per call and 100 changes per call, cover images over 5 MB, and the many field-by-field checks on step updates: the unit tests cover these.",
+    "Question and compare steps (made only in the app's editor) being kept when a playlist is changed through these tools: the unit tests cover this."
+  ]
+}
