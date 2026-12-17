@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add note tools to MCP and branding support to annotations",
+  "summary": "A Custom Branding can now have its own notes on Bible passages. Everyone who opens the branding's link sees them in **Discover** under a heading like **Notes from <branding name>**, shown as written by the branding, with no **Reply** button. People on the branding's team write them from a new **Save to** choice in the note editor, from a new **New note** option in the branding's content library, or with new MCP server tools. No issue is linked to this pull request, so the tests check what the pull request description and the app's own text promise.",
+  "generatedAt": "2026-12-17T21:58:12Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2445,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2445",
+    "branch": "claude/pensive-curie-kwtc6o",
+    "commit": "d7c132ab881957f0aa1d043b55d5b4cd249810f8"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_pensive-curie-kwtc6o/d7c132ab881957f0aa1d043b55d5b4cd249810f8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Branding notes need an account that owns a Custom Branding."
+    },
+    {
+      "title": "Get a test Custom Branding with a content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Open one of your Custom Brandings under **Branding**, or choose **Create**, then **Custom Branding**, to make one called `Test notes 2445`. Use a test branding: the notes you write are public to anyone who opens its link. In its editor, choose **Content library**. If it has none yet, choose **Create content library**. Below, \"the branding\" means this one and \"<branding name>\" means its name."
+    },
+    {
+      "title": "Open the app with the branding",
+      "body": "Go back to the branding's main page in the editor and choose **Share**. A message says **Custom Branding link copied to clipboard**. Close the editor, paste the link into the address bar and press Enter. Check the address starts with `https://alpha.seedbible.org/b/claude_pensive-curie-kwtc6o/`. If it starts with something else (like `https://seedbible.org/`), replace everything before the `?` with the preview link from above and press Enter. Keep the copied link handy: later tests open it again in a private window."
+    },
+    {
+      "title": "How to write a note",
+      "body": "Open **Romans 8**. Click a verse's text to select it; a toolbar appears. Choose **Note** in that toolbar. The note editor opens in the **Discover** pane on the side. **Discover** is the panel that lists notes and related material for the chapter you're reading; its button is a compass icon in the reader's toolbar."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Writing a note as the branding",
+      "intro": "In your normal window, signed in, with the branding open.",
+      "tests": [
+        {
+          "title": "A new note offers a Save to choice with your notes and the branding",
+          "why": "The main new control. It's only shown to someone on a branding's team, and only for a brand-new note.",
+          "steps": [
+            "Open **Romans 8**, select verse 1 and choose **Note**.",
+            "Below the text box, find the **Save to** dropdown and open it."
+          ],
+          "expected": [
+            "A **Save to** dropdown shows under the note's text box, set to **Your notes**.",
+            "Its list has **Your notes** and the branding's name (plus any other Custom Brandings of yours that have a content library)."
+          ]
+        },
+        {
+          "title": "A note saved to the branding shows as written by the branding, with no Reply",
+          "steps": [
+            "In the same note, type `Branding note one`.",
+            "Set **Save to** to the branding's name and choose **Save**.",
+            "Look at the **Discover** pane for Romans 8."
+          ],
+          "expected": [
+            "A section headed **Notes from <branding name>** appears in Discover, with the note `Branding note one` on Romans 8:1.",
+            "The note's author line shows the branding's name, not your own name or picture.",
+            "The note has no **Reply** button.",
+            "The note does **not** also appear among your own notes for the chapter."
+          ]
+        },
+        {
+          "title": "A note saved to Your notes still goes to your own notes",
+          "steps": [
+            "Select **Romans 8:2** and choose **Note**.",
+            "Type `My own note`, leave **Save to** on **Your notes**, and choose **Save**."
+          ],
+          "expected": [
+            "`My own note` shows in your usual notes section in Discover, with your name and a **Reply** button.",
+            "It is **not** in the **Notes from <branding name>** section."
+          ]
+        },
+        {
+          "title": "A reply has no Save to choice",
+          "steps": [
+            "On `My own note`, choose **Reply**.",
+            "Look under the reply's text box, then choose **Cancel**."
+          ],
+          "expected": [
+            "No **Save to** dropdown is shown for the reply."
+          ]
+        },
+        {
+          "title": "Editing a branding note keeps it in the branding's section",
+          "steps": [
+            "In the **Notes from <branding name>** section, open the menu on `Branding note one` and choose **Edit**.",
+            "Check whether a **Save to** dropdown is shown.",
+            "Change the text to `Branding note one, edited` and choose **Save**."
+          ],
+          "expected": [
+            "The menu on your branding's note has **Edit** and **Delete**.",
+            "No **Save to** dropdown is shown while editing a saved note.",
+            "After saving, the note reads `Branding note one, edited`, still under **Notes from <branding name>**, still shown as written by the branding."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Writing a note from the branding's content library",
+      "tests": [
+        {
+          "title": "New note in Add content writes a branding note and comes back to the library",
+          "before": "In the reader, open **Romans 8** first.",
+          "steps": [
+            "Open the branding's editor again (**Settings** > **Profile** > **Your content**, then the branding) and choose **Content library**.",
+            "Choose **Add content**. Find the **Notes** group and its **New note** option, with the hint \"A note on the passage you're reading, shown in Discover to everyone who uses this Custom Branding.\"",
+            "Choose **New note**.",
+            "Type `Branding note two` and look at **Save to**, then choose **Save**."
+          ],
+          "expected": [
+            "The editor closes and a new note editor opens in Discover for Romans 8.",
+            "**Save to** is already set to the branding's name.",
+            "After **Save**, the branding's editor opens again on its content library.",
+            "Closing the editor, `Branding note two` shows under **Notes from <branding name>** for Romans 8 (on the chapter as a whole, since no verse was selected)."
+          ]
+        },
+        {
+          "title": "Cancelling a New note also comes back to the library",
+          "steps": [
+            "In the branding's content library, choose **Add content**, then **New note**.",
+            "Type `Never saved`, then choose **Cancel** (confirm discarding it if asked)."
+          ],
+          "expected": [
+            "The branding's editor opens again on its content library.",
+            "`Never saved` doesn't appear anywhere in Discover."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What other people see",
+      "setup": [
+        {
+          "title": "Open the branding as a visitor",
+          "body": "Open a private/incognito window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox). Paste the branding link from setup, fixing the start of the address as before. Don't sign in. Keep your normal window open too."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A signed-out visitor sees the branding's notes, without Reply, Edit or Delete",
+          "steps": [
+            "In the private window, open **Romans 8** and open **Discover**."
+          ],
+          "expected": [
+            "The **Notes from <branding name>** section shows `Branding note one, edited` and `Branding note two`, each shown as written by the branding.",
+            "Neither note has a **Reply** button, and there's no menu with **Edit** or **Delete** on them.",
+            "`My own note` from your account is not shown as one of the branding's notes."
+          ]
+        },
+        {
+          "title": "Without the branding, its notes don't show",
+          "steps": [
+            "In the private window, open the plain preview link (the button at the top of this page), not the branding link.",
+            "Open **Romans 8** and open **Discover**."
+          ],
+          "expected": [
+            "There is no **Notes from <branding name>** section, and the branding's notes are not listed."
+          ]
+        },
+        {
+          "title": "Someone with no Custom Branding gets no Save to choice",
+          "before": "Needs a second Seed Bible account that has no Custom Branding with a content library. Mark **Skip** if you don't have one.",
+          "steps": [
+            "In the private window, open the branding link again and sign in with the second account.",
+            "Open **Romans 8**, select verse 3 and choose **Note**."
+          ],
+          "expected": [
+            "The note editor opens with no **Save to** dropdown.",
+            "The **Notes from <branding name>** section still shows the branding's notes, with no **Edit** or **Delete**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Deleting a branding note",
+      "tests": [
+        {
+          "title": "Deleting a branding note removes it for everyone",
+          "steps": [
+            "In your normal window (signed in, branding open), on Romans 8, open the menu on `Branding note two` in **Notes from <branding name>** and choose **Delete**.",
+            "Confirm in the **Delete annotation?** box.",
+            "In the private window, open the branding link again, go to **Romans 8** and open **Discover**."
+          ],
+          "expected": [
+            "In your window, `Branding note two` disappears; `Branding note one, edited` stays.",
+            "In the private window, only `Branding note one, edited` is listed under **Notes from <branding name>**."
+          ]
+        },
+        {
+          "title": "The branding section goes away once its last note on the chapter is deleted",
+          "steps": [
+            "In your normal window, delete `Branding note one, edited` the same way."
+          ],
+          "expected": [
+            "The **Notes from <branding name>** section disappears from Discover for Romans 8.",
+            "`My own note` is still shown in your own notes."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Branding note tools in the MCP server (optional, on your own computer)",
+      "intro": "The MCP server lets an AI assistant manage a branding. It's only put online after a change is merged, so these tests run it on your computer. Setup takes about 20 minutes and uses a terminal. Mark the tests **Skip** if you can't do this.",
+      "setup": [
+        {
+          "title": "Install Git and Node.js",
+          "body": "Install Git from https://git-scm.com/downloads if you don't have it. Then install Node.js: on Mac or Linux install nvm from https://github.com/nvm-sh/nvm, on Windows install nvm-windows from https://github.com/coreybutler/nvm-windows. Close and reopen the terminal (the **Terminal** app on Mac, **PowerShell** on Windows), then run this command.",
+          "code": "nvm install latest && nvm use latest"
+        },
+        {
+          "title": "Install pnpm",
+          "code": "corepack enable && corepack prepare pnpm@latest-10 --activate"
+        },
+        {
+          "title": "Download this pull request's code",
+          "body": "If you already have a `seed-bible` folder from an earlier test, run `cd seed-bible` and then only the part starting at `git fetch`.",
+          "code": "git clone https://github.com/HelloAOLab/seed-bible.git && cd seed-bible && git fetch origin pull/2445/head:pr-2445 && git checkout pr-2445"
+        },
+        {
+          "title": "Install and start the MCP server",
+          "body": "The first command takes a few minutes. The second keeps running; leave that window open. It's ready when it shows a line with `http://localhost:8787`. If it asks to install `wrangler`, answer **y**.",
+          "code": "pnpm install\npnpm mcp:dev"
+        },
+        {
+          "title": "Open the MCP Inspector and sign in",
+          "body": "In a **second** terminal window run this command (type `y` if it asks to install a package). A page opens in your browser. Set **Transport Type** to **Streamable HTTP**, **URL** to `http://localhost:8787/account/mcp`, and choose **Connect**. Sign in to Seed Bible with the same account as above. In the **Tools** tab, click a tool's name, fill in only the boxes a test mentions, and choose **Run Tool**. For **branding**, type the branding's name.",
+          "code": "npx @modelcontextprotocol/inspector"
+        }
+      ],
+      "tests": [
+        {
+          "title": "addBrandingNote adds a note that shows in the app",
+          "steps": [
+            "Run **addBrandingNote** with **passage** `John 3:16-17` and **text** `First line.` then a blank line, then `Second paragraph <b>not bold</b>`.",
+            "In your browser window with the branding open, go to **John 3**, open **Discover** and reload the page if needed."
+          ],
+          "expected": [
+            "The tool answers with an `added` note, no error.",
+            "**Notes from <branding name>** shows the note on John 3:16-17, in two paragraphs, with `<b>not bold</b>` shown as plain text, not bold."
+          ]
+        },
+        {
+          "title": "listBrandingNotes, updateBrandingNote and deleteBrandingNotes",
+          "steps": [
+            "Run **listBrandingNotes** with **passage** `John 3`. Copy the note's `id`.",
+            "Run **updateBrandingNote** with that **noteId** and **text** `Changed by the tool`. Reload the app and look at John 3 in Discover.",
+            "Run **deleteBrandingNotes** with **noteIds** `[\"<the id>\"]`. Reload the app and look again."
+          ],
+          "expected": [
+            "The list has the John 3:16-17 note, with its id.",
+            "After the update, the app shows `Changed by the tool` on John 3:16-17.",
+            "After the delete, the tool lists the id under `deleted`, and the note is gone from the app."
+          ]
+        },
+        {
+          "title": "A note across two chapters is refused with a clear message",
+          "steps": [
+            "Run **addBrandingNote** with **passage** `John 3:36-4:2` and **text** `Spans two chapters`."
+          ],
+          "expected": [
+            "The tool answers with an error saying a note is on one chapter, or verses within it, and to add a note to each chapter instead. No note is added."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A branding shared with a team: whether another team member (not the content library's owner) can save notes to it. Setting up a shared branding with two accounts is a lot of work for a tester; a reviewer should check it in the code.",
+    "Notes filed under a translation (the MCP **translation** option): there's no visible difference in the app, since the note shows in every translation.",
+    "The live MCP server at mcp.seedbible.io only changes after this is merged, so it isn't tested here.",
+    "The documentation and README changes are text a reviewer can read in the pull request."
+  ]
+}
