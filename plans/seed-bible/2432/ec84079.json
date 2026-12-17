@@ -1,0 +1,249 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Combine Copy and Share link into a single option in the share sheet",
+  "summary": "Since the last plan, the Share sheet's Copy option now says what it copies: **Copy verse** or **Copy verses** from the verse toolbar, **Copy chapter link** from the reader's own Share button, and **Copy playlist link**, **Copy plan link**, **Copy profile link** or **Copy extension link** elsewhere, each with \"Copy to clipboard\" underneath. The reworded labels also no longer show their old translations in other languages; they show in English until translated. Overall, the separate **Copy** button is gone from the verse toolbar, and copying happens in the Share sheet, whose options are ordered Copy, Share via…, the live session option, then Embed, with Embed tucked under **More options** on phone-width screens.",
+  "generatedAt": "2026-12-17T23:05:28Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2432,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2432",
+    "branch": "feature/copy-relocation",
+    "commit": "ec840799eb76baa14057957e84be94ad0a94f7dc"
+  },
+  "links": [
+    {
+      "label": "Issue 2378: Move Copy from the verse toolbar into the share sheet",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2378"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_copy-relocation/ec840799eb76baa14057957e84be94ad0a94f7dc",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link at the top of this page on a computer (Chrome, Edge or Safari) and, for the phone section, on a phone. If the preview shows an error or doesn't load, wait a few minutes and reload; a just-pushed build can take a little while to deploy."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. A private/incognito window also gives you a clean start."
+    },
+    {
+      "title": "Have somewhere to paste",
+      "body": "Several tests copy text. Keep a plain text editor open to paste into (Notepad on Windows, TextEdit on Mac, or the Notes app on a phone) so you can see exactly what was copied."
+    },
+    {
+      "title": "Go to a chapter",
+      "body": "Open **John 3** in the reader. You don't need to sign in for most tests; the live session test says when you do."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Verse toolbar on a computer",
+      "intro": "Use a normal-size browser window on a computer.",
+      "tests": [
+        {
+          "title": "The verse toolbar no longer has a separate Copy button",
+          "why": "Issue 2378 asks to remove Copy from the toolbar so copying lives in one place.",
+          "steps": [
+            "In **John 3**, click verse 16 to select it.",
+            "Look at the toolbar that appears for the selected verse."
+          ],
+          "expected": [
+            "The toolbar shows **Share** (and the other usual tools such as Highlight and Note), but there is **no Copy** button."
+          ]
+        },
+        {
+          "title": "The Share sheet lists its options in the new order",
+          "why": "Changed since commit `eb93ece`: the first option is now called **Copy verse** instead of **Copy**. Issue 2378 asks for the order Copy → Share via → Start a session → Embed.",
+          "before": "Verse 16 is still selected from the previous test (select it again if not).",
+          "steps": [
+            "Click **Share** in the verse toolbar.",
+            "Read the list of options in the sheet from top to bottom."
+          ],
+          "expected": [
+            "The first option is **Copy verse** with the line \"Copy to clipboard\" under it and a copy (two overlapping pages) icon.",
+            "If your browser offers it, the next option is **Share via…** with the line \"Text, email, WhatsApp, and more\". (Firefox on a computer doesn't offer Share via…, so it's missing there; that's expected.)",
+            "Next is **Start and share session** (or **Share current session** if you're already in one).",
+            "**Embed** (\"Add this passage to a website\") is last.",
+            "There is no option called \"Share a link\" anymore."
+          ]
+        },
+        {
+          "title": "Copy puts the verse text and a link on the clipboard",
+          "why": "Issue 2378: Copy copies the verse text with a link appended.",
+          "steps": [
+            "Select verse 16 in **John 3**, click **Share**, then click **Copy verse**.",
+            "Paste into your text editor (**Ctrl+V** on Windows, **Cmd+V** on Mac)."
+          ],
+          "expected": [
+            "A small \"Copied\" message appears and the Share sheet closes.",
+            "The pasted text starts with the text of John 3:16 and its reference (book, chapter:verse and the translation's short name).",
+            "Below it, after a blank line, is a link to the passage starting with `https://`."
+          ]
+        },
+        {
+          "title": "Copy works with several verses selected",
+          "steps": [
+            "In **John 3**, click verse 16, then also click verses 17 and 18 so all three are selected.",
+            "Click **Share** and look at the first option.",
+            "Click it, and paste into your text editor."
+          ],
+          "expected": [
+            "The first option reads **Copy verses** (plural), with \"Copy to clipboard\" under it.",
+            "The pasted text contains all three verses (16–18) with their reference, followed by a blank line and a link."
+          ],
+          "why": "Changed since commit `eb93ece`: with more than one verse selected, the option reads **Copy verses**."
+        },
+        {
+          "title": "The pasted link opens the right passage",
+          "before": "You need the pasted text from the previous test.",
+          "steps": [
+            "Copy the link line from your text editor.",
+            "Paste it into a new browser tab's address bar and press Enter."
+          ],
+          "expected": [
+            "Seed Bible opens at **John 3** with the shared verses in view."
+          ]
+        },
+        {
+          "title": "Embed still opens the embed step",
+          "steps": [
+            "Select a verse in **John 3**, click **Share**, then click **Embed**."
+          ],
+          "expected": [
+            "The sheet switches to the embed step with a preview of the passage, the same as before this change."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "intro": "Use a phone, or a computer browser window made very narrow (about the width of a phone).",
+      "tests": [
+        {
+          "title": "The phone verse sheet shows Share instead of Copy in its first row",
+          "steps": [
+            "Open **John 3** and tap verse 16.",
+            "Look at the row of tools at the top of the sheet that slides up."
+          ],
+          "expected": [
+            "The first row shows **Highlight**, **Save**, **Note** and **Share**.",
+            "There is no **Copy** button anywhere in the sheet, including when you open the rest of its tools."
+          ]
+        },
+        {
+          "title": "Embed is hidden under More options on a phone",
+          "why": "Issue 2378 asks for Embed to be below the fold on mobile, in a \"more options\" section.",
+          "steps": [
+            "With verse 16 selected, tap **Share**.",
+            "Look at the options shown.",
+            "Tap **More options** at the bottom of the sheet.",
+            "Tap **More options** again."
+          ],
+          "expected": [
+            "At first the sheet shows **Copy verse**, **Share via…** and **Start and share session**, and Embed is not visible.",
+            "A **More options** toggle with a down arrow is at the bottom.",
+            "After tapping it, **Embed** appears under it and the arrow points up.",
+            "Tapping it again hides Embed."
+          ]
+        },
+        {
+          "title": "Share via… opens the phone's share options with the verse text",
+          "steps": [
+            "Select verse 16, tap **Share**, then tap **Share via…**.",
+            "Pick a destination you can check safely, such as **Notes**, **Messages** to yourself, or email to yourself."
+          ],
+          "expected": [
+            "Your phone's share menu opens.",
+            "What arrives includes the text of John 3:16 and a link to the passage."
+          ]
+        },
+        {
+          "title": "Copy on a phone copies the verse text and link",
+          "steps": [
+            "Select verse 16, tap **Share**, then **Copy verse**.",
+            "Paste into the Notes app."
+          ],
+          "expected": [
+            "A \"Copied\" message appears and the sheet closes.",
+            "The pasted text is the verse with its reference, a blank line, then the link."
+          ],
+          "why": "Changed since commit `eb93ece`: the option is now called **Copy verse**."
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Sharing the whole chapter from the reader's Share button copies only a link",
+          "why": "Changed since commit `eb93ece`: the option is now called **Copy chapter link**. This uses the same sheet but has no verse text, so it copies just the link.",
+          "steps": [
+            "With no verses selected, use the reader's own **Share** button (in the top toolbar on a computer, or the quick toolbar on a phone).",
+            "Click **Copy chapter link** and paste into your text editor."
+          ],
+          "expected": [
+            "The sheet's first option is **Copy chapter link**, with \"Copy to clipboard\" under it.",
+            "The pasted text is just the link to the chapter, with no verse text.",
+            "A \"Copied\" message appears and the sheet closes."
+          ]
+        },
+        {
+          "title": "Starting a live session from the Share sheet still works",
+          "before": "Sign in first (you'll get a code by email).",
+          "steps": [
+            "Select a verse in **John 3**, click **Share**, then **Start and share session**."
+          ],
+          "expected": [
+            "A live session starts and the sheet shows its QR code and link, the same as before this change."
+          ]
+        },
+        {
+          "title": "Other Share sheets name the link they copy, and still copy it",
+          "steps": [
+            "Open a playlist and choose its **Share** option. Look at the first option, click it, and paste into your text editor.",
+            "Do the same for a reading plan's **Share** option.",
+            "Do the same from someone's profile with **Share profile** (or your own profile)."
+          ],
+          "expected": [
+            "The playlist's sheet starts with **Copy playlist link**, the reading plan's with **Copy plan link**, and the profile's with **Copy profile link**, each with \"Copy to clipboard\" under it.",
+            "Each paste is that playlist's, plan's or profile's link, and the sheet closes after each copy."
+          ],
+          "why": "Changed since commit `eb93ece`: each sheet's first option now names its link instead of saying just **Copy**."
+        },
+        {
+          "title": "In another language, the reworded options don't show their old wording",
+          "why": "New since commit `eb93ece`: the old translations of \"Share a link\" and \"Use your device share sheet\" were removed, because they described the old behavior. Until translators add the new wording, those labels show in English, which is expected.",
+          "steps": [
+            "Change the interface language to **Español** (in Settings).",
+            "Open **Juan 3**, select verse 16, and choose **Compartir**.",
+            "Read the options, then switch the language back to English."
+          ],
+          "expected": [
+            "The first option reads **Copy verse** (in English) with \"Copiar al portapapeles\" under it. It does **not** say \"Compartir un enlace\".",
+            "If Share via… is offered, it is labeled \"Compartir vía…\" and its description reads \"Text, email, WhatsApp, and more\" (in English), **not** \"Utilice la hoja para compartir de su dispositivo.\"",
+            "The other options and the sheet's title are still in Spanish."
+          ]
+        },
+        {
+          "title": "Dark mode looks right",
+          "steps": [
+            "Switch Seed Bible to dark mode.",
+            "On a phone-width screen, select a verse, tap **Share** and open **More options**."
+          ],
+          "expected": [
+            "The **More options** text, its arrow, and the line above **Embed** are all easy to read against the dark background."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What happens if the browser refuses clipboard access (a \"Couldn't copy to your clipboard.\" message should appear). This is hard to trigger on purpose and is checked by automated tests.",
+    "The **Copy extension link** label on a published extension's Share sheet (in Your Content), and the plain **Copy link** label that the reader's Share button shows while a saved playlist is playing. Both are checked by automated tests; check them by hand only if you already have a published extension or a playing playlist.",
+    "Updated automated tests for the toolbar and Share sheet."
+  ]
+}
