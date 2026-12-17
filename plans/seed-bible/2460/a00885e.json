@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Ensure readable contrast in custom branding themes",
+  "summary": "When someone picks a theme's **Primary** color in the Custom Branding editor, the app now also picks a **Primary text** color that reads on it, and **Secondary** and **Tertiary** shades that text reads on (lighter shades on a light theme, darker ones on a dark theme). The low-contrast badge on a color now checks every place that color is read and shows the worst one, including new checks for the selected tab, toolbar buttons and banners. The MCP server's branding tools report the same problems, with the nearest color that would fix each one; those tests can only run once the PR is merged.",
+  "generatedAt": "2026-12-17T20:49:31Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2460,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2460",
+    "branch": "claude/relaxed-dijkstra-pv5oq8",
+    "commit": "a00885ebe209788230038d75751df0535b143a88"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_relaxed-dijkstra-pv5oq8/a00885ebe209788230038d75751df0535b143a88",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop and open the preview build with the button above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Choose **Log in** and sign in with your email. You'll get a code by email, so use an inbox you can check. Only signed-in people can make a Custom Branding."
+    },
+    {
+      "title": "Words used in this plan",
+      "body": "A **Custom Branding** is a set of colors, logo and settings for someone's own version of Seed Bible. Each has one or more **themes**, each **Based on** Light or Dark. In a theme's editor, every color is a small square (a **tile**) with its name and its color code (like `#2563eb`) next to it. A color that's hard to read shows a small **contrast badge** beside the code, such as `2.1:1`. Hover over the badge to see which text and background it's about. The higher the number, the easier to read; 4.5:1 is the goal."
+    },
+    {
+      "title": "How to type a color",
+      "body": "Click a tile's square to open the color picker. Type the code from the test (including the `#`) into the picker's text box and press **Enter**, then close the picker."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Picking a primary color in the editor",
+      "setup": [
+        {
+          "title": "Make a test Custom Branding",
+          "body": "Open **Your content** in the sidebar, choose **+ Create**, then **Custom Branding**. Under **Themes**, click the one theme to open it and check that **Based on** is **Light**. The tests in this section all happen in this theme. Look in the **Brand** group for the **Primary**, **Primary text**, **Secondary** and **Tertiary** tiles."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A pale primary color gets dark button text",
+          "why": "Before this change the button text stayed white on any primary color, so a pale color made buttons unreadable.",
+          "steps": [
+            "Set **Primary** to `#f5c518` (a bright yellow).",
+            "Look at the **Primary text**, **Secondary** and **Tertiary** tiles."
+          ],
+          "expected": [
+            "**Primary text** changes to a dark color (its code shows `#111111`) and has no contrast badge.",
+            "**Secondary** and **Tertiary** change to paler yellows.",
+            "**Tertiary** has no contrast badge."
+          ]
+        },
+        {
+          "title": "The Primary tile warns when its color can't be read on the selected tab",
+          "why": "New check: a selected tab draws its label in the primary color on the secondary color. Yellow can't be read on any paler yellow, so the editor should say so rather than hide it.",
+          "before": "Primary is still `#f5c518` from the last test.",
+          "steps": [
+            "Look at the **Primary** tile.",
+            "Hover the mouse over its contrast badge."
+          ],
+          "expected": [
+            "The **Primary** tile shows a contrast badge with a number under 4.5, like `1.5:1`.",
+            "The tooltip starts with **Primary on secondary (selected tabs): contrast is only** and ends with **aim for at least 4.5:1 so text stays readable.**"
+          ]
+        },
+        {
+          "title": "A strong primary color gets readable shades with no warnings",
+          "steps": [
+            "Set **Primary** to `#2563eb` (a strong blue).",
+            "Look at the **Primary**, **Primary text**, **Secondary**, **Tertiary** and **Secondary text** tiles, and the **Text** tile in the **Text** group."
+          ],
+          "expected": [
+            "**Primary text** is white again (its code shows `#fff`).",
+            "**Secondary** and **Tertiary** are pale blues.",
+            "None of those tiles shows a contrast badge."
+          ]
+        },
+        {
+          "title": "A color you picked yourself isn't changed by a new primary color",
+          "steps": [
+            "Set **Secondary** to `#ffccdd` (pink).",
+            "Set **Primary** to `#16a34a` (green).",
+            "Look at the **Secondary** and **Tertiary** tiles."
+          ],
+          "expected": [
+            "**Secondary** still shows `#ffccdd`.",
+            "**Tertiary** changed to a pale green."
+          ]
+        },
+        {
+          "title": "The Text tile warns about its hardest-to-read spot, not just the first one",
+          "why": "Before this change a color's badge checked only one background, so dark text on a dark banner color showed no warning. Now the Text color is also checked on Secondary (toolbar buttons and menus) and Tertiary (banners), and the badge shows the worst of them.",
+          "steps": [
+            "Set **Tertiary** to `#222222` (almost black).",
+            "Look at the **Text** tile in the **Text** group and hover over its contrast badge."
+          ],
+          "expected": [
+            "The **Text** tile shows a contrast badge with a small number (under 2).",
+            "The tooltip starts with **Text on tertiary (banners)**."
+          ]
+        },
+        {
+          "title": "Resetting the color makes the warning go away",
+          "steps": [
+            "Click the reset button next to the **Tertiary** tile's code.",
+            "Look at the **Text** tile again."
+          ],
+          "expected": [
+            "**Tertiary** goes back to a pale color.",
+            "The **Text** tile has no contrast badge."
+          ]
+        },
+        {
+          "title": "A dark theme gets darker shades of the primary color",
+          "steps": [
+            "Go back to the Custom Branding and choose **Add theme**. Open the new theme and choose **Dark** under **Based on**.",
+            "Set **Primary** to `#2563eb`.",
+            "Look at the **Secondary**, **Tertiary** and **Text** tiles."
+          ],
+          "expected": [
+            "**Secondary** and **Tertiary** are dark blues, darker than the primary color (not pale blues).",
+            "None of **Primary**, **Primary text**, **Secondary**, **Tertiary** or **Text** shows a contrast badge."
+          ]
+        },
+        {
+          "title": "Your colors are still there after a reload",
+          "steps": [
+            "Wait for the **Custom Branding saved** message, then reload the page.",
+            "Open **Your content**, open the test Custom Branding, and open each theme."
+          ],
+          "expected": [
+            "The first theme still has the green primary and the pink `#ffccdd` Secondary.",
+            "The dark theme still has the blue primary and dark blue shades."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Contrast warnings from the MCP server",
+      "intro": "These tests use the MCP server that AI assistants use to build brandings. Its alpha copy only gets this change after the PR is merged.",
+      "setup": [
+        {
+          "title": "When these tests can be run",
+          "body": "Until this pull request is merged into `develop`, mark every test in this section **Blocked** with the note \"waiting for merge\". Once it's merged, wait about 10 minutes for the alpha server to update."
+        },
+        {
+          "title": "Open the MCP Inspector and connect",
+          "body": "The MCP Inspector is a test page for calling the server's tools by hand. It needs Node.js (install the LTS version from https://nodejs.org if you don't have it). Open a terminal (**Terminal** on Mac, **PowerShell** on Windows), run the command below, and type `y` if it asks to install a package. On the page that opens, set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in with your email when asked. Then open the **Tools** tab and choose **List Tools**. To run a tool, click its name, fill in only the boxes the test mentions, and choose **Run Tool**.",
+          "code": "npx @modelcontextprotocol/inspector"
+        },
+        {
+          "title": "Make a test sample",
+          "body": "Run **createCustomBranding** with **name** `Contrast Test 2460`, **kind** `sample`, **preparedFor** `Contrast Test Ministry`, and **domain** `example.org`. Copy the `id` from the answer (it starts with `customization_`); the tests call it the **branding id**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Adding a theme with a pale primary color lists its contrast problems",
+          "steps": [
+            "Run **addCustomBrandingTheme** with **brandingId** set to the branding id, **name** `Yellow`, **baseTheme** `light`, and **colors** set to `{\"primaryColor\": \"#f5c518\"}`.",
+            "Copy the new theme's id from the answer; the next tests call it the **theme id**.",
+            "Find `contrastWarnings` for the Yellow theme in the answer."
+          ],
+          "expected": [
+            "The theme's `primaryFontColor` is `#111111` (dark text on the yellow).",
+            "`contrastWarnings` has an entry whose `pair` is `Primary on secondary (selected tabs)`, with a `ratio` under 4.5, a `nearestContrastFixedKey`, and a `detail` sentence that says which shade reaches 4.5:1 (or that none does)."
+          ]
+        },
+        {
+          "title": "The readiness check fails the contrast check",
+          "steps": [
+            "Run **getCustomBrandingPreview** with **brandingId** set to the branding id.",
+            "Find the check called `contrast` and the list called `contrast`."
+          ],
+          "expected": [
+            "The `contrast` check isn't passed, and its message says how many color pairs are hard to read and names the theme `Yellow`.",
+            "The `contrast` list has the Yellow theme's pairs, the hardest to read first."
+          ]
+        },
+        {
+          "title": "Switching to a strong primary color clears the warnings",
+          "steps": [
+            "Run **updateCustomBrandingTheme** with **brandingId** set to the branding id, **themeId** set to the theme id, and **colors** set to `{\"primaryColor\": \"#2563eb\"}`.",
+            "Run **getCustomBrandingPreview** again with the branding id."
+          ],
+          "expected": [
+            "The update's answer shows an empty `contrastWarnings` list for the Yellow theme, and its `secondaryColor` and `tertiaryColor` are pale blues.",
+            "In the preview, the `contrast` list has nothing for the Yellow theme."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Brandings saved by older versions of the editor (where Secondary and Tertiary were fixed lighter shades of Primary) should pick up the new readable shades the next time Primary changes. That needs a branding made before this change, so it's covered by the unit tests instead.",
+    "The exact shade picked for each color is worked out by a formula and checked by unit tests; testers only need to check that the result reads well and that no badge appears.",
+    "Highlight color contrast badges are unchanged in the app; the MCP server now also reports them, which unit tests cover."
+  ]
+}
