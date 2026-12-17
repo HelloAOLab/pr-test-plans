@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Display video duration on thumbnail in discovery results",
+  "summary": "Video cards in the Discover panel now look like videos: the preview picture is slightly darkened, a round play button sits in its middle, and, when Seed Bible knows how long the video is, its running time (like `7:12`) appears in a small dark box in the bottom-right corner. Bible Project videos now come with their running time. Other kinds of cards (anything that isn't a video) should look exactly as before. No linked issue, so these tests follow the pull request's description.",
+  "generatedAt": "2026-12-17T21:51:15Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2462,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2462",
+    "branch": "claude/quirky-newton-3u5k8h",
+    "commit": "66d46e2b8a42c5b790853d09a2c38685e67f7e8a"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_quirky-newton-3u5k8h/66d46e2b8a42c5b790853d09a2c38685e67f7e8a",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a laptop or desktop. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. You don't need to sign in."
+    },
+    {
+      "title": "Make sure you have the newest version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac. If video cards in Discover still have no play button after that, open the link in a private/incognito window instead."
+    },
+    {
+      "title": "Turn on discovered content",
+      "body": "Open **Settings** and make sure **Show discovered content** is switched on. The Discover panel shows beside the chapter text on a wide screen."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Video cards in Discover",
+      "tests": [
+        {
+          "title": "A Bible Project video shows a play button and its running time on the picture",
+          "steps": [
+            "Open **Ruth 1**.",
+            "In the Discover panel, find the **Bible Project** section and look at the card **Loyalty in Tragedy & Death**."
+          ],
+          "expected": [
+            "The card's picture is a little darker than normal, with a round, semi-transparent dark circle in its middle holding a white play triangle.",
+            "In the bottom-right corner of the picture is a small dark box with white text reading `7:12`.",
+            "The card's title, description and **Read more** link (if shown) look as they did before, under the picture."
+          ]
+        },
+        {
+          "title": "Running times are written as minutes and seconds",
+          "why": "The time is turned from a number of seconds into minutes:seconds; checking a second video with different numbers catches mistakes in that.",
+          "steps": [
+            "Open **Genesis 1** and look at the **Bible Project** card in Discover.",
+            "Open **John 13** and look at the **Bible Project** card in Discover."
+          ],
+          "expected": [
+            "The Genesis 1 card's corner shows `7:43`.",
+            "The John 13 card (**Jesus' Final Words**) shows `8:32`.",
+            "Seconds always have two digits (for example `7:05`, never `7:5`)."
+          ]
+        },
+        {
+          "title": "A video with no known running time still gets the play button, but no time box",
+          "why": "Seed Bible's own picks (the YouTube videos from Expedition Bible) don't come with a running time.",
+          "steps": [
+            "Stay on **John 13**.",
+            "In Discover, find the **Expedition Bible** section and look at **The Last Supper and Pentecost...HERE!**"
+          ],
+          "expected": [
+            "The picture is darkened with the play button in the middle, like the Bible Project card.",
+            "There is no time box in the corner, and no empty dark box either."
+          ]
+        },
+        {
+          "title": "Pointing at a video card brightens its picture",
+          "steps": [
+            "On **John 13**, move the mouse pointer over the **Jesus' Final Words** card, then move it away."
+          ],
+          "expected": [
+            "While the pointer is over the card, the picture gets noticeably brighter (but still a touch darker than a normal picture). It fades back when the pointer leaves.",
+            "The play button and time box stay where they are and don't flicker."
+          ]
+        },
+        {
+          "title": "Clicking a video card still plays the video",
+          "steps": [
+            "On **John 13**, click the **Jesus' Final Words** card. Try clicking right on the play button in the middle of the picture, not just the title."
+          ],
+          "expected": [
+            "The video player opens beside the text and plays the Bible Project video, the same as clicking a video card did before this change.",
+            "Clicking on the play button works the same as clicking anywhere else on the card."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Dark mode and phones",
+      "tests": [
+        {
+          "title": "The play button and time box are readable in dark mode",
+          "steps": [
+            "Open **Settings** and switch the theme to dark.",
+            "Open **Ruth 1** and look at the **Loyalty in Tragedy & Death** card in Discover."
+          ],
+          "expected": [
+            "The play button and the `7:12` time box look the same as in the light theme: white on dark, easy to read against the picture.",
+            "Nothing around the picture (corners, spacing) looks broken. Switch the theme back afterwards if you like."
+          ]
+        },
+        {
+          "title": "Video cards look right on a phone",
+          "steps": [
+            "Open the preview link on a phone (or make your browser window as narrow as it goes).",
+            "Go to **Ruth 1** and open **Discover** (on a phone, from the bar at the bottom).",
+            "Look at the **Loyalty in Tragedy & Death** card, then tap it."
+          ],
+          "expected": [
+            "The picture fills the card's width with the play button centered on it and `7:12` in its bottom-right corner, not cut off or overlapping the title.",
+            "Tapping the card plays the video."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Cards that aren't videos keep a plain picture",
+          "steps": [
+            "Open **John 13** and click through the filters at the top of the Discover panel (for example **People**, **Places** and **Websites**, whichever are there).",
+            "Look at any card with a picture that isn't a video."
+          ],
+          "expected": [
+            "Those pictures look as they did before: normal brightness, no play button, no time box.",
+            "If you can't find any non-video card with a picture on this chapter, mark this test **Skip** and note that."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Videos from installed extensions that run in their own sandbox (and say their result is a video with a running time): no built-in extension does this, so it can't be tried from the app. Automated tests cover that the time moves into the line under the title when such a video has no picture.",
+    "The exact running time for every Bible Project video. The time shown is the whole video's length, so every section of the same video (for example all the Genesis 1-11 sections) shows the same time."
+  ]
+}
