@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Playlists dont work properly inside an embed",
+  "summary": "Playlists now work inside an embedded reader (a Seed Bible reader placed on another website) at any width, not just phone-sized. In an embed the playlist always uses the phone-style layout, so you can move between steps with previous/next, and the list of steps has a close (X) button that ends the playlist instead of opening Discover. The share window's **Embed** option is back while a playlist plays: it now says \"Add this playlist to a website\" and embeds the playlist's own page, so visitors start from the beginning. Inside an embed, the save star, Edit and Delete are hidden so nothing changes in the viewer's own account.",
+  "generatedAt": "2026-12-17T15:41:57Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2453,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2453",
+    "branch": "feature/2288",
+    "commit": "24be5511e37fecd9bda4ef7f935989719e01c5b8"
+  },
+  "links": [
+    {
+      "label": "Issue 2288: Playlists don't work properly inside an embed",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2288"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2288/24be5511e37fecd9bda4ef7f935989719e01c5b8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the browser window as wide as your screen. Open the preview link at the top of this page. If it shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If the page looks like an older version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email (you'll get a code, so have your inbox open). Several tests check that an embed doesn't touch your account, so they only mean something while you're signed in."
+    },
+    {
+      "title": "Find a playlist with at least 3 steps",
+      "body": "Open **Discover** and pick any playlist that has 3 or more steps. Opening it shows the playlist's page with its title, its list of steps and a **Start Reading** button. Keep this playlist for every test. It's easiest if it's someone else's playlist, but one of your own works too (and is needed for one test)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Getting the embed code for a playlist",
+      "intro": "The share window offers Embed for a playing playlist again.",
+      "tests": [
+        {
+          "title": "Share offers Embed while a playlist plays, worded for a playlist",
+          "why": "Issue 2288 asks for Embed to come back for playlists once embeds handle them.",
+          "steps": [
+            "Make the browser window narrow, about the width of a phone (drag its edge until the layout switches to the phone style).",
+            "On the playlist's page, choose **Start Reading**.",
+            "When the list of steps fills the screen, choose **Continue Reading** to go to the step's passage.",
+            "Choose **Share** in the reader's header."
+          ],
+          "expected": [
+            "The share window lists an **Embed** option.",
+            "Its description reads \"Add this playlist to a website\" (not \"Add this passage to a website\")."
+          ]
+        },
+        {
+          "title": "The embed code points at the playlist's page, not the current step",
+          "why": "Issue 2288: the embed should use the playlist's own address without a step, so visitors start from the playlist's page.",
+          "before": "Continue from the previous test with the share window open. If you're on step 1, first close it, move to step 2 with next, and open Share again.",
+          "steps": [
+            "Choose **Embed**.",
+            "Look at the **Embed code** box and the **Preview** below it.",
+            "Choose **Copy**, paste the code into a note or text editor, and find the address after `src=\"`."
+          ],
+          "expected": [
+            "The preview shows the playlist's page (title, steps, Start Reading), not the passage of the step you were on.",
+            "The address contains the playlist's name and `embed=minimal`, and does not end in a step number (such as `/2`) before the `?`."
+          ]
+        },
+        {
+          "title": "Sharing a plain passage still embeds the passage",
+          "why": "Nearby behavior the change touches: the usual passage Embed must stay the same.",
+          "steps": [
+            "Close the share window, then close the playlist (the back or close button on the list of steps).",
+            "Open **John 3** in the reader.",
+            "Choose **Share**, then look at the **Embed** option and choose it."
+          ],
+          "expected": [
+            "Embed reads \"Add this passage to a website\".",
+            "The preview shows John 3."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playing a playlist in a wide embed",
+      "intro": "These open the embed address in a full, wide browser tab, which is how a wide embed on someone's website behaves.",
+      "setup": [
+        {
+          "title": "Open the embed address wide",
+          "body": "Make the browser window full width again. Open a new tab and paste the address you copied from `src=\"…\"` in the earlier test (everything between the quotes). If you no longer have it, open the playlist's page and add `?embed=minimal` to the end of the address in the address bar, then press Enter."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The playlist page opens full screen, with no save star, Edit or Delete",
+          "why": "An embed plays the playlist only: saving, editing or deleting would act on the viewer's own account from inside someone else's website.",
+          "steps": [
+            "Look at the header of the playlist's page in the embed tab.",
+            "If the playlist is one of yours, also open the **⋯** (playlist options) menu if there is one."
+          ],
+          "expected": [
+            "The page fills the embed; there's no reader showing beside it.",
+            "There's a **Share** button but no star (save) button.",
+            "There's no Edit or Delete, even for a playlist you made."
+          ]
+        },
+        {
+          "title": "Previous and next work while the playlist plays in a wide embed",
+          "why": "Issue 2288, point 1: on small-desktop and wider embeds the navigation bar with previous/next was missing, so you couldn't page through the playlist.",
+          "steps": [
+            "Choose **Start Reading**.",
+            "When the list of steps shows, choose **Continue Reading**.",
+            "Use the next button in the reader's navigation bar to go to step 2, then step 3.",
+            "Use the previous button to go back to step 2."
+          ],
+          "expected": [
+            "The list of steps fills the embed (phone-style), rather than sitting beside the reader.",
+            "After Continue Reading, the reader shows step 1's passage with a navigation bar that has previous and next.",
+            "Next and previous move between the playlist's steps, and the passage changes each time."
+          ]
+        },
+        {
+          "title": "The list of steps has a close (X) button with no save star",
+          "why": "Issue 2288, point 2: in an embed the playlist should have a close button that ends it.",
+          "steps": [
+            "Try to get back to the list of steps from the reader. Note in your results what you used (for example a playlist card or button), or that you couldn't find a way.",
+            "If you couldn't, reload the embed tab and choose **Start Reading** again, which shows the list of steps.",
+            "Look at the top-left button and the header buttons of the list of steps."
+          ],
+          "expected": [
+            "The top-left button is an **X** (labelled \"Close playlist\" if you hover it), not a back arrow.",
+            "There's a Share button but no star."
+          ]
+        },
+        {
+          "title": "Closing the playlist goes back to the reader, never to Discover",
+          "why": "Issue 2288, point 2: backing out used to open the Discover panel, which shouldn't be reachable in an embed.",
+          "steps": [
+            "In the list of steps, choose the **X**.",
+            "Then try the browser's Back button once."
+          ],
+          "expected": [
+            "The playlist ends and the embed shows the plain reader.",
+            "The Discover panel doesn't open at any point."
+          ]
+        },
+        {
+          "title": "Playing in an embed doesn't change your progress on the full site",
+          "why": "While signed in, an embed shares your sign-in; the PR stops it saving play history, since playing on someone's website isn't your own reading.",
+          "steps": [
+            "In the embed tab, start the playlist again and move forward to its last-but-one step with next, then close it with the X.",
+            "Go to your first tab (the normal site, no `embed` in the address) and open the same playlist's page."
+          ],
+          "expected": [
+            "The playlist's page on the normal site doesn't show progress from what you just did in the embed (for example, it doesn't offer to continue at the step you reached in the embed)."
+          ]
+        },
+        {
+          "title": "Works in dark mode",
+          "steps": [
+            "Switch your device or browser to dark mode.",
+            "Open the embed code window again (as in the first section), set **Theme** to a dark option, and open its address in a tab.",
+            "Start the playlist and open the list of steps."
+          ],
+          "expected": [
+            "Text, the X button and the navigation bar are all readable on the dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "On the normal site (no `embed` in the address).",
+      "tests": [
+        {
+          "title": "On a wide screen the playlist still plays beside the reader, with a back arrow and star",
+          "steps": [
+            "In a full-width window on the normal site, open the playlist and choose **Start Reading**.",
+            "Look at the list of steps and its header.",
+            "Choose the back arrow at its top-left."
+          ],
+          "expected": [
+            "The list of steps sits beside the reader, as before.",
+            "Its header has a back arrow (not an X), a star and Share.",
+            "Choosing the back arrow ends the playlist the same way it did before this change."
+          ]
+        },
+        {
+          "title": "Your own playlist page still shows the star, Edit and Delete",
+          "before": "You need a playlist you made. Skip this test if you don't have one.",
+          "steps": [
+            "On the normal site, open one of your own playlists' pages.",
+            "Open its **⋯** menu."
+          ],
+          "expected": [
+            "The star (save) button is there.",
+            "The menu has **Edit** and **Delete**."
+          ]
+        },
+        {
+          "title": "On a phone-width window the list of steps still has a back arrow",
+          "steps": [
+            "Make the window phone-width on the normal site.",
+            "Start the playlist, then choose the back arrow on the list of steps."
+          ],
+          "expected": [
+            "The button is a back arrow, not an X.",
+            "Choosing it returns you to the reader, as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That an embed sends no playlist analytics (usage tracking). It isn't visible in the app and is covered by automated tests.",
+    "A real third-party website with the embed pasted in. Opening the embed address in its own tab behaves the same way."
+  ]
+}
