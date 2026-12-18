@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Playlists: Back to where you were banner after following a reference",
+  "summary": "Before this PR, following a footnote's or a cross-reference's link while playing a playlist moved the reader to the new passage with no way back to the playlist. Now the reader stays in the playlist and a **Go back to where you were** banner appears above the reader's toolbar, naming the step you left. While the banner shows, the previous/next arrows (and swipes on a phone) move through Bible chapters instead of playlist steps. Tapping the banner, or any step in the playlist's list, takes you back to the step. The small **Back to playlist** button that used to appear inside a step's note is replaced by this banner.",
+  "generatedAt": "2026-12-18T15:14:21Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2466,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2466",
+    "branch": "feature/2382",
+    "commit": "5279542c866d8fa6f604853b23a5407f75713436"
+  },
+  "links": [
+    {
+      "label": "Issue 2382: Playlists: \"Back to where you were\" banner after following a reference",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2382"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2382/5279542c866d8fa6f604853b23a5407f75713436",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer (a phone is needed for one section near the end). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. You need an account to make a playlist."
+    },
+    {
+      "title": "Turn on footnotes and pick a translation with them",
+      "body": "Open **Settings**, choose **Display & Theme**, and under **Scripture elements** make sure **Show footnotes** is turned on. Then go back to reading and switch the reader to the **BSB** (Berean Standard Bible) translation, which has footnotes that link to other passages."
+    },
+    {
+      "title": "Install the References extension",
+      "body": "Open the app's menu and go to **Extensions**. If **References** isn't already under **Installed**, install it from **Available**. If it asks **Save cross-references for offline use?**, either choice is fine. If you can't find **References** at all, mark the cross-reference tests **Blocked** and say so in the note."
+    },
+    {
+      "title": "Make a test playlist",
+      "body": "Open **Discover**, choose **+ Create**, then **Playlist**. Title it `Return banner test`. Use **Add step** to add three **Scripture** steps, in this order: (1) `Matthew 1:18-25`, and on this step use **Add note** and type `Compare Romans 5:8 here.` as the note; (2) `Psalm 23`; (3) `John 3:16-21`. Then publish it (**Only me** is fine for who can open it) or save it, and play it from the start. Below, \"the playlist\" means this one, and \"step 1\" means Matthew 1:18-25."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The banner after following a link",
+      "intro": "Do these on a computer, in order: each one picks up where the last left off.",
+      "tests": [
+        {
+          "title": "No banner while you're on the playlist's own step",
+          "before": "The playlist is playing and showing step 1, **Matthew 1**.",
+          "steps": [
+            "Look just above the reader's toolbar (the bar with the previous/next arrows)."
+          ],
+          "expected": [
+            "There's no **Go back to where you were** banner.",
+            "The previous/next arrows move through the playlist's steps (pressing next would go to **Psalm 23**). Don't press it yet."
+          ]
+        },
+        {
+          "title": "Following a footnote's link shows the banner",
+          "steps": [
+            "Scroll to **Matthew 1:23** and click its small footnote marker.",
+            "In the footnote window, click the **Isaiah 7:14** link. (If this footnote has no link, find any footnote in the chapter whose text shows a Bible reference as a link, and use that instead.)"
+          ],
+          "expected": [
+            "The reader moves to **Isaiah 7** (or the chapter your link named), in the same tab. The playlist is still playing.",
+            "A banner appears just above the toolbar reading **Go back to where you were**, with the step's name underneath (for example `Matthew 1:18-25`), an undo icon on the left and an arrow on the right."
+          ]
+        },
+        {
+          "title": "While the banner shows, the arrows move through chapters, not steps",
+          "why": "Issue 2382: while the banner shows, forward/back move between chapters, not playlist items.",
+          "before": "You're on Isaiah 7 with the banner showing (previous test).",
+          "steps": [
+            "Press the toolbar's next arrow once.",
+            "Press the previous arrow twice."
+          ],
+          "expected": [
+            "Next takes you to **Isaiah 8**, not to Psalm 23. Previous then takes you to **Isaiah 7**, then **Isaiah 6**.",
+            "The **Go back to where you were** banner stays the whole time, still naming step 1."
+          ]
+        },
+        {
+          "title": "Tapping the banner returns to the step",
+          "steps": [
+            "Click the **Go back to where you were** banner."
+          ],
+          "expected": [
+            "The reader goes back to **Matthew 1**, at step 1 of the playlist.",
+            "The banner disappears.",
+            "The arrows move through playlist steps again: pressing next now goes to **Psalm 23**. Press previous to return to step 1 afterwards."
+          ]
+        },
+        {
+          "title": "Following a cross-reference also shows the banner",
+          "before": "You're on step 1 (Matthew 1), with no banner.",
+          "steps": [
+            "Scroll to the bottom of the chapter, where discovered content is listed, and find a **References** card for a verse in Matthew 1 (for example verse 23). Or select a verse to see its cards.",
+            "Open the card's text for one of its cross-references (the button that shows the reference's text) and choose **Go to verse**."
+          ],
+          "expected": [
+            "The reader moves to that cross-reference's chapter in the same tab, with the playlist still playing.",
+            "The **Go back to where you were** banner appears above the toolbar, naming step 1."
+          ]
+        },
+        {
+          "title": "Choosing a step in the playlist's list also returns",
+          "why": "Issue 2382: tapping the banner or any playlist item returns to the playlist. Choosing the step you were already on used to do nothing, so it couldn't bring you back.",
+          "before": "You're away at the cross-reference's chapter with the banner showing (previous test).",
+          "steps": [
+            "In the playlist's list of steps (in the Discover panel beside the reader), choose step 1, **Matthew 1:18-25**, the step you were already on."
+          ],
+          "expected": [
+            "The reader goes back to **Matthew 1** and the banner disappears."
+          ]
+        },
+        {
+          "title": "Choosing a different step from the list while away goes to that step",
+          "steps": [
+            "Follow the Matthew 1:23 footnote link again (as before), so the banner shows.",
+            "In the playlist's list of steps, choose step 3, **John 3:16-21**."
+          ],
+          "expected": [
+            "The reader goes to **John 3**, the playlist is on step 3, and the banner is gone.",
+            "The arrows step through the playlist again (previous goes to Psalm 23)."
+          ]
+        },
+        {
+          "title": "A link inside the step's note shows the banner too, and the old button is gone",
+          "why": "The note's own **Back to playlist** button was replaced by the banner.",
+          "steps": [
+            "Go back to step 1 (Matthew 1) from the list of steps.",
+            "In the step's note (`Compare Romans 5:8 here.`), click the **Romans 5:8** link."
+          ],
+          "expected": [
+            "The reader moves to **Romans 5** and the **Go back to where you were** banner appears above the toolbar, naming step 1.",
+            "There is no separate **Back to playlist** button inside the note any more.",
+            "Clicking the banner brings you back to Matthew 1."
+          ]
+        },
+        {
+          "title": "Reading on a few chapters, then going back",
+          "steps": [
+            "Follow the Matthew 1:23 footnote link again, so you're on Isaiah 7 with the banner.",
+            "Press next three times (to Isaiah 10).",
+            "Reload the page (F5, or Cmd+R on Mac). If the playlist is no longer playing after the reload, note that and skip the last step.",
+            "Click the banner."
+          ],
+          "expected": [
+            "Each next goes one chapter on in Isaiah, and the banner stays.",
+            "Clicking the banner brings you back to **Matthew 1**, step 1, wherever you'd read to."
+          ]
+        },
+        {
+          "title": "The banner looks right in dark mode and in another language",
+          "steps": [
+            "Follow a footnote link so the banner shows.",
+            "Switch the app to dark mode in **Settings** and look at the banner.",
+            "In **Settings**, switch the app's language to **Español** (or any other language) and look again. Then switch back."
+          ],
+          "expected": [
+            "In dark mode the banner's text and icons are easy to read against its background, like the rest of the toolbar.",
+            "In the other language the banner's text is translated, or shown in English if that language has no translation yet. Either is fine, as long as the text isn't a code like `playlist-return-to-step`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Open the preview on a phone",
+          "body": "Open the preview link on a phone, signed in with the same account, with **Show footnotes** on and the **BSB** translation. Play the `Return banner test` playlist from the start. (A narrow browser window on a computer is a fallback, but swiping needs a real phone.)"
+        }
+      ],
+      "tests": [
+        {
+          "title": "The banner shows above the arrows, and the arrows and swipes move through chapters",
+          "steps": [
+            "On step 1 (Matthew 1), tap the footnote marker at verse 23 and tap its **Isaiah 7:14** link.",
+            "Look above the bottom navigation (the arrows).",
+            "Swipe left on the text to go forward, then tap the next arrow."
+          ],
+          "expected": [
+            "The **Go back to where you were** banner shows across the screen just above the bottom navigation, naming step 1.",
+            "The step's note sheet (if it was showing) is hidden while you're away.",
+            "The swipe takes you to **Isaiah 8** and the arrow to **Isaiah 9**: chapters, not playlist steps. The banner stays."
+          ]
+        },
+        {
+          "title": "Tapping the banner, or a step in the list, returns on a phone",
+          "steps": [
+            "Tap the banner.",
+            "Follow the footnote link again. Then tap the back button at the top left (**Back to the playlist**) to open the list of steps, and tap step 1."
+          ],
+          "expected": [
+            "Tapping the banner brings you back to **Matthew 1** and the banner disappears; swiping left now goes to **Psalm 23**.",
+            "Tapping step 1 in the list also brings you back to Matthew 1, with the list put away and the banner gone."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Without a playlist, footnote links and cross-references work as before",
+          "steps": [
+            "Stop the playlist (close it), and open **Matthew 1** in a normal tab.",
+            "Click the Matthew 1:23 footnote marker and its **Isaiah 7:14** link."
+          ],
+          "expected": [
+            "The reader goes to Isaiah 7 as usual, with no **Go back to where you were** banner.",
+            "The arrows move through chapters, as they always do."
+          ]
+        },
+        {
+          "title": "Moving through the playlist with the arrows still works",
+          "steps": [
+            "Play the playlist from the start again.",
+            "Without following any links, press next twice, then previous once."
+          ],
+          "expected": [
+            "Next goes to step 2 (**Psalm 23**), then step 3 (**John 3**); previous goes back to Psalm 23.",
+            "No banner appears at any point."
+          ]
+        },
+        {
+          "title": "In a shared session, the banner sits under the group's bar",
+          "why": "When both show, the banner stacks under the shared session's \"Group is on …\" row rather than replacing it.",
+          "before": "Optional: needs a second browser or a private window signed in with another account. If you can't do it, mark it **Skip**.",
+          "steps": [
+            "In the playlist's tab, choose **Share**, then **Start and share session**, and join from the second browser with the share link.",
+            "In the second browser, follow the Matthew 1:23 footnote link (or another link) so that browser shows the banner. If the group's row also shows there, look at both."
+          ],
+          "expected": [
+            "Where both show, the **Go back to where you were** banner is directly under the group's row, closest to the toolbar, and neither covers the other.",
+            "Clicking the banner brings that browser back to the step."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The banner's spot at the top of the chapter in a minimal embed on a wide screen (the toolbar-less embedded reader). It isn't reachable from the normal app.",
+    "Links followed from outside the reader (chat, search, the full References pane, Today) are meant to move the reader as before, without the banner. These aren't tested here beyond the playlist-off check.",
+    "Translations of the new banner text: only the English text was added; other languages get theirs later."
+  ]
+}
