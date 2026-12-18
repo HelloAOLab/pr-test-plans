@@ -1,0 +1,294 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add featured content to reader and Today layout",
+  "summary": "A Custom Branding's owner can now feature items from its content library. A link, video, playlist or reading plan featured **at the top of the reader** shows on its passages in a \"From <branding name>\" block, instead of among Discover's results. Featuring something **on the Today screen** is a separate choice: it lists the item in a new \"Featured content\" section the owner can add to their Today screen. Note: the PR description was written before the latest commit, and describes Today showing everything featured. In this version, Today only shows what is featured on the Today screen, and these tests follow that.",
+  "generatedAt": "2026-12-18T21:45:39Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2441,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2441",
+    "branch": "claude/laughing-gates-ifzz39",
+    "commit": "b1c7a5bc6a7e5c789f06c64fc4ea0fec47654540"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_laughing-gates-ifzz39/b1c7a5bc6a7e5c789f06c64fc4ea0fec47654540",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an account whose email inbox you can check (Seed Bible sends a code by email). This is the church owner's account in the tests below."
+    },
+    {
+      "title": "Make a Custom Branding to test with",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Under **Branding**, choose **Create**, then **Custom Branding**, and name it `Featured Test Church`. A new branding is best, so nothing else in its library gets in the way. In its editor, open **Content library** and choose **Create content library**. Below, \"the library\" means this screen."
+    },
+    {
+      "title": "Copy a YouTube video link",
+      "body": "In another tab, open https://www.youtube.com, open any short public video, and copy its address from the address bar (it contains `watch?v=`). You'll paste it in the first test."
+    },
+    {
+      "title": "Add two ordinary published items",
+      "body": "In the library, choose **Add content**, then **Add a link**. Fill in **Link** `https://example.org/john-10-notes`, **Title** `John 10 notes`, **Passages it covers** `John 10:1-18`, and choose **Publish**. Add a second one the same way: **Link** `https://example.org/psalm-23`, **Title** `Psalm 23 article`, **Passages it covers** `Psalm 23`, and choose **Publish**. Leave both feature boxes unticked for these two."
+    },
+    {
+      "title": "Get the visitor link",
+      "body": "Go back to the branding's main page in the editor and choose **Share** (a message says the link was copied). Open a private/incognito window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox), paste the link, and press Enter. Check the address starts with `https://alpha.seedbible.org/b/claude_laughing-gates-ifzz39/`. If it starts with something else (like `https://seedbible.org/`), replace everything before the `?` with the preview link above. Don't sign in. This is the **visitor window**; keep the editor open in your normal window. After any change in the editor, reload the visitor window (F5, or Cmd+R on Mac) to see it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Featuring things in the editor",
+      "tests": [
+        {
+          "title": "The item form has two separate feature boxes",
+          "steps": [
+            "In the library, choose **Add content**, then **Add a link**.",
+            "Look below the passages field."
+          ],
+          "expected": [
+            "There's a tick box **Feature it at the top of the reader**, with the hint **Readers see it above the chapter heading on its passages, under “From” your branding's name.**",
+            "There's a second tick box **Feature it on the Today screen**, with the hint **Readers see it in your Today screen's “Featured content” section, if you've added one.**",
+            "Both start unticked."
+          ]
+        },
+        {
+          "title": "A featured video gets a Featured badge",
+          "before": "Continue in the form from the previous test.",
+          "steps": [
+            "Paste your YouTube link into **Link**. Type `Good Shepherd video` as **Title** and `John 10` as **Passages it covers**.",
+            "Tick **Feature it at the top of the reader** only, and choose **Publish**.",
+            "Find `Good Shepherd video` in the library's content list."
+          ],
+          "expected": [
+            "Next to its **Published** status there's a **Featured** badge.",
+            "There's no **On Today** badge."
+          ]
+        },
+        {
+          "title": "An item's menu switches featuring on and off",
+          "steps": [
+            "On the `Psalm 23 article` row, open its **…** menu (labelled **More for Psalm 23 article**).",
+            "Choose **Feature at the top of the reader**.",
+            "Open the menu again and look at the wording.",
+            "Choose **Feature on the Today screen**, then open the menu again.",
+            "Choose **Stop featuring on the Today screen**."
+          ],
+          "expected": [
+            "After the first choice, the row shows a **Featured** badge, and the menu now says **Stop featuring at the top of the reader**.",
+            "After **Feature on the Today screen**, an **On Today** badge appears too, and the menu says **Stop featuring on the Today screen**.",
+            "After stopping it on Today, only **Featured** is left. Leave `Psalm 23 article` featured at the top of the reader for the later tests."
+          ]
+        },
+        {
+          "title": "Featuring a playlist with no passages explains what's missing",
+          "steps": [
+            "In the library, choose **Add content**, then **New playlist**. Name it `Holy Week`, add one step for the passage `John 12`, and save it. Don't publish it.",
+            "Back in the library, find `Holy Week` under **Playlists & reading plans** and open its **…** menu.",
+            "Choose **Feature at the top of the reader**.",
+            "Open the menu again and choose **Feature on the Today screen**."
+          ],
+          "expected": [
+            "The first choice shows a message: **Featured “Holy Week”. Give it passages so readers see it at the top of the reader.**",
+            "The second shows: **“Holy Week” will show on the Today screen once it's published**.",
+            "The row shows **Draft**, then **Featured** and **On Today** badges."
+          ]
+        },
+        {
+          "title": "Giving a draft playlist passages changes the message",
+          "steps": [
+            "On `Holy Week`, open the **…** menu, choose **Passages for Discover**, set it to `John 12`, and save.",
+            "Open the menu and choose **Stop featuring at the top of the reader**, then open it again and choose **Feature at the top of the reader**."
+          ],
+          "expected": [
+            "Stopping shows **“Holy Week” no longer shows at the top of the reader**.",
+            "Featuring it again shows **“Holy Week” will show at the top of the reader on its passages once it's published**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What visitors see in the reader",
+      "tests": [
+        {
+          "title": "A featured item shows above the chapter heading, not in Discover",
+          "steps": [
+            "In the visitor window, make the window narrow (about half your screen or less).",
+            "Open **John 10**.",
+            "Look above the book and chapter heading, then open Discover and look through its results."
+          ],
+          "expected": [
+            "Above the heading there's a block titled **From Featured Test Church** with `Good Shepherd video`: its picture (or a play icon) and its title.",
+            "`Good Shepherd video` is **not** among Discover's results.",
+            "`John 10 notes` (not featured) is still in Discover as before."
+          ]
+        },
+        {
+          "title": "On a wide window the featured block sits beside the text",
+          "steps": [
+            "In the visitor window, make the window full width on a computer screen (at least about 1100 pixels wide), still on **John 10**.",
+            "Look at the column beside the scripture and above the chapter heading."
+          ],
+          "expected": [
+            "The **From Featured Test Church** block now sits in the column beside the text, above the Discover panel.",
+            "It's no longer above the chapter heading: it appears only once on the page.",
+            "Scrolling down the chapter, the block scrolls away with it."
+          ]
+        },
+        {
+          "title": "A featured video plays beside the text, and the block steps aside",
+          "steps": [
+            "On **John 10**, click `Good Shepherd video` in the featured block.",
+            "Close the video player."
+          ],
+          "expected": [
+            "The video plays inside the reader, as a video clicked in Discover does.",
+            "While it plays, the **From Featured Test Church** block is gone.",
+            "After closing the player, the block comes back."
+          ]
+        },
+        {
+          "title": "A featured link opens in a pop-up",
+          "steps": [
+            "Open **Psalm 23**.",
+            "Click `Psalm 23 article` in the featured block."
+          ],
+          "expected": [
+            "The featured block shows `Psalm 23 article` with an open-in-new icon.",
+            "Clicking it opens the link in a pop-up over the reader, as clicking it in Discover did before.",
+            "It isn't also listed among Discover's results for Psalm 23."
+          ]
+        },
+        {
+          "title": "A featured draft stays hidden until it's published",
+          "steps": [
+            "In the editor, add a link: **Link** `https://example.org/draft`, **Title** `Draft featured item`, **Passages it covers** `John 10`, tick **Feature it at the top of the reader**, and choose **Save draft**.",
+            "Reload the visitor window on **John 10**.",
+            "In the editor, publish `Draft featured item` (from its row or its **…** menu), then reload the visitor window again."
+          ],
+          "expected": [
+            "While it's a draft, the featured block shows only `Good Shepherd video`.",
+            "After publishing, `Draft featured item` appears in the featured block too, and its **Featured** badge stayed on in the editor."
+          ]
+        },
+        {
+          "title": "A chapter with nothing featured has no featured block",
+          "steps": [
+            "In the visitor window, open **John 3**."
+          ],
+          "expected": [
+            "There's no **From Featured Test Church** block anywhere; the page looks as it did before this change."
+          ]
+        },
+        {
+          "title": "The featured block fits a phone screen and reads well in dark mode",
+          "steps": [
+            "Open the visitor link on a phone (or make the window about phone width) and open **John 10**.",
+            "Switch to the dark theme in **Settings** and look again."
+          ],
+          "expected": [
+            "The block sits above the book and chapter heading, its text wraps, and nothing spills off the side of the screen.",
+            "In dark mode the heading, titles and descriptions are easy to read; nothing is dark text on a dark background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Today screen's Featured content section",
+      "tests": [
+        {
+          "title": "The Featured content section can be added, and says when it's empty",
+          "steps": [
+            "In your normal window, go back to the branding's editor and open **Today screen**.",
+            "Click **Add a section for your church** and look at the list.",
+            "Choose **Featured content**."
+          ],
+          "expected": [
+            "The list includes **Featured content**, described as **Links, videos, playlists and reading plans you feature on the Today screen from your content library.**",
+            "Its settings say **Shows everything published that you feature on the Today screen. Choose “Feature on the Today screen” on an item, playlist or reading plan in your content library.** and have an optional **Heading** box showing **Featured** as a placeholder.",
+            "In the Today screen picture, the section is titled **Featured** and says **Nothing featured on Today yet. …** (nothing published is featured on Today yet)."
+          ]
+        },
+        {
+          "title": "Only things featured on Today are listed there",
+          "steps": [
+            "In the library, open the **…** menu on `Good Shepherd video` and choose **Feature on the Today screen**.",
+            "Reload the page, go back to the branding's **Today screen** editor, and look at the Featured section."
+          ],
+          "expected": [
+            "`Good Shepherd video` is listed, with **John 10** under its title.",
+            "`Psalm 23 article` (featured only at the top of the reader) is **not** listed, and nor is the draft `Holy Week` playlist."
+          ]
+        },
+        {
+          "title": "A visitor can open a featured video from Today",
+          "steps": [
+            "Reload the visitor window and open **Today**.",
+            "Find the **Featured** section under the church heading and click `Good Shepherd video`."
+          ],
+          "expected": [
+            "The section lists `Good Shepherd video` with **John 10** under it.",
+            "Clicking it opens **John 10** and plays the video there."
+          ]
+        },
+        {
+          "title": "Publishing a playlist featured on Today puts it on Today",
+          "steps": [
+            "In the library, choose **Publish** on the `Holy Week` playlist.",
+            "Reload the visitor window, open **Today**, and click `Holy Week` in the Featured section."
+          ],
+          "expected": [
+            "`Holy Week` is now listed in the Featured section, with a collection icon (or its picture).",
+            "Clicking it opens the playlist's own page."
+          ]
+        },
+        {
+          "title": "The section's heading can be changed",
+          "steps": [
+            "In the **Today screen** editor, pick the Featured section and type `Don't miss` in **Heading**.",
+            "Reload the visitor window and open **Today**."
+          ],
+          "expected": [
+            "The section is titled **Don't miss** in the editor picture and in the visitor window."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Stopping featuring puts an item back in Discover",
+          "steps": [
+            "In the library, open the **…** menu on `Psalm 23 article` and choose **Stop featuring at the top of the reader**.",
+            "Reload the visitor window and open **Psalm 23**."
+          ],
+          "expected": [
+            "There's no featured block on Psalm 23.",
+            "`Psalm 23 article` is back among Discover's results."
+          ]
+        },
+        {
+          "title": "The reader without a branding looks as before",
+          "steps": [
+            "In your normal window, close the branding editor, open the plain preview link (not the branding link), and open **John 10**."
+          ],
+          "expected": [
+            "No **From …** block appears, and Discover shows its usual results."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The AI assistant (MCP server) tools gained feature options. They run on the separate MCP server, which the preview build doesn't include.",
+    "Layouts where Discover is set to sit below the text, a split view or a side pane narrowing the reader: the featured block should sit above the heading there, but these tests only check narrow vs. wide windows.",
+    "Reading plans can be featured the same way as playlists; the tests use a playlist only, to keep the setup short.",
+    "Data-format changes (the new featured flags and the published featured list) are covered by unit tests."
+  ]
+}
