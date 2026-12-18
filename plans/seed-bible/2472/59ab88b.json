@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Centralize HTML escaping and handle missing builds with 404s",
+  "summary": "Behind the scenes, Seed Bible had seven slightly different copies of the code that makes typed text safe to put inside a web page. This PR swaps them all for one shared, widely used library. Nothing should look different: the tests below check the places in the app that use it (links and verses inserted into playlist notes, and the Share → Embed code) still come out right. The PR also makes the server show a plain \"404\" page for a broken preview link, but that part can't be tried on the preview (see \"Not covered\").",
+  "generatedAt": "2026-12-18T21:31:51Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2472,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2472",
+    "branch": "claude/tender-cerf-ynszd6",
+    "commit": "59ab88b49f5aa5564556050cf422ad0216c0fefc"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_tender-cerf-ynszd6/59ab88b49f5aa5564556050cf422ad0216c0fefc",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link above in Chrome, Safari or Firefox on a computer. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email address. Seed Bible emails you a code, so use an address whose inbox you can check. Creating playlists needs an account."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Inserting links and verses into a playlist note",
+      "intro": "The playlist note editor's INSERT buttons build their links with the new shared code.",
+      "setup": [
+        {
+          "title": "Start a playlist with two steps",
+          "body": "Choose **Create**, then **Playlist**. Give it any title. Use **Add a step** to add a Scripture step for **John 3**, then use **Add a step** again and choose the note step (\"Your own words between steps\"). The tests below all happen in that note step's text box."
+        }
+      ]
+      ,
+      "tests": [
+        {
+          "title": "A web address with & in it is inserted whole",
+          "why": "The & sign is one of the characters the escaping code changes. If it were handled wrongly, the link would be cut off or show odd text like `&amp;`.",
+          "steps": [
+            "In the note step, under INSERT, choose **Link**.",
+            "Type `https://example.com/?a=1&b=2` and choose **Insert**.",
+            "Hover over the new link (or tap it on a phone, without leaving the page if asked)."
+          ],
+          "expected": [
+            "The note shows a link reading exactly `https://example.com/?a=1&b=2`, with no `&amp;` or other strange characters.",
+            "The link's address (shown at the bottom corner of the browser when hovering) is the same full address, including `&b=2`."
+          ]
+        },
+        {
+          "title": "Embedding a verse inserts the reference as text",
+          "steps": [
+            "Under INSERT, choose **Embed verse**.",
+            "Type `John 3:16` and choose **Insert**."
+          ],
+          "expected": [
+            "`John 3:16` appears in the note (the editor may turn it into a verse link on its own).",
+            "No stray symbols such as `&lt;` or `&#39;` appear."
+          ]
+        },
+        {
+          "title": "Linking to another step of the playlist still works",
+          "before": "The playlist has the John 3 step from this section's setup.",
+          "steps": [
+            "Under INSERT, choose **Link item**.",
+            "Pick the entry that starts with `Step 1:`."
+          ],
+          "expected": [
+            "A link reading `Step 1:` followed by the step's name (for example `Step 1: John 3`) appears in the note, with no `&amp;` or other code-like text in it."
+          ]
+        },
+        {
+          "title": "The note keeps the inserted links after saving",
+          "before": "Run the three tests above first.",
+          "steps": [
+            "Choose **Save Draft**.",
+            "Reload the page (F5, or Cmd+R on Mac) and open the playlist again for editing."
+          ],
+          "expected": [
+            "The note still shows the three inserted items, each reading the same as before, and the example.com link still goes to the address with `&b=2`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Share → Embed code is still a working iframe",
+          "why": "The embed code is built with the new shared code. A mistake here would give website owners broken code to paste.",
+          "steps": [
+            "Open **John 3** in the reader.",
+            "Choose **Share**, then **Embed** (\"Add this passage to a website\").",
+            "Look at the **Embed code** box and the **Preview**."
+          ],
+          "expected": [
+            "The embed code starts with `<iframe src=\"https://` and contains `title=\"Seed Bible\"` (or your site's name), with ordinary quote marks, not `&quot;`.",
+            "The **Preview** shows the passage."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new \"404\" page for a preview link with a build that doesn't exist (for example a mistyped address under `alpha.seedbible.org/b/...`). That page comes from the hosting server, which is deployed from the main branch, not from this PR's preview, so it can only be checked after release. The PR's automated tests cover it, including that a branch name containing web code is shown as text.",
+    "The plain-text note editor that appears only when the normal formatting editor fails to load (usually when offline on first use). Hard to trigger on purpose.",
+    "Notes written into Seed Bible by extensions, the extension store's package pages, custom-domain error pages, and the Seed Bible MCP server's web pages and sign-in screens. These use the same shared code but aren't reachable from this preview (the MCP server deploys only from develop)."
+  ]
+}
