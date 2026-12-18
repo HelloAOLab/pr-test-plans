@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "made the widget script",
+  "summary": "This PR adds an \"Add to Seed Bible\" widget that other websites can put on their pages, plus the Seed Bible side of the link it opens. Opening that link now asks a signed-out visitor to sign in first, offers to install the extension (or skips that if it's already installed), opens the extension's page in Extensions, passes the extension optional starting information, and then removes itself from the address bar so a reload doesn't repeat it. The widget card itself can't be seen on the preview build (see **Not covered**), so these tests open the same link the widget makes, by hand.",
+  "generatedAt": "2026-12-18T13:15:36Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2464,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2464",
+    "branch": "feature/issue-2284",
+    "commit": "6c7299153c97e73edf01a8ccda1344aad0ae0ab8"
+  },
+  "links": [
+    {
+      "label": "Issue 2284: Embeddable \"Add to Seed Bible\" widget for websites",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2284"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2284/6c7299153c97e73edf01a8ccda1344aad0ae0ab8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer. Open the preview link at the top of this page. If it shows an error or doesn't load, it may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Profile** and sign in with your email. You'll be emailed a code to type in, so use an address whose inbox you can check. Stay signed in to this account in this window for the whole plan."
+    },
+    {
+      "title": "Publish a test extension (needs a terminal)",
+      "body": "The link these tests open has to name a real extension hosted online, so you'll publish a small test one. This needs a terminal: if you've never used one, ask a developer to run it with you; you only type in your email and the code it sends. You need Node.js 22 or newer (https://nodejs.org). In a folder where you can create files, run these commands one at a time. The last one asks for your Seed Bible email and the code it sends you. When it finishes it prints `Published 'sb-widget-test' 0.1.0.` and a link starting with `https://seedbible.org/?extensionSet=`. Copy that link into a text file. It also prints a `SEED_BIBLE_RECORD_KEY`: ignore it, or keep it private like a password.",
+      "code": "npm create seed-bible-extension@latest sb-widget-test\ncd sb-widget-test\nnpm install\nnpm run publish"
+    },
+    {
+      "title": "Make the three test links",
+      "body": "In your text file, make three links from the one you copied. **Plain link:** replace `https://seedbible.org/` at the start with `https://alpha.seedbible.org/b/feature_issue-2284/6c7299153c97e73edf01a8ccda1344aad0ae0ab8/` and keep everything from `?extensionSet=` onwards. **Widget link:** the plain link with `&via=widget` added to the end. **Widget link with state:** the widget link with `&launch-sb-widget-test=%7B%22passage%22%3A%22ROM.8%22%7D` added to the end (that's the starting information a website would pass, here `{\"passage\":\"ROM.8\"}`). If your extension got a different name in the publish step, use that name instead of `sb-widget-test`."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A signed-out visitor opens the widget link",
+      "intro": "What someone who isn't signed in sees after clicking **Add to Seed Bible** on a website.",
+      "tests": [
+        {
+          "title": "A signed-out visitor is asked to sign in, and can skip it",
+          "why": "Issue 2284 asks that signed-out users are asked to sign in before the install. The PR lets them close the prompt and install without an account.",
+          "before": "Open a private/incognito window (**Ctrl+Shift+N** on Windows Chrome/Edge, **Cmd+Shift+N** on Mac Chrome, **Ctrl+Shift+P** / **Cmd+Shift+P** in Firefox or Safari), so you're signed out.",
+          "steps": [
+            "Paste the **widget link** into the private window's address bar and press **Enter**.",
+            "Wait for the page to load.",
+            "Close the sign-in window without signing in."
+          ],
+          "expected": [
+            "Before any install dialog, the sign-in window (**Login to your account**) appears.",
+            "After you close it, the install dialog for **sb-widget-test** appears. It names the site the extension comes from and has **Allow** and **Not now** buttons."
+          ]
+        },
+        {
+          "title": "Declining the install leaves nothing behind, and a reload doesn't ask again",
+          "why": "Issue 2284 asks that a declined install is dropped quietly, and that the link is cleared from the address bar so a reload doesn't replay it.",
+          "before": "Continue in the same private window, with the install dialog from the previous test still open.",
+          "steps": [
+            "In the install dialog, choose **Not now**.",
+            "Look at the address bar.",
+            "Reload the page (**F5**, or **Cmd+R** on Mac)."
+          ],
+          "expected": [
+            "The dialog closes and no error message appears.",
+            "The address bar no longer contains `extensionSet`, `autoinstall-` or `via=widget`.",
+            "After the reload, no sign-in window and no install dialog appear."
+          ]
+        },
+        {
+          "title": "Signing in from the prompt carries on with the same link",
+          "why": "Issue 2284: a signed-out user can sign in and land back in the same flow.",
+          "before": "Close all private windows, then open a new private window.",
+          "steps": [
+            "Paste the **widget link** into the address bar and press **Enter**.",
+            "When the sign-in window appears, sign in with the same email as in setup, and type the code you're emailed."
+          ],
+          "expected": [
+            "After signing in you stay in Seed Bible, not on a blank or home page with the link forgotten.",
+            "The flow carries on: either the install dialog for **sb-widget-test** appears, or (if your account already has it from the tests below) Seed Bible goes straight to its page in **Extensions**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A signed-in user opens the widget link",
+      "intro": "Do these in your normal (not private) window, where you signed in during setup.",
+      "tests": [
+        {
+          "title": "Installing from the widget link opens the extension's page",
+          "why": "Issue 2284: clicking the widget shows the install dialog for a new extension and opens the extension after approval. Without starting information, the PR opens the extension's page in Extensions so you can see where it went.",
+          "before": "If **sb-widget-test** is already installed in this account (for example from the previous test), remove it first: **Settings** → **Extensions**, open **sb-widget-test**, choose **Uninstall**.",
+          "steps": [
+            "Paste the **widget link** into the address bar and press **Enter**.",
+            "In the install dialog, choose **Allow**.",
+            "Look at the address bar."
+          ],
+          "expected": [
+            "No sign-in window appears (you're already signed in).",
+            "The install dialog for **sb-widget-test** appears.",
+            "After **Allow**, the **Extensions** screen opens on **sb-widget-test**'s page, showing it as installed.",
+            "The address bar no longer contains `extensionSet`, `autoinstall-` or `via=widget`."
+          ]
+        },
+        {
+          "title": "Reloading after the install doesn't repeat anything",
+          "before": "Continue straight after the previous test.",
+          "steps": [
+            "Close the Extensions screen.",
+            "Reload the page (**F5**, or **Cmd+R** on Mac)."
+          ],
+          "expected": [
+            "No install dialog appears, and the Extensions screen doesn't open by itself.",
+            "**sb-widget-test** is still installed (check **Settings** → **Extensions**)."
+          ]
+        },
+        {
+          "title": "An already-installed extension opens without an install dialog",
+          "why": "Issue 2284: an already-installed extension opens directly, with no consent dialog.",
+          "before": "**sb-widget-test** is installed from the earlier test.",
+          "steps": [
+            "Open a new tab in the same window.",
+            "Paste the **widget link** into the address bar and press **Enter**."
+          ],
+          "expected": [
+            "No sign-in window and no install dialog appear.",
+            "The **Extensions** screen opens on **sb-widget-test**'s page."
+          ]
+        },
+        {
+          "title": "A link with starting information goes to the extension, not the Extensions screen",
+          "why": "With starting information (\"launch state\"), the PR hands it to the extension and lets the extension decide what to show, instead of opening its Extensions page. The test extension doesn't show anything with it, so this checks the part you can see: the Extensions screen stays closed and the information is cleared from the address bar.",
+          "before": "**sb-widget-test** is installed.",
+          "steps": [
+            "Open a new tab in the same window.",
+            "Paste the **widget link with state** into the address bar and press **Enter**.",
+            "Wait a few seconds, then look at the address bar."
+          ],
+          "expected": [
+            "No install dialog appears, and no error message.",
+            "The Extensions screen does **not** open by itself.",
+            "The address bar no longer contains `launch-sb-widget-test`, `extensionSet` or `via=widget`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A plain install link (not from the widget) still offers to install",
+          "why": "Install links from `npm run publish` and from **Share** don't have `via=widget`. They should still work, and only widget links open the Extensions screen afterwards.",
+          "before": "Remove **sb-widget-test** first: **Settings** → **Extensions**, open **sb-widget-test**, choose **Uninstall**.",
+          "steps": [
+            "Open a new tab in your signed-in window.",
+            "Paste the **plain link** into the address bar and press **Enter**.",
+            "Choose **Allow** in the install dialog."
+          ],
+          "expected": [
+            "The install dialog for **sb-widget-test** appears.",
+            "After **Allow**, it's installed (check **Settings** → **Extensions**), and the Extensions screen did not open by itself before you went there."
+          ]
+        },
+        {
+          "title": "Adding an extension from a link in Settings still works",
+          "before": "Remove **sb-widget-test** again if it's installed. You need the link from setup: the part after `extensionSet=` up to the next `&`, decoded. If that's hard, ask a developer, or use the link from **Profile** → **Your content** → **Extensions** → **⋮** → **Share**.",
+          "steps": [
+            "Open **Settings** → **Extensions** and use **Add extensions from a link** with the extension set link.",
+            "Install **sb-widget-test** from the **Available** list."
+          ],
+          "expected": [
+            "**sb-widget-test** is listed under **Available**, and the install dialog appears when you install it."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The widget card itself (how it looks on another website, its **Add to Seed Bible** and **Dismiss** buttons, dismissal being remembered, light and dark themes, keyboard and screen reader labels). `widget.js` is only uploaded to the site for the `main` branch, so the preview build doesn't have it, and a widget loaded from a preview would send visitors to `https://alpha.seedbible.org/` (the default build), not this PR's build. A developer can check it with `pnpm dev` and a test page; unit tests cover the card.",
+    "That the extension actually receives the starting information as `sb.app.launchState`, exactly once. The test extension made by `npm create seed-bible-extension` doesn't read it, so nothing on screen shows it; the PR's integration tests cover it.",
+    "Starting information over 2,000 characters being dropped with a console warning (needs the browser's developer console; covered by unit tests).",
+    "The message in the iPhone and Android apps when a widget link opens there. Tapping a seedbible.org link doesn't open test builds of the apps, so testers can't reach it.",
+    "Analytics counts (card shown, link opened, install completed) and the new developer documentation."
+  ]
+}
