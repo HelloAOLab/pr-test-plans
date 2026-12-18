@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Move tabs unused for 20 days into an Inactive tabs folder",
+  "summary": "Open tabs used to pile up forever. Now, when a signed-in reader opens Seed Bible, tabs nobody has opened or read for more than 20 days are saved into a new **Inactive tabs** folder in Saves and closed. A notice above the tabs says how many moved, the folder explains itself the first time it's opened, and a setting turns the whole thing off. Because nobody can wait 20 days, these tests move your computer's date forward to make tabs look old. Change it back at the end.",
+  "generatedAt": "2026-12-18T14:06:27Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2465,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2465",
+    "branch": "feature/2369",
+    "commit": "c81c0eac70e7f00b2db5fbf00fc1f75bc459cc6c"
+  },
+  "links": [
+    {
+      "label": "Issue 2369: Move tabs unused for 20 days into an Inactive tabs folder",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2369"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2369/c81c0eac70e7f00b2db5fbf00fc1f75bc459cc6c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer where you can change the date",
+      "body": "You'll move the computer's date forward several times. On a Mac: **System Settings → General → Date & Time**, turn off **Set time and date automatically**, then change the date. On Windows: **Settings → Time & language → Date & time**, turn off **Set time automatically**, then choose **Change** next to **Set the date and time manually**. Write down today's real date: the tests call it **Day 0**, and \"Day 10\" means 10 days after it."
+    },
+    {
+      "title": "Use a normal browser window, not a private one",
+      "body": "The app remembers your tabs in the browser between visits, and a private/incognito window forgets them when it closes. Use Chrome, Edge, Firefox or Safari in a normal window, and use the same browser for every test."
+    },
+    {
+      "title": "Open the preview and sign in",
+      "body": "Open the preview build with the button above. If it shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the page looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). Sign in with an account whose email inbox you can check (the app emails you a code). If changing the date ever signs you out, sign in again and then reload the page."
+    },
+    {
+      "title": "Check the feature is switched on for you",
+      "body": "This feature is an experiment that's only on for some accounts. Open **Settings**, choose **Display & Theme**, and look for **Move unused tabs to Inactive tabs**. If it isn't there, the experiment isn't on for your account: mark the tests **Blocked**, say so in your results, and ask the PR author to turn on the `inactive-tabs` experiment for you."
+    },
+    {
+      "title": "When the tests say \"open the app on Day N\"",
+      "body": "Close the Seed Bible browser tab, set the computer's date to Day N, open the preview link again, and wait about 30 seconds without clicking anything. Tabs are only moved in the first moments after the page loads."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Day 0: before anything moves",
+      "intro": "Done on today's real date.",
+      "tests": [
+        {
+          "title": "Tabs you already had open aren't moved by the update",
+          "why": "Tabs saved before this update have no dates yet, so the app starts counting from now. Otherwise everyone's old tabs would vanish on the first visit.",
+          "before": "Best done in a browser where you've used Seed Bible before and still have some tabs open. If this is your first visit, just check there's no notice.",
+          "steps": [
+            "Open the preview and wait about 30 seconds.",
+            "Look at the tab list in the sidebar (open the sidebar if it's closed)."
+          ],
+          "expected": [
+            "All the tabs you had before are still there.",
+            "No message about tabs being moved to Inactive tabs appears above the tabs."
+          ]
+        },
+        {
+          "title": "The setting is in Display & Theme and starts on",
+          "steps": [
+            "Open **Settings** and choose **Display & Theme**.",
+            "Find **Move unused tabs to Inactive tabs**."
+          ],
+          "expected": [
+            "The setting reads **Move unused tabs to Inactive tabs**, with the description \"Tabs you haven't used in 20 days are saved in the Inactive tabs folder and closed.\"",
+            "Its switch is on."
+          ]
+        },
+        {
+          "title": "New tabs aren't moved on the day you open them",
+          "steps": [
+            "Close every tab except one.",
+            "Open **John 3** in that tab.",
+            "Open three new tabs and go to **Psalm 23**, **Romans 8** and **Isaiah 40**, one in each.",
+            "Click the **John 3** tab so it's the one you're reading.",
+            "Reload the page and wait about 30 seconds."
+          ],
+          "expected": [
+            "All four tabs (John 3, Psalm 23, Romans 8, Isaiah 40) are still open, and John 3 is selected.",
+            "No message about Inactive tabs appears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Days 10 and 21: unused tabs are moved",
+      "intro": "Tabs only age while you keep using the app, so you visit on Day 10 before the tabs turn 21 days old on Day 21.",
+      "tests": [
+        {
+          "title": "Nothing moves on Day 10",
+          "steps": [
+            "Open the app on Day 10 (see setup).",
+            "Look at the tab list. Leave John 3 selected.",
+            "Close the browser tab."
+          ],
+          "expected": [
+            "All four tabs are still open.",
+            "No message about Inactive tabs appears."
+          ]
+        },
+        {
+          "title": "On Day 21 the three unused tabs move and a notice says so",
+          "why": "Issue 2369: tabs created and last used more than 20 days ago move to an Inactive tabs folder, and the sidebar tells you. The tab you're reading always stays.",
+          "steps": [
+            "Open the app on Day 21.",
+            "Look at the tab list in the sidebar."
+          ],
+          "expected": [
+            "Only **John 3** is left in the tab list. Psalm 23, Romans 8 and Isaiah 40 are gone.",
+            "Above the tabs a notice says \"3 tabs you hadn't used in 20 days were moved to Inactive tabs.\" with a **Show** button and a close (X) button."
+          ]
+        },
+        {
+          "title": "The notice is still there after a reload",
+          "before": "Don't click Show or X yet.",
+          "steps": [
+            "Reload the page.",
+            "Look above the tabs."
+          ],
+          "expected": [
+            "The same notice (\"3 tabs you hadn't used in 20 days were moved to Inactive tabs.\") is still showing.",
+            "No more tabs were moved: John 3 is still open."
+          ]
+        },
+        {
+          "title": "Show opens the Inactive tabs folder with the moved tabs in it",
+          "steps": [
+            "Click **Show** in the notice."
+          ],
+          "expected": [
+            "The sidebar switches to **Saves**, with a folder called **Inactive tabs** already opened.",
+            "The folder lists Psalm 23, Romans 8 and Isaiah 40.",
+            "The notice above the tabs is gone."
+          ]
+        },
+        {
+          "title": "The folder explains itself the first time, with a switch to turn the moving off",
+          "why": "Issue 2369 asks that the first visit to the folder explains what it is and how to restore tabs, with a setting to turn the sweep off.",
+          "steps": [
+            "Look at the top of the open **Inactive tabs** folder."
+          ],
+          "expected": [
+            "It says \"Tabs you haven't used in 20 days are moved here, so your open tabs don't pile up. Nothing is deleted.\"",
+            "Then \"To get a tab back, open it from this folder. It stays here until you remove it.\"",
+            "Below that is a switch labelled **Move inactive tabs here**, which is on, and a **Got it** button."
+          ]
+        },
+        {
+          "title": "Got it hides the explanation for good",
+          "steps": [
+            "Click **Got it**.",
+            "Reload the page, open **Saves** (the star button at the top of the tab list) and open the **Inactive tabs** folder."
+          ],
+          "expected": [
+            "The explanation disappears when you click Got it.",
+            "After the reload the folder shows just the saved chapters, with no explanation."
+          ]
+        },
+        {
+          "title": "Opening a moved tab from the folder brings it back",
+          "steps": [
+            "In the **Inactive tabs** folder, click **Psalm 23**.",
+            "Open the tab list (turn off **Saves**) and look at your tabs, then open **Saves** again."
+          ],
+          "expected": [
+            "Psalm 23 opens in a new tab and you're reading it.",
+            "The tab list now shows John 3 and Psalm 23.",
+            "Psalm 23 is still listed in the Inactive tabs folder."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Days 21 to 43: turning the moving off and on",
+      "setup": [
+        {
+          "title": "Get ready on Day 21",
+          "body": "Still on Day 21: open a new tab and go to **Mark 1**. Then click the **John 3** tab so it's the one you're reading. You should have three tabs: John 3, Psalm 23 and Mark 1."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Turning the setting off sticks after a reload",
+          "steps": [
+            "Open **Settings → Display & Theme** and turn off **Move unused tabs to Inactive tabs**.",
+            "Reload the page and look at the same setting."
+          ],
+          "expected": [
+            "The switch is still off."
+          ]
+        },
+        {
+          "title": "With the setting off, old tabs stay open",
+          "before": "John 3 must be the selected tab.",
+          "steps": [
+            "Open the app on Day 35, then close the browser tab.",
+            "Open the app on Day 43.",
+            "Look at the tab list."
+          ],
+          "expected": [
+            "John 3, Psalm 23 and Mark 1 are all still open, even though Psalm 23 and Mark 1 haven't been used for 22 days.",
+            "No message about Inactive tabs appears."
+          ]
+        },
+        {
+          "title": "Turning it back on moves them on the next visit",
+          "steps": [
+            "Still on Day 43, open **Settings → Display & Theme** and turn **Move unused tabs to Inactive tabs** back on.",
+            "Make sure **John 3** is the selected tab, then reload the page and wait about 30 seconds.",
+            "Look at the tab list. Don't click anything in the notice yet."
+          ],
+          "expected": [
+            "Only John 3 is left in the tab list.",
+            "The notice says \"2 tabs you hadn't used in 20 days were moved to Inactive tabs.\""
+          ]
+        },
+        {
+          "title": "The X button dismisses the notice",
+          "before": "You need the notice from the last test.",
+          "steps": [
+            "Click the X on the notice.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The notice disappears and doesn't come back after the reload."
+          ]
+        },
+        {
+          "title": "The folder has every moved tab once, and no explanation this time",
+          "why": "Psalm 23 was moved on Day 21 and again on Day 43, so this checks the second move doesn't save it twice.",
+          "steps": [
+            "Open **Saves** (the star button at the top of the tab list) and open the **Inactive tabs** folder."
+          ],
+          "expected": [
+            "The folder lists Psalm 23, Romans 8, Isaiah 40 and Mark 1, and Psalm 23 appears only once.",
+            "The explanation from earlier doesn't come back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Coming back after a long time away",
+      "tests": [
+        {
+          "title": "Not opening the app for over 20 days doesn't move your tabs",
+          "why": "Issue 2369: if someone hasn't opened Seed Bible for 20 days, their tabs are left alone.",
+          "steps": [
+            "Still on Day 43, open a new tab and go to **Acts 2**, then click **John 3** so it's selected.",
+            "Close the browser tab and don't open the app again until Day 70.",
+            "Open the app on Day 70 and look at the tab list."
+          ],
+          "expected": [
+            "John 3 and Acts 2 are both still open.",
+            "No message about Inactive tabs appears."
+          ]
+        },
+        {
+          "title": "Put your computer's date back",
+          "steps": [
+            "Turn **Set time and date automatically** (Mac) or **Set time automatically** (Windows) back on.",
+            "Reload Seed Bible."
+          ],
+          "expected": [
+            "Your computer shows today's real date again, and Seed Bible still works and you're still signed in."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Saving a passage by hand still works",
+          "steps": [
+            "Open **Philippians 4** and save it into a folder of your choice the usual way (the save/star button in the reader).",
+            "Open **Saves**."
+          ],
+          "expected": [
+            "Philippians 4 is in the folder you chose, and not in Inactive tabs.",
+            "Your other folders look the same as before."
+          ]
+        },
+        {
+          "title": "The tab you're reading and tabs open side by side are never moved",
+          "why": "The code keeps the selected tab and any tab shown in a side-by-side panel. Covered for the selected tab by the Day 21 test; this checks you can keep working normally with panels open.",
+          "steps": [
+            "On a wide window, open a second tab in a side-by-side panel (right-click a tab and choose to open it in a new panel).",
+            "Reload the page."
+          ],
+          "expected": [
+            "Both panels come back with the same chapters, and no tabs were moved."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Signed-out readers: the code leaves their tabs alone because saves need an account. Setting up 20-day-old tabs while signed out takes another full run of the date changes, so it isn't tested here.",
+    "Two windows of the app open at once when tabs move: the other window is meant to close the same tabs. Hard to arrange by hand; covered by automated tests.",
+    "Phone-width screens: the notice and folder use the same tab list and Saves screens, but changing a phone's date is awkward, so this plan uses a computer.",
+    "The exact timing rules (only moving tabs in the first 15 seconds after loading, and the hourly 'still in use' record) are covered by automated tests."
+  ]
+}
