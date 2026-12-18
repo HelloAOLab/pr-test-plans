@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add custom branding logo display to minimal embed header",
+  "summary": "When a church or ministry puts the Seed Bible reader on its own website (an \"embed\") with its Custom Branding, the branding's round logo now appears at the left of the reader's top bar. Clicking it opens the branding's About card, the same card the sidebar logo opens in the full app. Before this change, the embed showed no logo at all. The full Seed Bible app's top bar is not supposed to change.",
+  "generatedAt": "2026-12-18T20:22:46Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2469,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2469",
+    "branch": "claude/sweet-darwin-r4rr9u",
+    "commit": "789803c708aa49a2f3dd14b933ff07c2ca666072"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sweet-darwin-r4rr9u/789803c708aa49a2f3dd14b933ff07c2ca666072",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Custom Branding is only available when signed in."
+    },
+    {
+      "title": "Make a test Custom Branding with a logo and an About card",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**. Name it `Embed Logo Test`. Next to **Logo**, choose **Upload a logo** and pick any picture from your computer (if a **Crop your logo** window appears, choose **Set logo**). Further down the **General** section, under **About**, type `A test church for the embed logo.` into **Description**. If there's a **Save** button, choose it and wait for **Custom Branding saved**. Use a test branding, not a real one, and keep it in use (the sidebar should show its logo) for the tests below."
+    },
+    {
+      "title": "What \"the embed\" means in this plan",
+      "body": "An embed is the Seed Bible reader as it appears inside another website. To get one: open **John 3** in the reader, choose **Share** in the toolbar above the Bible text, then choose **Embed**. The share window shows an **Embed code** box and a **Preview** of the embed underneath. The tests either use that **Preview**, or open the embed in its own browser tab: copy the web address inside the embed code (the part between the quote marks after `src=`, starting `https://alpha.seedbible.org/b/…`) and paste it into a new tab's address bar."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The logo in the embed",
+      "tests": [
+        {
+          "title": "The embed's top bar shows the branding's logo",
+          "steps": [
+            "Open the share window's **Embed** option for **John 3** (see setup).",
+            "Look at the top bar of the embed in the **Preview**."
+          ],
+          "expected": [
+            "At the left end of the embed's top bar is a small round logo with a thin outline, showing the picture you uploaded.",
+            "The picture fills the circle without being stretched or squashed (it may be cropped at the edges).",
+            "The rest of the top bar (chapter name and buttons) is still there and not pushed off the edge or overlapping the logo."
+          ]
+        },
+        {
+          "title": "On a computer-width window, clicking the logo opens the About card as a pop-up",
+          "steps": [
+            "Copy the embed's web address from the embed code and open it in a new tab (see setup). Keep the window at normal computer width.",
+            "Click the round logo at the left of the top bar.",
+            "Click the logo again."
+          ],
+          "expected": [
+            "The embed opens with the same round logo at the left of its top bar.",
+            "The first click opens a pop-up beside the logo with your logo, the name **Embed Logo Test** and the description `A test church for the embed logo.`",
+            "The second click closes the pop-up."
+          ]
+        },
+        {
+          "title": "The About pop-up also closes with Esc and with a click outside it",
+          "before": "The embed tab from the previous test is open.",
+          "steps": [
+            "Click the logo to open the pop-up, then press Esc.",
+            "Click the logo again, then click somewhere on the Bible text outside the pop-up."
+          ],
+          "expected": [
+            "Esc closes the pop-up.",
+            "Clicking outside closes the pop-up."
+          ]
+        },
+        {
+          "title": "On a phone-width screen, the logo opens the About card from the bottom",
+          "steps": [
+            "In the embed tab, make the browser window as narrow as it goes (about 400 pixels wide), or open the same embed address on a phone.",
+            "Tap the round logo at the left of the top bar.",
+            "Close the card (its close button, or tap outside it)."
+          ],
+          "expected": [
+            "The logo is still at the left of the top bar, and nothing in the bar overlaps or runs off the screen.",
+            "The About card slides up from the bottom of the screen with your logo, name and description.",
+            "The card closes and the embed is as it was."
+          ]
+        },
+        {
+          "title": "A screen reader or keyboard user can reach the logo",
+          "steps": [
+            "In the embed tab at computer width, click on the page's background near the top, then press **Tab** until the logo is highlighted.",
+            "Press **Enter**.",
+            "Optional: with a screen reader on (VoiceOver on Mac: Cmd+F5; Narrator on Windows: Ctrl+Windows key+Enter), move to the logo, then turn the screen reader off again."
+          ],
+          "expected": [
+            "The logo gets a visible highlight ring when reached with Tab.",
+            "Enter opens the About pop-up.",
+            "The screen reader reads the logo as **About Embed Logo Test**, button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Brandings without an About card or without a logo",
+      "intro": "The logo behaves like the sidebar logo does: with an About card it opens the card, with only a website it opens the website, and with neither it's just a picture.",
+      "tests": [
+        {
+          "title": "With only a website, the embed's logo opens that website",
+          "why": "This PR doesn't say what the embed's logo should do without an About card; the code reuses the sidebar logo's behavior, so this checks that.",
+          "steps": [
+            "Back in the full app tab, open the **Embed Logo Test** branding's editor. Clear the **Description** under **About** (and any other About fields you filled in). In **Website**, type `example.org` and click away. Save if there's a **Save** button.",
+            "Open the share window's **Embed** option for **John 3** again, copy the new embed address and open it in a new tab.",
+            "Click the round logo in the embed's top bar."
+          ],
+          "expected": [
+            "The embed's top bar still shows the round logo.",
+            "Clicking it opens example.org in a new browser tab, and the embed tab stays where it was. No About card appears."
+          ]
+        },
+        {
+          "title": "With no website and no About card, the logo is just a picture",
+          "steps": [
+            "In the branding's editor, clear the **Website** field too, and save if there's a **Save** button.",
+            "Open a fresh embed address from the share window as before, and click the logo in its top bar."
+          ],
+          "expected": [
+            "The round logo is still shown.",
+            "Clicking it does nothing: no card, no new tab."
+          ]
+        },
+        {
+          "title": "A branding with no logo shows no logo in the embed",
+          "steps": [
+            "Create a second Custom Branding named `No Logo Test`, without uploading a logo, and keep it in use.",
+            "Open the share window's **Embed** option for **John 3** and look at the **Preview**, or open its embed address in a new tab."
+          ],
+          "expected": [
+            "The embed's top bar has no logo and no empty circle; it starts with the chapter name and buttons as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "An embed with no Custom Branding looks as before",
+          "steps": [
+            "Open a new private/incognito window and open the preview link (not a share link), so no Custom Branding is in use.",
+            "Open **John 3**, choose **Share**, then **Embed**, and look at the **Preview**."
+          ],
+          "expected": [
+            "The embed's top bar has no logo, only the chapter name and its usual buttons."
+          ]
+        },
+        {
+          "title": "The full app's top bar on a phone-width screen gets no logo",
+          "why": "The logo is meant only for embeds, not for the full Seed Bible app.",
+          "steps": [
+            "In your normal window, with **Embed Logo Test** back in use (pick it again from **Your content** if needed), open the full app (not an embed address).",
+            "Make the window phone-width (about 400 pixels wide) and look at the top bar above the Bible text."
+          ],
+          "expected": [
+            "The top bar looks as it did before: no round branding logo was added at its left."
+          ]
+        },
+        {
+          "title": "The sidebar logo in the full app still opens the About card",
+          "steps": [
+            "Put a description back under **About** in the **Embed Logo Test** branding and save if needed.",
+            "Make the window computer-width again, open the sidebar if it's hidden, and click the round logo at the top of the sidebar."
+          ],
+          "expected": [
+            "A pop-up opens beside the sidebar logo with the logo, name and description, as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Light and dark versions of a logo: if a branding has a separate logo for a dark theme, the embed should show the one that matches its theme. This plan doesn't set up two logos, so it isn't checked here.",
+    "Embeds on a real partner website: the tests open the embed in the share window's preview or its own tab, which loads the same page a partner site would."
+  ]
+}
