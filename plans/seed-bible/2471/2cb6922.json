@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add Christmas theme with festive decorations",
+  "summary": "Since commit `da30bd7`, snow is now meant to fall across the whole Today screen (on both desktop and phones), instead of keeping only to the margins beside a chapter. Overall, this PR adds a **Christmas** theme next to Light and Dark in Display & Theme: pine green with cream text, gold accents and cranberry cards, with twinkling lights across the top, falling snow, snow caps with icicles on the reader toolbar and two Today cards, a Santa hat on your own profile picture, and a once-a-season invitation card from December 1 to January 6. One test (lights around every edge) is still expected to fail: issue 2414 asks for lights along the top, sides and bottom, while this commit only hangs them across the top.",
+  "generatedAt": "2026-12-19T21:32:29Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2471,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2471",
+    "branch": "claude/gallant-brown-knbpam",
+    "commit": "2cb6922b96f935ffe77f228b3b90350929c0cde7"
+  },
+  "links": [
+    {
+      "label": "Issue 2414: Add a Christmas theme with twinkling lights and falling snow",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2414"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_gallant-brown-knbpam/2cb6922b96f935ffe77f228b3b90350929c0cde7",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window",
+      "body": "Open a private/incognito window in Chrome, Edge or Safari on a computer, then open the preview link above. A private window gives you a fresh start, which the invitation card tests need. If the preview shows an error or doesn't load, wait a few minutes and reload. If the page still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Answer the welcome question",
+      "body": "When **Welcome to Seed Bible. Would you like a tutorial?** appears, choose **No, thanks**. Don't change the theme yet: the first section needs you to still be on the default theme."
+    },
+    {
+      "title": "Have an email inbox ready",
+      "body": "Some tests need you signed in. Signing in sends a code to your email, so keep an inbox you can check open."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The invitation card (Christmas season only)",
+      "intro": "These tests only work between December 1 and January 6, by your computer's own date.",
+      "tests": [
+        {
+          "title": "A small card invites you to try the Christmas theme",
+          "why": "New in this PR: during the Christmas season, readers on another theme are invited to try it once.",
+          "before": "You've just answered the welcome question with **No, thanks**, and you haven't picked a theme.",
+          "steps": [
+            "Wait about 5 seconds without clicking anything.",
+            "Look at the corner of the screen."
+          ],
+          "expected": [
+            "A small card appears with a row of little colored lights, the title **Celebrate the season**, and the text \"Try the Christmas theme: pine green and gold, with twinkling lights and gently falling snow. You can switch back anytime in Display & Theme.\"",
+            "It has two buttons: **Not now** and **Try it**.",
+            "The rest of the page is not dimmed, and you can still scroll and click the page behind it."
+          ]
+        },
+        {
+          "title": "Try it switches to the Christmas theme, and the message lets you undo",
+          "before": "The card from the previous test is on screen.",
+          "steps": [
+            "Click **Try it**.",
+            "Watch for a short message near the bottom of the screen and, while it's showing, click it."
+          ],
+          "expected": [
+            "The app turns pine green with cream text, lights appear across the top, and snow starts falling.",
+            "A message says **Merry Christmas! The Christmas theme is on.** with **Tap to undo**.",
+            "Clicking the message puts the app back on the theme you had before (lights and snow disappear).",
+            "The invitation card is gone and doesn't come back."
+          ]
+        },
+        {
+          "title": "The card doesn't come back after you've answered it",
+          "before": "You answered the card in the previous test.",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Wait about 10 seconds."
+          ],
+          "expected": [
+            "The invitation card does not appear again."
+          ]
+        },
+        {
+          "title": "Not now puts the card away for the season",
+          "steps": [
+            "Close every private window, then open a new private window and open the preview link again.",
+            "Choose **No, thanks** on the welcome question.",
+            "When the Christmas card appears, click **Not now**.",
+            "Reload the page and wait about 10 seconds."
+          ],
+          "expected": [
+            "After **Not now**, the card disappears and the theme doesn't change.",
+            "After reloading, the card does not appear again."
+          ]
+        },
+        {
+          "title": "The card waits for the welcome tour",
+          "why": "The card should never pile on top of the welcome question or a running tour.",
+          "steps": [
+            "Close every private window, then open a new private window and open the preview link again.",
+            "When the welcome question appears, don't answer it. Wait about 10 seconds.",
+            "Now choose **Take the tour** and follow the tour to the end, watching for the Christmas card along the way."
+          ],
+          "expected": [
+            "While the welcome question is waiting, the Christmas card does not appear.",
+            "The Christmas card does not appear in the middle of the tour.",
+            "After the tour ends, the Christmas card appears within a few seconds."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Picking the theme and how it looks",
+      "tests": [
+        {
+          "title": "Christmas is offered next to Light and Dark",
+          "steps": [
+            "Open **Settings**, then **Display & Theme**.",
+            "Look at the themes."
+          ],
+          "expected": [
+            "There's a theme called **Christmas** next to **Light** and **Dark**.",
+            "Its preview tile is dark green with a few tiny colored bulbs and snowflakes on it."
+          ]
+        },
+        {
+          "title": "The Christmas colors are easy to read",
+          "steps": [
+            "In **Display & Theme**, choose **Christmas**.",
+            "Go back to reading and open **John 3**.",
+            "Read a few verses, including **John 3:16**, and look at the toolbar, the sidebar and the menus."
+          ],
+          "expected": [
+            "Backgrounds are deep pine green, text is warm cream, and accents (buttons, links, the book title) are gold.",
+            "All text is comfortable to read against its background, in the verse area and in the toolbar, sidebar and menus.",
+            "If red lettering is on, the words of Jesus in John 3:16 are a warm coral color that's still easy to read."
+          ]
+        },
+        {
+          "title": "Lights twinkle along the top, sides and bottom of the window",
+          "why": "Issue 2414 asks for a string of bulbs along the top, sides and bottom of the window; the code at this commit hangs one string across the top only. This test is expected to fail unless the issue's ask is dropped.",
+          "before": "The Christmas theme is on.",
+          "steps": [
+            "Look at all four edges of the window for a while."
+          ],
+          "expected": [
+            "A string of small colored bulbs (red, green, gold, blue and white) runs along the top, the left and right sides, and the bottom of the window.",
+            "The bulbs fade in and out at different times, rather than all flashing together."
+          ]
+        },
+        {
+          "title": "Snow falls gently beside the text, not over it",
+          "before": "The Christmas theme is on, and you're reading **John 3** in a wide window (full screen on a laptop or larger).",
+          "steps": [
+            "Watch the empty space to the left and right of the chapter text for about 30 seconds.",
+            "Scroll down through the chapter."
+          ],
+          "expected": [
+            "A light snowfall of flakes in different sizes drifts down slowly, swaying a little. A few flakes are six-pointed crystals.",
+            "Snow falls in the margins beside the text and never over the words or over the sidebar.",
+            "It feels like a quiet snowy evening, not a blizzard, and scrolling stays smooth."
+          ]
+        },
+        {
+          "title": "Snow caps rest on the reader toolbar",
+          "before": "The Christmas theme is on, and you're reading **John 3**.",
+          "steps": [
+            "Look at the toolbar with the reading buttons."
+          ],
+          "expected": [
+            "A white, slightly lumpy layer of snow sits along its top edge, with small icicles hanging down.",
+            "The snow doesn't cover the toolbar's buttons in a way that makes them hard to read."
+          ]
+        },
+        {
+          "title": "Snow caps rest on the Today cards",
+          "before": "Sign in (open **Settings** or the **You**/profile button and sign in with your email code) if you haven't already. Read at least one chapter first so you have a place to continue from.",
+          "steps": [
+            "Open the **Today** screen.",
+            "Look at the **CONTINUE WHERE YOU LEFT OFF** card and the **VERSE OF THE DAY** card."
+          ],
+          "expected": [
+            "Both cards have a snow cap with icicles along their top edge."
+          ]
+        },
+        {
+          "title": "Snow falls across the whole Today screen",
+          "why": "New since commit `da30bd7`. Today isn't a chapter of scripture to read through, so snow is meant to drift across the full width of the Today screen instead of only in the margins.",
+          "before": "The Christmas theme is on, and you're on the **Today** screen from the previous test (with **John 3** still open behind it).",
+          "steps": [
+            "Watch the **Today** screen for about 20 seconds, looking at both the edges and the middle over the cards.",
+            "Scroll down the **Today** screen and click one of the cards or buttons while snow is falling over it."
+          ],
+          "expected": [
+            "Snowflakes drift gently across the entire width of the Today screen, including across the middle over the cards, not just near the left and right edges.",
+            "Snow does not fall over the sidebar.",
+            "Scrolling stays smooth, and clicks still go through normally."
+          ]
+        },
+        {
+          "title": "Your own profile picture wears a Santa hat",
+          "before": "You're signed in, with the Christmas theme on.",
+          "steps": [
+            "Look at your own picture in the sidebar.",
+            "Open your **Profile** screen and look at your picture there."
+          ],
+          "expected": [
+            "Your picture wears a red Santa hat with a white brim and a pompom hanging down the left side, in both places.",
+            "Other people's pictures (for example in a shared session, if you have one) don't get a hat."
+          ]
+        },
+        {
+          "title": "Lights and snow never block clicks",
+          "why": "Issue 2414 requires that no decoration intercepts taps or clicks.",
+          "before": "The Christmas theme is on, and you're reading **John 3**.",
+          "steps": [
+            "Click a verse right under where snow is falling or near a snow cap.",
+            "Click each toolbar button, especially ones right under the snow cap or the string of lights.",
+            "Click your profile picture in the sidebar (where the Santa hat is)."
+          ],
+          "expected": [
+            "Every click does what it normally does: the verse gets selected, toolbar buttons open their menus, and the profile picture opens what it opens on the Light theme.",
+            "Nothing needs a second click or clicks \"through\" to the wrong thing."
+          ]
+        },
+        {
+          "title": "Switching away removes every decoration right away",
+          "before": "The Christmas theme is on.",
+          "steps": [
+            "Open **Settings** → **Display & Theme** and choose **Light**.",
+            "Go back to **John 3** and the **Today** screen and look around."
+          ],
+          "expected": [
+            "The lights, the falling snow, the snow caps and the Santa hat are all gone straight away, with no reload needed.",
+            "The app is back to its normal Light colors."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reduced motion, phone and app",
+      "tests": [
+        {
+          "title": "With reduce motion on, the snow and lights hold still",
+          "before": "Turn on your device's \"reduce motion\" setting. Windows: **Settings** → **Accessibility** → **Visual effects** → turn **Animation effects** off. Mac: **System Settings** → **Accessibility** → **Display** → turn on **Reduce motion**. Then reload the preview with the Christmas theme on.",
+          "steps": [
+            "Watch the snow and the lights for about 15 seconds.",
+            "Afterwards, turn the motion setting back to how it was."
+          ],
+          "expected": [
+            "The snowflakes stay still instead of falling.",
+            "The bulbs stay lit and steady instead of twinkling."
+          ]
+        },
+        {
+          "title": "Decorations fit on a phone",
+          "why": "Changed since commit `da30bd7`: snow now falls across the Today screen on phones too, while still staying off the Bible text.",
+          "before": "Use a phone, or make the browser window as narrow as it goes. Turn on the Christmas theme.",
+          "steps": [
+            "Open **John 3** and scroll through it.",
+            "Look at the tab bar at the bottom of the screen.",
+            "Tap a verse, a chapter arrow button and each tab at the bottom.",
+            "Tap the **Today** tab and watch the screen for about 15 seconds.",
+            "Tap the **You** tab and look at your picture."
+          ],
+          "expected": [
+            "The lights fit across the top without being cut off or squashed.",
+            "On **John 3**, snow doesn't fall over the Bible text. (On a narrow screen there may be little or no room beside the text, so very little or no snow is fine.)",
+            "On the **Today** tab, snow falls gently across the whole screen, including the middle.",
+            "The bottom tab bar has a snow cap with icicles, and it doesn't hide the chapter buttons just above it.",
+            "Every tap works normally and scrolling stays smooth.",
+            "Your picture on the **You** tab wears the Santa hat."
+          ]
+        },
+        {
+          "title": "Decorations work in the iOS or Android app",
+          "before": "Only if you have a test build of the Seed Bible app with this change on your phone. Otherwise mark this test **Skip**.",
+          "steps": [
+            "In the app, open **Settings** → **Display & Theme** and choose **Christmas**.",
+            "Read a chapter, scroll, and tap verses and buttons."
+          ],
+          "expected": [
+            "Lights, snow and snow caps appear as on the website, scrolling stays smooth, and every tap works."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The Share embed theme list still works",
+          "why": "This PR changed how the theme names are shown in the Share window's embed option.",
+          "steps": [
+            "Open **John 3** and open **Share** from the toolbar.",
+            "Choose the option to embed the passage and open the theme dropdown."
+          ],
+          "expected": [
+            "The dropdown lists **System**, **Light**, **Dark** and **Christmas**, each with its proper name.",
+            "Picking one updates the embed code as before."
+          ]
+        },
+        {
+          "title": "A church's custom branding still wins over the Christmas theme",
+          "before": "Only if you know a church link with its own custom branding (its own colors). Otherwise mark this test **Skip**.",
+          "steps": [
+            "With the Christmas theme on, open the church's branded link."
+          ],
+          "expected": [
+            "The church's own colors show, and there are no lights, snow, snow caps or Santa hat.",
+            "The Christmas invitation card does not appear there."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That the snowflake and bulb layout is the same on the server and in the browser (checked by automated tests).",
+    "The exact December 1 to January 6 dates for the invitation card, and how January counts as part of the previous season (checked by automated tests; testers can only see today's date).",
+    "Screen readers skipping the decorations (the decorations are marked hidden from screen readers, checked by automated tests).",
+    "Smaller embeds on partner websites, which never show decorations or the invitation card.",
+    "Issue 2414 also mentions snow caps on tab bars, chapter headings and buttons as examples; this PR puts them on the reader toolbar, the phone tab bar and two Today cards, which the issue's \"a handful of key elements\" allows."
+  ]
+}
