@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: allow URL navigation to books or chapters missing in current translation",
+  "summary": "Since the last plan, two fixes were added: opening and closing the **Today** page no longer moves the reader to Genesis 1, and an in-app link to a translation that lacks the book now opens that translation's first book instead of an error. The PR as a whole fixes the browser's Back (and Forward) button when it goes to a passage in a different translation: before, the address bar changed but the reader stayed put whenever the translation on screen didn't have that book (a New Testament-only translation has no Genesis) or that chapter. Now Back and Forward open the passage the address names, in the translation it names. The new Today tests are T6 and T7.",
+  "generatedAt": "2026-12-19T04:44:47Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2461,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2461",
+    "branch": "fix/url-translation-catalog-match",
+    "commit": "4f0b133e4750ab271db1d8a05e8d2470b6cc0184"
+  },
+  "links": [
+    {
+      "label": "Issue 2447: Back to a passage in another translation changes the URL but not the reader when the current translation lacks the book or chapter",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2447"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_url-translation-catalog-match/4f0b133e4750ab271db1d8a05e8d2470b6cc0184",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link above in a computer browser (Chrome, Edge, Firefox or Safari). A private/incognito window gives you a clean start. If the preview shows an error or doesn't load, it may still be deploying: wait a few minutes and reload. If the page still looks like an older version, do a hard refresh: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac). You don't need to sign in for any of these tests."
+    },
+    {
+      "title": "Know where the passage shows in the address",
+      "body": "The end of the address bar names the translation, book and chapter, for example `.../en/BSB/genesis/1`. Several tests ask you to compare the address bar with what the reader shows, so keep an eye on both."
+    },
+    {
+      "title": "How to change translation",
+      "body": "Tap the translation name at the top of the reader (for example **BSB**). In the list that opens, type in **Search translations...** and choose the one you want. If a translation doesn't show up, choose **Show all translations** or the **All translations** tab: translations that don't cover the whole Bible are hidden by default. Each translation shows how many books it has, like **27 of 66 books**."
+    },
+    {
+      "title": "Pick a New Testament-only translation",
+      "body": "Several tests need an English translation that has only the New Testament (it shows something like **27 of 66 books**). The issue used `eng_tnt`; any New Testament-only English translation works. Note which one you used in your results."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Back and Forward between translations",
+      "intro": "The main fix from issue 2447: going Back to a passage the translation on screen doesn't have.",
+      "tests": [
+        {
+          "title": "Back returns to a book the New Testament-only translation doesn't have",
+          "why": "This is the exact bug in issue 2447. Before the fix, the address bar changed back to Genesis but the reader stayed on Matthew.",
+          "steps": [
+            "Switch to the **BSB** translation and open **Genesis 1**.",
+            "Switch to your New Testament-only translation. It has no Genesis, so the reader moves to **Matthew 1**.",
+            "Press the browser's **Back** button (or Alt+Left Arrow on Windows, Cmd+[ on Mac)."
+          ],
+          "expected": [
+            "The reader shows **Genesis 1** in **BSB**.",
+            "The translation name at the top says **BSB**.",
+            "The end of the address bar reads `/BSB/genesis/1`, matching what the reader shows.",
+            "No error message appears."
+          ]
+        },
+        {
+          "title": "Forward goes back to the New Testament-only translation",
+          "before": "Do this straight after the previous test, without touching anything else.",
+          "steps": [
+            "Press the browser's **Forward** button (or Alt+Right Arrow on Windows, Cmd+] on Mac)."
+          ],
+          "expected": [
+            "The reader shows **Matthew 1** in your New Testament-only translation.",
+            "The translation name at the top and the address bar both match it."
+          ]
+        },
+        {
+          "title": "Several Back presses walk through the history in order",
+          "steps": [
+            "Switch to **BSB** and open **Genesis 1**.",
+            "Use the reader's next-chapter control (or the book and chapter picker) to go to **Genesis 2**.",
+            "Switch to your New Testament-only translation. The reader moves to **Matthew 1**.",
+            "Press **Back** once.",
+            "Press **Back** again."
+          ],
+          "expected": [
+            "After the first Back: **Genesis 2** in **BSB**.",
+            "After the second Back: **Genesis 1** in **BSB**.",
+            "Each time, the address bar matches what the reader shows."
+          ]
+        },
+        {
+          "title": "Back keeps your place on the page",
+          "why": "The fix still passes along the scroll position the browser remembered for that page, so Back should land where you were reading, not at the top.",
+          "steps": [
+            "Switch to **BSB** and open **Genesis 1**.",
+            "Scroll down until verse 20 or so is at the top of the screen.",
+            "Switch to your New Testament-only translation.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "The reader shows **Genesis 1** in **BSB**, scrolled to about where you left it (around verse 20), not at the chapter heading."
+          ]
+        },
+        {
+          "title": "Back returns to a chapter the translation on screen doesn't have",
+          "why": "The second form of the bug in issue 2447: the reader used to open the right translation but at chapter 1 instead of the chapter in the address. This needs a translation that has a **Psalm 151**, which only some translations based on the Greek Old Testament (Septuagint) include. If you can't find one, mark this test Blocked.",
+          "before": "Find a translation with Psalm 151: open the translation list, choose **All translations**, and search for `Septuagint` or `Brenton`. Open **Psalms** in it and check whether chapter **151** is in the chapter list. Note which translation you used.",
+          "steps": [
+            "In that translation, open **Psalm 151**.",
+            "Switch to **BSB**. BSB has no Psalm 151, so the reader moves to another Psalm (likely **Psalm 1**).",
+            "Press **Back**."
+          ],
+          "expected": [
+            "The reader shows **Psalm 151** in the translation you started with, not Psalm 1.",
+            "The address bar ends with `/psalms/151`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Opening and closing the Today page",
+      "intro": "New since commit `7bfc371`: leaving the Today page should put you back on the passage you were reading.",
+      "tests": [
+        {
+          "title": "Closing Today returns to the passage you were reading",
+          "why": "New since commit `7bfc371`. Before this fix, opening Today and then closing it could move the reader to **Genesis 1** instead of the passage you were on.",
+          "steps": [
+            "In **BSB**, open **Exodus 2**.",
+            "Choose **Today** in the reader's toolbar (on a phone it's the **Today** tab at the bottom of the screen). The Today page opens.",
+            "Choose **Today** again to close it."
+          ],
+          "expected": [
+            "The reader shows **Exodus 2** in **BSB**, not Genesis 1.",
+            "The end of the address bar reads `/BSB/exodus/2`."
+          ]
+        },
+        {
+          "title": "Back from the Today page returns to the passage you were reading",
+          "why": "New since commit `7bfc371`. Leaving Today with the browser's Back button goes through the same address-reading code this PR changed.",
+          "steps": [
+            "In **BSB**, open **Romans 8**.",
+            "Choose **Today** in the reader's toolbar. The Today page opens.",
+            "Press the browser's **Back** button (or Alt+Left Arrow on Windows, Cmd+[ on Mac)."
+          ],
+          "expected": [
+            "The Today page closes and the reader shows **Romans 8** in **BSB**, not Genesis 1.",
+            "The end of the address bar reads `/BSB/romans/8`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Back within the same translation still works",
+          "steps": [
+            "In **BSB**, open **John 3**.",
+            "Go to **John 4**.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "The reader shows **John 3** in **BSB**, and the address bar ends with `/BSB/john/3`."
+          ]
+        },
+        {
+          "title": "Back between two translations that both have the book still works",
+          "steps": [
+            "In **BSB**, open **John 3**.",
+            "Switch to **KJV** (King James Version). The reader stays on **John 3**.",
+            "Press **Back**."
+          ],
+          "expected": [
+            "The reader shows **John 3** in **BSB**.",
+            "The translation name at the top says **BSB**."
+          ]
+        },
+        {
+          "title": "Back works on a phone",
+          "before": "Open the preview link on a phone (iPhone or Android).",
+          "steps": [
+            "Switch to **BSB** and open **Genesis 1**.",
+            "Switch to your New Testament-only translation. The reader moves to **Matthew 1**.",
+            "Go back with the phone's usual Back gesture or button (swipe from the left edge on iPhone; the Back gesture or button on Android)."
+          ],
+          "expected": [
+            "The reader shows **Genesis 1** in **BSB**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Issue 2447 also mentions in-app links that change the address to another translation. They go through the same code as Back and Forward, which these tests and the PR's automated tests cover, but there's no specific link to test here.",
+    "Opening a link to a passage in a new tab or typing an address isn't affected: that loads the page fresh and was already handled.",
+    "New since commit `7bfc371`: an in-app link to a passage in a translation that doesn't have that book (for example a New Testament-only translation and Genesis) now opens the first book of that translation, with the address corrected, instead of an error. There's no way to make such a link from the app's screens, so this is covered by the PR's automated tests only."
+  ]
+}
