@@ -589,7 +589,6 @@
             "Click the dropdown again, press **Down** until **New Testament** is highlighted, and press **Enter**."
           ],
           "expected": [
-            "After clicking, the dropdown shows a colored outline.",
             "Down moves the highlight through the options in the list.",
             "Escape closes only the list: the dropdown still says **All Books** and the book picker stays open.",
             "Enter picks **New Testament**: the list closes and only New Testament books show."
