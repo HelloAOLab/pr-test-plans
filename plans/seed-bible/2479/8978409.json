@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Return readers to their theme when seasonal themes are removed",
+  "summary": "When the Christmas theme is taken out of the app after the season, readers who were using it will go back to the theme they had before (for example Dark) instead of always landing on System. The removal itself only happens in a later release, so it can't be seen in this preview. These tests check that choosing themes, including Christmas, still works and is remembered exactly as before.",
+  "generatedAt": "2026-12-21T16:41:06Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2479,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2479",
+    "branch": "claude/friendly-tesla-o8xcq5",
+    "commit": "89784094c91883af754644565d3e548407d2a243"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_friendly-tesla-o8xcq5/89784094c91883af754644565d3e548407d2a243",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Use the **Open the preview build** button above in a desktop browser (Chrome, Edge, Firefox or Safari). If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Start clean",
+      "body": "Use a private/incognito window so earlier theme choices don't get in the way. Stay signed out for the first section."
+    },
+    {
+      "title": "Where the themes are",
+      "body": "Themes are in **Settings** → **Display & Theme** → **Themes**. The cards there are **System**, **Light**, **Dark** and **Christmas**; the one in use is shown as selected. If a **Celebrate the season** pop-up appears while you test, choose **Not now** (or close it) unless a test says to use it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Choosing themes while signed out",
+      "tests": [
+        {
+          "title": "Picking Dark and then Christmas switches the look each time",
+          "steps": [
+            "Open **Settings** → **Display & Theme**.",
+            "Under **Themes**, choose **Dark**.",
+            "Then choose **Christmas**."
+          ],
+          "expected": [
+            "After **Dark**, the app turns dark and the **Dark** card is selected.",
+            "After **Christmas**, the app turns pine green and gold (with the Christmas decorations, such as falling snow) and the **Christmas** card is selected."
+          ]
+        },
+        {
+          "title": "Christmas is still in use after reloading the page",
+          "before": "You need Christmas selected from the previous test.",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Watch the page as it loads, then open **Settings** → **Display & Theme**."
+          ],
+          "expected": [
+            "The page loads in the Christmas colors straight away, with no flash of the Light or Dark theme first.",
+            "The **Christmas** card is selected."
+          ],
+          "why": "The PR changes the small script that paints the theme before the app finishes loading, so a broken script would show the wrong colors for a moment or stay on the wrong theme."
+        },
+        {
+          "title": "Leaving Christmas for another theme sticks after reloading",
+          "before": "Christmas should still be selected.",
+          "steps": [
+            "In **Settings** → **Display & Theme**, choose **Light**.",
+            "Reload the page.",
+            "Open **Settings** → **Display & Theme** again."
+          ],
+          "expected": [
+            "The app is in the Light theme after the reload, and the **Light** card is selected."
+          ]
+        },
+        {
+          "title": "Choosing System follows your computer's light or dark setting",
+          "steps": [
+            "Choose **Christmas**, then choose **System**.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The **System** card is selected.",
+            "The app is dark if your computer is in dark mode, and light if it's in light mode."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Christmas invitation",
+      "intro": "The pop-up that invites you to try the Christmas theme.",
+      "setup": [
+        {
+          "title": "Get the pop-up to show",
+          "body": "Close every private window and open a new one, then open the preview again. Don't change the theme. Finish or skip the welcome tour if one appears. The **Celebrate the season** pop-up shows a few seconds later. If it never appears, mark this test **Blocked** and say so in the note."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Undo after Try it returns you to the theme you had",
+          "steps": [
+            "When the **Celebrate the season** pop-up appears, choose **Try it**.",
+            "In the message **Merry Christmas! The Christmas theme is on.**, choose **Tap to undo**.",
+            "Reload the page, then open **Settings** → **Display & Theme**."
+          ],
+          "expected": [
+            "After **Try it**, the app switches to the Christmas theme.",
+            "After **Tap to undo**, the app goes back to how it looked before (it follows your computer's light or dark setting).",
+            "After the reload, the **System** card is selected."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signed in",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "In a private window, open the preview and sign in with your email (you'll need to check your inbox for the code). Have a second browser (or a second private window in a different browser) ready."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Your theme follows your account to another browser",
+          "steps": [
+            "In the first browser, choose **Dark**, then **Christmas**.",
+            "In the second browser, open the preview and sign in with the same email.",
+            "Reload the page in the second browser."
+          ],
+          "expected": [
+            "The second browser shows the Christmas theme, and the **Christmas** card is selected in **Settings** → **Display & Theme**."
+          ]
+        },
+        {
+          "title": "A change of theme made after Christmas also reaches the other browser",
+          "before": "Continue from the previous test, signed in on both browsers.",
+          "steps": [
+            "In the first browser, choose **Light**.",
+            "In the second browser, reload the page."
+          ],
+          "expected": [
+            "The second browser shows the Light theme, with **Light** selected."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The main goal of this PR, going back to your earlier theme once the Christmas theme is removed from the app, can't be seen in this preview because the Christmas theme is still offered. It's covered by automated tests that simulate a later version without it.",
+    "What happens when both the Christmas theme and the theme you had before it are gone (you land on System). Also covered by automated tests only.",
+    "There's no linked issue for this PR, so the expected behavior comes from the PR description."
+  ]
+}
