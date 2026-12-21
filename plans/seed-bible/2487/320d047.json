@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Show a Custom Branding's most opened content in its analytics",
+  "summary": "A Custom Branding's **Analytics** screen gets a new **Top content** list: the 10 things from its content library that the most visitors opened, with how long their videos were watched, over the last 7, 30 or 90 days. To make that possible, visitors' apps now report when they open a library item (from Discover, the featured block above a chapter, or the Today screen) and how long a video really played. Counting only starts with this build, and new numbers can take about 20 minutes to show, so most tests have you visit as a reader first and come back later. This PR is stacked on PR 2486, so the preview also shows that PR's **Most time spent in** and **Favorite translation** boxes; those are tested on that PR's plan, not here.",
+  "generatedAt": "2026-12-21T22:15:53Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2487,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2487",
+    "branch": "claude/content-library-analytics",
+    "commit": "320d047bc9d917050dae7b97cd93a820705e730f"
+  },
+  "links": [
+    {
+      "label": "PR 2486 (this PR is built on it)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2486"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_content-library-analytics/320d047bc9d917050dae7b97cd93a820705e730f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the window at full width. Open the preview build with the button above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like an older version, do a hard refresh: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. This is the branding owner's account, and this window is your **editor window**."
+    },
+    {
+      "title": "Make a new Custom Branding with a content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Under **Branding**, choose **Create**, then **Custom Branding**, name it `Top Content Test` and save it. A brand-new branding is best: its analytics start empty, so you can tell exactly what your visits added. In its editor, open **Content library** and choose **Create content library**."
+    },
+    {
+      "title": "Add four items to the library",
+      "body": "For each one, choose **Add content**, then **Add a link**, fill in the boxes, and choose **Publish**. Leave the feature boxes unticked unless it says otherwise. (1) **Link**: any short public YouTube video (copy its address from youtube.com, it contains `watch?v=`), **Title** `YouTube test video`, **Passages it covers** `John 3`. (2) **Link**: any public Vimeo video, for example `https://vimeo.com/76979871`, **Title** `Vimeo test video`, **Passages it covers** `John 3`. (3) **Link** `https://example.org/john-3-notes`, **Title** `John 3 article`, **Passages it covers** `John 3`. (4) **Link**: a second YouTube video, **Title** `Featured test video`, **Passages it covers** `Psalm 23`, and tick both **Feature it at the top of the reader** and **Feature it on the Today screen**."
+    },
+    {
+      "title": "Add Today screen sections",
+      "body": "In the branding's editor open **Today screen**. Click **Add a section for your church** and choose **Featured content**; then do it again and choose **Recent content**. Keep any changes the editor asks you to save or publish."
+    },
+    {
+      "title": "Open the branding as a visitor",
+      "body": "Go back to the branding's main page in the editor and choose **Share** (a message says the link was copied). Open a private/incognito window (**Ctrl+Shift+N** in Chrome or Edge, **Cmd+Shift+N** on Mac; **Ctrl+Shift+P** / **Cmd+Shift+P** in Firefox or Safari), paste the link and press Enter. Check the address starts with `https://alpha.seedbible.org/b/claude_content-library-analytics/`. If it starts with something else (like `https://seedbible.org/`), replace everything before the `?` with the preview link above. Don't sign in. This is the **visitor window**. Your own previews in the editor aren't counted, so every visit in this plan must happen in a visitor window."
+    },
+    {
+      "title": "If the numbers never appear",
+      "body": "The numbers come from a separate analytics service that has to be connected on the server. If the Analytics screen says **Analytics aren't available on this server yet.**, the preview isn't connected to it: mark the tests in the \"Reading the list\" section **Blocked** and say so in your notes. That's not your mistake."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Before anyone visits",
+      "tests": [
+        {
+          "title": "A branding nobody has opened anything from says so under Top content",
+          "before": "Do this before any of the visitor tests below.",
+          "steps": [
+            "In the editor window, open the `Top Content Test` branding's **Analytics**.",
+            "Wait for the numbers to load, then scroll to the bottom of the screen."
+          ],
+          "expected": [
+            "Below the other numbers there's a heading **Top content**.",
+            "Under it: **Nothing from your content library has been opened in this time.**"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Visiting as a reader",
+      "intro": "These tests make the visits the next section reads back. Each one only needs you to see the item open; the counting is checked later.",
+      "tests": [
+        {
+          "title": "Watching a YouTube video from Discover",
+          "steps": [
+            "In the visitor window, open **John 3**.",
+            "In Discover beside the text, click `YouTube test video`.",
+            "Let it play for about **1 minute**, without skipping ahead.",
+            "Close the player."
+          ],
+          "expected": [
+            "The video plays inside the reader (or in a pop-up), and closes normally. Nothing looks different from before this change."
+          ]
+        },
+        {
+          "title": "Watching a Vimeo video from Discover, with a pause",
+          "why": "Watch time is worked out from how far the video moves forward, so a pause shouldn't add time. Vimeo's position is asked for for the first time in this PR.",
+          "steps": [
+            "Still on **John 3**, click `Vimeo test video` in Discover.",
+            "Let it play for about **1 minute**.",
+            "Pause it with the player's own pause button and wait **2 minutes** with it paused.",
+            "Close the player."
+          ],
+          "expected": [
+            "The Vimeo video plays and pauses normally, and closes normally."
+          ]
+        },
+        {
+          "title": "Opening an article and a featured video",
+          "steps": [
+            "Still on **John 3**, click `John 3 article` in Discover, then close the pop-up.",
+            "Open **Psalm 23**. In the **From Top Content Test** block above the chapter (or beside the text on a wide window), click `Featured test video`, let it play about **30 seconds**, then close the player."
+          ],
+          "expected": [
+            "The article opens in a pop-up and the featured video plays, as they did before this change."
+          ]
+        },
+        {
+          "title": "Opening the same item a second time",
+          "why": "Top content counts people, not opens, so this visitor opening the article again should still count as one person.",
+          "steps": [
+            "Open **John 3** again and click `John 3 article` in Discover a second time, then close the pop-up.",
+            "Close the visitor window. Note the time: the counts can take up to 20 minutes to update."
+          ],
+          "expected": [
+            "The article opens again as before."
+          ]
+        },
+        {
+          "title": "Opening an item from the Today screen",
+          "before": "Open a new private window with the visitor link, as in setup. Don't sign in. This is a second visitor.",
+          "steps": [
+            "Open **Today**.",
+            "In the **Featured** section, click `Featured test video`. Let it play about **30 seconds**, then close the player.",
+            "Close this private window."
+          ],
+          "expected": [
+            "Clicking `Featured test video` opens **Psalm 23** and plays the video there."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading the list",
+      "intro": "Wait at least 20 minutes after the visits above, then open the branding's **Analytics** in the editor window. If nothing has changed yet, wait another 5–10 minutes and click a different time range and back.",
+      "tests": [
+        {
+          "title": "Top content lists what visitors opened, most people first",
+          "steps": [
+            "In the editor window, open `Top Content Test`'s **Analytics**, with **Last 7 days** selected.",
+            "Scroll to **Top content**."
+          ],
+          "expected": [
+            "Four items are listed: `YouTube test video`, `Vimeo test video`, `John 3 article` and `Featured test video`.",
+            "`Featured test video` is first and says **Opened by 2 people** (the visitor in the first window and the one on Today).",
+            "The other three each say **Opened by 1 person**. `John 3 article` says 1 person even though it was opened twice.",
+            "The three videos have a play icon beside them; the article has a page icon."
+          ]
+        },
+        {
+          "title": "Videos show how long they were really watched",
+          "steps": [
+            "Look at the lines under each item in **Top content**."
+          ],
+          "expected": [
+            "`YouTube test video` has a line like **Watched for 1m by 1 person** (about the minute you watched).",
+            "`Vimeo test video` also says about **1m**, not 3m: the 2 minutes it sat paused aren't counted.",
+            "`Featured test video` says about the minute it played in total (two half-minutes), **by 2 people**.",
+            "`John 3 article` has no **Watched for** line."
+          ]
+        },
+        {
+          "title": "The list changes with the time range",
+          "steps": [
+            "Click **Last 30 days**, then **Last 90 days**, then **Last 7 days** again."
+          ],
+          "expected": [
+            "Each range shows the same four items with the same numbers, since all the visits were today.",
+            "The list never shows an error, and the other boxes on the screen still load each time."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width, dark mode and other details",
+      "tests": [
+        {
+          "title": "Top content fits a phone-width screen and reads well in dark mode",
+          "steps": [
+            "Make the editor window as narrow as it goes (or open the editor on a phone) and open **Analytics**.",
+            "Switch to the dark theme in **Settings** and look at **Top content** again."
+          ],
+          "expected": [
+            "Each item's icon, title and lines fit the screen; long titles wrap rather than running off the side.",
+            "In dark mode the heading, titles and lines are easy to read; nothing is dark text on a dark background."
+          ]
+        },
+        {
+          "title": "A Vimeo video keeps its place when a phone is turned sideways",
+          "why": "The PR description says that, as a side effect of asking Vimeo for its position, a Vimeo video should now keep its place when the player is rebuilt. Before, it started over.",
+          "before": "You need a phone. Open the visitor link on it in a private tab.",
+          "steps": [
+            "Open **John 3**, tap `Vimeo test video` in Discover, and let it play about **30 seconds**.",
+            "Turn the phone sideways, then back upright."
+          ],
+          "expected": [
+            "The video carries on from about where it was (around 30 seconds in), not from the start."
+          ]
+        },
+        {
+          "title": "A recent item about a passage opens the passage and isn't counted",
+          "why": "The PR says a recent item on Today that opens its passage doesn't count, because the item itself hasn't been opened yet. Only playing it from there counts.",
+          "before": "Note **Top content**'s numbers in the editor's Analytics first. Then open the visitor link in a new private window.",
+          "steps": [
+            "Open **Today** and, in the **Recent** section, click `John 3 article`.",
+            "Don't click anything in Discover. Close the private window.",
+            "Wait about 20 minutes and look at **Top content** again."
+          ],
+          "expected": [
+            "Clicking it opens **John 3** in the reader.",
+            "**Top content** hasn't changed: `John 3 article` still says **Opened by 1 person**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Videos and links from Discover work as before outside a branding",
+          "steps": [
+            "In the editor window, open the plain preview link (not the branding link) and open **John 3**.",
+            "Click a video in Discover, play it for a few seconds, and close it. Then click an article and close it."
+          ],
+          "expected": [
+            "Both open and close as before, with no error messages."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Playlists and reading plans in Top content: the PR counts opening them from Discover or Today, and shows them with a collection icon. Add a published playlist with passages to the library and open it as a visitor if you'd like to check this too.",
+    "A video playing on in a tab that's hidden or closed: its watch time is sent as the tab hides or closes. That can't be checked reliably by hand without the analytics service's own tools.",
+    "Library videos played as a step inside a playlist aren't counted as watched (a known limit the PR describes).",
+    "For links to other websites, only the open inside Seed Bible is known, not what the visitor does on that site.",
+    "Refusing someone else's branding, and the list being left out when the analytics service's new query fails: covered by automated tests.",
+    "Other languages: only the English text was added, so other languages show English for **Top content** until translators update them."
+  ]
+}
