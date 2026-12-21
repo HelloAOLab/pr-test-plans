@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Theater layout for inline video on wide screens",
+  "summary": "On a wide computer screen, a video you play from Discover now plays big beside the Bible text, in a theater layout: the player takes most of the reader's width and the text moves into a narrower column on the left (on the right for a right-to-left Bible). Before, the video played in a narrow column the width of the Discover panel. Narrow windows and phones should still put the player above the text, as before.",
+  "generatedAt": "2026-12-21T18:54:45Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2483,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2483",
+    "branch": "claude/vibrant-hawking-uk96v9",
+    "commit": "321125ca9da34e5f4bd02e63efeccd0182b008c0"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_vibrant-hawking-uk96v9/321125ca9da34e5f4bd02e63efeccd0182b008c0",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Safari or Firefox on a laptop or desktop computer, with the browser window at full size (maximized). Most tests need a wide window. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version (for example the video still plays in a narrow column), do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. A private/incognito window also gives you a clean start. You don't need to sign in for these tests."
+    },
+    {
+      "title": "Check that Discover shows beside the text",
+      "body": "Open **John 13**. The Discover panel should show beside the chapter text. If it doesn't, click **Discover** in the toolbar and choose the **Show Discover beside the text** button at the top of the popup. If Discover shows nothing at all, open **Settings** and turn on **Show discovered content**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The video plays big beside the text",
+      "intro": "Use a full-size browser window on a computer screen.",
+      "tests": [
+        {
+          "title": "A video plays in a wide player with the text in a narrower column",
+          "why": "The main change: before, the player was only about as wide as the Discover panel.",
+          "steps": [
+            "Open **John 13**.",
+            "In the Discover panel beside the text, find the **Bible Project** card **Jesus' Final Words** and click it."
+          ],
+          "expected": [
+            "The video starts playing beside the chapter text, not in a pop-up.",
+            "The player takes up most of the reader's width: clearly wider than the Bible text column, and much wider than the Discover panel used to be.",
+            "The Bible text sits in a narrower column on the **left**. Its lines are still comfortable to read (several words per line), not squeezed into a sliver.",
+            "The Discover panel sits under the player, the same width as the player.",
+            "The whole video picture is visible, in its normal wide shape, with nothing cut off at the sides or bottom."
+          ]
+        },
+        {
+          "title": "The player and the Discover panel fit on screen and stay put while you scroll",
+          "before": "The video from the previous test is still playing.",
+          "steps": [
+            "Look at the bottom of the screen without scrolling.",
+            "Scroll down through the chapter text, then back up."
+          ],
+          "expected": [
+            "Without scrolling, you can see the whole player and at least the top part of the Discover panel under it. The player doesn't push the Discover panel completely off the bottom of the screen, and nothing hides behind the reader's toolbar.",
+            "While you scroll, the chapter text moves but the player and the Discover panel stay in place beside it.",
+            "The Discover panel never slides up over the player."
+          ]
+        },
+        {
+          "title": "On a shorter window the player shrinks to keep the Discover panel in view",
+          "why": "The player's width is limited by the window's height, so a tall video can't fill a short screen.",
+          "before": "The video is still playing.",
+          "steps": [
+            "Un-maximize the browser window and drag its bottom edge up, making the window about half as tall, while keeping it just as wide.",
+            "Then make it full height again."
+          ],
+          "expected": [
+            "As the window gets shorter, the player gets smaller (narrower and shorter) instead of staying the same size, and the Bible text column gets wider to use the space.",
+            "Even in the short window, the whole video picture and the top of the Discover panel are still on screen.",
+            "When the window is full height again, the player grows back."
+          ]
+        },
+        {
+          "title": "On a very wide screen the layout stays together",
+          "why": "The reader is only widened as far as the text and player can use, so the chapter heading keeps lining up with them.",
+          "before": "The video is still playing, with the window at full size.",
+          "steps": [
+            "Zoom the page out to about 50%: press Ctrl and - (minus) on Windows, or Cmd and - on Mac, a few times. (This makes the screen act like a very wide monitor.)",
+            "Look at the chapter heading, the text and the player.",
+            "Zoom back to 100% with Ctrl+0 (Cmd+0 on Mac)."
+          ],
+          "expected": [
+            "The player stops growing at some point; the text and player stay next to each other near the middle of the screen, without a huge empty gap between them.",
+            "The chapter heading (for example **John 13**) lines up with the text and player columns below it, not far off to one side.",
+            "Nothing overlaps, and there's no sideways scroll bar."
+          ]
+        },
+        {
+          "title": "Narrowing the window moves the player above the text, and widening brings it back",
+          "before": "The video is still playing, at 100% zoom.",
+          "steps": [
+            "Slowly drag the side of the browser window to make it narrower, watching the reader, until it is about half the width of your screen or less.",
+            "Slowly make the window wide again."
+          ],
+          "expected": [
+            "While the window is still wide, the player gets narrower as the window shrinks, and the text column keeps readable lines.",
+            "Once the window is narrow, the player moves to the top, above the chapter text, as it did before this change. The text is under it at full width.",
+            "At no width does the player sit under the whole chapter, overlap the text, or cause a sideways scroll bar.",
+            "When the window is wide again, the player goes back beside the text in the big theater layout. The video keeps playing (or stays paused if you paused it) and doesn't start over from the beginning."
+          ]
+        },
+        {
+          "title": "Closing the video brings back the normal layout",
+          "before": "The video is still open, with the window at full size.",
+          "steps": [
+            "Click the **Close video** button (the X at the top of the player)."
+          ],
+          "expected": [
+            "The player disappears.",
+            "The Bible text goes back to its usual width and position, with the Discover panel beside it as before you played the video. No empty space is left where the player was."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other layouts",
+      "tests": [
+        {
+          "title": "A right-to-left Bible puts the text on the right and the player on the left",
+          "steps": [
+            "With a full-size window, open the translation picker in the reader's toolbar and choose a Hebrew or Arabic translation.",
+            "Open a chapter that has a video card in Discover (for example **John 13**, or **Genesis 1** if your translation has only the Old Testament) and click the video card."
+          ],
+          "expected": [
+            "The video plays in the big theater layout.",
+            "This time the Bible text column is on the **right** and the player (with the Discover panel under it) is on the **left**.",
+            "The text is readable and nothing overlaps."
+          ]
+        },
+        {
+          "title": "Two passages side by side keep readable text while a video plays",
+          "why": "Each half of a split view is narrower, so the player must not squeeze the text into a sliver.",
+          "steps": [
+            "Switch back to an English translation if you changed it.",
+            "Use the layout menu in the reader's toolbar to read two passages side by side.",
+            "In one of the two halves, open **John 13** and click the **Jesus' Final Words** card in its Discover panel."
+          ],
+          "expected": [
+            "In that half, the video plays either beside the text (if there's room) or above it.",
+            "Either way, the Bible text in that half still has readable lines of several words. It's not squashed into a thin column.",
+            "The other half isn't affected and keeps its normal layout."
+          ]
+        },
+        {
+          "title": "Hiding the Discover panel while a video plays doesn't break the layout",
+          "steps": [
+            "Go back to reading one passage, with a full-size window.",
+            "Play the **Jesus' Final Words** video on **John 13** again.",
+            "In the Discover panel under the player, click **Hide Discover panel** (the X at the top of the panel)."
+          ],
+          "expected": [
+            "The Discover panel goes away and the player stays beside the text in the theater layout, still playing.",
+            "The text doesn't jump under the player or overlap it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Without a video, the reader and Discover panel look as before",
+          "steps": [
+            "Close any video that's playing.",
+            "With a full-size window, open **Ruth 1** and look at the reader."
+          ],
+          "expected": [
+            "The Bible text is at its usual width, centred as before, with the Discover panel in its usual narrow column beside it.",
+            "Nothing is stretched across the whole window."
+          ]
+        },
+        {
+          "title": "On a phone the video still plays above the text",
+          "steps": [
+            "Open the preview link on a phone held upright (or make the browser window as narrow as a phone).",
+            "Open **Ruth 1**, open **Discover** (on a phone, from the bar at the bottom), and tap the **Loyalty in Tragedy & Death** video card."
+          ],
+          "expected": [
+            "The video plays at the top of the reader, above the chapter text, the full width of the screen, as before this change.",
+            "Scrolling the chapter moves the text under the player, and nothing is cut off at the sides."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The layout where the Discover panel sits below the chapter instead of beside it (it's used during a playlist step that compares passages side by side, or with an older saved setting). The change applies the same wide player there, but it's hard to reach without help.",
+    "Exact sizes: the player's maximum width and how much height it leaves for the Discover panel are only checked by eye in the tests above."
+  ]
+}
