@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Move sample Bible card from floating banner to Today screen",
+  "summary": "A **sample Bible** (one AO Lab prepares for a ministry before they claim it) used to show a pill reading \"Sample prepared for … by AO Lab\" floating at the top of every screen. Now that pill is gone, and the notice is a card on the **Today** screen instead. Someone with no reading history (including anyone signed out) sees a short card above the Welcome greeting; a signed-in reader who has read before sees a bigger card under their greeting that explains what claiming does. Both cards have the **Make it yours** button, which opens the same claim dialog as before.",
+  "generatedAt": "2026-12-21T18:47:01Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2482,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2482",
+    "branch": "claude/festive-euler-5smnf3",
+    "commit": "5050e752a0a23ecedeb64f09d83a583f019dcfb4"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_festive-euler-5smnf3/5050e752a0a23ecedeb64f09d83a583f019dcfb4",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser (or a desktop browser window you can make narrow), and an email inbox you can check. For the last test you need an address at a domain you receive mail at, such as your work address (`you@helloao.org`)."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your email and the code it sends you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Open the **Tools** tab and choose **List Tools**. Click a tool's name to see its boxes, fill in only the boxes mentioned here, and choose **Run Tool**."
+    },
+    {
+      "title": "Make a test sample",
+      "body": "Run **createCustomBranding** with **name** `Grace Test 2482`, **kind** `sample`, **preparedFor** `Grace Test Ministry`, and **domain** set to the domain of the address you'll claim with in the last test (the part after `@`, for example `helloao.org`). The tests call that the **sample domain**. From the answer, copy the `link`: the tests call it the **sample link**."
+    },
+    {
+      "title": "Opening the preview",
+      "body": "The sample link starts with `https://seedbible.org/?…` or `https://alpha.seedbible.org/?…`. Make the **preview sample link** by replacing everything before the `?` with `https://alpha.seedbible.org/b/claude_festive-euler-5smnf3/5050e752a0a23ecedeb64f09d83a583f019dcfb4/` and keeping everything from the `?` on. Keep it somewhere handy. If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version (for example a pill floating at the top of the screen), do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "First-time visitor (signed out)",
+      "intro": "Signed out, Today always shows the Welcome screen, so these tests see the short card.",
+      "tests": [
+        {
+          "title": "A short sample card sits above the Welcome greeting",
+          "steps": [
+            "Open a new private/incognito window.",
+            "Open the preview sample link.",
+            "If a Bible chapter opens instead of Today, choose **Today** in the reader's toolbar."
+          ],
+          "expected": [
+            "Above the Welcome greeting is a card with a small **SAMPLE** tag, the line **Prepared for Grace Test Ministry by AO Lab**, and a **Make it yours** button on its right.",
+            "The card is tinted in the sample's main color and fits inside the page, without overlapping the greeting."
+          ]
+        },
+        {
+          "title": "Make it yours on the short card opens the claim dialog",
+          "before": "The Today screen from T1 is open.",
+          "steps": [
+            "Choose **Make it yours** on the card."
+          ],
+          "expected": [
+            "A dialog titled **Make the Grace Test Ministry Bible yours** opens, asking you to sign in with your email address at the sample domain."
+          ]
+        },
+        {
+          "title": "The dialog can be closed and opened again",
+          "before": "The claim dialog from T2 is open.",
+          "steps": [
+            "Choose **Cancel** in the dialog.",
+            "Wait a few seconds.",
+            "Choose **Make it yours** on the card again."
+          ],
+          "expected": [
+            "After **Cancel**, the dialog closes and doesn't pop up again by itself.",
+            "The second **Make it yours** opens the dialog again."
+          ],
+          "why": "The dialog's open/closed state moved out of the old banner into the app, so reopening it after closing is worth checking."
+        },
+        {
+          "title": "No floating pill over the reader",
+          "before": "The claim dialog is closed.",
+          "steps": [
+            "Close Today (or choose a chapter) and open **John 3**.",
+            "Scroll through the chapter, and open a couple of other screens from the toolbar."
+          ],
+          "expected": [
+            "No pill reading **Sample prepared for Grace Test Ministry by AO Lab** appears at the top of the screen anywhere. The sample notice is only on Today."
+          ],
+          "why": "This is the main change: the pill used to float over every screen."
+        },
+        {
+          "title": "A claim link still opens the dialog by itself",
+          "steps": [
+            "Open a new private/incognito window.",
+            "Open the preview sample link with `&claim=1` added to the end.",
+            "Choose **Cancel**, then wait a few seconds."
+          ],
+          "expected": [
+            "The Seed Bible app opens with the **Make the Grace Test Ministry Bible yours** dialog already open.",
+            "After **Cancel** it stays closed.",
+            "Today (if you open it) still shows the short sample card with its **Make it yours** button."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Returning reader (signed in)",
+      "intro": "Once you're signed in and have read something, Today shows your personalized page and the bigger card.",
+      "setup": [
+        {
+          "title": "Sign in and read a chapter",
+          "body": "In a private/incognito window, open the preview sample link. Sign in with any email address you can check (the app sends a code). Open **John 3**, scroll down a little, wait a few seconds, then choose **Today** in the reader's toolbar. If Today still shows Welcome, reload the page and open Today again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A bigger card under the greeting explains claiming",
+          "steps": [
+            "Look at the top of Today, under your greeting."
+          ],
+          "expected": [
+            "Under the greeting and above sections like **Keep reading**, there's a card with a **SAMPLE** tag, the heading **A Bible made for Grace Test Ministry**, and the text **AO Lab set this up so your team can see it in action. Claim it with an email address at <your sample domain> to edit it and share it with your church.**",
+            "A **Make it yours** button sits to the right of the text."
+          ]
+        },
+        {
+          "title": "Make it yours on the bigger card opens the claim dialog",
+          "before": "Today from T6 is open.",
+          "steps": [
+            "Choose **Make it yours** on the card.",
+            "Read the dialog, then choose **Cancel**."
+          ],
+          "expected": [
+            "The **Make the Grace Test Ministry Bible yours** dialog opens and says you're signed in, with the address you used.",
+            "**Cancel** closes it, and the card is still on Today."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone and dark mode",
+      "tests": [
+        {
+          "title": "Both cards fit a phone screen",
+          "steps": [
+            "On a phone (or a desktop browser window made as narrow as it goes), open the preview sample link in a private/incognito window and open **Today**. Look at the short card.",
+            "Then sign in and read a chapter as in the signed-in section's setup, and open **Today** again. Look at the bigger card."
+          ],
+          "expected": [
+            "The short card fits the width, its text is readable (long text wraps or shortens neatly, it doesn't run off the screen), and **Make it yours** is visible.",
+            "On the bigger card, the **Make it yours** button sits **under** the text, not beside it, and nothing is cut off or scrolls sideways."
+          ]
+        },
+        {
+          "title": "The cards are readable in dark mode",
+          "steps": [
+            "Switch the app (or your device) to dark mode.",
+            "Open **Today** and look at the sample card, signed out and signed in."
+          ],
+          "expected": [
+            "The card's text and **SAMPLE** tag are easy to read against the dark background, and the card has a faint tint of the sample's color, not a bright white box."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A normal Seed Bible has no sample card",
+          "steps": [
+            "In a new private/incognito window, open `https://alpha.seedbible.org/b/claude_festive-euler-5smnf3/5050e752a0a23ecedeb64f09d83a583f019dcfb4/` (no sample link).",
+            "Open **Today**."
+          ],
+          "expected": [
+            "Today shows Welcome as usual, with no **SAMPLE** card and no **Make it yours** button anywhere."
+          ]
+        },
+        {
+          "title": "Claiming the sample removes the card",
+          "before": "Do this last: it claims the test sample, after which it's no longer a sample. You need an inbox at the sample domain.",
+          "steps": [
+            "In a private/incognito window, open the preview sample link and open **Today**.",
+            "Choose **Make it yours**, enter your address at the sample domain, choose **Send code**, enter the code from your email, and choose **Claim this Bible**.",
+            "Close the welcome window and the editor that open (choose **Go to your Bible**), then open **Today**."
+          ],
+          "expected": [
+            "The claim succeeds and the Bible's editor opens with a welcome window saying the Bible is yours.",
+            "Back on Today, there is no **SAMPLE** card any more."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The showcase page's small Today previews: the change keeps the sample card out of them on purpose, but the showcase is hard to reach on this preview and its own Make it yours button wasn't changed.",
+    "The page's first load from the server: the short card appears only once the page has finished starting, which unit tests cover.",
+    "Translations of the new card text into other languages, which come later."
+  ]
+}
