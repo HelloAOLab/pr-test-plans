@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add Getting Started screen for Custom Branding editor",
+  "summary": "When a ministry claims a sample Bible, a **welcome kit** window now opens over the Custom Branding editor. It says the Bible is theirs, gives the address for connecting an AI assistant, offers to bring in their team, and shows who prepared the sample (with their email). The editor also gets a new first section, **Getting started**, with three steps (connect an AI assistant, bring in your team, use your own web address), a progress bar, and a way to hide it. Two tests check things the PR description promises that the code may not do: T5 (reopening the welcome kit) and T7 (the team step right after claiming). If those fail, it isn't your mistake; note what you saw.",
+  "generatedAt": "2026-12-21T17:10:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2467,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2467",
+    "branch": "claude/inspiring-albattani-74qmhh",
+    "commit": "df75ca3112944a6d540f6c438046b1a7b00915be"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_inspiring-albattani-74qmhh/df75ca3112944a6d540f6c438046b1a7b00915be",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser, and two email inboxes you can check: a **maker** address (any address, used to make the test sample) and a **claimer** address at an email domain you receive mail at, such as your work address (`you@helloao.org`). The two must be different."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server as the maker",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your **maker** address and the code it emails you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Open the **Tools** tab and choose **List Tools**. Click a tool's name to see its boxes, fill in only the boxes mentioned here, and choose **Run Tool**."
+    },
+    {
+      "title": "Make a test sample and its showcase page",
+      "body": "Run **createCustomBranding** with **name** `Grace Test 2467`, **kind** `sample`, **preparedFor** `Grace Test Ministry`, and **domain** set to your **claimer** address's domain (the part after `@`, for example `helloao.org`). Copy the `id` from the answer (it starts with `customization_`). Then run **createBrandingShowcase** with **brandingId** set to that id, **contactName** `Craig`, and **contactEmail** `craig@example.org`. Copy the `showcaseLink` from the answer."
+    },
+    {
+      "title": "Open the showcase page on the preview",
+      "body": "The showcase link starts with `https://seedbible.org/?…` or `https://alpha.seedbible.org/?…`. Replace everything before the `?` with `https://alpha.seedbible.org/b/claude_inspiring-albattani-74qmhh/df75ca3112944a6d540f6c438046b1a7b00915be/` and keep everything from the `?` on. Open it in a **private/incognito window**. If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The welcome kit after claiming",
+      "intro": "What a ministry sees the moment the Bible becomes theirs.",
+      "tests": [
+        {
+          "title": "Claiming the sample opens the welcome kit over the editor",
+          "steps": [
+            "On the showcase page, choose **Make it yours**.",
+            "Sign in with your **claimer** address, enter the code it emails you, and finish the claim (tick the terms box if asked, then **Claim this Bible**)."
+          ],
+          "expected": [
+            "A window opens with the title **The Grace Test 2467 Bible is yours.**",
+            "It has a short paragraph starting \"Your church's Bible is set up and ready to customize.\"",
+            "It has a **Let an AI assistant handle the setup** item with the address `https://mcp.seedbible.io/account/mcp`, a **Copy** button, and a **Step-by-step: connect your AI assistant** link.",
+            "It has a **Bring in your team** item with an **Invite your team** button.",
+            "It has a **Questions? Talk to Craig** item with a round badge showing **C**, the text \"Craig at AO Lab put together this initial setup for Grace Test Ministry…\", and **Email** `craig@example.org` with a **Copy** button.",
+            "At the bottom: \"You'll find this any time under Getting started in your Bible's editor.\" and a **Go to your Bible** button.",
+            "Behind the window, the Custom Branding editor is open."
+          ]
+        },
+        {
+          "title": "Copy buttons in the welcome kit copy the right text",
+          "steps": [
+            "Choose **Copy** next to the AI assistant address.",
+            "Paste into any text box (for example your browser's address bar, without pressing Enter).",
+            "Choose **Copy** next to Craig's email address and paste again."
+          ],
+          "expected": [
+            "Each time a small **Copied** message appears.",
+            "The first paste is `https://mcp.seedbible.io/account/mcp`.",
+            "The second paste is `craig@example.org`.",
+            "Clicking the email address itself opens your email app with a message to `craig@example.org` (you can close it without sending)."
+          ]
+        },
+        {
+          "title": "Step-by-step link takes you to Getting started",
+          "steps": [
+            "Choose **Step-by-step: connect your AI assistant**."
+          ],
+          "expected": [
+            "The welcome kit closes.",
+            "The editor shows the **Getting started** section, with the **Let an AI assistant handle the setup** card opened."
+          ]
+        },
+        {
+          "title": "Go to your Bible leaves the editor, and a name ending in Bible isn't doubled",
+          "before": "In the Inspector (still connected as the maker), make a second sample the same way as in setup, but with **name** `Hope Test 2467 Bible` and **preparedFor** `Hope Test Ministry`, then make its showcase with **createBrandingShowcase** (**contactName** `Craig`, **contactEmail** `craig@example.org`). Open its showcase link on the preview in a private window.",
+          "steps": [
+            "Choose **Make it yours** and claim it with your **claimer** address, as in T1.",
+            "In the welcome kit, choose **Go to your Bible**."
+          ],
+          "expected": [
+            "The welcome kit's title reads **The Hope Test 2467 Bible is yours.** (not \"Bible Bible\").",
+            "After **Go to your Bible**, the welcome kit and the editor both close and you see the Bible reader with Hope Test 2467 Bible's branding."
+          ],
+          "why": "The welcome kit only opens right after a claim, so this test claims a second sample. Its name ends in \"Bible\" to check the title doesn't say \"Bible Bible\"."
+        },
+        {
+          "title": "The welcome kit can be opened again from the editor",
+          "why": "The PR description says the welcome kit \"can be reopened anytime from the editor\". The code at this commit only opens it right after a claim and has no button to open it again, so this may fail. The window's own footnote points to the Getting started section instead, so judge whether that's enough.",
+          "steps": [
+            "Open the Custom Branding editor for **Grace Test 2467** again.",
+            "Look through the **Getting started** section and the rest of the editor for a way to open the welcome kit window again."
+          ],
+          "expected": [
+            "There's a way to see the welcome kit again from the editor. Note where it is, or, if there's none, whether the Getting started section gives you everything the welcome kit had."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Getting started section",
+      "intro": "Still signed in as the claimer, with the editor open on Grace Test 2467.",
+      "tests": [
+        {
+          "title": "Getting started is the first section and shows your progress",
+          "steps": [
+            "In the editor's list of sections, find **Getting started**.",
+            "Open it."
+          ],
+          "expected": [
+            "**Getting started** is the first section, above **General**.",
+            "It starts with \"Your church's Bible is set up and ready to customize…\" and a progress bar with text like **0 of 3 done** (or **0 of 2 done** if there's no **Use your own web address** card; that card only shows where custom web addresses can be set up).",
+            "There are cards for **Let an AI assistant handle the setup**, **Bring in your team**, and (if offered) **Use your own web address**. The first card not yet done is open.",
+            "Beside or below them is a **Questions? Talk to Craig** box with the email address and an **Email Craig** button, then a **Hide Getting started** link."
+          ]
+        },
+        {
+          "title": "Right after claiming, Bring in your team is not done yet",
+          "why": "The PR description says the team step is done when more than one person is on the team, and its card says to \"Add the people who help with your teaching\", so right after a claim, with only you on the team, it should still be to do. Claiming may leave a hidden helper account on the team, which could make it count as done already. That would be a bug.",
+          "steps": [
+            "Look at the **Bring in your team** card without changing anything.",
+            "Open the **People** section and note who's listed, then come back to **Getting started**."
+          ],
+          "expected": [
+            "**Bring in your team** has no check mark and says \"Add the people who help with your teaching.\", not \"2 people on your team\".",
+            "The progress text doesn't count it as done."
+          ]
+        },
+        {
+          "title": "Choosing your AI app changes the instructions",
+          "steps": [
+            "Open the **Let an AI assistant handle the setup** card if it isn't open.",
+            "Choose **Claude**, then **ChatGPT**, then **Another app**."
+          ],
+          "expected": [
+            "The chosen button is highlighted.",
+            "**Claude** shows three numbered steps starting \"In Claude, open Settings, then Connectors…\".",
+            "**ChatGPT** shows steps starting \"In ChatGPT, open Settings, then Apps, then Advanced settings…\".",
+            "**Another app** shows steps starting \"In your AI app's settings, look for Connectors, Integrations, Tools or MCP servers…\".",
+            "Below the steps is the address `https://mcp.seedbible.io/account/mcp` with a **Copy** button, then **Then try asking** with four example requests, each with its own **Copy** button."
+          ]
+        },
+        {
+          "title": "Copying an example request",
+          "steps": [
+            "Under **Then try asking**, choose **Copy** next to \"Update my Seed Bible's About card with our service times and address.\"",
+            "Paste into any text box."
+          ],
+          "expected": [
+            "A **Copied** message appears, and the paste is exactly that sentence."
+          ]
+        },
+        {
+          "title": "Marking the AI step done, and undoing it",
+          "steps": [
+            "In the AI card, choose **Mark as done**.",
+            "Reload the page (and reopen **Getting started** if needed).",
+            "Open the AI card and choose **Mark as not done**."
+          ],
+          "expected": [
+            "After **Mark as done**: the card gets a check mark, its short line reads **Connected**, and the progress goes up by one (for example **1 of 3 done**).",
+            "After reloading, it's still marked done.",
+            "After **Mark as not done**: the check mark goes away and the progress goes back down."
+          ]
+        },
+        {
+          "title": "The full guide link opens in a new tab",
+          "steps": [
+            "In the AI card, choose **Full guide: build a custom Bible with AI**."
+          ],
+          "expected": [
+            "A new tab opens a guide page at `bible.helloao.org` about building a custom Bible with AI. The editor stays open in the first tab."
+          ]
+        },
+        {
+          "title": "Invite your team goes to People",
+          "steps": [
+            "Open the **Bring in your team** card.",
+            "Check the **Who to invite** list, then choose **Invite your team**."
+          ],
+          "expected": [
+            "The card lists **Pastors and elders** (Manager), **Staff who prepare teaching** (Editor) and **Media volunteers** (Editor), each with a short reason.",
+            "**Invite your team** opens the editor's **People** section."
+          ]
+        },
+        {
+          "title": "Use your own web address goes to Domain",
+          "before": "Only if the **Use your own web address** card is there. If not, mark this test Skip.",
+          "steps": [
+            "Back in **Getting started**, open **Use your own web address**.",
+            "Choose **Copy** next to the example request, then choose **Set it up yourself**."
+          ],
+          "expected": [
+            "The card explains an address like bible.yourchurch.org and shows the request \"Set up bible.yourchurch.org for my Seed Bible and tell me what to add to our DNS.\" Copy shows **Copied**.",
+            "**Set it up yourself** opens the editor's **Domain** section."
+          ]
+        },
+        {
+          "title": "Getting started on a phone",
+          "before": "Do this before T15, since hiding only affects the browser you hide it in.",
+          "steps": [
+            "On your phone, open the preview link and sign in with your **claimer** address.",
+            "Open the Custom Branding editor for **Grace Test 2467**.",
+            "Open **Getting started** and scroll through it."
+          ],
+          "expected": [
+            "In the list of sections, **Getting started** is first, with the hint \"Your welcome kit and next steps\".",
+            "The cards, progress bar, and Craig's box fit the screen with no sideways scrolling, and the address fields and **Copy** buttons are usable.",
+            "Whatever you marked done on the computer isn't carried over (progress is remembered per browser)."
+          ]
+        },
+        {
+          "title": "Hiding Getting started",
+          "why": "Nothing in the app at this commit brings a hidden Getting started back, so check that hiding behaves as described and note if you'd expect a way back.",
+          "steps": [
+            "On the computer, in **Getting started**, choose **Hide Getting started**.",
+            "Reload the page and reopen the editor for Grace Test 2467."
+          ],
+          "expected": [
+            "You're taken back to the list of sections (or the editor's first page), and **Getting started** is no longer in the list.",
+            "After reloading it's still gone.",
+            "On your phone (from T14), **Getting started** is still there."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other brandings and appearance",
+      "tests": [
+        {
+          "title": "A Custom Branding that wasn't a sample",
+          "why": "The PR doesn't say whether Getting started should show for brandings that never came from a sample. At this commit it does, without Craig's box; check that it reads sensibly.",
+          "steps": [
+            "Signed in as the claimer on the computer, create a new Custom Branding the usual way (or open one you already have that wasn't claimed from a sample).",
+            "Open its editor and look at **Getting started**."
+          ],
+          "expected": [
+            "**Getting started** is the first section and shows the same steps and progress bar.",
+            "There's no **Questions? Talk to …** box.",
+            "Hiding Getting started on Grace Test 2467 (T15) didn't hide it here."
+          ]
+        },
+        {
+          "title": "Dark mode",
+          "steps": [
+            "Switch Seed Bible to the dark theme.",
+            "Open **Getting started** on a branding where it's still showing, and open each card."
+          ],
+          "expected": [
+            "All text, cards, the progress bar, check marks and buttons are easy to read on the dark background. Nothing is white-on-white or dark-on-dark."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Other editor sections still work",
+          "steps": [
+            "In the editor, open **General**, change the name slightly, and change it back.",
+            "Open **People** and the other sections in the list."
+          ],
+          "expected": [
+            "Each section opens as before, and the name change saves and shows in the editor heading.",
+            "**Domain** is still only listed where it was before (it isn't added or removed by this change)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Finishing every step to see the **Your Bible is ready to share** card: the web-address step only counts as done once a real custom domain is live, which a tester can't easily set up. Where the web-address card isn't offered, adding a second person under **People** and marking the AI step done should show it; note it if you manage that.",
+    "Actually connecting Claude or ChatGPT to the address shown: the checklist only shows instructions and is marked done by hand.",
+    "What happens if the browser blocks saved site data (progress then isn't remembered); this is covered by unit tests."
+  ]
+}
