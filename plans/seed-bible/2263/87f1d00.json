@@ -1,0 +1,680 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: add keyboard navigation and focus rings for toolbar and book picker",
+  "summary": "Since the last plan (commit `50f6c14`), one new commit fixes three things the automated review found: the keyboard can now get back into Psalms when every group is closed, clicking the translation search field while the Filters menu is open keeps you in the search field, and the Testament dropdown's list closes when you click elsewhere (it stayed open in Safari). Overall, this PR makes the book picker (the panel that opens from **Books** in the bottom toolbar) usable with only a keyboard, and adds focus outlines to the toolbar, the picker and a few Settings controls (issues 2185 and 2187). No one has posted results for the `50f6c14` plan yet, so tests that failed, were blocked or were skipped on Ryan's run of the `8da642b` plan still say so at the top.",
+  "generatedAt": "2026-12-21T10:30:20Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2263,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2263",
+    "branch": "feature/2185",
+    "commit": "87f1d00c00f2c2198f44189369ac4de827b19db0"
+  },
+  "links": [
+    {
+      "label": "Issue 2185: Book picker: books open only with a mouse, and their Tab order jumps ahead of the whole page",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2185"
+    },
+    {
+      "label": "Issue 2187: Reader toolbar and several other controls show no focus outline",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2187"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2185/87f1d00c00f2c2198f44189369ac4de827b19db0",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "Most tests are done with the keyboard only, so use a desktop or laptop with **Chrome**, **Edge** or **Firefox**. Safari on Mac skips buttons when you press Tab unless you turn on \"Press Tab to highlight each item on a webpage\" in Safari's Settings → Advanced, so it's easiest to avoid Safari for this plan. Make the browser window wide (at least 1000 pixels), so you see the desktop layout."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link at the top of this page. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. You don't need to sign in."
+    },
+    {
+      "title": "Know what \"focus\" looks like",
+      "body": "Pressing **Tab** moves a highlight (an outline around a button or field) from one thing to the next; **Shift+Tab** moves it backwards. That highlighted thing is \"focused\": pressing Enter or Space presses it. Several tests ask you to say where that outline is."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Getting to the book picker",
+      "tests": [
+        {
+          "title": "Tab reaches the bottom toolbar right after the Bible text, with a visible outline",
+          "why": "Changed since commit `8da642b`: the toolbar used to come before the Bible text in Tab order; now it comes right after it, and the sidebar (the list of tabs on the left, when it's showing) comes last. The Bible text is a single Tab stop, so you don't have to Tab through every verse. Issue 2185 doesn't say which order it should be; note that the PR description still says the toolbar comes first.",
+          "steps": [
+            "Reload the page.",
+            "Click once on an empty area near the top of the page (not on a verse or a button), so nothing is selected.",
+            "Press **Tab** repeatedly, slowly, and watch where the outline goes.",
+            "Click a toolbar button (for example **Today**) with the mouse, then close whatever it opened."
+          ],
+          "expected": [
+            "The outline goes through the buttons at the top of the reader, then lands once on a verse, then goes to the buttons in the bottom toolbar (it doesn't stop on every verse first).",
+            "Each toolbar button shows a clear colored outline while it's focused.",
+            "If the sidebar is showing, the outline goes there after the toolbar.",
+            "Clicking a toolbar button with the mouse does **not** leave an outline on it."
+          ]
+        },
+        {
+          "title": "Opening the picker from the keyboard puts you on the chapter you're reading",
+          "before": "Be reading **John 3** (use the picker with the mouse to get there if needed).",
+          "steps": [
+            "Tab to the **Books** button in the bottom toolbar and press **Enter**.",
+            "Without pressing anything else, look where the outline is.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The book picker opens with John's chapter numbers showing.",
+            "The outline is on chapter **3** of John, not in the search field.",
+            "Enter closes the picker and the reader still shows **John 3**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Picking a book and chapter with the keyboard",
+      "intro": "Start each test with the book picker open (Tab to **Books** and press Enter). The outline starts on the chapter you're reading; press **Escape** once to move it to that book's name. Clear the search field first if it still has text in it.",
+      "tests": [
+        {
+          "title": "Arrow keys move between books, and the book grid is a single Tab stop",
+          "steps": [
+            "Press **Escape** once so the outline is on the name of the book you're reading.",
+            "Press the **Right**, **Left**, **Down** and **Up** arrow keys a few times each.",
+            "Press **Home**, then **End**. (If your keyboard has no Home/End keys, skip this step and say so in a note.)",
+            "Press **Tab** once, then **Shift+Tab** once."
+          ],
+          "expected": [
+            "The arrow keys move the outline from book to book across the grid; the Bible text behind the picker doesn't change chapter or open search.",
+            "**Home** jumps to the first book and **End** to the last one of the testament you're in (with **All Books** showing, the Old and New Testament each have their own first and last book).",
+            "The outline never lands on an empty space in the grid.",
+            "Tab leaves the book grid in one press (it doesn't step through every book), and Shift+Tab comes back to the book you were last on."
+          ]
+        },
+        {
+          "title": "Left and Right carry on from one testament to the other",
+          "before": "The dropdown next to the search field says **All Books**, so the Old and New Testament show side by side.",
+          "steps": [
+            "Arrow to **Malachi** (the last Old Testament book).",
+            "Press **Right** until the outline leaves the Old Testament.",
+            "Press **Left** until it goes back."
+          ],
+          "expected": [
+            "Right from the last book in a row of the Old Testament moves the outline into the New Testament next to it; Left brings it back into the Old Testament. It doesn't get stuck at the edge."
+          ]
+        },
+        {
+          "title": "Enter on a book shows its chapters, and arrow keys move between chapters",
+          "steps": [
+            "Press **Escape** if the outline is on a chapter number, then use the arrow keys to put the outline on **John**.",
+            "Press **Enter**.",
+            "Press the arrow keys to move around the chapter numbers."
+          ],
+          "expected": [
+            "John's chapter numbers appear.",
+            "The outline moves straight onto a chapter number (the current chapter if you're reading John, otherwise chapter 1), without pressing Tab, and the chapter number shows a clear colored outline.",
+            "The arrow keys move the outline between chapter numbers."
+          ]
+        },
+        {
+          "title": "Enter on a chapter opens it",
+          "before": "Continue from the previous test, with the outline on a chapter number of John.",
+          "steps": [
+            "Move to chapter **3** with the arrow keys.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The picker closes and the reader shows **John 3**."
+          ]
+        },
+        {
+          "title": "Escape in the chapters goes back to the book; Enter on the book closes its chapters",
+          "steps": [
+            "Open the picker, move to **Psalms** and press **Enter** to show its chapters.",
+            "Press **Escape** once.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "After Escape, the picker is still open and the outline is back on the **Psalms** book name.",
+            "After Enter, Psalms' chapter numbers close."
+          ]
+        },
+        {
+          "title": "Right arrow on an open book moves to the next book",
+          "why": "Changed since commit `8da642b`: Right on an open book used to jump into its chapters. Ryan asked for that to be removed (Down already goes into the chapters), and this commit removes it.",
+          "steps": [
+            "Move to **Genesis** and press **Enter** so its chapters show.",
+            "Press **Escape** so the outline is back on **Genesis**.",
+            "Press the **Right** arrow key."
+          ],
+          "expected": [
+            "The outline moves to the book next to Genesis in the grid, the same as it would if Genesis were closed. It doesn't go into Genesis's chapter numbers."
+          ]
+        },
+        {
+          "title": "Down from an open book goes into its chapters, and Up from the top row goes back",
+          "steps": [
+            "Arrow to **Genesis** and press **Enter** so its chapters show, then press **Escape** so the outline is back on **Genesis**.",
+            "Press **Down**.",
+            "Press **Up** until the outline leaves the top row of chapters."
+          ],
+          "expected": [
+            "Down moves the outline onto a chapter number of Genesis (chapter 1, or the chapter you're reading), not onto the next book.",
+            "Up from the top row of chapters puts the outline back on **Genesis**."
+          ]
+        },
+        {
+          "title": "From the end of a book's chapters, the arrow keys go on to the next book",
+          "steps": [
+            "Arrow to **Ruth**, press **Enter** so its 4 chapters show.",
+            "Press **Right** until the outline is on chapter **4**, then press **Right** once more.",
+            "Press **Left** until the outline is back on **Ruth**, press **Down** to go into its chapters, move to chapter **1**, and press **Left**."
+          ],
+          "expected": [
+            "Right from chapter 4 moves the outline to the next book, **1 Samuel**.",
+            "Left from chapter 1 puts the outline back on **Ruth**.",
+            "Each time, the list scrolls so the outlined item has some room around it instead of sitting right against the edge."
+          ]
+        },
+        {
+          "title": "Tab from a book's chapters goes to the next book, and Shift+Tab back to the book",
+          "steps": [
+            "Arrow to **Exodus** and press **Enter** so its chapters show and the outline is on a chapter number.",
+            "Press **Tab** once.",
+            "Arrow back into Exodus's chapters (Up to **Exodus**, Down), then press **Shift+Tab** once."
+          ],
+          "expected": [
+            "Tab puts the outline on **Leviticus** (the book right after Exodus), not on a book further along.",
+            "Shift+Tab puts the outline back on **Exodus**."
+          ]
+        },
+        {
+          "title": "The Psalms group headings can be reached and toggled, even with every group closed",
+          "why": "Changed since commit `50f6c14`: the new commit is meant to fix this. When no chapter is showing, the keyboard now lands on the first group heading. Failed on the plan for commit `8da642b`: the headings worked only while at least one group was open; once all five were closed, the keyboard couldn't get back into them. The new commit changes how Psalms' hidden chapters and headings are handled, so check it again. Issue 2185 asks that a keyboard user can pick any book and chapter.",
+          "steps": [
+            "Arrow to **Psalms** and press **Enter** to show its chapters.",
+            "Press the **Up** or **Left** arrow keys until the outline is on the **1 Psalms** heading, and press **Enter** twice (closing and reopening that group).",
+            "With the outline on a heading, press **Left** and **Right**.",
+            "Press **Down** through the chapters and check that the outline stops on each of the **2 Psalms** to **5 Psalms** headings on the way.",
+            "Now close every group: put the outline on each heading from **1 Psalms** to **5 Psalms** in turn and press **Enter** so its chapters hide.",
+            "Press **Escape** so the outline is on the **Psalms** book name, then press **Down**.",
+            "Press **Escape** so the outline is back on the **Psalms** book name. Press **Enter** to close its chapters, then **Enter** again to show them.",
+            "Use the arrow keys and **Enter** to open **1 Psalms** again, move to chapter **23**, and press **Enter**."
+          ],
+          "expected": [
+            "Enter on a heading hides that group's chapters, and Enter again shows them.",
+            "Left and Right on a heading leave the outline on the heading (they don't jump to some chapter beside it).",
+            "Moving with Down reaches each group heading.",
+            "With every group closed, Down from the **Psalms** book name puts the outline on the **1 Psalms** heading (not on the next book), so the groups can still be opened from the keyboard.",
+            "With every group still closed, reopening Psalms with Enter puts the outline on the **1 Psalms** heading (it doesn't stay stuck on the book name).",
+            "The picker closes and the reader shows **Psalms 23**."
+          ]
+        },
+        {
+          "title": "Tab stays inside the picker, including from the last book's chapters",
+          "why": "Failed on the plan for commit `8da642b`: with a chapter of Revelation focused, Tab sent focus out of the page to the browser's own buttons. The new commit wraps Tab back to the top of the picker from the last book's chapters.",
+          "steps": [
+            "With the picker open, press **Tab** about 20 times, then **Shift+Tab** about 20 times.",
+            "Clear the search field, arrow to **Revelation** (the last book) and press **Enter** so its chapters show and the outline is on a chapter number.",
+            "Press **Tab** about 10 times.",
+            "Choose **Old Testament** in the dropdown next to the search field, open **Malachi**'s chapters, and press **Tab** a few times from a chapter number."
+          ],
+          "expected": [
+            "The outline always stays on something inside the picker; it never goes to the browser's address bar, the Bible text, the sidebar or the toolbar behind it, and it never seems to disappear.",
+            "From Revelation's chapter numbers (and from Malachi's in Old Testament view), Tab goes back to the top of the picker instead of leaving it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Closing the picker",
+      "tests": [
+        {
+          "title": "Escape closes the picker and puts focus back on the Books button",
+          "steps": [
+            "Tab to **Books** in the bottom toolbar and press **Enter**.",
+            "Press **Escape** once, and check where the outline is.",
+            "Press **Escape** again.",
+            "Press **Tab** once."
+          ],
+          "expected": [
+            "After the first Escape, the picker is still open and the outline is on the name of the book you're reading.",
+            "After the second Escape, the picker closes and the outline is on the **Books** button.",
+            "Pressing Tab then moves to the toolbar button after **Books**, not back to the start of the page."
+          ]
+        },
+        {
+          "title": "Clicking outside the picker with the translation list open doesn't leave the keyboard stuck",
+          "why": "Skipped on the plan for commit `8da642b` because the steps were vague, and the automated review found a bug here: closing the picker this way left the hidden translation list holding the keyboard. The new commit closes the translation list whenever the picker closes.",
+          "steps": [
+            "Tab to **Books** and press **Enter**.",
+            "Press **Shift+Tab** until the outline is on the translation button at the top of the picker (it shows the current translation's short name, like `BSB`), and press **Enter** so the translation list opens.",
+            "With the mouse, click on the Bible text to the right of the picker (the dimmed reader area, not inside the picker panel).",
+            "Press **Tab** a few times and watch where the outline goes.",
+            "Tab to **Books** and press **Enter** again, then press the arrow keys and **Tab** a few times."
+          ],
+          "expected": [
+            "The click closes the picker and the translation list together.",
+            "After closing, Tab moves through the page normally (buttons, the Bible text, the toolbar); it doesn't seem stuck or invisible.",
+            "When the picker opens again, the translation list is closed, the outline is on your current chapter, and the arrow keys and Tab move around the picker as in the earlier tests."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changing translation with the keyboard",
+      "intro": "Desktop layout only: the translation button sits at the top of the book picker on a wide window. Open the picker from the keyboard (Tab to **Books**, Enter) for each test.",
+      "tests": [
+        {
+          "title": "The translation button opens the list and puts you in its search field",
+          "steps": [
+            "Press **Shift+Tab** until the outline is on the translation button at the top of the picker (it shows the current translation's short name, like `BSB`, with a small arrow).",
+            "Press **Enter**.",
+            "Without clicking anything, type `King`."
+          ],
+          "expected": [
+            "The translation button shows a colored outline while focused.",
+            "Enter opens the translation list, and the text cursor is already in **Search translations...**, so `King` appears there as you type."
+          ]
+        },
+        {
+          "title": "Arrow keys on the translation button don't change the chapter behind the picker",
+          "steps": [
+            "Note which chapter the reader shows behind the picker.",
+            "Put the outline on the translation button and press the **Right**, **Left**, **Up** and **Down** arrow keys a few times each."
+          ],
+          "expected": [
+            "The reader behind the picker stays on the same chapter, and the search panel doesn't open."
+          ]
+        },
+        {
+          "title": "The translation list is one Tab stop, and Tab stays inside the list's window",
+          "why": "Changed since commit `8da642b`: Tab used to step through every heading, translation and button in the list. Now the whole list is a single Tab stop (like the book grid): Tab goes into it once, and the arrow keys move inside it.",
+          "steps": [
+            "Open the translation list from the translation button.",
+            "Press **Tab** slowly about 15 times, watching where the outline goes.",
+            "Press **Shift+Tab** about 15 times.",
+            "Press **Down** a few times inside the list, then **Tab** once and **Shift+Tab** once."
+          ],
+          "expected": [
+            "Tab goes from the search field to the filters icon, the X, into the list once (on a language heading or on the chosen translation), on to **Custom translations**, and then back round to the top. It doesn't stop on every translation.",
+            "The outline only ever lands on things inside the translation list's window, never on the book search field, the **All Books** dropdown or a book name behind it.",
+            "After moving inside the list with Down, Tab leaves the list and Shift+Tab comes back to the row you were last on."
+          ]
+        },
+        {
+          "title": "Language headings open and close from the keyboard, and Up/Down move through the list",
+          "steps": [
+            "Open the translation list. With the cursor in **Search translations...**, press **Down**.",
+            "Press **Down** and **Up** a few times.",
+            "Put the outline on a language heading (for example **English**) and press **Enter**, then **Enter** again.",
+            "With the outline on an open language heading, press **Left**, then **Right**."
+          ],
+          "expected": [
+            "The first Down moves the outline from the search field onto the first language heading.",
+            "Down and Up move the outline one heading or translation name at a time, and the list scrolls so the outlined row stays visible.",
+            "Enter on a heading closes that language's translations; Enter again opens them.",
+            "Left closes the language; Right opens it again."
+          ]
+        },
+        {
+          "title": "Picking a translation with the keyboard",
+          "steps": [
+            "Open the translation list and type `King James` in **Search translations...**.",
+            "Press **Down** until the outline is on a King James translation's name. Open its language heading with **Enter** first if it's closed.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The translation name itself gets an outline (not only the buttons next to it).",
+            "The translation changes: the translation button and the Bible text now show the King James translation."
+          ]
+        },
+        {
+          "title": "The Filters menu takes focus, and Escape and Space behave",
+          "why": "Failed on the plan for commit `8da642b`: Escape changed the filter to the highlighted option instead of leaving it alone, and Space didn't pick an option (only Enter did). The new commit doesn't change the Filters menu itself (its fix is for the Testament dropdown), so check this again carefully.",
+          "steps": [
+            "Open the translation list. Press **Tab** until the outline is on the filters icon next to the search field, and press **Enter**.",
+            "Press **Down** and **Up** to move between the options. Note which option was chosen before you started.",
+            "Move to a different option and press **Escape**.",
+            "Press **Enter** on the filters icon again, move to a different option and press **Space**.",
+            "Open the menu once more, move to another option and press **Enter**."
+          ],
+          "expected": [
+            "The options **Complete translations**, **All translations** and **Popular translations** appear, and the currently chosen one already has the outline.",
+            "Up and Down move the outline between the three options.",
+            "Escape closes the options **without** changing the filter (the list still matches the option chosen before), the outline is back on the filters icon, and the translation list stays open.",
+            "Space picks the outlined option, the same as Enter: the menu closes, the list changes to match, and the outline is back on the filters icon."
+          ]
+        },
+        {
+          "title": "Clicking the search field while the Filters menu is open keeps you in the search field",
+          "why": "New since commit `50f6c14`: the automated review found that clicking into the search field while the Filters menu was open closed the menu and then moved the outline back to the filters icon, so whatever you typed next went nowhere. The new commit leaves focus where you clicked.",
+          "steps": [
+            "Open the translation list, if it isn't open already.",
+            "With the mouse, click the filters icon next to **Search translations...** so its menu opens.",
+            "With the mouse, click inside **Search translations...** and type `King`.",
+            "Clear the search field, open the Filters menu again with the mouse, and this time press **Escape**."
+          ],
+          "expected": [
+            "Clicking the search field closes the Filters menu.",
+            "The text cursor stays in the search field and `King` appears there, and the list narrows to matching translations.",
+            "Escape closes the menu and the outline goes back to the filters icon, as before."
+          ]
+        },
+        {
+          "title": "A translation's info button opens its information box next to it",
+          "why": "Failed on the plan for commit `8da642b`: the info (i) button could be reached, but pressing it from the keyboard didn't show the information box. The new commit places the box next to the button when it's pressed with a key. Changed since commit `8da642b`: inside the list you now reach a row's buttons with the Right arrow, not Tab.",
+          "steps": [
+            "Open the translation list and press **Down** until you reach a translation that has a small **i** icon next to its name (many do; try searching `King James` or `World English`).",
+            "Press **Right** until the outline is on the **i** icon, and press **Enter**."
+          ],
+          "expected": [
+            "The **i** icon gets a visible outline.",
+            "Enter opens the information about that translation (its license or copyright notice), shown on screen next to the **i** icon."
+          ]
+        },
+        {
+          "title": "Left and Right move along a translation's buttons",
+          "why": "New since commit `8da642b`: with the list now one Tab stop, Left and Right move between a row's name and its buttons (info, share, download).",
+          "steps": [
+            "Open the translation list and press **Down** until the outline is on a translation's name.",
+            "Press **Right** several times, then **Left** several times.",
+            "From one of the row's buttons, press **Down**."
+          ],
+          "expected": [
+            "Right moves the outline from the name to each of that row's buttons in turn, and stops at the last one; Left moves back and stops at the name.",
+            "Down from a row's button moves to the next row."
+          ]
+        },
+        {
+          "title": "Skip to custom translations",
+          "steps": [
+            "Open the translation list. Press **Tab** from the search field, watching just below the search row, until a button reading **Skip to custom translations** appears.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The **Skip to custom translations** button is only visible while it has the outline; it isn't shown when you use the mouse.",
+            "Enter jumps to **Custom translations** at the bottom of the list, opens its fields, and puts the outline on the **Custom translations** heading."
+          ]
+        },
+        {
+          "title": "With Custom translations open, the last translations aren't hidden under it",
+          "why": "Blocked on the plan for commit `8da642b`: with **Custom translations** open, its box covered the translations at the bottom of the list, both with the mouse and when Shift+Tab or arrow keys moved to one of them. The new commit leaves room at the bottom of the list for that box.",
+          "steps": [
+            "In the translation list, press **Tab** until the outline reaches **Custom translations** at the bottom (or use the skip button), and press **Enter** so its fields show. Press **Enter** again and check it closes, then **Enter** once more to open it.",
+            "With the mouse, scroll the translation list all the way to the bottom.",
+            "Press **Shift+Tab** until the outline is back in the list, then press **End** (or **Down** many times) to reach the last row."
+          ],
+          "expected": [
+            "Enter shows or hides the custom translation fields, and the plus sign changes to a minus (and back).",
+            "Scrolled to the bottom, the last translation in the list is fully visible above the **Custom translations** box, not hidden under it.",
+            "The outlined row is always visible on screen, never underneath the Custom translations box."
+          ]
+        },
+        {
+          "title": "Adding a custom translation shows a clear message when the address doesn't work",
+          "why": "New since commit `8da642b`: the **Import** button is dimmed until you type an address, Enter in the address field imports, a spinner shows while it loads, and a message appears if nothing could be loaded. Before, a bad address did nothing at all.",
+          "steps": [
+            "Open **Custom translations** in the translation list so the **Enter URL** field and **Import** button show.",
+            "With the field empty, press **Tab** from the field.",
+            "Click in **Enter URL**, type `https://example.com` and press **Enter**.",
+            "Type one more letter in the field."
+          ],
+          "expected": [
+            "With the field empty, **Import** looks dimmed and Tab skips over it.",
+            "After Enter, **Import** briefly shows a spinner, then a red message appears under the field: **Couldn't load translations from that address. Check it and try again.** (or **No translations were found at that address.**). The translation doesn't change.",
+            "Typing in the field makes the message go away."
+          ]
+        },
+        {
+          "title": "Focus stays put after starting a download",
+          "why": "Failed on the plan for commit `8da642b`: after pressing a translation's download button, the outline left it and the next Tab went back to the start of the translation picker. The new commit keeps the same button on screen through the download. Changed since commit `8da642b`: reach the download button with the Right arrow.",
+          "before": "Use a translation that isn't saved on this device yet (its download button shows a plain download arrow).",
+          "steps": [
+            "In the translation list, press **Down** to that translation's name, then **Right** until the outline is on its download button, and press **Enter**.",
+            "Without pressing anything else, look where the outline is, then wait for the download to finish and look again.",
+            "Press **Tab** once."
+          ],
+          "expected": [
+            "The download starts.",
+            "The outline stays on that download button the whole time (it shows the progress while downloading, then a check mark when done).",
+            "Tab moves on to **Custom translations** (the next thing after the list), not back to the start of the translation picker."
+          ]
+        },
+        {
+          "title": "The Remove download? box takes focus when it opens",
+          "why": "Failed on the plan for commit `8da642b`: the **Remove download?** box opened, but the outline only reached it after Tabbing through the whole list. The new commit moves focus into the box when it opens.",
+          "before": "Use a translation that is saved on this device (its button shows a check mark). The previous test's download works once it finishes.",
+          "steps": [
+            "In the translation list, move to that translation's downloaded button (Down to the name, then Right) and press **Enter**.",
+            "Without pressing anything else, look where the outline is.",
+            "Press **Tab** a few times.",
+            "Press **Escape**."
+          ],
+          "expected": [
+            "A **Remove download?** box appears, and the outline is already on its **Cancel** button.",
+            "Tab only moves between the box's two buttons.",
+            "Escape closes just the box (the translation stays downloaded and the translation list stays open), and the outline is back on the button you pressed."
+          ]
+        },
+        {
+          "title": "Escape closes the translation list and goes back to the translation button",
+          "steps": [
+            "Open the translation list from the translation button.",
+            "Press **Down** a couple of times so the outline is inside the list.",
+            "Press **Escape** once.",
+            "Press **Escape** again."
+          ],
+          "expected": [
+            "After the first Escape, only the translation list closes; the book picker stays open and the outline is on the translation button.",
+            "After the second Escape, the book picker closes too, and the outline is on **Books**."
+          ]
+        },
+        {
+          "title": "The close (X) button in the translation list closes only the list",
+          "steps": [
+            "Open the translation list again.",
+            "Press **Tab** until the outline is on the **X** close button at the top right of the list, and press **Enter**."
+          ],
+          "expected": [
+            "The X is clearly visible next to the search field.",
+            "The translation list closes, the book picker stays open, and the outline is on the translation button."
+          ]
+        },
+        {
+          "title": "In dark theme, the translation list's X and the focus outlines are easy to see",
+          "before": "Open **Settings** and set the theme to **Dark**, then come back to the reader.",
+          "steps": [
+            "Tab to **Books** in the bottom toolbar and press **Enter**.",
+            "Shift+Tab to the translation button and press **Enter**.",
+            "Look at the **X** close button and the filters icon next to **Search translations...**.",
+            "Press **Tab** and **Down** a few times."
+          ],
+          "expected": [
+            "The X and the filters icon are light-colored and easy to see on the dark panel (not black).",
+            "The **Books** button, the translation button, and each heading, translation name and button you move to show a clear colored outline."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The tutorial tips in the picker",
+      "tests": [
+        {
+          "title": "The tutorial's tips over the picker can be used with the keyboard",
+          "why": "New since commit `8da642b`: the automated review found that while the tutorial showed a tip over the picker, the keyboard couldn't reach the tip's buttons, and Escape closed the picker under it. The tip now takes the keyboard while it shows.",
+          "steps": [
+            "Open **Settings** and choose **Launch tutorial**.",
+            "When the tip **Select books and chapters** appears over the book picker, press **Tab** a few times.",
+            "Put the outline on **Next** and press **Enter**.",
+            "With the tip **Select a Bible text** showing, press **Escape**.",
+            "Tab to **Skip** and press **Enter**."
+          ],
+          "expected": [
+            "Tab moves the outline between the tip's buttons (**Skip**, **Next**, and **Back** from the second tip on); it doesn't go into the picker behind it.",
+            "Enter on **Next** moves on to the next tip.",
+            "Escape doesn't close the picker or the tip.",
+            "**Skip** ends the tutorial, and the picker and translation list can then be used with the keyboard as usual."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Focus outlines elsewhere (issue 2187)",
+      "intro": "Issue 2187 lists controls that showed no outline when reached with Tab, and asks that every one of them shows a clear outline in light and dark themes, but not after a mouse click. The bottom toolbar is covered by the first test in this plan.",
+      "tests": [
+        {
+          "title": "The Testament dropdown shows an outline, opens with Enter, and Escape and Space behave",
+          "why": "Changed since commit `8da642b`: on a wide window the dropdown now shows its own list instead of the browser's, so Escape closes it without changing anything and Space picks an option, like everywhere else.",
+          "steps": [
+            "Open the picker with **Books** from the keyboard.",
+            "Press **Shift+Tab** until you reach the **All Books** dropdown next to the search field.",
+            "Press **Enter**, press **Down** once, then press **Escape**.",
+            "Press **Enter**, press **Down** until **New Testament** is highlighted, and press **Space**.",
+            "Press **Enter** again, highlight **All Books** and press **Enter**."
+          ],
+          "expected": [
+            "The dropdown shows a clear colored outline while it's focused.",
+            "Enter opens its list, and Down moves the highlight through the options.",
+            "Escape closes the list and the dropdown still says **All Books**; the picker stays open.",
+            "Space picks **New Testament**: the list closes and only New Testament books show.",
+            "Enter picks **All Books** again and every book shows."
+          ]
+        },
+        {
+          "title": "Clicking elsewhere closes the Testament dropdown's list",
+          "why": "New since commit `50f6c14`: the automated review found that in Safari the list stayed open over the books until you picked an option, because Safari doesn't give a clicked button focus. The new commit closes the list on any click outside it.",
+          "before": "If you have a Mac with Safari, do this test in Safari (the bug only showed there), then in your usual browser. Otherwise just use your usual browser. Use a wide window.",
+          "steps": [
+            "With the mouse, click **Books** in the bottom toolbar to open the picker.",
+            "Click the **All Books** dropdown next to the search field so its list opens.",
+            "Click an empty part of the picker, away from the list.",
+            "Click the dropdown again, then click it once more.",
+            "Click the dropdown again, then click **New Testament** in its list."
+          ],
+          "expected": [
+            "Clicking an empty part of the picker closes the list, and the dropdown still says **All Books**.",
+            "Clicking the dropdown itself opens and then closes the list.",
+            "Clicking **New Testament** picks it: the list closes and only New Testament books show."
+          ]
+        },
+        {
+          "title": "The Show all translations button shows an outline",
+          "steps": [
+            "Open the picker, then the translation list from the translation button.",
+            "Type `zzzz` in **Search translations...** so nothing matches.",
+            "Press **Tab** until you reach the **Show all translations** button."
+          ],
+          "expected": [
+            "A message says no results were found, with a **Show all translations** button.",
+            "The button shows a clear outline while it's focused."
+          ]
+        },
+        {
+          "title": "The Scripture Width number field in Settings shows an outline",
+          "why": "Failed on the plan for commit `8da642b`: the number got highlighted but showed no outline. The new commit adds an outline to this field. Issue 2187 asks for one.",
+          "steps": [
+            "Open **Settings** on a wide window.",
+            "Find **Scripture Width** (with − and + buttons around a number).",
+            "Click the − button, then press **Tab** once so the outline moves to the number field."
+          ],
+          "expected": [
+            "The number field shows a clear colored outline while it's focused."
+          ]
+        },
+        {
+          "title": "The Language dropdown and on/off switches in Settings show an outline",
+          "why": "Issue 2187 also lists the language picker, the Settings inputs and the on/off switches as having no or very faint outlines. This PR doesn't change them, but the shared controls they use now have outlines on develop, so check they meet the issue.",
+          "steps": [
+            "Open **Settings**.",
+            "Press **Tab** until the outline reaches the **Language** dropdown.",
+            "Keep pressing **Tab** until you reach an on/off switch, and look at it.",
+            "Switch the theme to **Dark** and repeat."
+          ],
+          "expected": [
+            "The Language dropdown and each on/off switch show a clear colored outline when reached with Tab, in both light and dark themes, not just a faint change of background."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Mouse use of the picker works as before",
+          "steps": [
+            "Click **Books** in the bottom toolbar.",
+            "Click **Romans**, then click chapter **8**.",
+            "Click **Books** again, click the **All Books** dropdown and click **Old Testament**, then click it again and choose **All Books**.",
+            "Click the translation button, click a translation name, then click the dark area outside the picker."
+          ],
+          "expected": [
+            "Clicking Romans shows its chapters, and clicking 8 opens **Romans 8**.",
+            "The dropdown opens a list on click and changes the books shown when you click an option.",
+            "Clicking a translation name changes the translation, as before.",
+            "Clicking outside the picker closes it.",
+            "Book, chapter and translation names look the same as before (no new borders or grey button backgrounds, and no **Skip to custom translations** button showing); only keyboard focus shows an outline."
+          ]
+        },
+        {
+          "title": "On a phone, reopening the picker doesn't scroll back to your book every time",
+          "why": "Failed on the plan for commit `8da642b`: every time the picker opened it scrolled down to the current book, even when it was already showing; on develop it only scrolls when you'd scrolled away. The new commit leaves the view alone when the current chapter is already showing.",
+          "steps": [
+            "Open the preview link on a phone (or make the desktop browser window very narrow, under 500 pixels).",
+            "Tap **Books**, tap **Psalms**, open the group that holds chapter **123** if it's closed, and tap chapter **123**.",
+            "Tap **Books** again.",
+            "Close the picker, tap **Books** once more, scroll the book list up to the top, close the picker and tap **Books** again."
+          ],
+          "expected": [
+            "The on-screen keyboard never pops up when the picker opens.",
+            "On reopening, the picker shows Psalms 123 right away, without first showing the top of the list and scrolling down to it.",
+            "After you'd scrolled away to the top, reopening brings Psalms 123 back into view."
+          ]
+        },
+        {
+          "title": "On a phone, the Testament dropdown still uses the phone's own picker",
+          "why": "New since commit `8da642b`: only wide windows get the new dropdown list; phones keep their built-in one.",
+          "steps": [
+            "On a phone (or a window under 500 pixels wide), tap **Books**.",
+            "Tap the dropdown next to the search field (it says **All Books**) and pick **NT**."
+          ],
+          "expected": [
+            "The phone's usual option picker opens (the same style as other dropdowns on the phone).",
+            "Choosing **NT** shows only New Testament books."
+          ]
+        },
+        {
+          "title": "Typing a book name in search still keeps you in the search field",
+          "steps": [
+            "Open the picker with **Books** from the keyboard.",
+            "Press **Shift+Tab** until the text cursor is in **Search books...**.",
+            "Type `Phile` slowly."
+          ],
+          "expected": [
+            "The list narrows to Philemon (and may show its chapters), and the text cursor stays in the search field the whole time, so every letter you type lands there."
+          ]
+        },
+        {
+          "title": "Arrow keys in the reader still change chapter when the picker is closed",
+          "steps": [
+            "Close the picker and click once on the Bible text.",
+            "Press the **Right** arrow key, then the **Left** arrow key."
+          ],
+          "expected": [
+            "Right moves to the next chapter and Left back to the previous one, as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Screen reader announcements (button names like \"Change translation\", \"Filters\" and \"Close\", whether a book or language is shown as expanded, whether a translation is shown as selected, and the new Testament list's options) aren't checked here; they need a screen reader to hear.",
+    "Escape in the translation list on the phone layout, or while picking a chapter for a new tab: reaching that list from a keyboard on a phone layout isn't something a tester can do reliably.",
+    "The new dropdown list is also offered to extensions as a shared control; no extension uses it yet, so there's nothing to check in the app.",
+    "Most of the files in this PR's full change list come from develop being merged into the branch; they belong to other pull requests and aren't tested here.",
+    "The arrow-key moves inside the book grid and along a translation's buttons in a right-to-left language aren't tested here."
+  ]
+}
