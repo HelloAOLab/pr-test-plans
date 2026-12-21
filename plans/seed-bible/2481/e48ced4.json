@@ -1,0 +1,185 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Credit library playlists and plans to their branding, not author",
+  "summary": "Playlists and reading plans kept in a Custom Branding's content library used to say \"By\" the name of whoever on the team made them. Now they say \"By\" the Custom Branding's name (for example \"Grace Church\"), on their shared page and in the player. Playlists and plans you make in your own lists still show your own name.",
+  "generatedAt": "2026-12-21T18:40:14Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2481,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2481",
+    "branch": "claude/nifty-einstein-ux9vde",
+    "commit": "e48ced4374d0203849df050e07eb6b9ad526af02"
+  },
+  "links": [],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_nifty-einstein-ux9vde/e48ced4374d0203849df050e07eb6b9ad526af02",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in and check your display name",
+      "body": "Sign in with your email (you'll get a code by email, so have your inbox open). Open **Settings**, then **Profile**, and make sure you have a display name. Note it down: below it's called **your name**. The tests check that this name is **not** shown on library content, so it must be different from the branding name in the next step."
+    },
+    {
+      "title": "Make a test Custom Branding with a content library",
+      "body": "Choose **Create**, then **Custom Branding**. Set its **Name** to `Grace Church Test` and save it. Then open **Settings**, **Profile**, **Your content**, and open `Grace Church Test` under **Branding**. In its editor choose **Content library**, then **Create content library**. Below, \"the library\" means this screen."
+    },
+    {
+      "title": "Have a private window ready",
+      "body": "Several tests open a link as someone who isn't signed in. For those, open a private window (Ctrl+Shift+N in Chrome or Edge on Windows, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox and Safari) and paste the link there. Don't sign in in that window."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Playlists in a library",
+      "setup": [
+        {
+          "title": "Make and publish a library playlist",
+          "body": "In the library, choose **Add content**, then **New playlist**. Title it `Branding credit playlist`, add two steps (choose **Add a step** and pick the passages `John 3:16` and `Psalm 23`), and choose **Save & Publish**. Back in the library, choose **Share** on its row and copy the link. Below it's called **the playlist link**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The playlist's shared page says \"By\" the branding, not the person who made it",
+          "why": "This is the main change: library content is credited to the ministry, not to whoever on its team made it.",
+          "steps": [
+            "Paste the playlist link into the private window and press Enter.",
+            "Look just under the playlist's title."
+          ],
+          "expected": [
+            "The page opens in the `Grace Church Test` branding.",
+            "Under the title it says **By Grace Church Test**.",
+            "Your name isn't shown anywhere on the page."
+          ]
+        },
+        {
+          "title": "The player says \"By\" the branding while the playlist plays and when it ends",
+          "before": "Continue in the private window, on the playlist's page.",
+          "steps": [
+            "Choose **Play playlist**.",
+            "Look at the playlist panel beside the reader, under the title.",
+            "Step through to the last step with the player's next button, and go past it until the **Playlist finished** screen appears."
+          ],
+          "expected": [
+            "While playing, the panel says **By Grace Church Test** under the title.",
+            "The **Playlist finished** screen also says **By Grace Church Test**.",
+            "Your name isn't shown in either place."
+          ]
+        },
+        {
+          "title": "The credit still shows the branding when the link is opened outside the branding",
+          "why": "Normally the share link opens in the branding, so the app already has the branding's name. Without it, the app has to read the branding on its own.",
+          "steps": [
+            "In the private window's address bar, remove the `customization=…` part of the playlist link (from `customization=` up to the next `&`, or to the end), keep the rest, and press Enter.",
+            "Look under the playlist's title. Then choose **Play playlist** and look under the title in the player."
+          ],
+          "expected": [
+            "The page opens in Seed Bible's normal look, not the branding's.",
+            "Both the page and the player still say **By Grace Church Test**, not your name."
+          ]
+        },
+        {
+          "title": "Renaming the branding changes the credit",
+          "steps": [
+            "In your signed-in window, open the `Grace Church Test` branding's editor, change its **Name** to `Grace Church Renamed`, and save it.",
+            "In the private window, open the playlist link again and reload (do a hard refresh if the page looks unchanged)."
+          ],
+          "expected": [
+            "Under the title it now says **By Grace Church Renamed**."
+          ]
+        },
+        {
+          "title": "Signed in as the playlist's maker, you also see the branding's name",
+          "steps": [
+            "In your signed-in window, open the playlist link.",
+            "Look under the title, then choose **Play playlist** and look under the title in the player."
+          ],
+          "expected": [
+            "Both say **By Grace Church Renamed**, not your name."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading plans in a library",
+      "setup": [
+        {
+          "title": "Make and publish a library reading plan",
+          "body": "In the library, choose **Add content**, then **New reading plan**. Name it `Branding credit plan`, give day 1 the reading `John 1` and day 2 the reading `John 2`, and publish it (the plan editor's publish option, or **Publish** on its row in the library). Choose **Share** on its row and copy the link. Below it's called **the plan link**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The reading plan's shared page says \"By\" the branding",
+          "steps": [
+            "Paste the plan link into the private window and press Enter.",
+            "Look at the reading plan's card that opens, under its title."
+          ],
+          "expected": [
+            "It says **By Grace Church Renamed** (or **By Grace Church Test** if you skipped the rename test).",
+            "Your name isn't shown."
+          ]
+        },
+        {
+          "title": "Reading a day of the plan shows the branding's name in the player",
+          "before": "Starting a plan needs an account, so use your signed-in window.",
+          "steps": [
+            "In your signed-in window, open the plan link and choose **Start plan**.",
+            "On the plan's day 1, choose **Read**.",
+            "Look at the player panel beside the reader, under the title."
+          ],
+          "expected": [
+            "The player opens on `John 1`.",
+            "Under the title it says **By Grace Church Renamed** (or the name the branding has now), not your name."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Your own playlist, outside any library, still says \"By\" your name",
+          "steps": [
+            "In your signed-in window, open **Discover**, go to your own playlists, and create a new playlist (not from the branding's library) titled `My own playlist` with one step, `John 3:16`. Save and publish it, then copy its link with **Share playlist** or its **Share** option.",
+            "Paste the link into the private window.",
+            "Look under the title, then choose **Play playlist** and look under the title in the player."
+          ],
+          "expected": [
+            "Both the page and the player say **By** followed by your name."
+          ]
+        },
+        {
+          "title": "Your own reading plan, outside any library, still says \"By\" your name",
+          "steps": [
+            "In your signed-in window, open **Reading plans** and create a new plan (not from the branding's library) named `My own plan` with one day reading `John 1`. Publish it and copy its share link.",
+            "Paste the link into the private window and look under the plan's title."
+          ],
+          "expected": [
+            "It says **By** followed by your name."
+          ]
+        },
+        {
+          "title": "Opening a branding's normal link still works",
+          "steps": [
+            "In your signed-in window, open the branding's editor and copy the branding's own link (its share or copy-link option).",
+            "Paste it into the private window."
+          ],
+          "expected": [
+            "Seed Bible opens in the branding's look with its name, as before."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Falling back to the maker's name when the branding can't be read (for example it was deleted): deleting a library also deletes its playlists and plans, so this can't be reached through the app. It's covered by unit tests.",
+    "A branding that was moved into a studio, opened by its old link: moving needs a studio set up and is covered by unit tests.",
+    "That the app doesn't read the branding twice when the link already opens in it: this only changes how many requests are made, which you can't see on screen."
+  ]
+}
