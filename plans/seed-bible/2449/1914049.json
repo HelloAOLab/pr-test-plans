@@ -1,0 +1,343 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: Add the Extensions storefront to desktop and mobile Settings",
+  "summary": "Since the plan for commit `de6551d`, the PR now finds installed direct and unlisted extensions when you search under **All**, closes an extension's page when uninstalling removes it from the list, and keeps built-in extensions visible while the store's catalog first loads. As a whole, the pull request replaces the separate desktop and mobile extensions lists with one shared storefront showing featured picks, categories, search, and installation filters. It places **My submissions** beside **Docs** when running against the same-origin registry, retires manual link entry in the store, lets readers install and explicitly review updates for approved extensions with permission consent, and keeps installed extensions manageable when unlisted or offline. It is part 3 of 4 for issue 2451 and builds on pull requests 2446 and 2448.",
+  "generatedAt": "2026-12-21T17:14:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2449,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2449",
+    "branch": "vu/extension-storefront",
+    "commit": "19140490470f71949e69da92a83b9c77c2308f9d"
+  },
+  "links": [
+    {
+      "label": "Issue 2451: Proposal: Extension marketplace for Seed Bible",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2451"
+    },
+    {
+      "label": "PR 2446: Load approved extensions from a static registry (base PR)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2446"
+    },
+    {
+      "label": "PR 2448: Add publisher submissions and admin review (base PR)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2448"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why this plan runs on your computer",
+      "body": "This pull request comes from an external fork, so there is no online preview build. It includes a local registry mode (`pnpm dev:registry`) that lets you switch between a simulated **Publisher**, **Administrator**, and **Anonymous reader** without AWS credentials or a Seed Bible account. Use a desktop browser (Chrome, Edge, Firefox, or Safari) in a fresh or private/incognito window."
+    },
+    {
+      "title": "Install the required tools (first time only)",
+      "body": "Install **Git** (https://git-scm.com/downloads), **Bun** (https://bun.sh), **Node.js** (https://nodejs.org — via nvm on Mac/Linux or nvm-windows on Windows), **pnpm 10** (run `corepack use pnpm@latest-10` after installing Node), and **mkcert** (https://github.com/FiloSottile/mkcert#installation). Then run the command below once so your browser trusts the local HTTPS certificate.",
+      "code": "mkcert -install"
+    },
+    {
+      "title": "Download the repository and check out this pull request",
+      "body": "Open a terminal (Terminal on Mac, PowerShell or Command Prompt on Windows). If you do not already have a copy of Seed Bible, run all four commands. If you already have the folder, skip the first two and run the last two inside it.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2449/head:pr-2449\ngit checkout pr-2449"
+    },
+    {
+      "title": "Install dependencies and clear old local registry data",
+      "body": "Run `pnpm install` to download project packages. The reset command gives you a clean local registry if you ran it before.",
+      "code": "pnpm install\npnpm dev:registry:reset"
+    },
+    {
+      "title": "Start the local registry server",
+      "body": "Start the server and leave this terminal open. When it prints the sample folder path and the server address, open https://127.0.0.1:8443 in a fresh or private/incognito browser window. If the page shows an older version of the app, do a hard refresh (**Cmd+Shift+R** on Mac, **Ctrl+Shift+R** on Windows and Linux). Do not expose this local address over the internet.",
+      "code": "pnpm dev:registry"
+    },
+    {
+      "title": "Locate the generated demo extension files",
+      "body": "Starting the server creates two sample release folders: `1.0.0` (no permissions) and `2.0.0` (asks to see which passage you're reading). On Mac and Linux they are inside `~/.seed-bible/dev-registry/samples/` (press **Cmd+Shift+.** in the Mac file picker to show hidden folders). On Windows they are inside `C:\\Users\\<your-name>\\.seed-bible\\dev-registry\\samples\\`."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Browsing, searching, and filtering",
+      "intro": "Checks featured picks, categories, combined filters, clearing filters, and restoring focus when returning from details.",
+      "tests": [
+        {
+          "title": "Featured picks and categories appear on desktop Extensions",
+          "why": "Verifies the new storefront layout loads ranked featured picks, artwork, promotional copy, and the sidebar filters without installing anything.",
+          "steps": [
+            "Open Seed Bible at https://127.0.0.1:8443 on a wide desktop window (wider than 900 px).",
+            "Open **Settings** (or the sidebar navigation) and select **Extensions**."
+          ],
+          "expected": [
+            "The top bar shows the **Featured** heading, the **Search extensions** box, **My submissions**, and **Docs**.",
+            "Two featured cards appear side by side: **Bible Stack** (with `Explore the books of the Bible in 3D.` and artwork) first, and **Find the Verse** (with `Can you guess the hidden verse?` and artwork) second.",
+            "The left sidebar shows **All**, **Installed**, and **Available** with counts, followed by **Categories** (`Bible study`, `Visual guides`, `Games`, `Audio & video`, `Tools`). The **Made by** section does not appear yet because no third-party extension is published.",
+            "Below the featured cards, extensions are grouped under **Installed** and **Available**. Built-in extensions show `Built into Seed Bible`."
+          ]
+        },
+        {
+          "title": "Combine search, category, and status filters, then clear them",
+          "why": "Confirms readers can combine all three filter controls, see counts update, and reset everything in one click.",
+          "steps": [
+            "In the left sidebar, click **Visual guides**.",
+            "Click **Available** (or **Installed** if every visual guide is already installed).",
+            "Type `stack` into **Search extensions**.",
+            "Change the search text to `zzzznotanextension`.",
+            "Click **Clear filters**."
+          ],
+          "expected": [
+            "While any filter or search is active, the **Featured** cards disappear and the heading changes to **All extensions**.",
+            "A summary bar above the list shows the active label, count (for example `Visual guides (1)`), and a **Clear filters** button.",
+            "Searching `zzzznotanextension` shows `No extensions match “zzzznotanextension”.`",
+            "Clicking **Clear filters** clears the search box, resets the filter to **All** and the category to unfiltered, returns keyboard focus to **Search extensions**, and brings back the **Featured** cards."
+          ]
+        },
+        {
+          "title": "Returning from details restores filters and keyboard focus",
+          "why": "Ensures readers do not lose their place or scroll/filter state after inspecting an extension.",
+          "steps": [
+            "Type `bible` in **Search extensions**.",
+            "Click **Bible Stack** to open its detail page.",
+            "Click the back arrow (**All extensions**) in the pane header.",
+            "Press **Tab** once (or check the focus ring) to see which control had focus.",
+            "Click **Clear filters**, click the **Bible Stack** card inside the **Featured** strip, and click **All extensions** again."
+          ],
+          "expected": [
+            "After returning from the filtered list, `bible` is still in **Search extensions** and the **Bible Stack** card in the list has keyboard focus.",
+            "After returning from the **Featured** card, the **Bible Stack** card inside the **Featured** strip has keyboard focus (not the one in the lower grid)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "My submissions and manual link removal",
+      "intro": "Confirms manual link entry is retired and sets up the demo store extension for installation tests.",
+      "tests": [
+        {
+          "title": "Manual link entry is removed from desktop Extensions",
+          "why": "PR 2449 retires the manual paste-a-link flow in the storefront while keeping direct developer install links working.",
+          "steps": [
+            "Look through the toolbar, sidebar, and bottom of the desktop **Extensions** page."
+          ],
+          "expected": [
+            "There is no **Add from a link** or **Add extensions from a link** button or link input field anywhere on the **Extensions** page."
+          ]
+        },
+        {
+          "title": "Open My submissions, publish Registry demo 1.0.0, and return",
+          "why": "Checks the new My submissions toolbar entry, focus restoration, and prepares an approved hosted extension for the next section.",
+          "steps": [
+            "Type `demo` into **Search extensions** (no results should match yet).",
+            "Click **My submissions** next to **Docs**.",
+            "Leave **Local registry identity** on **Publisher**. Choose **Compiled files** and select both `extension-set.json` and `demo.js` from the `1.0.0` sample folder.",
+            "Choose a category (for example **Tools**) and click **Submit for review**.",
+            "Switch **Local registry identity** to **Administrator**, find the pending `Registry demo` entry, and click **Approve release**.",
+            "Switch **Local registry identity** to **Anonymous reader**.",
+            "Click **Back to extensions**."
+          ],
+          "expected": [
+            "Opening **My submissions** shows the **My submissions** heading with a **Back to extensions** button, and **Submission history** shows localized status text (such as `Pending review` and `Approved`) beside a **Refresh** button.",
+            "Clicking **Back to extensions** returns to the storefront with `demo` still in **Search extensions** and keyboard focus back on the **My submissions** button.",
+            "**Registry demo** now appears under **Available** with `Extension store` as its source."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Installing, updating, and unlisting a store extension",
+      "intro": "Tests source visibility, consent prompts, declining an update with new permissions, accepting it, and unlisting.",
+      "tests": [
+        {
+          "title": "Inspect Registry demo 1.0.0 details and install it",
+          "why": "Verifies store origin, verification notice, permission summary, and the **Made by** filter appear accurately.",
+          "before": "Complete the previous test so **Registry demo** `1.0.0` is approved in the local registry.",
+          "steps": [
+            "Click **Clear filters** and check the left sidebar.",
+            "Click **Other publishers** under **Made by**, then click **Registry demo**.",
+            "Review the details, then click **Install**.",
+            "When the permission dialog opens, click **Allow**.",
+            "Close the Extensions pane and click the new star tool (**Registry demo 1.0.0**) in the toolbar."
+          ],
+          "expected": [
+            "The sidebar now includes **Made by** with **Seed Bible** and **Other publishers**.",
+            "On the detail page, **Details** shows **Source** as `Extension store`, **Version** as `1.0.0`, and **Publisher URL**. **What it can do** says `It won't have access to any of your information.`, and the unreviewed notice (`Seed Bible hasn't reviewed this extension...`) is shown because approval is separate from verification.",
+            "After clicking **Allow**, the status changes to **Installed** with an **Uninstall** button.",
+            "Opening the star tool displays `Hello from Registry demo 1.0.0!`."
+          ]
+        },
+        {
+          "title": "Preview the 2.0.0 update and decline its new permission",
+          "why": "Ensures updates with new permissions require explicit consent and declining leaves the previous release running unchanged.",
+          "before": "**Registry demo** `1.0.0` is installed from the previous test.",
+          "steps": [
+            "Open **Extensions**, click **Clear filters** if needed, and click **My submissions**.",
+            "As **Publisher**, select both `extension-set.json` and `demo.js` from the `2.0.0` sample folder and click **Submit for review**.",
+            "Switch **Local registry identity** to **Administrator**, approve the `2.0.0` release, then click **Back to extensions**.",
+            "Open **Registry demo** from **Installed**.",
+            "Click **Review update** in the banner at the top of the detail page.",
+            "Check the listed permission, then click **Update**.",
+            "In the consent dialog, click **Not now**.",
+            "Check the star tool in the reader toolbar (or click **Manage installed version**)."
+          ],
+          "expected": [
+            "Opening **Registry demo** shows a banner: `Version 2.0.0 is available in the store.` with a **Review update** button.",
+            "Clicking **Review update** switches to a read-only preview of `2.0.0` showing **Manage installed version**, the new permission `See which passage you're reading`, and an **Update** button.",
+            "After clicking **Not now**, `Installation didn’t finish. Your extensions are unchanged.` appears.",
+            "**Registry demo** stays on `1.0.0` (the star tool still shows `Registry demo 1.0.0`, and **Manage installed version** shows version `1.0.0`)."
+          ]
+        },
+        {
+          "title": "Accept the 2.0.0 update and verify the new version runs",
+          "why": "Confirms approving the new permission switches to the updated pinned release.",
+          "before": "**Registry demo** `2.0.0` is approved and you are on its detail page with `1.0.0` still installed.",
+          "steps": [
+            "If you returned to the installed view, click **Review update**.",
+            "Click **Update**, then click **Allow** in the consent dialog.",
+            "Close the Extensions pane and open the star tool."
+          ],
+          "expected": [
+            "The update finishes and **Registry demo** shows version `2.0.0` as **Installed** without the update-available banner.",
+            "Opening the star tool displays `Hello from Registry demo 2.0.0!`."
+          ]
+        },
+        {
+          "title": "Unlisting hides Registry demo from discovery, but search under All still finds it",
+          "why": "Changed since commit `de6551d`: searching under **All** now includes installed extensions that are no longer listed in the store. Before, the search said nothing matched even though **Installed** counted the extension. Uninstalling moved to the next test.",
+          "before": "**Registry demo** `2.0.0` is installed.",
+          "steps": [
+            "Open **Extensions → My submissions** and switch **Local registry identity** to **Administrator**.",
+            "Under **Store placement**, expand **Registry demo**.",
+            "Uncheck **Show in store** and click **Save placement**.",
+            "Switch **Local registry identity** to **Anonymous reader** and click **Back to extensions**.",
+            "In the left sidebar, click **Available**, then click **Installed**.",
+            "Click **All**, then type `demo` into **Search extensions**."
+          ],
+          "expected": [
+            "Under **Available**, **Registry demo** does not appear, and the **Made by** section disappears because no hosted extension is publicly listed.",
+            "Under **Installed**, **Registry demo** still appears.",
+            "Under **All** with `demo` typed in the search box, **Registry demo** appears in the results (under **Installed**), and the page does **not** say `No extensions match “demo”.`",
+            "The number beside **All** in the sidebar counts **Registry demo** (it is at least 1 while `demo` is typed)."
+          ]
+        },
+        {
+          "title": "Uninstalling an unlisted extension from its page returns to the list and stays there",
+          "why": "New since commit `de6551d`. Before, uninstalling an extension that the store no longer lists left the page in a half-open state: the list showed, but the **All extensions** back arrow and `extension=` in the address stayed, and re-listing the extension later could jump back into its page.",
+          "before": "The previous test left **Registry demo** installed, unlisted, and showing in the search results for `demo`.",
+          "steps": [
+            "Click **Registry demo** to open its page.",
+            "Click **Uninstall** (confirm if Seed Bible asks).",
+            "Look at the pane header and the browser's address bar.",
+            "Click **My submissions**, switch **Local registry identity** to **Administrator**, expand **Registry demo** under **Store placement**, check **Show in store**, and click **Save placement**.",
+            "Switch **Local registry identity** to **Anonymous reader** and click **Back to extensions**. Click **Clear filters** if a filter is still active."
+          ],
+          "expected": [
+            "Right after **Uninstall**, the page goes back to the main **Extensions** list on its own.",
+            "The pane header no longer shows the **All extensions** back arrow, and the address bar no longer contains `extension=registry-demo`.",
+            "After re-listing, **Registry demo** appears under **Available** with an **Install** option, and Seed Bible does **not** open its page by itself. You stay on the list."
+          ]
+        },
+        {
+          "title": "A link straight to an extension's page works in a fresh window",
+          "why": "New since commit `de6551d`. On a first visit the store's catalog hasn't loaded yet, and the page now waits for it instead of giving up on a link to one extension. It should also keep built-in extensions visible while it waits, without flashing an empty message.",
+          "before": "**Registry demo** is listed in the store again and not installed (previous test). Keep the `pnpm dev:registry` terminal running.",
+          "steps": [
+            "Close **every** private/incognito window of this browser (private windows share their data until all are closed).",
+            "Open a new private/incognito window.",
+            "Paste `https://127.0.0.1:8443/?extensions=open&extension=registry-demo` into the address bar and press **Enter**. Watch the page as it loads.",
+            "Click the back arrow (**All extensions**) in the pane header."
+          ],
+          "expected": [
+            "The Extensions page opens on **Registry demo**'s own page (with **Install**), rather than staying on the main list.",
+            "If you catch the page before it finishes loading, it shows built-in extensions or `Checking for new extensions…`, never `No extensions available.`",
+            "After clicking the back arrow, the main list shows the usual built-in extensions and featured picks."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Curation and offline behavior",
+      "intro": "Checks that admin featuring controls override bundled defaults and that offline/stale states keep the page usable.",
+      "tests": [
+        {
+          "title": "Removing a featured rank hides the pick instead of falling back to defaults",
+          "why": "A published catalog must own placement; unfeaturing a built-in must not let it regain a slot from bundled defaults.",
+          "steps": [
+            "Open **Extensions → My submissions** and switch **Local registry identity** to **Administrator**.",
+            "Under **Store placement**, expand **bible-stack**.",
+            "Clear the **Featured rank · clear to remove** field and click **Save placement**.",
+            "Click **Back to extensions**."
+          ],
+          "expected": [
+            "Only **Find the Verse** appears in the **Featured** section (stretching to the full width of the row). **Bible Stack** is no longer featured, even though it is still listed in the catalog below."
+          ]
+        },
+        {
+          "title": "Stopping the registry server shows the saved catalog with Try again",
+          "why": "Verifies readers can keep browsing and retry when the registry server cannot be reached.",
+          "steps": [
+            "Close the **Extensions** pane (keep the Seed Bible browser tab open).",
+            "In your terminal running `pnpm dev:registry`, press **Ctrl+C** to stop the server.",
+            "Back in the browser tab, open **Extensions** again.",
+            "Start the server again by running `pnpm dev:registry` in the terminal and waiting for it to say it is running.",
+            "Click **Try again** in the banner at the top of the **Extensions** page."
+          ],
+          "expected": [
+            "While the server is stopped, a banner says `Showing the saved catalog. It may be out of date.` with a **Try again** button.",
+            "You can still browse the cached extensions and open a built-in extension's detail page without errors.",
+            "After restarting the server and clicking **Try again**, the stale banner disappears."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Mobile layout, dark mode, and unconfigured mode",
+      "intro": "Checks the phone-width Settings → Extensions flow, dark mode contrast, and running without a configured registry.",
+      "tests": [
+        {
+          "title": "Phone-width Settings → Extensions, dark mode, and My submissions",
+          "why": "Confirms desktop and mobile share one storefront cleanly with dropdown filters, no horizontal page overflow, and no manual link entry.",
+          "steps": [
+            "Switch Seed Bible to **Dark** mode in **Settings**.",
+            "Resize your browser window to phone width (about 375 px wide).",
+            "Open **Settings → Extensions**.",
+            "Scroll the **Featured** strip sideways and scroll down the page to verify the whole page does not drift horizontally.",
+            "Try the two dropdowns (`Filter extensions` and `Categories`) and check that there is no **Add extensions from a link** button.",
+            "Tap **My submissions**, then tap the back arrow in the **Extensions › My submissions** breadcrumb."
+          ],
+          "expected": [
+            "The filter sidebar collapses into two dropdown menus side by side.",
+            "**Docs** collapses to an icon-only button beside **My submissions** so both fit in the narrow toolbar.",
+            "The **Featured** card(s) fit cleanly with readable text in dark mode and no horizontal overflow of the outer page.",
+            "There is no **Add extensions from a link** button.",
+            "Opening **My submissions** and tapping the breadcrumb back arrow returns to **Extensions** with your previous layout and filters intact."
+          ]
+        },
+        {
+          "title": "Running without a configured registry uses bundled picks with no error",
+          "why": "Readers without `EXTENSION_REGISTRY_URL` configured (or outside the registry) must not see **My submissions** or an offline error.",
+          "steps": [
+            "Stop `pnpm dev:registry` with **Ctrl+C**.",
+            "Start the normal dev server with `pnpm dev` and open the address it prints in a browser tab (widen the window back to desktop size if desired).",
+            "Open **Extensions**."
+          ],
+          "expected": [
+            "The two bundled featured picks (**Bible Stack** and **Find the Verse**) appear.",
+            "There is no **My submissions** button beside **Docs**.",
+            "There is no offline, stale, or **Try again** banner."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Switching an existing direct-link installation to a matching store release (requires hosting an extension set on a real public HTTPS origin and publishing `seed-bible-verification.txt` proof; covered by unit tests in `StoreDetails.test.tsx` and `RegistryInstallations.test.tsx`).",
+    "Opening a direct developer install link (`?extensionSet=...&autoinstall-<id>=true`) for an unlisted extension and verifying it prompts for consent without appearing as a store listing.",
+    "Remote-mirror deployments where `EXTENSION_REGISTRY_URL` points to a different origin (verifying **My submissions** is omitted and cross-origin pins stay isolated).",
+    "Custom Branding scoped pins (installing or updating a store extension inside a Custom Branding without altering the reader's default profile, or moving a customization to a studio).",
+    "Signed-out prompt (`Sign in to submit`) and real CasualOS account session handling inside **My submissions** (local registry mode uses simulated identities instead of real sessions).",
+    "Command-line output wording changes in `seed-bible-extension-scripts` (`package`, `publish`, `sitePackage`) and `create-seed-bible-extension` templates.",
+    "Withdrawing every single listing from the catalog (an empty catalog hides all bundled picks, including while it refreshes), since it would require unlisting all 16 built-ins one by one in the local registry; covered by unit tests.",
+    "Extensions hidden by a Custom Branding: they should stay out of search results under **All** but remain manageable under **Installed**. Setting this up needs a Custom Branding that hides an installed extension; covered by unit tests in `ExtensionsPage.test.tsx`.",
+    "The first catalog load failing in a fresh window (bundled picks should fill in). The local server serves both the app and the catalog, so the catalog can't fail on its own; covered by unit tests.",
+    "Extension screenshots and artwork no longer tell the image host which page they were shown on (a privacy header with no visible effect)."
+  ]
+}
