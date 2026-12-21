@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Move showcase pages to their own URL path",
+  "summary": "A sample Bible's **showcase page** (the private page its maker sends to a ministry) used to open from a long link like `/?customization=…&showcase=…`. Now it has its own address, `/en/showcase/<code>`, and the page works out which sample's colors and logo to use from the showcase itself. Old links still work: they forward to the new address. The page also gets its own browser-tab title and link-preview text, and leaving it (for example with **Open your Bible**) now closes it properly, with the Back button bringing it back.",
+  "generatedAt": "2026-12-21T16:29:16Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2478,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2478",
+    "branch": "claude/epic-wright-wcc4w0",
+    "commit": "7f903b434b0aa37cef7f4c86a06ab051ce46d6c5"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_epic-wright-wcc4w0/7f903b434b0aa37cef7f4c86a06ab051ce46d6c5",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari) and an email inbox you can check, to sign in to the MCP server that makes the test sample. The showcase tests themselves are done signed out, in a **private/incognito window**, the way a ministry would see the page."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for calling the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Your browser goes to a Seed Bible sign-in page: sign in with your email and the code it sends you. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Open the **Tools** tab and choose **List Tools**. Click a tool's name to see its boxes, fill in only the boxes mentioned here, and choose **Run Tool**. If the list has no `createBrandingShowcase`, mark every test **Blocked** with the note \"no showcase tools on alpha\"."
+    },
+    {
+      "title": "Make a test sample and its showcase",
+      "body": "Run **createCustomBranding** with **name** `Grace Test 2478`, **kind** `sample`, **preparedFor** `Grace Test Ministry`, and **domain** `example.org`. From the answer, copy the `id` (it starts with `customization_`, the tests call it the **sample id**) and the `link` (the **sample link**). Then run **setCustomBrandingLogo** with **brandingId** set to the sample id and **url** `https://github.com/HelloAOLab.png`, so the sample has a logo you'll recognize. Finally run **createBrandingShowcase** with **brandingId** set to the sample id and **contactName** `Craig`, and copy the `showcaseLink` from the answer (the **old showcase link**)."
+    },
+    {
+      "title": "Find the showcase code",
+      "body": "The old showcase link looks like `https://seedbible.org/?customization=…&showcase=XXXX`. The part after `showcase=` (up to the next `&`, if there is one) is the **showcase code**. Copy it somewhere handy. (The MCP server on alpha still gives links in this old form until this pull request is merged. That's expected, and it lets T2 test the forwarding.)"
+    },
+    {
+      "title": "Opening the preview",
+      "body": "Every address in the tests starts with the **preview address** `https://alpha.seedbible.org/b/claude_epic-wright-wcc4w0/7f903b434b0aa37cef7f4c86a06ab051ce46d6c5`. Where a test says `<preview>`, paste that in its place, and where it says `<code>`, paste the showcase code. If the page shows an error or doesn't load, wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The showcase's new address",
+      "tests": [
+        {
+          "title": "The new address opens the showcase page in the sample's branding",
+          "steps": [
+            "Open a new private/incognito window.",
+            "Go to `<preview>/en/showcase/<code>` (for example `<preview>/en/showcase/abc123`)."
+          ],
+          "expected": [
+            "The showcase page opens: the eyebrow reads **A private preview for Grace Test Ministry**, there's a note signed by Craig, and two reader frames (one light, one dark) show **John 3**.",
+            "The page uses the sample's logo (the HelloAO logo you set up), not Seed Bible's plain look.",
+            "The address bar still shows `…/en/showcase/<code>`."
+          ],
+          "why": "The new address names only the showcase, not the sample, so the page now has to read the showcase first to know which colors and logo to use."
+        },
+        {
+          "title": "An old showcase link forwards to the new address",
+          "steps": [
+            "In a private/incognito window, take your old showcase link, replace everything before the `?` with `<preview>/`, and open it. It looks like `<preview>/?customization=…&showcase=<code>`."
+          ],
+          "expected": [
+            "The same showcase page as in T1 opens.",
+            "The address bar now shows `<preview>/en/showcase/<code>`, with no `customization=` or `showcase=` left in it."
+          ],
+          "why": "Links in the old form were already sent to ministries, so they must keep working."
+        },
+        {
+          "title": "The browser tab is named after the sample",
+          "before": "The showcase page from T1 is open.",
+          "steps": ["Look at the browser tab's title."],
+          "expected": ["The tab reads **Meet the Grace Test 2478 Bible**."]
+        },
+        {
+          "title": "Reloading keeps you on the showcase",
+          "before": "The showcase page from T1 is open.",
+          "steps": [
+            "Scroll down a little and click inside one of the reader frames, then reload the page (F5, or Cmd+R on Mac)."
+          ],
+          "expected": [
+            "The showcase page comes back, in the sample's branding.",
+            "The address is still `…/en/showcase/<code>`; it hasn't changed to a Bible chapter or the Today page."
+          ],
+          "why": "The reader must not write its reading position over the showcase's address."
+        },
+        {
+          "title": "The language in the address is used",
+          "steps": [
+            "In a private/incognito window, go to `<preview>/es/showcase/<code>`."
+          ],
+          "expected": [
+            "The showcase page opens in the sample's branding, with its text in Spanish (a few newer lines may still be in English, since only English translations are written so far).",
+            "The address stays `…/es/showcase/<code>`."
+          ]
+        },
+        {
+          "title": "A showcase code that doesn't exist says so",
+          "steps": [
+            "In a private/incognito window, go to `<preview>/en/showcase/not-a-real-code`."
+          ],
+          "expected": [
+            "The page says **This preview isn't available** and **It may have been removed, or the link may be incomplete.**",
+            "The tab reads **This preview isn't available | Seed Bible**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Leaving the showcase and coming back",
+      "tests": [
+        {
+          "title": "Open your Bible goes to the sample's Today page, and Back returns",
+          "before": "The showcase page from T1 is open in a private/incognito window.",
+          "steps": [
+            "Scroll to **It's yours if you want it** and choose **Open your Bible**.",
+            "Then press the browser's Back button."
+          ],
+          "expected": [
+            "After **Open your Bible**: the app's Today page opens in the sample's branding (its logo and colors), and the address ends in `/en/today?customization=…`. The showcase page is gone, not drawn over or under the app.",
+            "After Back: the showcase page shows again, at `…/en/showcase/<code>`."
+          ],
+          "why": "Before this change the showcase was an overlay on the Today page; now leaving its address closes it."
+        },
+        {
+          "title": "Make it yours opens the claim dialog",
+          "before": "The showcase page from T1 is open in a private/incognito window.",
+          "steps": [
+            "Scroll to **It's yours if you want it** and choose **Make it yours**.",
+            "Close the dialog that opens, without claiming.",
+            "Wait a few seconds."
+          ],
+          "expected": [
+            "The sample's Today page opens with the **Make the Grace Test Ministry Bible yours** dialog on top, asking you to sign in with an address at example.org.",
+            "Once closed, the dialog stays closed: it doesn't pop up again by itself."
+          ],
+          "why": "This button now moves to the Today page inside the app instead of loading a new page, so the dialog had to learn to open when the app arrives at a claim link."
+        }
+      ]
+    },
+    {
+      "title": "Link previews",
+      "intro": "What a chat app or search engine sees when someone shares the showcase link.",
+      "tests": [
+        {
+          "title": "The page's description names the ministry",
+          "steps": [
+            "In a private/incognito window, go to `<preview>/en/showcase/<code>`.",
+            "Open the page source: Ctrl+U on Windows, or Cmd+Option+U on Mac (in Safari, first turn on **Show features for web developers** in Settings > Advanced).",
+            "Search the source (Ctrl+F or Cmd+F) for `og:title`, then for `name=\"description\"`, then for `canonical`."
+          ],
+          "expected": [
+            "`og:title` is followed by **Meet the Grace Test 2478 Bible**.",
+            "The description reads **A private preview prepared for Grace Test Ministry by AO Lab: your name, your colors and your teaching beside the text.**",
+            "The `canonical` link ends with `/en/showcase/<code>`."
+          ]
+        },
+        {
+          "title": "A showcase whose sample was deleted says the preview isn't available",
+          "before": "Do this last: it deletes the test sample.",
+          "steps": [
+            "In the Inspector, run **deleteCustomBranding** with **brandingId** set to the sample id and **confirm** ticked (`true`). The answer names the deleted sample.",
+            "In a new private/incognito window, go to `<preview>/en/showcase/<code>`."
+          ],
+          "expected": [
+            "The page says **This preview isn't available**.",
+            "The tab reads **This preview isn't available | Seed Bible**. It does not show the sample's name, and the page doesn't keep spinning."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The sample's own link still opens the sample Bible, not the showcase",
+          "before": "Run this before T10 (it needs the sample), or make a new sample as in setup.",
+          "steps": [
+            "Take the sample link, replace everything before the `?` with `<preview>/`, and open it in a private/incognito window."
+          ],
+          "expected": [
+            "The Seed Bible app opens in the sample's branding (its logo and colors), at the Today page or a chapter. No showcase page appears."
+          ]
+        },
+        {
+          "title": "Normal reading still works",
+          "steps": [
+            "Go to `<preview>/en/BSB/JHN/3` and wait for it to load.",
+            "Go to the next chapter."
+          ],
+          "expected": [
+            "John 3 opens, then John 4, and the address follows along (`…/en/BSB/JHN/4`). Nothing about showcases appears."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Choosing the language from the browser's preferred language when an old link names none (for example a Spanish browser being sent to `/es/showcase/…`). Unit tests cover it.",
+    "The MCP tools giving links in the new form (`https://seedbible.org/en/showcase/…`). The alpha MCP server only picks this up once the pull request is merged; unit tests cover it.",
+    "The tab title and description of a removed preview, a claimed (live) preview, and a preview that failed to load. Unit tests cover them.",
+    "Following a link to a different showcase from inside the app, which reloads the page so the other sample's branding can load."
+  ]
+}
