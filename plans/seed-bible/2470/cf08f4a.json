@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Welcome a sample's visitors in the tutorial offer, and tour them to its showcase",
+  "summary": "In a **sample Bible** (one AO Lab prepares for a ministry), the first-visit tutorial card now says \"Welcome to your Bible. Would you like a tutorial?\" and \"This is a sample prepared for <ministry> by AO Lab\". The floating \"Sample prepared for … by AO Lab\" banner at the top of the screen is gone. If this browser has opened the sample's **showcase page** (the private page sent to the ministry), **Take the tour** goes back to that page; otherwise it starts the usual guided tour. \"Make it yours\" now opens only from a claim link. Outside a sample, nothing changes. Note: GitHub reports that this pull request currently conflicts with `develop`, which has since changed the same tutorial card, so the wording may change again when it's merged.",
+  "generatedAt": "2026-12-21T18:02:16Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2470,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2470",
+    "branch": "claude/admiring-hawking-y4ofy3",
+    "commit": "cf08f4a99773c74dd19ba6c1762c3296e5834ff9"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_admiring-hawking-y4ofy3/cf08f4a99773c74dd19ba6c1762c3296e5834ff9",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser for one test, and an email inbox you can check, to sign in to the MCP server that makes the test sample. The tests themselves are done **signed out, in private/incognito windows**, because the tutorial card only appears the first time a browser opens Seed Bible."
+    },
+    {
+      "title": "Opening the preview",
+      "body": "Every address in the tests starts with the **preview address** `https://alpha.seedbible.org/b/claude_admiring-hawking-y4ofy3/cf08f4a99773c74dd19ba6c1762c3296e5834ff9`. Where a test says `<preview>`, paste that in its place. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "Sample Bibles and showcase pages are made through the MCP server, using a test page called the MCP Inspector. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in on the Seed Bible page it sends you to, with your email and the code it sends. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Back in the Inspector, open the **Tools** tab and choose **List Tools**. To run a tool, click its name, fill in only the boxes mentioned here, and choose **Run Tool**. If there's no `createBrandingShowcase` in the list, mark the tests that need a showcase **Blocked** with the note \"no showcase tools on alpha\"."
+    },
+    {
+      "title": "Make a test sample and its showcase",
+      "body": "Run **createCustomBranding** with **name** `Tour Test 2470`, **kind** `sample`, **preparedFor** `Tour Test Ministry`, and **domain** `example.org`. From the answer, copy the `id` (it starts with `customization_`; the tests call it the **sample id**) and the `link`. Then run **createBrandingShowcase** with **brandingId** set to the sample id and **contactName** `Craig`, and copy the `showcaseLink` from the answer."
+    },
+    {
+      "title": "Build the two links the tests use",
+      "body": "The `link` from createCustomBranding contains `?customization=…`. Keep everything from the `?` on and put `<preview>/` in front of it: this is the **sample link**, e.g. `<preview>/?customization=studio_x.customization_y`. In the `showcaseLink`, find the **showcase code**: it's the part after `showcase=`, or, if the link ends in `/showcase/XXXX`, the `XXXX` part. The **showcase link** is the sample link with `&showcase=` and the showcase code added at the end. (This build only understands showcase links in that form, so always use the one you built, not the one the Inspector gave you.)"
+    },
+    {
+      "title": "Starting fresh",
+      "body": "Several tests say **start fresh**. That means: close **every** private/incognito window, then open a new one (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox). Private windows share what they remember until all of them are closed, so closing just one isn't enough. Don't sign in inside the private window."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Coming from the showcase page",
+      "intro": "The way a ministry would usually meet its sample: from the showcase page.",
+      "tests": [
+        {
+          "title": "The tutorial card welcomes you to your Bible and names the ministry, with no banner",
+          "before": "Start fresh.",
+          "steps": [
+            "Open the **showcase link** in the private window. Check that the showcase page opens (it says \"A private preview for Tour Test Ministry\").",
+            "Choose **Open your Bible**.",
+            "If a Today screen opens first, close it or open any chapter, so Bible text is on screen. Wait about 2 seconds."
+          ],
+          "expected": [
+            "A card appears with the heading **Welcome to your Bible. Would you like a tutorial?**",
+            "Under it: **This is a sample prepared for Tour Test Ministry by AO Lab**",
+            "Its buttons are **No, thanks** and **Take the tour**.",
+            "There is no floating \"Sample prepared for … by AO Lab\" bar at the top of the screen, and no \"Make it yours\" button there."
+          ]
+        },
+        {
+          "title": "Take the tour opens the showcase page",
+          "before": "Continue from the previous test, with the card still showing.",
+          "steps": ["Choose **Take the tour**."],
+          "expected": [
+            "The showcase page opens in the same tab (\"A private preview for Tour Test Ministry\").",
+            "The guided tour does **not** start."
+          ]
+        },
+        {
+          "title": "Coming back to the Bible doesn't offer the tutorial again",
+          "before": "Continue from the previous test, on the showcase page.",
+          "steps": [
+            "Choose **Open your Bible** again, and open a chapter if the Today screen opens. Wait about 5 seconds.",
+            "Reload the page and wait about 5 seconds again.",
+            "Also try the browser's Back button from the showcase page, if you have one to go back to."
+          ],
+          "expected": [
+            "The tutorial card doesn't appear again in any of these cases."
+          ]
+        },
+        {
+          "title": "A browser that saw the showcase earlier is still taken back to it",
+          "why": "The showcase is remembered in the browser, so it works even when the visitor later opens the plain sample link.",
+          "before": "Start fresh.",
+          "steps": [
+            "Open the **showcase link** and wait for the showcase page to show. Don't choose any button.",
+            "In the same private window, go to the **sample link** (paste it in the address bar).",
+            "Wait for the tutorial card (open a chapter first if the Today screen opens), then choose **Take the tour**."
+          ],
+          "expected": [
+            "The card shows the sample wording from T1.",
+            "**Take the tour** opens the showcase page, not the guided tour."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Opening the sample without the showcase",
+      "tests": [
+        {
+          "title": "With no showcase seen, Take the tour starts the usual tour",
+          "before": "Start fresh.",
+          "steps": [
+            "Open the **sample link** (not the showcase link).",
+            "Wait for the tutorial card (open a chapter first if the Today screen opens).",
+            "Choose **Take the tour**."
+          ],
+          "expected": [
+            "The card shows the sample wording from T1: **Welcome to your Bible. Would you like a tutorial?** and **This is a sample prepared for Tour Test Ministry by AO Lab**.",
+            "The guided tour starts in the Bible (a step card with **Next**, **Back** or **Skip**, and \"Step 1 of …\"). You stay in the Bible; the showcase page doesn't open."
+          ]
+        },
+        {
+          "title": "No, thanks closes the card for good",
+          "before": "Start fresh.",
+          "steps": [
+            "Open the **sample link** and wait for the tutorial card.",
+            "Choose **No, thanks**.",
+            "Reload the page and wait about 5 seconds."
+          ],
+          "expected": [
+            "The card closes and the guided tour doesn't start.",
+            "After the reload the card doesn't come back."
+          ]
+        },
+        {
+          "title": "The sample card fits on a phone",
+          "before": "On your phone, open a private/incognito tab (close any other private tabs first).",
+          "steps": [
+            "Open the **sample link** on the phone.",
+            "Wait for the tutorial card (open a chapter first if the Today screen opens)."
+          ],
+          "expected": [
+            "The card shows the sample heading and text in full, wrapping onto more lines as needed, with nothing cut off or running off the screen.",
+            "Both buttons can be tapped, and there's no banner across the top of the screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Make it yours",
+      "intro": "The banner used to hold a \"Make it yours\" button. Now the claim opens only from a claim link, which is what the showcase page's own **Make it yours** button uses.",
+      "tests": [
+        {
+          "title": "The showcase page's Make it yours opens the claim dialog",
+          "before": "Start fresh.",
+          "steps": [
+            "Open the **showcase link**.",
+            "Choose **Make it yours** on the showcase page."
+          ],
+          "expected": [
+            "The Bible opens with a dialog titled **Make the Tour Test Ministry Bible yours**, asking for an email address at example.org.",
+            "The tutorial card doesn't show on top of the dialog."
+          ]
+        },
+        {
+          "title": "After closing the claim dialog, the sample's tutorial card appears",
+          "before": "Continue from the previous test, with the dialog open.",
+          "steps": [
+            "Choose **Cancel** in the dialog.",
+            "Open a chapter if the Today screen is showing, and wait about 2 seconds."
+          ],
+          "expected": [
+            "The dialog closes and there's no way to reopen it from the Bible screen (no banner or button at the top).",
+            "The tutorial card appears with the sample wording from T1."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Outside a sample, the card keeps its usual wording and tour",
+          "before": "Start fresh.",
+          "steps": [
+            "Open `<preview>` on its own (no `?customization=` part).",
+            "Wait for the tutorial card (open a chapter first if the Today screen opens).",
+            "Choose **Take the tour**."
+          ],
+          "expected": [
+            "The card's heading reads **Welcome to Seed Bible. Would you like a tutorial?** and its text reads **A guided tour is available to help you learn the ins and outs of Seed Bible.** There's no mention of a sample or AO Lab.",
+            "**Take the tour** starts the usual guided tour."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Removing the sample from the showcase page makes the browser forget the showcase. That can't be checked in the app, because removing also deletes the sample Bible itself. Automated tests cover it.",
+    "A showcase whose sample has already been claimed isn't remembered. Checking that needs a real claim with an email at the sample's domain, so it's left to the automated tests.",
+    "Other languages: the two new card texts are only in English so far, so other languages show the English text until they're translated."
+  ]
+}
