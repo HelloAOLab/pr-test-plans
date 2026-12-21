@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Fix layout jump and load blocking for showcase Today section",
+  "summary": "A sample Bible's showcase page used to shift around while it loaded: the screen previews started full size and then shrank, the page could be drawn unstyled for a moment, and the Today preview rearranged itself as the verse of the day and book names came in. Now the page should arrive already in its final layout, and the Today preview stays blank until its content is ready (at most about 2.5 seconds), then appears all at once. It also fixes any page jumping back to the top if you scroll while it's still loading.",
+  "generatedAt": "2026-12-21T21:51:09Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2485,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2485",
+    "branch": "claude/zen-allen-2frj38",
+    "commit": "121f96ee2751c09fd2ad6eda101b74d52e47c9e9"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_zen-allen-2frj38/121f96ee2751c09fd2ad6eda101b74d52e47c9e9",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Get a showcase link",
+      "body": "You need the link to a sample Bible's showcase page. It looks like `https://alpha.seedbible.org/en/showcase/...` (or `/showcase/...` without the `en`). If you don't have one, ask in a comment on this pull request."
+    },
+    {
+      "title": "Open the showcase page on the preview build",
+      "body": "Copy the preview address from the button above. Add the part of your showcase link that starts at `/en/showcase/` (or `/showcase/`) to the end of it, and open the result in Chrome, Edge, Firefox or Safari on a computer. For example: `https://alpha.seedbible.org/b/claude_zen-allen-2frj38/121f96ee2751c09fd2ad6eda101b74d52e47c9e9/en/showcase/<your token>`. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. A private/incognito window also gives you a clean start, and is the best way to see the page load the way a first-time visitor does."
+    },
+    {
+      "title": "Keep the old version handy to compare",
+      "body": "Several tests ask whether something moves while the page loads, which is easier to judge side by side. Open the same showcase link on the main test site (`https://alpha.seedbible.org/en/showcase/...`, without the `/b/...` part) in another tab to see how it behaved before."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The showcase page arrives in place",
+      "intro": "Reload the page several times for these tests and watch closely during the first second or two.",
+      "tests": [
+        {
+          "title": "The page is never drawn unstyled while it loads",
+          "steps": [
+            "Open your showcase link on the preview build in a private/incognito window.",
+            "Watch the page as it appears.",
+            "Reload the page (Ctrl+R on Windows, Cmd+R on Mac) three or four times and watch each time."
+          ],
+          "expected": [
+            "The page appears already styled, with its colors, headings and framed screen previews in place.",
+            "You never see a flash of plain black text on white, unstyled links, or an unformatted list before the page snaps into shape."
+          ]
+        },
+        {
+          "title": "The screen previews don't shrink and push the page around as it loads",
+          "why": "Before, the previews of a computer screen were drawn full size first, then shrank once the app started, so everything below them jumped up.",
+          "steps": [
+            "Make your browser window about half the width of your screen, so the computer-screen previews have to shrink to fit.",
+            "Reload the showcase page and watch the first framed screen preview (under **Your teaching, beside the text**) and the text below it."
+          ],
+          "expected": [
+            "The preview appears at its final, shrunken size straight away.",
+            "The heading and text below the preview stay where they first appear; they don't jump up or down a moment later."
+          ]
+        },
+        {
+          "title": "The Today preview appears all at once, already filled in",
+          "why": "Before, the Today preview showed up straight away and then rearranged itself as the verse of the day and the book names arrived.",
+          "steps": [
+            "Reload the showcase page.",
+            "Scroll to the section titled **Where your people start their day** and watch the screen preview there. To catch it loading, reload while already scrolled to that section."
+          ],
+          "expected": [
+            "The Today preview may stay blank for a moment (a couple of seconds at most), then appears complete.",
+            "Once it appears, nothing inside it moves: the verse of the day and the book names (for example \"Romans 8\" rather than a short code like \"ROM\") are already filled in.",
+            "The frame around the preview keeps the same size the whole time, so the page around it doesn't move."
+          ]
+        },
+        {
+          "title": "The Today preview fits in a short browser window",
+          "why": "The Today preview is limited to about three-quarters of the window's height; this PR moved where that limit is set.",
+          "steps": [
+            "Make your browser window short (about half your screen's height) and reload the showcase page.",
+            "Scroll to **Where your people start their day**."
+          ],
+          "expected": [
+            "The whole Today preview, top to bottom, fits inside the window without you having to scroll past it.",
+            "Nothing inside the preview is cut off at the side or bottom in a way that looks broken."
+          ]
+        },
+        {
+          "title": "The sample Bible's own font stays on as the page finishes loading",
+          "before": "Best with a sample Bible that uses a custom font for its headings or text (one that looks clearly different from the rest of Seed Bible).",
+          "steps": [
+            "Reload the showcase page and watch the headings and the Bible text in the previews for a few seconds."
+          ],
+          "expected": [
+            "Once the custom font shows, it stays. The text doesn't flick back to a plain font and then to the custom font again."
+          ],
+          "why": "The code waits for the sample's settings before drawing the page, because otherwise the custom font's stylesheet was moved during startup and the font dropped out and reloaded."
+        },
+        {
+          "title": "Scrolling while the page is still loading doesn't jump back to the top",
+          "why": "This applies to every page, not only showcases.",
+          "steps": [
+            "Reload the showcase page and, straight away, scroll down the page with your mouse wheel or trackpad before it has finished loading.",
+            "Do the same on a reading page: open the preview build address with `/en/John/3` added to the end, reload, and immediately scroll down the chapter."
+          ],
+          "expected": [
+            "The page stays where you scrolled to. It doesn't snap back to the top a moment later.",
+            "On the showcase page, the screen previews don't go blank and reload partway through."
+          ]
+        },
+        {
+          "title": "The showcase page arrives in place at phone width",
+          "steps": [
+            "Open the showcase link on a phone (or make your browser window as narrow as it goes).",
+            "Reload it a few times and watch as it loads.",
+            "Scroll down to **Where your people start their day**."
+          ],
+          "expected": [
+            "The previews appear at their final size and don't jump as the page finishes loading.",
+            "The Today preview appears complete once it shows and fits on the screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Tap to enlarge still covers the whole screen",
+          "steps": [
+            "On the showcase page, choose **Tap to enlarge** on the first screen preview.",
+            "Close it with **Close the enlarged view** (the close button).",
+            "Do the same on the Today preview under **Where your people start their day**."
+          ],
+          "expected": [
+            "Each enlarged view covers the whole browser window, not just the area where the preview was.",
+            "Closing it brings you back to the same place on the page."
+          ]
+        },
+        {
+          "title": "The Desktop / Phone switch still swaps each preview",
+          "steps": [
+            "Next to **Show it on**, choose **Phone**, then **Desktop**, on the first preview.",
+            "Do the same on the Today preview."
+          ],
+          "expected": [
+            "Each preview switches between a computer window and a phone.",
+            "The Today preview keeps the same content (the same verse and reading) when you switch; it doesn't go blank or start over."
+          ]
+        },
+        {
+          "title": "Previews still resize when the window changes size",
+          "steps": [
+            "With the showcase page open on a computer, slowly drag the browser window narrower, then wider again."
+          ],
+          "expected": [
+            "The computer-screen previews shrink and grow to fit the page, keeping the shape of a computer screen.",
+            "No preview spills past the edge of the page or makes the page scroll sideways."
+          ]
+        },
+        {
+          "title": "Reading pages still load normally",
+          "steps": [
+            "Open the preview build address with `/en/John/3` added to the end, and reload it a couple of times."
+          ],
+          "expected": [
+            "John 3 appears styled and readable as quickly as it does on the main test site, with no unstyled flash."
+          ]
+        },
+        {
+          "title": "Dark mode still looks right on the showcase page",
+          "before": "Switch your computer or phone to dark mode.",
+          "steps": [
+            "Reload the showcase page and scroll through it."
+          ],
+          "expected": [
+            "The page and previews load in place as in the tests above, and the Today preview looks right in the dark look (no white blocks where it was blank while loading)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What happens when the verse of the day can't be loaded at all: the Today preview should still appear after about 2.5 seconds. This is hard to cause on purpose from the app, and unit tests cover it.",
+    "That Google's font files don't hold the page back on a slow connection: this needs browser developer tools to check.",
+    "Older browsers that don't understand the newer CSS math the page uses to size previews before the app starts: they fall back to the old behavior (previews shrink once the app starts).",
+    "The new timing measurement on the server (`ssr.wait.customization`): internal monitoring only."
+  ]
+}
