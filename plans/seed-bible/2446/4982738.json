@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: Load approved extensions from a static registry and pin verified releases",
+  "summary": "Since the plan for commit `c159a70`, the PR tightened how registry installs behave during startup, profile sync and switching accounts, and that adds one test for switching between two accounts. This is the first of four pull requests for the extension marketplace (issue 2451): it adds the behind-the-scenes code that reads an approved extension catalog, verifies release files before running them, and saves which version is installed. Because the Extensions storefront screen (PR 2449) and hosted registry (PR 2448) are not part of this pull request, nothing looks different yet and the new catalog is turned off by default, so these tests check that the everyday features this change touches still work normally.",
+  "generatedAt": "2026-12-21T17:10:46Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2446,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2446",
+    "branch": "vu/extension-registry-foundation",
+    "commit": "498273838a84142fa6cbd03ca207bfefa627e951"
+  },
+  "links": [
+    {
+      "label": "Issue 2451: Proposal: Extension marketplace for Seed Bible",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2451"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why you need to run this copy on your computer",
+      "body": "This pull request comes from a fork, so there is no automatic preview website for it. You will run a local copy on your computer using a terminal (on Mac, open **Terminal**; on Windows, open **PowerShell**). Leave `EXTENSION_REGISTRY_URL` unset so remote catalog discovery stays off, matching the default configuration."
+    },
+    {
+      "title": "Install the required tools (first time only)",
+      "body": "If you do not already have them installed, install **Git** (https://git-scm.com/downloads), **Node.js** via nvm (https://github.com/nvm-sh/nvm on Mac/Linux or https://github.com/coreybutler/nvm-windows on Windows), **pnpm 10** (https://pnpm.io/), and **Bun** (https://bun.sh/, which runs the local server). After installing Node.js, run the command below to activate pnpm 10.",
+      "code": "corepack use pnpm@latest-10"
+    },
+    {
+      "title": "Download the repository (first time only)",
+      "body": "If you already have a copy of `seed-bible`, open your terminal inside that folder instead and skip this step.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git && cd seed-bible"
+    },
+    {
+      "title": "Switch to this pull request",
+      "body": "Inside the `seed-bible` folder, fetch and open PR 2446 (commit `4982738`). If you tested an earlier version and already have a `pr-2446` branch, first switch to another branch (`git checkout develop`) and delete the old one (`git branch -D pr-2446`).",
+      "code": "git fetch origin pull/2446/head:pr-2446 && git checkout pr-2446"
+    },
+    {
+      "title": "Install packages",
+      "body": "This downloads the libraries Seed Bible needs. It may take a minute or two the first time.",
+      "code": "pnpm install"
+    },
+    {
+      "title": "Start Seed Bible locally",
+      "body": "Run the command below and wait until it prints a local web address (such as `localhost` with a port number). Open that address in Chrome, Edge, Firefox or Safari. If the page looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. Leave the terminal running while you test; press Ctrl+C in the terminal when you are finished.",
+      "code": "pnpm dev"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Extensions screen and built-in extensions",
+      "intro": "Checks that opening Extensions and managing built-in extensions still works with remote discovery turned off.",
+      "setup": [
+        {
+          "title": "Start signed out in a clean window",
+          "body": "Open the local Seed Bible address in a private or incognito window (Ctrl+Shift+N on Windows or Cmd+Shift+N on Mac in Chrome and Edge; Ctrl+Shift+P or Cmd+Shift+P in Firefox) so you start signed out."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Opening the Extensions screen while signed out shows the usual list without errors",
+          "why": "Opening Extensions now calls the registry refresh hook, which should do nothing when `EXTENSION_REGISTRY_URL` is unset.",
+          "steps": [
+            "Open **Settings** (the gear icon), then choose **Extensions**.",
+            "Look at the filters (**All**, **Installed**, **Available**) and the **Made by** section (**Seed Bible**, **Others, from a link**)."
+          ],
+          "expected": [
+            "The Extensions screen opens cleanly with the built-in extensions listed under **All** and **Seed Bible**.",
+            "No error message or stuck loading indicator appears."
+          ]
+        },
+        {
+          "title": "Installing and uninstalling a built-in extension persists across a reload while signed out",
+          "why": "Extension tracking and source storage were refactored for registry support, and built-in extensions must keep working normally.",
+          "before": "You are on the **Extensions** screen, signed out.",
+          "steps": [
+            "Pick any built-in extension under **Available** and choose **Install**.",
+            "Wait until it shows as **Installed**, then reload the browser tab.",
+            "Open **Settings** then **Extensions** again and switch to **Installed**.",
+            "Open that extension and choose **Uninstall**, then reload the browser tab and check **Installed** again."
+          ],
+          "expected": [
+            "After the first reload, the extension is still listed under **Installed** and no error appears.",
+            "After uninstalling and reloading, the extension is back under **Available** and no longer listed under **Installed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Profile saving and sign-out",
+      "intro": "Checks the updated profile-saving logic, which now sends profile edits one at a time and drops unsent edits when you sign out.",
+      "setup": [
+        {
+          "title": "Sign in to your account",
+          "body": "In a normal (non-private) browser window, open **You** (or **Profile**), choose **Log in**, and sign in with your email code. You will need access to that email inbox."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Saving a profile edit finishes cleanly and survives a reload",
+          "why": "Profile writes are now queued so overlapping updates do not overwrite a newer edit with an older one.",
+          "before": "You are signed in. Note your current **Profile name** so you can restore it afterwards.",
+          "steps": [
+            "Open your profile and choose **Edit profile**.",
+            "Change **Profile name** to `Registry Test One` and choose **Save changes**.",
+            "Wait for **Saving…** to return to **Save changes** (if it changes briefly).",
+            "Change **Profile name** to `Registry Test Two` and choose **Save changes** again.",
+            "Wait a moment for saving to finish, then reload the page and open **Edit profile**."
+          ],
+          "expected": [
+            "The **Save changes** button does not stay stuck on **Saving…**.",
+            "After reloading, **Profile name** shows `Registry Test Two`, not `Registry Test One` or the old name."
+          ]
+        },
+        {
+          "title": "Making rapid changes (profile edit plus extension install) keeps both changes",
+          "why": "Both profile fields and installed extensions save through the same profile record.",
+          "before": "You are signed in.",
+          "steps": [
+            "In **Edit profile**, change **Profile name** to `Registry Test Three` and choose **Save changes**.",
+            "Immediately open **Settings** then **Extensions** and choose **Install** on a built-in extension that is not currently installed.",
+            "Wait a couple of seconds, then reload the browser tab."
+          ],
+          "expected": [
+            "Your **Profile name** is `Registry Test Three`.",
+            "The built-in extension you installed is still listed under **Installed**."
+          ]
+        },
+        {
+          "title": "Signing out and back in keeps the saved profile and does not leave a stuck save state",
+          "why": "Signing out now detaches any in-flight profile writer and clears the saving indicator.",
+          "before": "You are signed in from the previous test.",
+          "steps": [
+            "Choose **Sign out**.",
+            "Choose **Log in** and sign back in with the same email.",
+            "Open **Edit profile**, confirm your **Profile name**, then change it back to your original name and choose **Save changes**."
+          ],
+          "expected": [
+            "Signing back in shows `Registry Test Three`.",
+            "The **Save changes** button is enabled and ready to click (not stuck on **Saving…**), and restoring your original name saves normally."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Syncing installed extensions across windows",
+      "intro": "Checks that installed extensions and their source records still sync cleanly through your profile.",
+      "setup": [
+        {
+          "title": "Open a second window signed in to the same account",
+          "body": "Keep your normal window signed in. In a private or incognito window, open the same local Seed Bible address and sign in with the **same** email account."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Installing and uninstalling an extension syncs to another window on reload",
+          "why": "Profile-merge logic for installed extensions now updates and cleans up extension provenance entries.",
+          "before": "Both windows are signed in to the same account.",
+          "steps": [
+            "In the normal window, open **Settings** then **Extensions**, and make sure one built-in extension is installed (install one if needed).",
+            "In the private window, reload the tab and open **Settings** then **Extensions** → **Installed**.",
+            "Back in the normal window, choose **Uninstall** on that same extension.",
+            "Wait a couple of seconds, then reload the private window and check **Installed** again."
+          ],
+          "expected": [
+            "After the first reload, the private window shows the extension under **Installed**.",
+            "After uninstalling in the normal window and reloading, the private window no longer shows it under **Installed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Switching between two accounts (optional)",
+      "intro": "Skip this section if you only have one email account to sign in with.",
+      "setup": [
+        {
+          "title": "Have a second account ready",
+          "body": "You need a second email address whose inbox you can check. If it has never signed in to Seed Bible before, signing in with it creates a new account and asks for a name; enter `Second Account Tester`."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Signing out and into a different account keeps each account's own profile",
+          "why": "New since commit `c159a70`: a profile change made while the app is switching to another account now waits for that account's profile to load, so one account's details are never saved into the other.",
+          "before": "You are signed in with your first account in your normal window, and its **Profile name** is back to your original name from the earlier tests. Note that name.",
+          "steps": [
+            "Choose **Sign out**.",
+            "Choose **Log in** and sign in with your **second** email address.",
+            "Open your profile and choose **Edit profile**. Note the **Profile name** shown.",
+            "Choose **Sign out**, then choose **Log in** and sign in with your **first** email address again.",
+            "Open **Edit profile** and check the **Profile name**."
+          ],
+          "expected": [
+            "While signed in with the second account, **Profile name** shows that account's own name (for a brand-new account, the name you just entered), not your first account's name.",
+            "After signing back in with the first account, **Profile name** still shows your original name.",
+            "The **Save changes** button is never stuck on **Saving…**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Developer-link extensions (optional)",
+      "intro": "Skip this section if you do not have a link to a third-party sandboxed extension handy.",
+      "tests": [
+        {
+          "title": "Adding, declining, installing and uninstalling a developer-link extension still works",
+          "why": "Existing developer links share the sandbox installation flow, where saving permission grants now happens after the sandbox starts.",
+          "before": "You are signed in and have an `https://` link to a sandboxed extension set.",
+          "steps": [
+            "Open **Settings** then **Extensions** and choose **Add from a link**.",
+            "Paste the `https://` link into **Link** and choose **Add**.",
+            "Find the extension under **Available** (or under **Others, from a link**) and choose **Install**.",
+            "When the permission prompt appears, choose **Not now**.",
+            "Choose **Install** again, and this time choose **Allow**.",
+            "Reload the page and check **Installed**.",
+            "Open the extension and choose **Uninstall**, then reload the page and check **Installed**."
+          ],
+          "expected": [
+            "Choosing **Not now** cancels the install; the extension stays under **Available** and is not listed under **Installed**.",
+            "Choosing **Allow** installs the extension and it stays installed after reloading.",
+            "After uninstalling and reloading, the extension is gone from **Installed**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Browsing the new approved extension catalog, searching/filtering by category, or installing/updating from the registry — there is no storefront screen yet (planned for PR 2449) and no hosted registry server yet (planned for PR 2448). The underlying catalog, validation, installer, and rollback logic is covered by automated unit tests.",
+    "Publisher submissions, admin approval/rejection, and unlisting workflows from issue 2451 — planned for PR 2448.",
+    "Website embeds inside sandboxed extensions from issue 2451 — planned for PR 2450.",
+    "Rejecting redirects, oversized catalogs (over 4 MiB), malformed or duplicate catalog entries, mismatched release hashes, corrupted bundle bytes, and `catalog.json` bypassing the service worker cache — covered by automated unit tests.",
+    "Rolling back a failed registry update, discarding staged startup writes, and restoring a pinned release after unlisting — covered by automated unit tests.",
+    "New since commit `c159a70`: refusing extra permission requests while a registry extension is still starting, ignoring a synced pin until its installation finishes, and removing installed entries the reader cannot run. These need a hosted registry and are covered by automated unit tests.",
+    "Building with `EXTENSION_REGISTRY_URL` set in CI (`.github/workflows/cd.yml`) — checked when a deployment with that repository variable configured runs."
+  ]
+}
