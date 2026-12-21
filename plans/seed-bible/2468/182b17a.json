@@ -1,0 +1,286 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Show a ministry's featured teaching in its showcase page",
+  "summary": "A sample Bible's **showcase page** (the private page its maker sends to a ministry) now shows the ministry's featured teaching in its reader frames: a \"From <branding name>\" block above the chapter, with featured videos playing inside the frame. The page also gains a **Today screen** section (\"Where your people start their day\") showing a made-up signed-in reader called Jordan, the Desktop frames now show the app's sidebar and toolbar, the Desktop/Phone switch has a new look, desktop pictures shrink to fit a phone and can be tapped to enlarge, the series playlist opens in a new tab, and a branding's browser-tab icon is now round. This pull request also contains the featured-content feature from PR 2441, but **not** that PR's newest change (a separate \"Feature on the Today screen\" option): here there's one **Feature it at the top of the reader** box, and Today's Featured content section lists everything featured. These tests follow what this pull request does. The author notes it hasn't been tried in a browser yet.",
+  "generatedAt": "2026-12-21T16:51:06Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2468,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2468",
+    "branch": "claude/beautiful-newton-9ywlce",
+    "commit": "182b17aae9c0187624fb9d6a9fb7b3a6dbc1d37d"
+  },
+  "links": [
+    {
+      "label": "PR 2441: Add featured content to reader and Today layout (included here)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2441"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_beautiful-newton-9ywlce/182b17aae9c0187624fb9d6a9fb7b3a6dbc1d37d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "What you need",
+      "body": "A computer with Chrome, Edge, Firefox or Safari, a phone with a browser, and an email inbox you can check (Seed Bible and the MCP server sign you in with an emailed code). Below, `<preview>` means the address `https://alpha.seedbible.org/b/claude_beautiful-newton-9ywlce/182b17aae9c0187624fb9d6a9fb7b3a6dbc1d37d`. If the preview shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "Showcase pages are made through the MCP server, using a test page called the MCP Inspector. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in on the Seed Bible page it sends you to, with your email and the code it sends. Back in the Inspector, open the **Tools** tab and choose **List Tools**. To run a tool, click its name, fill in only the boxes mentioned here, and choose **Run Tool**. If there's no `createBrandingShowcase` in the list, mark every test **Blocked** with the note \"no showcase tools on alpha\"."
+    },
+    {
+      "title": "Make a test sample",
+      "body": "Run **createCustomBranding** with **name** `Showcase Test 2468`, **kind** `sample`, **preparedFor** `Showcase Test Ministry`, and **domain** `example.org`. From the answer, copy the `id` (it starts with `customization_`; the tests call it the **sample id**) and the `link` (the **sample link**). Then run **setCustomBrandingLogo** with **brandingId** set to the sample id and **url** `https://github.com/HelloAOLab.png`."
+    },
+    {
+      "title": "Feature a video in the sample's library",
+      "body": "Copy the address of any short public YouTube video (it contains `watch?v=`). Open `<preview>` in a normal window and sign in with the **same email** as the Inspector. Open **Settings**, then **Profile**, then **Your content**, and open the `Showcase Test 2468` branding. (If it isn't listed, mark every test **Blocked** with the note \"can't open the sample in the editor\".) In its editor open **Content library** and choose **Create content library** if it has none. Choose **Add content**, then **Add a link**: paste the YouTube address into **Link**, type `Showcase featured video` as **Title** and `John 3` as **Passages it covers**, tick **Feature it at the top of the reader**, and choose **Publish**. Then add a second link the same way, **Link** `https://example.org/john-3-notes`, **Title** `John 3 notes`, **Passages it covers** `John 3`, leave the feature box unticked, and choose **Publish**."
+    },
+    {
+      "title": "Add Featured content to the sample's Today screen",
+      "body": "Still in the branding's editor, open **Today screen**, click **Add a section for your church**, and choose **Featured content**. Keep any changes the editor asks you to save or publish."
+    },
+    {
+      "title": "Make the showcase page",
+      "body": "Back in the Inspector, run **createBrandingShowcase** with **brandingId** set to the sample id, **contactName** `Craig`, **note** `Thanks for taking a look.` and **passage** `John 3`. Copy the `showcaseLink` from the answer. It looks like `https://seedbible.org/?customization=…&showcase=…`. Replace everything before the `?` with `<preview>/` and keep everything from `?` on. This is the **showcase link**."
+    },
+    {
+      "title": "Open the showcase as the ministry would",
+      "body": "Open a private/incognito window (Ctrl+Shift+N in Chrome or Edge, Cmd+Shift+N on Mac; Ctrl+Shift+P / Cmd+Shift+P in Firefox), paste the showcase link and press Enter. Don't sign in. Make the window full width. This is the **showcase window**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Featured teaching in the reader frames",
+      "intro": "The \"Your teaching, beside the text\" section (light) and the dark \"On every screen, day and night\" section each have a reader frame with a Desktop / Phone switch.",
+      "tests": [
+        {
+          "title": "The Desktop frame shows the featured block and the app's sidebar and toolbar",
+          "steps": [
+            "In the showcase window, scroll to **Your teaching, beside the text**.",
+            "Make sure **Desktop** is selected in the switch above the frame.",
+            "Look inside the window-shaped frame showing **John 3**."
+          ],
+          "expected": [
+            "The frame shows the app as it looks on a computer: the sidebar on one side and the reader's toolbar along the top, with the Showcase Test 2468 logo and colors.",
+            "Beside the scripture or above the chapter heading there's a block titled **From Showcase Test 2468** with `Showcase featured video` (its picture or a play icon, and its title).",
+            "`John 3 notes` (not featured) is **not** in that block."
+          ]
+        },
+        {
+          "title": "The Phone frame shows the featured block above the chapter title",
+          "steps": [
+            "In the same section, choose **Phone** in the switch.",
+            "Look at the top of the phone-shaped frame."
+          ],
+          "expected": [
+            "The frame shows the compact phone reader, without the sidebar.",
+            "Above the **John 3** title there's the **From Showcase Test 2468** block with `Showcase featured video`. Its text fits the frame and nothing spills off the side."
+          ]
+        },
+        {
+          "title": "A featured video plays inside the frame",
+          "steps": [
+            "In the Phone frame, click `Showcase featured video`.",
+            "Close the video player.",
+            "Choose **Desktop** and do the same in the Desktop frame."
+          ],
+          "expected": [
+            "The video plays inside the frame; the showcase page doesn't leave or open a new tab.",
+            "While the video plays, the **From Showcase Test 2468** block is gone; it comes back when the player is closed.",
+            "The same happens in the Desktop frame."
+          ]
+        },
+        {
+          "title": "The dark section shows the featured block too",
+          "steps": [
+            "Scroll to the dark **On every screen, day and night** section.",
+            "Look at its frame with **Desktop**, then with **Phone**."
+          ],
+          "expected": [
+            "Both show the **From Showcase Test 2468** block in the dark look.",
+            "The heading, title and any description are easy to read: nothing is dark text on a dark background."
+          ]
+        },
+        {
+          "title": "Loading the page doesn't jump down to a frame",
+          "why": "The frames used to scroll the whole page to their verse when they loaded; now they scroll only themselves.",
+          "steps": [
+            "In the showcase window, scroll to the very top and reload the page (F5, or Cmd+R on Mac).",
+            "Wait about ten seconds without touching the page."
+          ],
+          "expected": [
+            "The page stays at the top, showing the title and the note. It doesn't jump down to one of the reader frames."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Today screen section",
+      "tests": [
+        {
+          "title": "The Today section comes right after the note and greets a made-up reader",
+          "steps": [
+            "In the showcase window, scroll down from the top past the note `Thanks for taking a look.`.",
+            "Find the section **Where your people start their day** and look at the screen inside it."
+          ],
+          "expected": [
+            "The section (headed **The Today screen** in small letters) comes after the note and before **Your teaching, beside the text**.",
+            "The screen inside greets **Jordan**, e.g. **Good morning, Jordan!** (the wording depends on the time of day).",
+            "Below the screen it says **The reader, their friends and their reading are made up, to show how it looks.**"
+          ]
+        },
+        {
+          "title": "Today is filled in with made-up reading and the branding's own sections",
+          "steps": [
+            "Look through the Today screen in the section, scrolling inside it if needed."
+          ],
+          "expected": [
+            "**CONTINUE WHERE YOU LEFT OFF** shows **John 3**.",
+            "Friends named **Grace**, **Daniel** and **Maria** appear, with reading in the community feed or timeline; it isn't empty.",
+            "Bookmarks and notes are shown (bookmark names like **This week**, **Favorites**, **Small group**).",
+            "The branding's **Featured** section lists `Showcase featured video`. (In this pull request it lists everything featured in the library; there's no separate Today option.)"
+          ]
+        },
+        {
+          "title": "Opening something from Today opens a new tab and leaves the showcase open",
+          "steps": [
+            "In the Today screen, click **John 3** under **CONTINUE WHERE YOU LEFT OFF**.",
+            "Go back to the showcase tab and click `Showcase featured video` in the Featured section.",
+            "Back on the showcase tab, click a friend's name (**Grace**, **Daniel** or **Maria**)."
+          ],
+          "expected": [
+            "Each of the first two clicks opens a new tab with the sample's reader at John 3, in the Showcase Test 2468 look. The showcase tab stays where it was.",
+            "A friend's name does nothing: it isn't a link.",
+            "There's no close (X) button anywhere on the Today screen in the section."
+          ]
+        },
+        {
+          "title": "The Today section switches between Desktop and Phone",
+          "steps": [
+            "In **Where your people start their day**, choose **Desktop**, then **Phone**, then **Desktop** again."
+          ],
+          "expected": [
+            "Desktop shows a computer window with a narrow sidebar holding the Showcase Test 2468 logo and a **John 3** tab, beside the Today screen.",
+            "Phone shows the Today screen in a phone shape, without the sidebar.",
+            "Switching keeps the same greeting, friends and reading; nothing starts over or goes blank."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The device switch and the page on a phone",
+      "tests": [
+        {
+          "title": "The Desktop / Phone switch is a segmented toggle",
+          "steps": [
+            "Look at the Desktop / Phone switch above any frame, then at the one in the dark section."
+          ],
+          "expected": [
+            "It's a rounded track with two options, each with an icon (a monitor for **Desktop**, a phone for **Phone**). The selected option looks raised.",
+            "It's easy to read both on the light page and on the dark section's colored band."
+          ]
+        },
+        {
+          "title": "The dark section's switch sits centered like the others",
+          "why": "It used to sit at the far left of the screen.",
+          "steps": [
+            "With the window full width, compare where the switch sits in **Your teaching, beside the text** and in **On every screen, day and night**."
+          ],
+          "expected": [
+            "Both switches sit centered above their frame, in the same position across the page. The dark section's switch isn't pushed to the far left."
+          ]
+        },
+        {
+          "title": "On a phone, desktop pictures shrink and can be tapped to enlarge",
+          "before": "Send yourself the showcase link (for example by email) and open it in your phone's browser, in a private tab if it has one.",
+          "steps": [
+            "Scroll to **Where your people start their day** and choose **Desktop**.",
+            "Tap the computer picture.",
+            "Pinch to zoom in, or double-tap.",
+            "Close the enlarged view with its close button.",
+            "Do the same with the Desktop frame in **Your teaching, beside the text**."
+          ],
+          "expected": [
+            "The computer picture fits the phone's width and shows **Tap to enlarge**.",
+            "Tapping opens it large over the page, with a hint **Pinch or double-tap to zoom**; zooming works.",
+            "The close button (read out as **Close the enlarged view**) returns to the page where you were.",
+            "The reader frame behaves the same way, and once enlarged still shows the computer layout with the sidebar, not the phone layout."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Series playlist and tab icon",
+      "setup": [
+        {
+          "title": "Add a series playlist to the showcase",
+          "body": "In your normal window, in the branding's **Content library**, choose **Add content**, then **New playlist**. Name it `Showcase Series`, add one step for the passage `John 3`, save it and choose **Publish**. Open it and copy its link from its **Share** button. In the Inspector, run **updateBrandingShowcase** with **brandingId** set to the sample id and **playlist** set to that link. Reload the showcase window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The series playlist opens in a new tab",
+          "steps": [
+            "In the showcase window, find **This series is already a playlist** and click the `Showcase Series` card."
+          ],
+          "expected": [
+            "The intro above the card now reads **This series is already a playlist** (it used to say \"Your current series…\").",
+            "The playlist opens in a new tab in the Showcase Test 2468 look, and the showcase tab stays open where it was."
+          ]
+        },
+        {
+          "title": "The browser tab's icon is the branding's logo in a circle",
+          "steps": [
+            "Look at the small icon on the showcase window's browser tab.",
+            "Open the sample link (with everything before the `?` replaced by `<preview>/`) in a new tab and look at its icon."
+          ],
+          "expected": [
+            "Both show the HelloAO logo cut to a circle, not a square. It may show square for a moment while the page loads."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A partner-site embed still has no featured block",
+          "steps": [
+            "From the sample link, copy the part after `customization=` (up to the next `&`, if any).",
+            "In the private window open `<preview>/en/BSB/john/3?embed=minimal&customization=` followed by what you copied."
+          ],
+          "expected": [
+            "The compact reader shows John 3 in the Showcase Test 2468 look.",
+            "There's no **From Showcase Test 2468** block anywhere."
+          ]
+        },
+        {
+          "title": "The full sample Bible still shows the featured block",
+          "steps": [
+            "In the private window open the sample link (with everything before the `?` replaced by `<preview>/`).",
+            "Open **John 3**."
+          ],
+          "expected": [
+            "The **From Showcase Test 2468** block with `Showcase featured video` shows above the chapter heading, or beside the text on a wide window.",
+            "`John 3 notes` appears among Discover's results, not in the featured block."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "PR 2441's newest change, a separate \"Feature on the Today screen\" option, isn't in this pull request, so it isn't tested here.",
+    "The MCP server's new feature options for library items run on the separate MCP server, which the preview build doesn't include.",
+    "The rest of PR 2441's featured-content feature (featuring playlists and reading plans, drafts, the editor's badges and messages) is covered by PR 2441's own test plan.",
+    "Announcements and reading plans on the showcase's Today screen: they show if the branding has them, but setting them up isn't part of this plan.",
+    "Screen-reader wording for the device switch (pressed / not pressed) and the playlist card's \"(opens in a new tab)\"; covered by unit tests."
+  ]
+}
