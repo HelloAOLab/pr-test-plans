@@ -1,0 +1,143 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: keep the phone's tab bar under Discover when a note is opened from Your content",
+  "summary": "Since commit `3f6a167`, this branch merged in `develop` (including PR 2286), so tapping a note's quoted verse in **Your content** now opens Discover on that note and scrolls it into view — making the phone tab bar fix testable end-to-end. On a phone, opening one of your notes from **You → Your content** opens Discover full screen. Before this change, the bottom tab bar (**Today**, **You**, **Bible**, **Discover**, **More**) disappeared when that happened, leaving an empty strip at the bottom where the Bible text showed through. Now the tab bar stays in place under Discover. Scrolling down through the Bible on a phone should still hide the tab bar as it always has.",
+  "generatedAt": "2026-12-21T16:40:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2443,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2443",
+    "branch": "fix/2442-phone-tab-bar-gap",
+    "commit": "a54bfe17088ff063f4fc7caee8d6d28f57ffbab5"
+  },
+  "links": [
+    {
+      "label": "Issue 2442: On a phone, a note opened from Your content leaves a gap where the tab bar goes",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2442"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_2442-phone-tab-bar-gap/a54bfe17088ff063f4fc7caee8d6d28f57ffbab5",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a phone",
+      "body": "This fix only affects phone-sized screens. The best way to test is on a real phone: open the **Open the preview build** link above in the phone's browser. If you don't have a phone handy, open the link on a computer and make the browser window as narrow as it will go (about the width of a phone), so the bottom bar with **Today**, **You**, **Bible**, **Discover** and **More** appears. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. On a phone, close the tab and open the link again."
+    },
+    {
+      "title": "Sign in",
+      "body": "Tap **You** in the bottom bar, choose **Log in**, and sign in with an email code. You need an email inbox you can check. Notes are only saved when you're signed in."
+    },
+    {
+      "title": "Make a note far down a chapter",
+      "body": "Open **Psalm 119** (a very long chapter). Scroll down to verse **150** (near the bottom), tap the verse to select it, choose **Note** in the verse toolbar, type `Tab bar test note`, and save it. Then scroll back up to the top of the chapter. The note must be far down the chapter: that's what makes the app scroll the text when the note is opened later, which is what used to hide the tab bar."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening a note from Your content",
+      "tests": [
+        {
+          "title": "The tab bar stays under Discover when you open a note from Your content",
+          "why": "Failed on the plan for commit `3f6a167`: tapping the quoted verse opened the reader and hid the bottom tabs without opening Discover. Merging `develop` (which includes PR 2286) is meant to fix that so Discover now opens on the note and this PR's tab bar fix can be verified. This is the bug from issue 2442: the tab bar used to slide away and leave a gap at the bottom of the screen.",
+          "before": "You need the note on Psalm 119:150 from setup.",
+          "steps": [
+            "Tap **You** in the bottom bar and open **Your content**.",
+            "Find the note `Tab bar test note` on Psalm 119:150 and tap its **quoted verse (Psalm 119:150)**.",
+            "Wait a few seconds for Discover to finish opening and for the chapter to load behind it.",
+            "Look at the bottom of the screen."
+          ],
+          "expected": [
+            "Discover opens full screen, scrolled to your `Tab bar test note`.",
+            "The bottom tab bar (**Today**, **You**, **Bible**, **Discover**, **More**) is still visible at the very bottom, directly under Discover.",
+            "There is no empty strip between Discover and the bottom of the screen, and no Bible text shows through underneath Discover."
+          ]
+        },
+        {
+          "title": "After closing Discover, the Bible is on the note's verse and the tab bar is showing",
+          "why": "Blocked on the plan for commit `3f6a167`: Discover never opened in T1. Merging `develop` (PR 2286) should unblock this.",
+          "before": "Continue from the previous test, with Discover still open.",
+          "steps": [
+            "Close Discover (the close or back button at the top of it).",
+            "Look at the Bible text and the bottom of the screen."
+          ],
+          "expected": [
+            "The Bible is showing Psalm 119, scrolled to around verse 150.",
+            "The bottom tab bar is visible."
+          ]
+        },
+        {
+          "title": "Opening the same note a second time also keeps the tab bar",
+          "why": "Blocked on the plan for commit `3f6a167`: the tab bar never stayed open in T1. Merging `develop` (PR 2286) should unblock this. Checks that the fix isn't a one-off on the first open.",
+          "steps": [
+            "Tap **You**, open **Your content** again, and tap the **quoted verse (Psalm 119:150)** on the `Tab bar test note` card.",
+            "Wait a few seconds and look at the bottom of the screen."
+          ],
+          "expected": [
+            "Discover opens on the note, and the bottom tab bar is still visible directly under it, with no gap."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Scrolling down through the Bible still hides the tab bar",
+          "why": "The fix only stops the tab bar hiding while something covers the Bible text. With nothing covering it, scrolling should behave as before.",
+          "steps": [
+            "Make sure Discover and any other panels are closed, so you're looking at the Bible text.",
+            "Open **Psalm 119** and scroll to the top.",
+            "Scroll down steadily through a good stretch of the chapter (a few screens' worth)."
+          ],
+          "expected": [
+            "While you scroll down, the bottom tab bar slides away off the bottom of the screen so the text fills it."
+          ]
+        },
+        {
+          "title": "Scrolling back up brings the tab bar back",
+          "before": "Continue from the previous test, with the tab bar hidden.",
+          "steps": [
+            "Scroll back up to the very top of the chapter."
+          ],
+          "expected": [
+            "The bottom tab bar slides back into view at the bottom of the screen."
+          ]
+        },
+        {
+          "title": "Opening Discover from the notes count in the reader's header still works",
+          "why": "The issue names this as the path that already worked; it should look the same as opening a note from Your content now does.",
+          "steps": [
+            "With Psalm 119 open and the bars showing, tap the notes count at the top of the reader (the number of notes on this chapter).",
+            "Look at the bottom of the screen."
+          ],
+          "expected": [
+            "Discover opens full screen, and the bottom tab bar is visible directly under it with no gap."
+          ]
+        },
+        {
+          "title": "On a wide screen, opening a note from Your content looks as before",
+          "why": "Failed on the plan for commit `3f6a167`: compact Discover opened at the top and did not scroll the selected note into view. Merging `develop` (PR 2286) is meant to fix scrolling to and highlighting the opened note in Discover.",
+          "before": "Use a computer, or turn your phone sideways if that gives a wide layout. Skip this test if you only have a phone.",
+          "steps": [
+            "Make the browser window wide (full screen on a computer).",
+            "Open **Your content** (from your profile picture in the left sidebar) and click the **quoted verse (Psalm 119:150)** on the `Tab bar test note` card."
+          ],
+          "expected": [
+            "Discover opens with your `Tab bar test note` scrolled into view, and nothing is missing or overlapping at the bottom of the screen."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Opening a friend's note from their profile card goes through the same code as Your content, so it gets the same fix. It isn't tested separately here because it needs a second account that's a friend; if you have one, opening a friend's note far down a chapter should also keep the tab bar under Discover.",
+    "The same rule also applies while the AI chat panel or the phone's playlist editor covers the Bible text. Those cases are checked by automated tests, since there's no simple way for a person to make the hidden Bible text scroll on its own while they're open."
+  ]
+}
