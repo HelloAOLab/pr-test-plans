@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Fix double scrollbar by positioning showcase container",
+  "summary": "A showcase page (the private preview page a ministry is sent for its sample Bible) could show two scrollbars side by side: the page's own, plus a second one for the whole window. The extra one came from a hidden label meant for screen readers (\"(opens in a new tab)\" on the featured playlist card) that stretched the window. This change keeps that label inside the page, so there should be only one scrollbar and no empty space past the bottom of the page.",
+  "generatedAt": "2026-12-21T21:03:32Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2484,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2484",
+    "branch": "claude/jolly-franklin-7akcg7",
+    "commit": "ba36002d7f1a1cbfd0a6c5cf2b679cdeacb09e91"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_jolly-franklin-7akcg7/ba36002d7f1a1cbfd0a6c5cf2b679cdeacb09e91",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Get a showcase link",
+      "body": "You need the link to a sample Bible's showcase page. It looks like `https://alpha.seedbible.org/en/showcase/...` (or `/showcase/...` without the `en`). Pick a sample whose showcase page shows a card under **This series is already a playlist**: that card holds the hidden label that caused the problem. If you don't have such a link, ask in a comment on this pull request."
+    },
+    {
+      "title": "Open the showcase page on the preview build",
+      "body": "Copy the preview address from the button above. Add the part of your showcase link that starts at `/en/showcase/` (or `/showcase/`) to the end of it, and open the result in Chrome, Edge, Firefox or Safari on a computer. For example: `https://alpha.seedbible.org/b/claude_jolly-franklin-7akcg7/ba36002d7f1a1cbfd0a6c5cf2b679cdeacb09e91/en/showcase/<your token>`. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. A private/incognito window also gives you a clean start."
+    }
+  ],
+  "sections": [
+    {
+      "title": "One scrollbar on the showcase page",
+      "tests": [
+        {
+          "title": "The page has only one scrollbar on a computer",
+          "why": "This is the bug the change fixes. On browsers that always show scrollbars (most Windows setups) the second one sat right next to the first along the right edge.",
+          "steps": [
+            "Open your showcase page on the preview build in a browser window that fills most of the screen.",
+            "Look at the right edge of the window.",
+            "Scroll down a little with the mouse wheel or trackpad."
+          ],
+          "expected": [
+            "There is one scrollbar along the right edge, not two side by side.",
+            "Scrolling moves the showcase page's content (hero, the reader preview, and the sections below it)."
+          ]
+        },
+        {
+          "title": "Scrolling to the end stops at the bottom of the page",
+          "steps": [
+            "Scroll all the way down to the bottom of the showcase page.",
+            "Keep scrolling once more after you reach the bottom.",
+            "Press the End key (Fn + Right arrow on a Mac laptop)."
+          ],
+          "expected": [
+            "The page stops at its last section (the **It's yours if you want it** section with the **Open your Bible** button and the fine print under it).",
+            "No blank space appears below the page, and the whole window doesn't slide up past the page's end."
+          ]
+        },
+        {
+          "title": "The featured playlist card still looks and works the same",
+          "before": "Use a sample with a playlist card (see setup).",
+          "steps": [
+            "Scroll to the card under **This series is already a playlist**.",
+            "Look at the line at the bottom of the card.",
+            "Click the card."
+          ],
+          "expected": [
+            "The card's bottom line reads **Open the playlist** with an arrow, and no extra text such as \"(opens in a new tab)\" shows on screen.",
+            "The playlist opens in a new browser tab."
+          ]
+        },
+        {
+          "title": "Only one scrollbar at phone width",
+          "steps": [
+            "Open the showcase page on a phone, or make your browser window as narrow as it will go.",
+            "Scroll from the top to the very bottom of the page.",
+            "Try swiping or scrolling sideways."
+          ],
+          "expected": [
+            "The page scrolls smoothly from top to bottom with one scrollbar (or none, on phones that hide them).",
+            "The page doesn't move sideways, and there's no blank space below the last section."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "The fix changes how things inside the showcase page are positioned, so check the parts that sit on top of other parts.",
+      "tests": [
+        {
+          "title": "Tap to enlarge still covers the whole screen",
+          "before": "Use phone width (a phone, or a narrow browser window) so the computer preview shows **Tap to enlarge**.",
+          "steps": [
+            "Scroll to a preview of the app on a computer screen that shows the **Tap to enlarge** label.",
+            "Tap or click it.",
+            "Look at the enlarged view, then close it with the close button in its top corner."
+          ],
+          "expected": [
+            "The enlarged view fills the whole screen (not just part of the page), with the hint **Pinch or double-tap to zoom** and a close button.",
+            "After closing, you're back where you were on the page."
+          ]
+        },
+        {
+          "title": "Desktop / Phone switch still swaps the preview",
+          "steps": [
+            "Scroll to the reader preview near the top (the section titled **Your teaching, beside the text**).",
+            "Under **Show it on**, choose **Phone**, then **Desktop**."
+          ],
+          "expected": [
+            "The preview switches between a phone-shaped and a computer-shaped frame each time, and stays inside its section."
+          ]
+        },
+        {
+          "title": "Labels in the charts still sit above their bars",
+          "before": "Only if your showcase page has a bar chart (for example, how many people read each day).",
+          "steps": [
+            "Scroll to the bar chart."
+          ],
+          "expected": [
+            "Each number sits just above its own bar, not piled up at the top or side of the page."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Screen readers still announcing \"(opens in a new tab)\" on the playlist card: the change only moves where that hidden label is placed, not whether it's read.",
+    "Seed Bible's other screens: the change only touches the showcase page's styling."
+  ]
+}
