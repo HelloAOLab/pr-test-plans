@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Personalize tutorial prompt title based on customization name",
+  "summary": "New visitors are offered a guided tour with a small card at the top right. When someone opens Seed Bible through a ministry's Custom Branding link, the card's heading used to just swap in the branding's name (\"Welcome to Ligonier Ministries. Would you like a tutorial?\"). Now it names the ministry's Bible: \"Welcome to the Ligonier Ministries Bible. Would you like a tutorial?\", and a name that already ends in \"Bible\" doesn't get a second one (\"Welcome to the Grace Fellowship Bible.\"). Without a Custom Branding the card still says \"Welcome to Seed Bible.\"",
+  "generatedAt": "2026-12-21T16:46:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2480,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2480",
+    "branch": "claude/awesome-turing-5wska8",
+    "commit": "6b7d9baa9dbbc06f4157bd45aba542daeab86d38"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_awesome-turing-5wska8/6b7d9baa9dbbc06f4157bd45aba542daeab86d38",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac). Keep this normal (not private) window open: you'll use it to make and rename a test Custom Branding."
+    },
+    {
+      "title": "Sign in",
+      "body": "In that normal window, sign in with your email. Seed Bible emails you a code, so have your inbox open. You need an account to make a Custom Branding."
+    },
+    {
+      "title": "Make a test Custom Branding",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**. In its editor, set **Name** to `Ligonier Ministries` and save. You'll rename it in later tests, so use a test branding, not one a real ministry uses."
+    },
+    {
+      "title": "How to see the welcome card as a new visitor",
+      "body": "The tutorial card only appears for someone who hasn't seen it yet, so every test opens the app in a **fresh private window** (Ctrl+Shift+N in Chrome/Edge, Ctrl+Shift+P in Firefox; Cmd+Shift+N / Cmd+Shift+P on Mac). Close **all** private windows before opening a new one, or the browser remembers that you already saw the card. In the private window, a welcome screen appears first: choose **Read the Bible**. The card appears at the top right about 2 seconds after the Bible text shows, with nothing covering it. Don't sign in inside the private window."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The welcome card names the ministry's Bible",
+      "tests": [
+        {
+          "title": "Without a Custom Branding, the card still welcomes you to Seed Bible",
+          "why": "Visitors who didn't come through a ministry's link should see the card exactly as before.",
+          "steps": [
+            "Open a fresh private window and paste the preview build address (copy it from the **Open the preview build** button above).",
+            "Choose **Read the Bible** and wait for the card at the top right."
+          ],
+          "expected": [
+            "The card's heading reads **Welcome to Seed Bible. Would you like a tutorial?**",
+            "Below it: **A guided tour is available to help you learn the ins and outs of Seed Bible.**, with the buttons **No, thanks** and **Take the tour**."
+          ]
+        },
+        {
+          "title": "A ministry's name gets \"the … Bible\" around it",
+          "why": "This is the main change. Before, the heading read \"Welcome to Ligonier Ministries. Would you like a tutorial?\"",
+          "before": "Your test Custom Branding is named `Ligonier Ministries`.",
+          "steps": [
+            "In your normal window, find the test branding in **Your content** under **Branding**. Open its **Custom Branding options** menu (the ⋯ button on its card) and choose **Share**. A message says **Custom Branding link copied to clipboard**.",
+            "Close all private windows, open a fresh one, and paste the copied link.",
+            "Choose **Read the Bible** and wait for the card at the top right."
+          ],
+          "expected": [
+            "The card's heading reads **Welcome to the Ligonier Ministries Bible. Would you like a tutorial?**",
+            "The rest of the app shows the branding (for example its name where Seed Bible's name would be)."
+          ]
+        },
+        {
+          "title": "A name that already ends in \"Bible\" doesn't get a second one",
+          "steps": [
+            "In your normal window, open the test branding's editor, change **Name** to `Grace Fellowship Bible`, and save.",
+            "Copy its link again with **Custom Branding options** then **Share**.",
+            "Close all private windows, open a fresh one, paste the link, choose **Read the Bible**, and wait for the card."
+          ],
+          "expected": [
+            "The heading reads **Welcome to the Grace Fellowship Bible. Would you like a tutorial?**",
+            "It does **not** say \"Grace Fellowship Bible Bible\"."
+          ]
+        },
+        {
+          "title": "\"bible\" in lower case also counts",
+          "why": "The check for a name ending in Bible ignores capital letters, so a lower-case name shouldn't get a second Bible either.",
+          "steps": [
+            "Rename the test branding to `grace fellowship bible` (all lower case) and save.",
+            "Copy its link again, close all private windows, open a fresh one, paste the link, choose **Read the Bible**, and wait for the card."
+          ],
+          "expected": [
+            "The heading reads **Welcome to the grace fellowship bible. Would you like a tutorial?**, with no extra \"Bible\" at the end."
+          ]
+        },
+        {
+          "title": "A name that only contains \"Bible\" in the middle still gets \"Bible\" added",
+          "why": "Only a name that ends in Bible skips the extra word.",
+          "steps": [
+            "Rename the test branding to `Bible Church of Springfield` and save.",
+            "Copy its link again, close all private windows, open a fresh one, paste the link, choose **Read the Bible**, and wait for the card."
+          ],
+          "expected": [
+            "The heading reads **Welcome to the Bible Church of Springfield Bible. Would you like a tutorial?**"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The card's text below the heading and its buttons still work with a branding",
+          "before": "Use the branding from the previous test (or any name).",
+          "steps": [
+            "Open the branding's link in a fresh private window, choose **Read the Bible**, and wait for the card.",
+            "Read the sentence under the heading.",
+            "Choose **Take the tour**."
+          ],
+          "expected": [
+            "Under the heading: **A guided tour is available to help you learn the ins and outs of** followed by the branding's name (for example `Bible Church of Springfield.`), as before this change.",
+            "Choosing **Take the tour** closes the card and starts the guided tour."
+          ]
+        },
+        {
+          "title": "No, thanks still dismisses the card",
+          "steps": [
+            "Close all private windows, open the branding's link in a fresh one, choose **Read the Bible**, and wait for the card.",
+            "Choose **No, thanks**."
+          ],
+          "expected": [
+            "The card goes away and the guided tour doesn't start. (A follow-up question may appear asking whether to turn off all tutorials; that's existing behavior.)"
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Other languages: only the English wording was added. Until translators add the two new messages, someone using Seed Bible in another language with a Custom Branding sees this card's heading in English while the rest of the card is in their language. Without a Custom Branding the heading is still translated as before.",
+    "A Custom Branding on its own web address (like bible.gracechurch.org) uses the same name, so it should show the same heading; the preview build can't be tested that way.",
+    "There's no linked issue, so the exact wording comes from the PR description and the code."
+  ]
+}
