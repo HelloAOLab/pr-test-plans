@@ -1,0 +1,245 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add signature and title fields to showcase contact",
+  "summary": "A **showcase page** (the private page a ministry is sent to preview its sample Bible) shows a personal note signed with a contact's name. Now the note can also be signed with an image of the contact's handwritten signature, shown above the name, and their title, such as \"Executive Director at AO Lab\", shown under it. The signature line also moved: it used to be centered under the note, with a dash before the name when there was no profile picture; now it lines up with the left edge of the note's text, with no dash.",
+  "generatedAt": "2026-12-22T17:58:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2496,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2496",
+    "branch": "claude/peaceful-ramanujan-pfrq4u",
+    "commit": "6f39ab9980c7b9f8df2cd0da6891db4ed8cd95c5"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_peaceful-ramanujan-pfrq4u/6f39ab9980c7b9f8df2cd0da6891db4ed8cd95c5",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Which tests can be run now, and which wait for the merge",
+      "body": "The first section can be tested right away. The title and signature are saved by two servers (the **MCP server**, which AI assistants talk to, and the **import server**), and the alpha copies of both only run code that's been merged into `develop`. So until this pull request is merged, the tests in **Adding a title and a signature** and **Requests that should be refused** are **Blocked**: put \"waiting for merge\" in the notes. Once it's merged, wait about 10 minutes. Quick check: when you click `createBrandingShowcase` in the Inspector's tool list (below), it should have boxes named `contactTitle` and `contactSignature`. If it doesn't, alpha isn't updated yet."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser (or a desktop window you can make narrow), and an email inbox you can check, to sign in."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for running the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in on the Seed Bible page it sends you to, with your email and the code it sends. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. To set a box to `null`, type `null` (some Inspector versions show a **null** checkbox instead; tick it). Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Make a test sample with a light and a dark theme",
+      "body": "Run **createCustomBranding** with **name** `Signature Test 2496`, **kind** `sample`, **preparedFor** `Signature Test Ministry`, and **domain** `example.org`. Copy the `id` from the answer (it starts with `customization_`). The tests call it the **sample id**. A new sample only has a light theme, so also run **addCustomBrandingTheme** with **brandingId** set to the sample id, **name** `Dark`, and **baseTheme** `dark`."
+    },
+    {
+      "title": "Find your user ID",
+      "body": "Run **getSeedBibleAccount** with every box empty and copy your user ID from the answer. The tests call it **your user ID**."
+    },
+    {
+      "title": "Make its showcase page",
+      "body": "Run **createBrandingShowcase** with **brandingId** set to the sample id, **note** `We loved your teaching on grace and set this up for your church to try.`, and **contactName** `Craig Bradley`. Copy the `showcaseLink` from the answer. Its last part, after `/showcase/`, is the **showcase code**."
+    },
+    {
+      "title": "Open the showcase page on the preview",
+      "body": "Put your showcase code at the end of this address and open it in a **private/incognito window**, so you see the page signed out, as the ministry would: `https://alpha.seedbible.org/b/claude_peaceful-ramanujan-pfrq4u/6f39ab9980c7b9f8df2cd0da6891db4ed8cd95c5/en/showcase/<showcase code>`. The tests call this the **showcase page**. Don't use the link from the Inspector as it is: it opens a different version of the app. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version (for example a dash before the name), do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "How the note is signed, without a title or signature",
+      "intro": "These can be tested before the pull request is merged.",
+      "tests": [
+        {
+          "title": "The name lines up with the note's text",
+          "why": "The signing line was redesigned, so showcases that only have a name look different too. Before, the name was centered under the note with a dash in front.",
+          "steps": [
+            "Open the showcase page.",
+            "Find the note near the top (\"We loved your teaching on grace…\") and look right below its card."
+          ],
+          "expected": [
+            "**Craig Bradley** appears in bold under the note, starting at the same left edge as the note's text.",
+            "There's no dash before the name, no broken image, and no empty gap where a signature or title would go."
+          ]
+        },
+        {
+          "title": "With a profile picture, the name sits beside it",
+          "steps": [
+            "In the Inspector, run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactUserId** set to your user ID.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "A round profile picture (or your initials, if your account has no picture) appears under the note, starting at the left edge of the note's text.",
+            "**Craig Bradley** is to the right of the picture, centered against its height."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adding a title and a signature",
+      "intro": "Blocked until the pull request is merged and alpha has updated (see the first setup step).",
+      "tests": [
+        {
+          "title": "The title appears under the name",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactTitle** `Executive Director at AO Lab`.",
+            "Reload the showcase page and look under the note.",
+            "Scroll to the bottom of the page and find **Questions? Talk to Craig Bradley**."
+          ],
+          "expected": [
+            "The answer has no error, and its `contact` shows `title` `Executive Director at AO Lab` with the name still `Craig Bradley`.",
+            "On the page, **Executive Director at AO Lab** appears right under the name, smaller and slightly fainter.",
+            "The line at the bottom of the page still has only the name, not the title."
+          ]
+        },
+        {
+          "title": "A signature image appears above the name",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactSignature** set to this text (a small drawing of a blue squiggle):",
+            "`data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCAzMDAgODAiPjxwYXRoIGQ9Ik0xMCA2MFE0MCAwIDcwIDQ1VDEzMCA0MFQxOTAgNTBUMjkwIDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTJmOGYiIHN0cm9rZS13aWR0aD0iNSIvPjwvc3ZnPg==`",
+            "With your computer in light mode, reload the showcase page."
+          ],
+          "expected": [
+            "The answer has no error, and its `contact` shows a `signatureUrl` that is a web address starting with `https://`. The name and title are unchanged.",
+            "On the page, from top to bottom under the note: the dark blue squiggle, then the picture with the name and title beside it.",
+            "The squiggle isn't stretched or cut off, has no box around it, and starts near the left edge of the note's text."
+          ]
+        },
+        {
+          "title": "On a dark theme the signature turns light",
+          "why": "Signatures are dark ink on a see-through background, which would disappear on a dark page.",
+          "before": "You need the signature from the previous test, and the dark theme from setup.",
+          "steps": [
+            "Switch your computer to dark mode (Windows: Settings > Personalization > Colors; Mac: System Settings > Appearance).",
+            "Reload the showcase page.",
+            "Switch back to light mode when you're done."
+          ],
+          "expected": [
+            "The page has a dark background, and the squiggle is light gray, easy to see, and not orange or yellow.",
+            "The name and title are easy to read too.",
+            "Back in light mode, the squiggle is dark blue again."
+          ]
+        },
+        {
+          "title": "Changing the name keeps the title and signature",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactName** `Craig B.`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The page shows **Craig B.** with the same squiggle above and the same title below."
+          ]
+        },
+        {
+          "title": "A signature can be given as a web address",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactSignature** `https://raw.githubusercontent.com/HelloAOLab/seed-bible/develop/packages/seed-bible/seed-bible/components/PlaylistEditor/icons/scripture.svg` (an icon of an open book, standing in for a signature).",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The answer has no error. Its `signatureUrl` is a new address, not the `raw.githubusercontent.com` one you gave (the image was copied into Seed Bible).",
+            "The page shows the open book icon where the squiggle was."
+          ]
+        },
+        {
+          "title": "A long title fits on a phone",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactTitle** `Senior Pastor and Director of Ministry Partnerships and Global Outreach at Signature Test Ministry`.",
+            "Open the showcase page on your phone (or make the browser window as narrow as it will go) and look under the note.",
+            "Try to scroll sideways."
+          ],
+          "expected": [
+            "The title wraps onto more lines beside the picture, with nothing cut off.",
+            "The picture stays round, and the page doesn't scroll sideways."
+          ]
+        },
+        {
+          "title": "The title and signature can each be removed",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactSignature** `null`. Reload the showcase page.",
+            "Run it again with **brandingId** and **contactTitle** `null`. Reload the showcase page."
+          ],
+          "expected": [
+            "After the first change, the image is gone and the title is still there, with no gap or broken image above the name.",
+            "After the second change, the title is gone too. The picture and **Craig B.** are still there."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Requests that should be refused",
+      "intro": "Blocked until the pull request is merged and alpha has updated.",
+      "tests": [
+        {
+          "title": "A JPEG signature is refused",
+          "why": "A JPEG can't have a see-through background, so it would show as a box on the page.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactSignature** `data:image/jpeg;base64,/9j/4A==`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The answer is an error saying the image is `image/jpeg`, and that only PNG, WEBP, GIF, SVG can be used here.",
+            "The showcase page hasn't changed."
+          ]
+        },
+        {
+          "title": "A signature needs a name, and a showcase to go on",
+          "steps": [
+            "Make a second sample: run **createCustomBranding** with **name** `Unsigned Test 2496`, **kind** `sample`, **preparedFor** `Unsigned Test Ministry`, and **domain** `example.org`. Copy its `id`.",
+            "Run **createBrandingShowcase** with **brandingId** set to that new id and **contactTitle** `Director`, with no name.",
+            "Run **updateBrandingShowcase** with **brandingId** set to that new id, **contactName** `Craig`, and **contactSignature** set to the long `data:image/svg+xml;base64,…` text from the signature test above."
+          ],
+          "expected": [
+            "The first showcase request is an error saying a contact's email, title or signature needs a contactName to go with it.",
+            "The second is an error: \"This sample has no showcase yet. Make one with createBrandingShowcase.\""
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "These can be tested before the merge.",
+      "tests": [
+        {
+          "title": "The contact's email link at the bottom still works",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactEmail** set to your email address.",
+            "Reload the showcase page, scroll to the bottom, and click **Questions? Talk to …**."
+          ],
+          "expected": [
+            "The line is a link, and clicking it opens your email app (or asks which app to use) with a new message to your address.",
+            "The name and picture under the note are still there."
+          ]
+        },
+        {
+          "title": "Removing the contact removes the whole signing line",
+          "before": "Do this last: it clears the contact the other tests use.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **contactName** `null`.",
+            "Reload the showcase page.",
+            "When you're finished with every test, run **deleteCustomBranding** with **confirm** ticked (`true`) for each test sample to clean up."
+          ],
+          "expected": [
+            "The note is still there, with nothing under it: no picture, name, title or image.",
+            "The **Questions? Talk to …** line at the bottom is gone."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That a refused request doesn't leave an unused image behind in the user's files: files aren't listed anywhere in the app. Automated tests cover it.",
+    "The 5 MB limit on signature images and the 100-character limit on titles.",
+    "The database change that adds the two new columns.",
+    "The updated instructions that tell AI assistants to offer a title and signature when they prepare a sample."
+  ]
+}
