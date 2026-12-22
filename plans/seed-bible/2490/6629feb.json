@@ -1,0 +1,309 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Click a participant to jump to where theyre reading",
+  "summary": "In a shared reading session you can now click someone's profile picture to go straight to the chapter and verse they're reading. This works from the participant list, from the row of pictures on the session's tab, and from the phone's participants sheet. Only your own screen moves: the rest of the group stays where it is, even when a host does it.",
+  "generatedAt": "2026-12-22T14:32:14Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2490,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2490",
+    "branch": "feature/2385",
+    "commit": "6629feb314dc599cf9c4d7ac7ffaff3abb434a47"
+  },
+  "links": [
+    {
+      "label": "Issue 2385: Click a participant to jump to where they're reading",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2385"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2385/6629feb314dc599cf9c4d7ac7ffaff3abb434a47",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer, in two windows",
+      "body": "You'll play two people. Open the preview link in a normal Chrome, Edge, Firefox or Safari window (this is **window A**, the host), and again in a private/incognito window (Ctrl+Shift+N on Windows or Cmd+Shift+N on Mac in Chrome and Edge; Ctrl+Shift+P / Cmd+Shift+P in Firefox). The private window is **window B**, the guest. Put them side by side. If the preview shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac). If a welcome question appears, choose **No, thanks**."
+    },
+    {
+      "title": "Sign in in window A",
+      "body": "In window A, sign in with your email. You'll get a code by email, so keep an inbox you can check open. Leave window B signed out."
+    },
+    {
+      "title": "Start a shared session and join it",
+      "body": "In window A, open **John 3**. Choose **Share**, then **Start and share session**, and copy the link to join. Paste the link into window B's address bar and open it, joining the session. Both windows should now show John 3."
+    },
+    {
+      "title": "Let the guest read on their own",
+      "body": "In window A, open the session's settings (**Session settings**, at the bottom of the participant list or in the tab's menu) and make sure **Only host can navigate** is on, so window B can read elsewhere without moving the group. Leave **Following** on its default."
+    },
+    {
+      "title": "Show the participant list in window A",
+      "body": "In window A's sidebar, the session's tab has a row of small profile pictures. If the full participant list isn't showing under the tab, click the small **Show participants** button beside the pictures. Below, \"the participant list\" means this list, with a picture and name for each person."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Jumping to someone from a computer",
+      "tests": [
+        {
+          "title": "Someone else's picture says where it will take you",
+          "steps": [
+            "In window B, open **Romans 8** and scroll so that **verse 28** is near the top of the screen.",
+            "In window A, wait a few seconds, then hold the mouse over window B's picture in the participant list (not the name)."
+          ],
+          "expected": [
+            "Window B's row shows under **Reading elsewhere**, with a passage around **Romans 8:28** under the name.",
+            "The picture gets a faint colored ring when the mouse is over it, and the pointer turns into a hand.",
+            "A tooltip says **Go to <guest's name> at Romans 8:…**, matching the passage under their name."
+          ]
+        },
+        {
+          "title": "Clicking a picture takes you to their chapter and verse",
+          "before": "Window B is still on Romans 8 with verse 28 near the top, from the previous test.",
+          "steps": [
+            "In window A, click window B's picture in the participant list."
+          ],
+          "expected": [
+            "Within a second or two, window A opens **Romans 8**, with **verse 28** at or near the top of the reader.",
+            "Window B doesn't move: it stays on Romans 8 where the guest left it."
+          ]
+        },
+        {
+          "title": "Only your own reader moves, even for a host",
+          "why": "The issue and the PR both say jumping is for you alone. A host's page turns normally move everyone, so this checks the jump doesn't.",
+          "before": "Continue straight on from the previous test.",
+          "steps": [
+            "In window B, look at its participant list (desktop: under the session tab; click **Show participants** if needed) and at where the group is."
+          ],
+          "expected": [
+            "The group is still on **John 3**: the list still says the group is at John 3 (for example **With the group · John 3**), not Romans 8.",
+            "Window A (the host) is now listed under **Reading elsewhere** at Romans 8."
+          ]
+        },
+        {
+          "title": "After a jump, turning the page as host moves the group again",
+          "why": "After the jump, the host is reading somewhere private. Their next real page turn should go back to working as usual.",
+          "steps": [
+            "In window A, go to **Romans 9** with the next-chapter arrow.",
+            "Look at window B after a few seconds."
+          ],
+          "expected": [
+            "The group moves to Romans 9 the way a host's page turn normally does (window B's list shows the group at Romans 9; if window B was with the group it moves there)."
+          ]
+        },
+        {
+          "title": "Clicking a picture in the session tab's row of pictures works too",
+          "steps": [
+            "In window A, click **Rejoin** (or open **John 3**) so you're back with the group, and hide the participant list with **Hide participants** so the tab shows its row of small pictures.",
+            "In window B, open **Psalm 23** and scroll so **verse 4** is near the top.",
+            "In window A, wait a few seconds, then click window B's small picture in the session tab's row of pictures."
+          ],
+          "expected": [
+            "Window A opens **Psalm 23** with **verse 4** at or near the top.",
+            "Window B doesn't move."
+          ]
+        },
+        {
+          "title": "Your own picture doesn't jump anywhere",
+          "steps": [
+            "In window A, hold the mouse over your own picture, in the participant list and in the tab's row of pictures, then click it."
+          ],
+          "expected": [
+            "Your own picture doesn't get the colored ring or the hand pointer, and its tooltip doesn't say **Go to**.",
+            "Clicking it doesn't change your chapter or scroll."
+          ]
+        },
+        {
+          "title": "Jumping to someone in the same chapter just scrolls",
+          "steps": [
+            "In window A, open **John 3** and scroll to the top of it.",
+            "In window B, open **John 3** too and scroll so **verse 30** is near the top.",
+            "In window A, click window B's picture."
+          ],
+          "expected": [
+            "Window A stays on John 3 and scrolls so **verse 30** is at or near the top. The chapter doesn't reload."
+          ]
+        },
+        {
+          "title": "The picture works from the keyboard",
+          "why": "The tab's row of pictures can only be clicked with a mouse; the participant list is the keyboard way in.",
+          "steps": [
+            "In window B, open **Romans 8** again.",
+            "In window A, show the participant list (**Show participants**), then press Tab repeatedly until window B's picture has a visible outline around it.",
+            "Press Enter."
+          ],
+          "expected": [
+            "The focused picture has a clear colored outline.",
+            "Pressing Enter takes window A to **Romans 8**, the same as clicking."
+          ]
+        },
+        {
+          "title": "The Participants window closes and you land on their chapter",
+          "steps": [
+            "In window B, open **Genesis 1**.",
+            "In window A, open the session tab's menu (the **⋮** button on the tab) and choose **Participants**.",
+            "In the window that opens, click window B's picture."
+          ],
+          "expected": [
+            "The **Participants** window closes by itself.",
+            "Window A shows **Genesis 1** at the passage window B is reading."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Jumping and following",
+      "intro": "Following someone keeps your reader in step with theirs. A jump is a one-time move.",
+      "tests": [
+        {
+          "title": "Jumping to someone else stops a follow",
+          "before": "This needs a third person. Open the join link in a different browser (for example Firefox if you're using Chrome), or on a phone, and join as **window C**. If you can't, mark this test Blocked.",
+          "steps": [
+            "In window B, open the participant list and click **Follow** next to window A (the host). Check window B shows **Following <host's name>**.",
+            "In window C, open **Psalm 23**.",
+            "In window B, click window C's picture.",
+            "In window A, change to **John 5**."
+          ],
+          "expected": [
+            "Window B moves to **Psalm 23**, where window C is reading.",
+            "Window B no longer shows **Following <host's name>**, and it stays on Psalm 23 when window A changes to John 5."
+          ]
+        },
+        {
+          "title": "Clicking the picture of the person you follow catches up and keeps following",
+          "steps": [
+            "In window B, click **Follow** next to window A (the host), and in window A open **Romans 8**. Wait for window B to follow.",
+            "In window B, scroll by hand to the end of the chapter so the follow pauses (it shows **Paused following** with **Resume**).",
+            "In window B, click window A's picture in the participant list.",
+            "In window A, change to **Romans 9**."
+          ],
+          "expected": [
+            "Clicking the picture brings window B back to where window A is reading, and window B shows **Following <host's name>** again (not paused).",
+            "When window A changes to Romans 9, window B follows along."
+          ]
+        },
+        {
+          "title": "Jumping works when following is turned off",
+          "why": "The code allows a jump in every follow setting, since it's a one-time move rather than following.",
+          "steps": [
+            "In window B, click **Stop following** if it's still following.",
+            "In window A, open **Session settings** and under **Following** choose **Users cannot follow**.",
+            "In window A, open **Romans 12**.",
+            "In window B, click window A's picture."
+          ],
+          "expected": [
+            "Window B moves to Romans 12 where window A is reading.",
+            "There's no **Follow** button and window B doesn't start following window A afterwards: when window A changes chapter again, window B stays put.",
+            "Afterwards, set **Following** back to how it was."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When the jump can't be done",
+      "tests": [
+        {
+          "title": "A chapter your translation doesn't have shows a message",
+          "before": "This needs two translations where one is missing a book the other has, such as a New Testament-only translation. If you can't find one, mark this test Blocked and say so in the note.",
+          "steps": [
+            "In window A, open **Session settings** and turn **Share translation** off, so each person keeps their own translation.",
+            "In window A, switch to a translation that only has the New Testament (or that lacks some book).",
+            "In window B, open a chapter from a book window A's translation doesn't have, for example **Genesis 1**.",
+            "In window A, click window B's picture."
+          ],
+          "expected": [
+            "Window A stays where it was, and a short message says **The chapter <guest's name> is reading isn't in your translation.**",
+            "Afterwards, turn **Share translation** back on and switch window A back to its usual translation."
+          ]
+        },
+        {
+          "title": "No connection shows a message instead of a broken page",
+          "steps": [
+            "In window B, open **Revelation 21** (a chapter window A hasn't opened today).",
+            "On the computer, turn off Wi-Fi (or unplug the network cable).",
+            "In window A, click window B's picture.",
+            "Turn Wi-Fi back on."
+          ],
+          "expected": [
+            "Window A either opens Revelation 21 (if it already had it saved), or stays on its chapter and shows **Couldn't open the chapter <guest's name> is reading.**",
+            "Window A isn't left on a blank or half-loaded page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Join the session on a phone",
+          "body": "Open the session's join link on a phone (send it to yourself, or scan the QR code from **Share session**). The phone takes window B's place as the guest; you can close window B. If you have no phone, make window A's browser window very narrow instead, so the app switches to its phone layout."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Tapping a picture in the participants sheet closes it and goes there",
+          "steps": [
+            "In window A (the host), open **Romans 8** and scroll so **verse 28** is near the top.",
+            "On the phone, open **John 1**, then tap the participant pictures at the top of the reader to open the participants sheet.",
+            "Tap the host's picture (not the name)."
+          ],
+          "expected": [
+            "The sheet closes by itself.",
+            "The phone shows **Romans 8** with **verse 28** at or near the top."
+          ]
+        },
+        {
+          "title": "Tapping a name still opens the profile",
+          "steps": [
+            "Open the participants sheet on the phone again and tap the host's **name**."
+          ],
+          "expected": [
+            "The host's profile opens, as before, and the reader doesn't move. Closing the profile brings the sheet back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Following someone still keeps you on their verse",
+          "steps": [
+            "With both people in the session, have the guest click **Follow** next to the host.",
+            "As the host, scroll slowly down a chapter, then go to the next chapter."
+          ],
+          "expected": [
+            "The guest's reader keeps up with the host's scrolling and moves to the next chapter with them, as before."
+          ]
+        },
+        {
+          "title": "A jump doesn't repeat when you come back to the tab",
+          "steps": [
+            "In window A, click the guest's picture to jump to them, then scroll somewhere else in that chapter by hand.",
+            "Open a different tab in window A's sidebar, then click back on the session's tab."
+          ],
+          "expected": [
+            "Window A comes back where you scrolled to. It doesn't jump back to the guest's verse again."
+          ]
+        },
+        {
+          "title": "Ask to come back and Rejoin still work",
+          "steps": [
+            "Put the guest on a different chapter from the group. In window A, click **Ask to come back** next to the guest.",
+            "In the guest's window, click **Rejoin**."
+          ],
+          "expected": [
+            "The guest sees that the host asked them to come back, and **Rejoin** takes them back to the group's chapter, as before.",
+            "In the host's list, **Ask to come back** changes to **Asked**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Two jumps clicked in very quick succession, and a jump started while a chapter is still loading: these timing cases are covered by automated tests.",
+    "Someone whose place isn't known yet (their picture is just a picture until it is): hard to catch by hand, since it lasts only a moment after they join."
+  ]
+}
