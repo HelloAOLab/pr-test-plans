@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: add support for attaching a video to playlist scripture items",
+  "summary": "When you edit a scripture step in a playlist, there's now an **Add video** row right under **Add note**. The video you link shows in the reader's own video player while that step plays, waiting for you to press play. Compare steps get it too. One test (the one with a note and a video on the same step, on a computer) is expected to fail at this commit, because the note box opens on top of the player. That isn't your mistake.",
+  "generatedAt": "2026-12-22T20:38:59Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2500,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2500",
+    "branch": "feature/playlist-scripture-video",
+    "commit": "49c324cbc9d0a0cae60cd95c6fb7e5cdc7ff9e72"
+  },
+  "links": [
+    {
+      "label": "Issue 2384: Add a video link to scripture playlist items",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2384"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_playlist-scripture-video/49c324cbc9d0a0cae60cd95c6fb7e5cdc7ff9e72",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Making a playlist needs an account."
+    },
+    {
+      "title": "Make a test playlist",
+      "body": "Open **Discover**, choose **Create**, then **Playlist**. Choose the playlist's title (**Untitled playlist**), type `Video test`, and choose **Done**. Choose **Add a step**, then **Scripture**, and pick **Genesis 1**. Add a second step the same way with **Psalm 23**. Leave the editor open: the first test starts here."
+    },
+    {
+      "title": "Know how to play and edit it",
+      "body": "After you save, the playlist's own page opens. **Start Reading** there plays it. To edit it again, open the page's three-dot menu (**Playlist options**) and choose **Edit**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Adding a video in the editor",
+      "tests": [
+        {
+          "title": "A scripture step offers Add video next to Add note",
+          "why": "Issue 2384 asks for the video link in the same place as the note, with the same flow.",
+          "steps": [
+            "In the list of steps, choose the **Genesis 1** step.",
+            "Look at the box just above the toolbar at the bottom of the reader."
+          ],
+          "expected": [
+            "The box has two rows: **Add note**, and **Add video** right under it."
+          ]
+        },
+        {
+          "title": "Pasting a YouTube link adds the video",
+          "before": "The **Genesis 1** step is open in the editor.",
+          "steps": [
+            "Choose **Add video**.",
+            "Paste `https://www.youtube.com/watch?v=jNQXAC9IVRw` into the **Video link** box.",
+            "Wait a few seconds without clicking anything."
+          ],
+          "expected": [
+            "Under the box, a small card shows the video, first as the link and then with its picture and title (**Me at the zoo**).",
+            "The row's heading changes from **Add video** to the video's title.",
+            "A **Remove video** button appears."
+          ]
+        },
+        {
+          "title": "Only one row is open at a time",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Choose the **Add note** row.",
+            "Choose the video row again."
+          ],
+          "expected": [
+            "Opening the note closes the video's box, and the other way round.",
+            "The video is still there after switching."
+          ]
+        },
+        {
+          "title": "A link that isn't a video is refused with a message",
+          "steps": [
+            "Open the **Psalm 23** step and choose **Add video**.",
+            "Type `https://example.com/page`.",
+            "Wait a second, then choose the row's heading to close it."
+          ],
+          "expected": [
+            "While the link is in the box, a message says **That isn't a YouTube or Vimeo link.**",
+            "After closing, the row still says **Add video**: nothing was added."
+          ]
+        },
+        {
+          "title": "Remove video takes it off and leaves the note",
+          "steps": [
+            "Still on **Psalm 23**, choose **Add note**, set the title to `My note`, and type `Some text`.",
+            "Choose **Add video**, paste `https://vimeo.com/76979871`, and wait until its card shows.",
+            "Choose **Remove video**."
+          ],
+          "expected": [
+            "The row goes back to **Add video**.",
+            "The note **My note** is still there."
+          ]
+        },
+        {
+          "title": "The video is still there after saving and editing again",
+          "before": "The **Genesis 1** step has the YouTube video from the second test.",
+          "steps": [
+            "Choose **Save & Publish**.",
+            "On the playlist's page, open **Playlist options** (three dots), choose **Edit**, and open the **Genesis 1** step."
+          ],
+          "expected": [
+            "The video row shows **Me at the zoo**.",
+            "The **Psalm 23** step has its note and no video."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playing the playlist",
+      "tests": [
+        {
+          "title": "The video shows with the scripture and waits for you",
+          "why": "Issue 2384 asks for the video to show with the scripture, using the player Discover already has.",
+          "before": "The playlist is saved, with the video on **Genesis 1** and none on **Psalm 23**.",
+          "steps": [
+            "Go to the playlist's page and choose **Start Reading**.",
+            "Look at the reader, then press play on the video."
+          ],
+          "expected": [
+            "**Genesis 1** opens with the video in a player beside or above the text, titled **Me at the zoo**.",
+            "It doesn't start by itself. It plays in place when you press play, and you can still scroll the chapter."
+          ]
+        },
+        {
+          "title": "The video closes on a step without one, and comes back",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "While the video plays, choose the **Next** button in the toolbar at the bottom.",
+            "Then choose **Previous**."
+          ],
+          "expected": [
+            "On **Psalm 23** the player is gone and its sound has stopped.",
+            "Back on **Genesis 1** the player is there again, not playing."
+          ]
+        },
+        {
+          "title": "Closing the video keeps it closed on that step",
+          "why": "The issue doesn't say what closing should do. This checks what the app does now.",
+          "steps": [
+            "Choose the **X** (**Close video**) on the player.",
+            "Scroll the chapter and tap around the text.",
+            "Go to the next step and back."
+          ],
+          "expected": [
+            "The player closes and stays closed while you're on the step.",
+            "After leaving the step and coming back, it shows again."
+          ]
+        },
+        {
+          "title": "With a note and a video on one step, you can use both",
+          "why": "Issue 2384 asks for the video to show with the scripture as the note does; the code at this commit opens the note box over part of the player instead. Expected to fail on a computer.",
+          "before": "Use a computer-sized window (about 1400 pixels wide, or a normal laptop screen).",
+          "steps": [
+            "Edit the playlist. On **Genesis 1**, use the reader to choose verse 3 (tap its first word, then its last, then **Apply**), and add a note titled `Light` with the text `God speaks.` Keep the video.",
+            "Save, then choose **Start Reading**.",
+            "Look at the video and the note box without moving or closing anything."
+          ],
+          "expected": [
+            "Both the video and the note **Light** are on screen.",
+            "The note box doesn't cover the video or its play controls."
+          ]
+        },
+        {
+          "title": "A compare step can have a video too",
+          "why": "The issue's comments confirm compare steps should get this too.",
+          "steps": [
+            "Edit the playlist, choose **Add a step**, then **Compare**. Leave its passages as they are.",
+            "In the box at the bottom choose **Add video**, paste `https://vimeo.com/76979871`, and wait until its card shows.",
+            "Save, choose **Start Reading**, and go to the compare step."
+          ],
+          "expected": [
+            "The compare editor has the same **Add note** and **Add video** rows.",
+            "When it plays, the passages show with the Vimeo video beside or above them, waiting for a press."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone and dark mode",
+      "setup": [
+        {
+          "title": "Open it on a phone",
+          "body": "Open the preview link on a phone and sign in with the same account. Without a phone, make your browser window as narrow as it goes."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Adding a video works on a phone",
+          "steps": [
+            "Open the `Video test` playlist, choose **Playlist options** (three dots), then **Edit**, and open the **Psalm 23** step.",
+            "In the sheet above the chapter buttons, choose **Add video**.",
+            "Paste `https://vimeo.com/76979871` and wait until its card shows."
+          ],
+          "expected": [
+            "The note and video rows are both visible, with the open one's box fully reachable by scrolling.",
+            "The keyboard doesn't hide the box you're typing in."
+          ]
+        },
+        {
+          "title": "The video plays above the text on a phone",
+          "before": "The first step has the video and the **Light** note.",
+          "steps": [
+            "Save, choose **Start Reading**, and look at the first step.",
+            "Press play, then scroll the chapter.",
+            "Turn the phone sideways."
+          ],
+          "expected": [
+            "The video is above the chapter, and the note is in a sheet at the bottom. Neither covers the other.",
+            "The text scrolls under the video.",
+            "Sideways, the video moves beside the text."
+          ]
+        },
+        {
+          "title": "The new rows are readable in dark mode",
+          "steps": [
+            "Open **Settings** and switch to the dark theme.",
+            "Edit the playlist and open a step with a video. Open its video row."
+          ],
+          "expected": [
+            "The row headings, the **Video link** box, the card and **Remove video** are all easy to read."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A plain Video step still works",
+          "why": "The link box in this step was moved into shared code.",
+          "steps": [
+            "Edit the playlist, choose **Add a step**, then **Video**.",
+            "Type `not a link`, and look at the message.",
+            "Replace it with `https://www.youtube.com/watch?v=jNQXAC9IVRw` and wait for its card. Save and play that step."
+          ],
+          "expected": [
+            "The message says **That isn't a YouTube or Vimeo link.** while the text isn't a link.",
+            "The card shows the video's picture and title.",
+            "The step plays the video on its own page, as before."
+          ]
+        },
+        {
+          "title": "A Discover video still plays, and isn't closed by the playlist",
+          "why": "The playlist now shares Discover's player.",
+          "before": "If Discover lists no video for this chapter, choose another chapter for the step, such as **John 3**, or mark this Skip.",
+          "steps": [
+            "Play the playlist and go to **Genesis 1**.",
+            "Open **Discover** and play any video listed there.",
+            "Go to a step without a video."
+          ],
+          "expected": [
+            "The Discover video replaces the playlist's video and starts playing.",
+            "It stays open when you move to the next step."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Playlists shown inside another website's page (an embed): the player shows there too, which needs a partner site to see. A unit test covers it.",
+    "Group sessions: each person gets the step's video in their own reader and presses play for themselves. Nothing in the issue says what should happen, so there's no test for it here.",
+    "A passage that runs over several chapters shows its video on the first chapter only, as notes do. Unit tests cover it."
+  ]
+}
