@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "added the strong's number occurrence section",
+  "summary": "A word's lexicon card in Word Study now says how often the word is used in the Bible (for example **Used 330 times**). Tapping that opens a **Concordance**: every verse that uses the word, grouped by book, with the verse text, how the word is translated in each verse, and a count of each translation at the top. Note: T9 is written from what issue 2144 asks for (verse text in the translation you're reading); this version always shows the BSB's text, so expect T9 to fail unless that change was agreed.",
+  "generatedAt": "2026-12-22T15:03:24Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2491,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2491",
+    "branch": "task/issue-2144",
+    "commit": "4097111b6193e2c72ee28b25e749a83e7fcf5c88"
+  },
+  "links": [
+    {
+      "label": "Issue 2144: Word Study: concordance of every verse that uses a Strong's number",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2144"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2144/4097111b6193e2c72ee28b25e749a83e7fcf5c88",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the button above, in Chrome, Edge, Firefox or Safari on a computer. One test also needs a phone (iPhone Safari or Android Chrome); if you don't have one, a computer browser window made as narrow as it goes works too. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in and install Word Study",
+      "body": "Use a private/incognito window for a clean start, and sign in with your email address (you'll be sent a code, so use an inbox you can check). Open the app's menu, go to **Extensions**, find **Word Study** and choose **Install**. If it's already under **Installed**, you're set."
+    },
+    {
+      "title": "Start with the light theme and the BSB",
+      "body": "The tests assume the light theme and the **Berean Standard Bible (BSB)** unless they say otherwise. To open Word Study, select a verse (click or tap its number or text), then choose **Word Study** in the verse toolbar that appears. Tapping a word's row in Word Study opens its lexicon card."
+    },
+    {
+      "title": "If no word shows a usage count at all",
+      "body": "The usage count depends on a new list the Bible data server must provide. If it isn't online yet, the app hides the count everywhere by design. If T1 shows no **Used … times** line on several different words, mark T1 **Blocked**, note \"no usage count on any word\", and mark the rest of the plan **Blocked** too."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The usage count on the lexicon card",
+      "tests": [
+        {
+          "title": "A lexicon card shows how often the word is used",
+          "steps": [
+            "Go to **John 1** and select verse 1.",
+            "Choose **Word Study** in the verse toolbar.",
+            "Tap the row for **Logos** (meaning **Word**, Strong's number **G3056**)."
+          ],
+          "expected": [
+            "The lexicon card for λόγος opens, with the title **Lexicon** in the pane header.",
+            "Near the top of the card, a box with a list icon says **Used 330 times** (or a number close to that) with an arrow (›) on the right.",
+            "On a computer, hovering over the box shows \"List every verse that uses this word\"."
+          ]
+        },
+        {
+          "title": "A word used only once says \"Used once\"",
+          "why": "Issue 2144 asks for the \"this word appears once\" case.",
+          "steps": [
+            "Close the pane. Go to **2 Timothy 3**, select verse 16 and choose **Word Study**.",
+            "Tap the row whose meaning is **God-breathed** (Strong's **G2315**).",
+            "Tap **Used once**."
+          ],
+          "expected": [
+            "The card says **Used once** (not \"Used 1 times\").",
+            "The list shows a single book heading, **2 Timothy** with **1 verse**, and one row: **2 Timothy 3:16**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The list of verses (Concordance)",
+      "tests": [
+        {
+          "title": "Tapping the count opens every verse that uses the word, grouped by book",
+          "before": "Open the lexicon card for **Logos** (G3056) from John 1:1, as in T1.",
+          "steps": [
+            "Tap **Used 330 times**.",
+            "Scroll down through the list."
+          ],
+          "expected": [
+            "The pane title changes to **Concordance** followed by **G3056**, and the back arrow stays at the start of the header.",
+            "At the top: the count in large text (**Used 330 times**) next to **G3056**.",
+            "The verses are in Bible order, under a heading for each book (starting with **Matthew**). Each heading shows how many verses in that book use the word, such as **Matthew 30 verses**.",
+            "Each row shows the reference as a link (for example **Matthew 5:37**), how the word is translated there in italics (for example *message*), and the verse's text underneath. While text is loading a row may briefly show a grey line."
+          ]
+        },
+        {
+          "title": "A summary counts each way the word is translated",
+          "before": "Stay on the G3056 list from T3.",
+          "steps": [
+            "Look under **Translated as** near the top.",
+            "If there's a **Show all …** link after the list, choose it."
+          ],
+          "expected": [
+            "**Translated as** shows rounded tags like **word ×200**, **message ×40** (numbers may differ), the most used first.",
+            "Words differing only by capital letters are counted together (there aren't separate **Word** and **word** tags).",
+            "At most 8 tags show at first. **Show all …** (with the total number, such as **Show all 20**) reveals the rest and then disappears."
+          ]
+        },
+        {
+          "title": "A very common word loads a page of verses at a time",
+          "why": "Issue 2144 asks for paging, so words used thousands of times stay responsive.",
+          "steps": [
+            "Press the back arrow twice to get back to the John 1:1 word list.",
+            "Tap the row for **kai** (meaning **and**, Strong's **G2532**), then tap its **Used … times** box.",
+            "Scroll to the bottom of the list.",
+            "Choose **Show more verses**, and scroll to the bottom again."
+          ],
+          "expected": [
+            "The card says **Used** followed by a number in the thousands (about 9,000).",
+            "The list opens within a few seconds and scrolls smoothly; the page doesn't freeze.",
+            "The list starts with 25 verses (all from Matthew), with a **Show more verses** button at the bottom.",
+            "**Show more verses** adds the next 25 verses below the first ones, without jumping back to the top. The Matthew heading still says the book's full verse count, not just the number shown so far."
+          ]
+        },
+        {
+          "title": "Tapping a verse in the list opens it in the reader",
+          "steps": [
+            "Open the G3056 list again (John 1:1 → **Logos** → **Used … times**).",
+            "Tap the row for a verse in another book, such as **Acts** or **Romans**."
+          ],
+          "expected": [
+            "On a computer, the reader moves to that chapter and verse, and the Word Study pane stays open beside it still showing the list."
+          ]
+        },
+        {
+          "title": "Back steps from the list to the card, then to the word list",
+          "steps": [
+            "With the list open, press the back arrow in the pane header.",
+            "Press it again."
+          ],
+          "expected": [
+            "The back arrow is a proper round icon button that matches the app's other header buttons, not a plain grey or unstyled browser button.",
+            "The first press returns to the λόγος lexicon card (title **Lexicon**). The second returns to the John 1:1 word list (title **Word Study**, **John 1:1**)."
+          ]
+        },
+        {
+          "title": "A Hebrew word with several senses counts every use",
+          "steps": [
+            "Close the pane. Go to **Genesis 1**, select verse 1 and choose **Word Study**.",
+            "Tap the row whose meaning is **God** (Strong's **H0430**).",
+            "Tap **Used … times**."
+          ],
+          "expected": [
+            "The card shows a count in the thousands (about 2,600).",
+            "The list's title shows **Concordance** and **H0430** (the plain number, without a letter on the end). The list starts at **Genesis** and the rows show the English text of each verse."
+          ]
+        },
+        {
+          "title": "The verse text is in the translation you're reading",
+          "why": "Issue 2144 asks for \"verse previews from the reader's current translation\"; the code at this commit always shows the Berean Standard Bible's text and verse numbers instead (a code comment says this is because other translations number some verses differently). This test is written from the issue, so it will fail unless that change was agreed; note what you see.",
+          "steps": [
+            "Close the pane. Switch the reader to another English translation, such as the **World English Bible (WEB)** or **King James Version (KJV)**.",
+            "Go to **John 1**, select verse 1, choose **Word Study**, tap **Logos**, then **Used … times**.",
+            "Read the text under **John 1:1** in the list and compare it with the reader."
+          ],
+          "expected": [
+            "The verse text in the list matches the translation you're reading (for example, the KJV's wording), as issue 2144 asks.",
+            "The book names in the headings are in the translation you're reading."
+          ]
+        },
+        {
+          "title": "A verse from a book your translation doesn't have can't be opened",
+          "before": "You need a translation that has only the New Testament. Look in the translation picker for one that doesn't list Genesis; if you can't find one, mark this test **Skip**.",
+          "steps": [
+            "In the BSB, open Word Study on **Genesis 1:1**, tap **God** (H0430), then **Used … times**.",
+            "Keeping the pane open, switch the reader to the New-Testament-only translation.",
+            "Look at the list, and try tapping a row under **Genesis**."
+          ],
+          "expected": [
+            "Under each Old Testament book heading, a small note says \"This book isn't in the translation you're reading.\"",
+            "Those rows aren't shown as links, and tapping them does nothing. The reader keeps the chapter it was showing; it doesn't switch to an error."
+          ]
+        },
+        {
+          "title": "A verse link in a definition to a missing book shows a short message",
+          "why": "From the CHANGELOG: before, this replaced your chapter with an error.",
+          "before": "Still reading the New-Testament-only translation from T10. Skip this test if you skipped T10.",
+          "steps": [
+            "Go back (back arrow) to the **God** (H0430) lexicon card.",
+            "Tap a verse reference in its definition that points to an Old Testament book (written like `Gen.1:1`)."
+          ],
+          "expected": [
+            "A short message pops up saying \"This book isn't in the translation you're reading.\"",
+            "The reader stays on the chapter you were reading; it doesn't show an error page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The chapter Interlinear view",
+      "tests": [
+        {
+          "title": "The usage count and list work from the Interlinear view too",
+          "steps": [
+            "Switch back to the BSB and go to **John 3**.",
+            "Choose **Interlinear** in the toolbar.",
+            "Tap the Greek word for **loved** in verse 16, then tap its **Used … times** box.",
+            "Press the back arrow twice."
+          ],
+          "expected": [
+            "The word's lexicon card shows a **Used … times** box, and tapping it shows the list with the title **Concordance** and the word's Strong's number.",
+            "Back returns to the card, then to the chapter's Interlinear view at the same place."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Offline, phone and dark mode",
+      "tests": [
+        {
+          "title": "Without a connection the card still loads after Retry, with its count",
+          "steps": [
+            "Open Word Study on **Romans 8:28**.",
+            "Turn off your Wi-Fi (or turn on airplane mode).",
+            "Tap a word you haven't opened yet today.",
+            "Turn Wi-Fi back on, wait a few seconds, and choose **Retry**."
+          ],
+          "expected": [
+            "Offline, the card says \"Couldn't load this definition. Check your connection and try again.\" with a **Retry** button. No usage count shows, and no extra error about the count appears.",
+            "After Retry, the definition appears, and the **Used … times** box appears with it."
+          ]
+        },
+        {
+          "title": "The list fits a phone screen, and tapping a verse goes to it",
+          "steps": [
+            "On a phone (or a very narrow browser window), open the preview and go to **John 1**.",
+            "Select verse 1, choose **Word Study**, tap **Logos**, then **Used … times**.",
+            "Scroll the list, then tap a verse in **Romans**."
+          ],
+          "expected": [
+            "The pane fills the screen. The count, the **Translated as** tags, headings and rows fit the width, with no text cut off and no sideways scrolling.",
+            "Tapping the verse closes the pane and shows the reader at that verse."
+          ]
+        },
+        {
+          "title": "The list follows dark mode",
+          "steps": [
+            "Switch the app to the dark theme.",
+            "Open the G3056 list again (John 1:1 → **Logos** → **Used … times**)."
+          ],
+          "expected": [
+            "The usage box, tags, book headings, verse rows and their borders use dark colors. All text and links are easy to read; nothing is dark-on-dark or a bright white box."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Lexicon cards and the word list still work as before",
+          "steps": [
+            "Switch back to the light theme. Open Word Study on **Genesis 1:1** and tap **God** (H0430).",
+            "Tap a Strong's number written inside the definition (such as `H3068G`), then press back.",
+            "Tap a verse reference inside the definition (written like `Gen.2:4`)."
+          ],
+          "expected": [
+            "The card shows its senses and definition as before.",
+            "The Strong's number opens that entry; back returns to the **God** card.",
+            "The reference moves the reader to that verse."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What happens when the data server has no list for a word (it should hide the count quietly, as issue 2144 asks). There's no word you can pick in the app to cause that; it's checked by the automated tests.",
+    "The CHANGELOG also shortens other people's entries (the Christmas theme, Custom Branding, Discover); that's text only, nothing to test in the app.",
+    "Other languages: the new wording is only in English so far, so other languages show the English text until translators add theirs."
+  ]
+}
