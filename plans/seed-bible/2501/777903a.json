@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Name Custom Brandings in meta descriptions and tutorial UI",
+  "summary": "When someone shares a link to a church's Custom Branding, the short description in the link preview now names that branding (\"The Grace Test Bible is a free Bible app…\") instead of Seed Bible. The first-visit tutorial card also stops saying \"the\" twice for a branding whose name starts with \"The\". The link preview tests need a copy of Seed Bible running on your own computer, because the preview website can't show that part (setup for that section explains why).",
+  "generatedAt": "2026-12-22T20:40:04Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2501,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2501",
+    "branch": "claude/affectionate-brown-4ie34b",
+    "commit": "777903a07ba0425ca4a51e66a774b2d5bbe8d49d"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_affectionate-brown-4ie34b/777903a07ba0425ca4a51e66a774b2d5bbe8d49d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the button above, in Chrome, Edge, Firefox or Safari on a computer. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. Custom Brandings can only be made when signed in."
+    },
+    {
+      "title": "Make three Custom Brandings",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**, type the name, and save it. Do this three times, with exactly these names: `Grace Test`, `Grace Study Bible` and `The Chapel`."
+    },
+    {
+      "title": "Copy each branding's code",
+      "body": "In **Your content**, open each branding's options menu (⋯) and choose **Share** to copy its link. Paste it somewhere handy. The part after `customization=` is that branding's **code** (it looks like `something.customization_…`). Keep the three codes next to their names. Where a test says `<Grace Test code>`, `<Grace Study Bible code>` or `<The Chapel code>`, paste that code in its place."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The tutorial card",
+      "intro": "The small card that offers a guided tour the first time someone opens the app. These tests use the preview build.",
+      "setup": [
+        {
+          "title": "Starting fresh",
+          "body": "The card only appears the first time a browser opens Seed Bible. Where a test says **start fresh**, close **every** private/incognito window, then open a new one (Ctrl+Shift+N in Chrome or Edge, Ctrl+Shift+P in Firefox; use Cmd instead of Ctrl on Mac). Don't sign in there."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A branding starting with \"The\" says \"the\" only once",
+          "why": "This is the wording this change fixes. Before, the card said \"Welcome to the The Chapel Bible\".",
+          "before": "Start fresh.",
+          "steps": [
+            "Go to `https://alpha.seedbible.org/b/claude_affectionate-brown-4ie34b/777903a07ba0425ca4a51e66a774b2d5bbe8d49d/?customization=<The Chapel code>`.",
+            "Close or finish any welcome screens. If the Today screen is showing, open any chapter, so Bible text is on screen.",
+            "Wait a few seconds for the tutorial card."
+          ],
+          "expected": [
+            "The card's heading reads **Welcome to the Chapel Bible. Would you like a tutorial?**",
+            "Its text reads **A guided tour is available to help you learn the ins and outs of the Chapel Bible.**"
+          ]
+        },
+        {
+          "title": "Other branding names read the same as before",
+          "before": "Start fresh.",
+          "steps": [
+            "Go to `https://alpha.seedbible.org/b/claude_affectionate-brown-4ie34b/777903a07ba0425ca4a51e66a774b2d5bbe8d49d/?customization=<Grace Test code>`, close any welcome screens, open a chapter, and wait for the tutorial card.",
+            "Start fresh again, and do the same with `https://alpha.seedbible.org/b/claude_affectionate-brown-4ie34b/777903a07ba0425ca4a51e66a774b2d5bbe8d49d/?customization=<Grace Study Bible code>`."
+          ],
+          "expected": [
+            "For `Grace Test`, the heading reads **Welcome to the Grace Test Bible. Would you like a tutorial?**",
+            "For `Grace Study Bible`, the heading reads **Welcome to the Grace Study Bible. Would you like a tutorial?** The word \"Bible\" appears once."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Link preview descriptions",
+      "intro": "The description is hidden text in the page that chat apps read when someone pastes a link. You'll look at it directly.",
+      "setup": [
+        {
+          "title": "Why this section runs on your computer",
+          "body": "On the preview website, this hidden text is written by the server's current version of Seed Bible, not by this pull request's version, so it would still show the old wording. If you can't run a copy on your computer, mark this section **Blocked** with the note \"needs a local copy\"."
+        },
+        {
+          "title": "Install the tools (first time only)",
+          "body": "Install **Git** (https://git-scm.com/downloads), **Node.js 24.15 or newer** (https://nodejs.org) and **Bun 1.3.14 or newer** (https://bun.sh). Then open a terminal (the **Terminal** app on Mac, **PowerShell** on Windows) and run this command, which turns on pnpm, the tool the project uses.",
+          "code": "corepack enable"
+        },
+        {
+          "title": "Download this pull request's code",
+          "body": "Run these commands one at a time.",
+          "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2501/head:pr-2501\ngit checkout pr-2501\npnpm install"
+        },
+        {
+          "title": "Start Seed Bible",
+          "body": "Run this command and leave the terminal open while you test. When it's ready, the tests' addresses starting with `http://localhost:3002` will open in your browser. The first page can take a minute.",
+          "code": "pnpm dev"
+        },
+        {
+          "title": "How to look at a page's description",
+          "body": "Type `view-source:` in the address bar, straight followed by the address in the test, and press Enter (Chrome, Edge and Firefox; Safari doesn't support this). A page of code opens. You only need the one line each test asks for."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Today page's description names the branding",
+          "why": "The main thing this pull request delivers.",
+          "steps": [
+            "Open `view-source:http://localhost:3002/en/today?customization=<Grace Test code>`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line.",
+            "Also search for `name=\"description\"` and `twitter:description`."
+          ],
+          "expected": [
+            "All three start with **The Grace Test Bible is a free Bible app built for reading Scripture together**.",
+            "None of the three mentions Seed Bible."
+          ]
+        },
+        {
+          "title": "The About page's description names the branding",
+          "steps": [
+            "Open `view-source:http://localhost:3002/en/about?customization=<Grace Test code>`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line."
+          ],
+          "expected": [
+            "It starts with **The Grace Test Bible is a free Bible app**."
+          ]
+        },
+        {
+          "title": "\"Bible\" and \"The\" aren't doubled",
+          "steps": [
+            "Open `view-source:http://localhost:3002/en/today?customization=<Grace Study Bible code>`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line.",
+            "Do the same with `view-source:http://localhost:3002/en/today?customization=<The Chapel code>`."
+          ],
+          "expected": [
+            "The first starts with **The Grace Study Bible is a free Bible app** (not \"Bible Bible\").",
+            "The second starts with **The Chapel Bible is a free Bible app** (not \"The The\")."
+          ]
+        },
+        {
+          "title": "A playlist without a description names the branding",
+          "before": "In your signed-in window, open **Your content**, choose **Create**, then **Playlist**. Name it `Preview check`, add any chapter, leave its description empty, and save it. Then use its **Share** option to copy its link.",
+          "steps": [
+            "In the copied link, replace everything before `/en/` with `http://localhost:3002`. Add `?customization=<Grace Test code>` to the end (if the link already has a `?`, add `&customization=<Grace Test code>` instead).",
+            "Open that address with `view-source:` in front of it.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line."
+          ],
+          "expected": [
+            "It reads **A Bible reading playlist on the Grace Test Bible.**"
+          ]
+        },
+        {
+          "title": "In Spanish, the description stays in Spanish",
+          "why": "The new sentences exist only in English so far, so other languages reuse their existing sentence with the branding's name put in.",
+          "steps": [
+            "Open `view-source:http://localhost:3002/es/today?customization=<Grace Test code>`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line."
+          ],
+          "expected": [
+            "It starts with **Grace Test es una aplicación bíblica gratuita**.",
+            "It isn't in English and doesn't mention Seed Bible."
+          ]
+        },
+        {
+          "title": "In Hindi, the description names no app",
+          "why": "Hindi writes Seed Bible's name in Hindi letters, which the app can't swap reliably, so it uses a general description instead.",
+          "steps": [
+            "Open `view-source:http://localhost:3002/hi/today?customization=<Grace Test code>`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line."
+          ],
+          "expected": [
+            "It's in Hindi and starts with **बाइबल को ऑनलाइन पढ़ें**.",
+            "It doesn't contain **सीड बाइबल** (Seed Bible's name in Hindi)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "These use the copy running on your computer too.",
+      "tests": [
+        {
+          "title": "Without a branding, descriptions still say Seed Bible",
+          "steps": [
+            "Open `view-source:http://localhost:3002/en/today`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line."
+          ],
+          "expected": [
+            "It starts with **Seed Bible is a free Bible app built for reading Scripture together**."
+          ]
+        },
+        {
+          "title": "A chapter link still quotes the chapter",
+          "steps": [
+            "Open `view-source:http://localhost:3002/en/BSB/john/3?customization=<Grace Test code>`.",
+            "In the page of code that opens, press Ctrl+F (Cmd+F on Mac) and search for `og:description`. Read the text after `content=` on that line."
+          ],
+          "expected": [
+            "It starts with **John 3** and the translation's short name in brackets, followed by the opening words of the chapter."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Reading plans without a description get the same kind of sentence as playlists (\"A Bible reading plan on the … Bible.\"). They take longer to set up, so they aren't tested here.",
+    "A chapter with no text to quote (\"Read Genesis 1 in the … Bible\"). It's hard to find one in the app; an automated test covers it.",
+    "How a chat app draws the preview. Chat apps can't reach a copy running on your computer.",
+    "Versions of Seed Bible set up under a different app name for a whole website (not a Custom Branding). Their descriptions change too, but there's no test site for them."
+  ]
+}
