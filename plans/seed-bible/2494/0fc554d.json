@@ -1,0 +1,228 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Centralize localStorage access and handle quota errors gracefully",
+  "summary": "Seed Bible saves many small things in your browser (that you're signed in, your open tabs, which prompts you've answered). Before this change, if the browser's storage was full or blocked, some of those saves crashed parts of the app. Now every save goes through one safe path: when storage is full it first clears out leftovers the app doesn't use and tries again, and if it still can't save, the app carries on and just doesn't remember that choice. Some tests below ask you to paste a line into the browser's Console to fill up storage on purpose; full steps are given.",
+  "generatedAt": "2026-12-22T16:55:53Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2494,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2494",
+    "branch": "claude/dreamy-brahmagupta-x97gh5",
+    "commit": "0fc554db317fa6687a4ecdc86ce8465850faddfa"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_dreamy-brahmagupta-x97gh5/0fc554db317fa6687a4ecdc86ce8465850faddfa",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use Chrome or Edge on a computer",
+      "body": "The tests that fill up storage need a desktop browser's Console. Chrome or Edge on Windows or Mac is easiest. A phone works for the sections that don't use the Console."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like an older version, do a hard refresh: Ctrl+Shift+R (Windows) or Cmd+Shift+R (Mac)."
+    },
+    {
+      "title": "Answer the welcome prompt",
+      "body": "A new visitor first sees **Welcome to Seed Bible. Would you like a tutorial?** Choose **No, thanks** so it doesn't cover the page during the tests."
+    },
+    {
+      "title": "Have an email inbox ready",
+      "body": "Signing in uses a code sent by email (**Log in**, enter your email, then enter the code). Some tests need you signed in."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Everyday saving still works",
+      "intro": "Nothing here fills up storage. These check that the app still remembers things the way it did before the change.",
+      "tests": [
+        {
+          "title": "Staying signed in after a reload",
+          "steps": [
+            "Choose **Log in**, enter your email, then enter the code from your inbox and choose **Confirm code**.",
+            "Reload the page (F5, or Cmd+R on Mac)."
+          ],
+          "expected": [
+            "You are still signed in after the reload: your account appears where **Log in** used to be."
+          ]
+        },
+        {
+          "title": "Open tabs come back after a reload",
+          "steps": [
+            "Open **John 3** in the reader.",
+            "Choose **Create new tab** (the plus beside the tabs) and open **Psalm 23** in the new tab.",
+            "Reload the page."
+          ],
+          "expected": [
+            "Both tabs are still there after the reload, one on John 3 and one on Psalm 23."
+          ]
+        },
+        {
+          "title": "The Christmas theme card is remembered once answered",
+          "why": "It's the Christmas season (Dec 1 – Jan 6), so a card offering the Christmas theme appears a few seconds after the page loads. Its answer is now saved through the new path.",
+          "before": "You answered the tutorial prompt with **No, thanks**, and you're not already on the Christmas theme.",
+          "steps": [
+            "Reload the page and wait about 5 seconds.",
+            "When the **Celebrate the season** card appears in the corner, choose **Not now**.",
+            "Reload the page and wait about 10 seconds."
+          ],
+          "expected": [
+            "The **Celebrate the season** card does not appear again after the reload."
+          ]
+        },
+        {
+          "title": "Signing out in one browser tab signs out the other",
+          "why": "The app listens for changes from other tabs. This change rewrote how it recognises those changes, so a mistake would leave the second tab still looking signed in.",
+          "before": "You're signed in.",
+          "steps": [
+            "Copy the address from the address bar and open it in a second browser tab (same browser window).",
+            "In the second tab, sign out (open your account menu and choose **Sign out**).",
+            "Switch back to the first tab without reloading it."
+          ],
+          "expected": [
+            "Within a moment, the first tab also shows you signed out (**Log in** appears)."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Storage full of leftovers the app doesn't use",
+      "intro": "Fills the browser's storage with junk entries under names the app doesn't recognise. The app should clear them out by itself the next time it needs to save something.",
+      "setup": [
+        {
+          "title": "Open the Console",
+          "body": "On the preview page, press F12 (Windows) or Cmd+Option+J (Mac), then click the **Console** tab. If Chrome warns about pasting, type `allow pasting` and press Enter first."
+        },
+        {
+          "title": "Fill storage with junk",
+          "body": "Paste this line into the Console and press Enter. It takes a few seconds and prints how many entries it added.",
+          "code": "(()=>{let i=0;for(const n of [1048576,65536,1024,16]){const v=\"x\".repeat(n);try{for(;;){localStorage.setItem(\"zz-test-junk-\"+i,v);i++;}}catch(e){}}return \"Filled: \"+i+\" entries\"})()"
+        }
+      ],
+      "tests": [
+        {
+          "title": "A new choice is still remembered when storage is full of junk",
+          "before": "You ran the fill line above in this tab, and the Console is still open.",
+          "steps": [
+            "In the reader, choose **Create new tab** and open **Romans 8** in it.",
+            "Look at the Console.",
+            "Reload the page."
+          ],
+          "expected": [
+            "Opening the tab works normally; nothing on the page breaks or goes blank.",
+            "The Console shows a yellow warning starting `Browser storage is full. Removed entries the app doesn't use`.",
+            "After the reload, the **Romans 8** tab is still there."
+          ]
+        },
+        {
+          "title": "The junk entries were removed",
+          "steps": [
+            "In the Console, paste `Object.keys(localStorage).filter(k=>k.startsWith(\"zz-test-junk-\")).length` and press Enter."
+          ],
+          "expected": [
+            "It prints `0`."
+          ]
+        },
+        {
+          "title": "You stay signed in after the clear-out",
+          "why": "The clear-out must only remove entries the app doesn't use. Removing the sign-in by mistake would sign you out.",
+          "before": "You were signed in before filling storage. If you signed out in the earlier tab test, sign in again, then run the fill line again and repeat the first test in this section.",
+          "steps": [
+            "Reload the page."
+          ],
+          "expected": [
+            "You are still signed in."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Storage completely full",
+      "intro": "Fills storage with entries the app treats as its own, so the clear-out can't free any room. The app should keep working, it just can't remember new choices until the page is reloaded and room is made.",
+      "setup": [
+        {
+          "title": "Fill storage with entries the app keeps",
+          "body": "Be signed in first. In the Console on the preview page, paste this line and press Enter.",
+          "code": "(()=>{let i=0;for(const n of [1048576,65536,1024,16]){const v=\"x\".repeat(n);try{for(;;){localStorage.setItem(\"sb-playlist-draft:v1:zz-test-\"+i,v);i++;}}catch(e){}}return \"Filled: \"+i+\" entries\"})()"
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Bible still loads and you stay signed in after a reload",
+          "why": "Before this change, saving the list of translations when storage was full could stop the reader from loading.",
+          "steps": [
+            "Reload the page.",
+            "Open **Genesis 1**."
+          ],
+          "expected": [
+            "The page loads normally and shows Genesis 1.",
+            "You are still signed in."
+          ]
+        },
+        {
+          "title": "Changing translation and tabs keeps working",
+          "steps": [
+            "Open the translation picker in the reader and pick a different translation.",
+            "Choose **Create new tab** and open **Mark 1**.",
+            "Switch between the tabs a few times."
+          ],
+          "expected": [
+            "The new translation's text appears, the new tab opens, and switching tabs works. Nothing goes blank or freezes.",
+            "The Console shows yellow warnings starting `Could not save`. That is expected: the app is telling developers it couldn't save, not failing."
+          ]
+        },
+        {
+          "title": "Clean up",
+          "steps": [
+            "In the Console, paste `Object.keys(localStorage).filter(k=>k.startsWith(\"zz-test-junk-\")||k.startsWith(\"sb-playlist-draft:v1:zz-test-\")).forEach(k=>localStorage.removeItem(k))` and press Enter.",
+            "Reload the page, then choose **Create new tab**, open **Luke 2**, and reload again."
+          ],
+          "expected": [
+            "The **Luke 2** tab is still there after the second reload, so saving works again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Storage blocked by the browser",
+      "intro": "Some people set their browser to stop websites saving data. The change says the app should still open in that case.",
+      "setup": [
+        {
+          "title": "Block site data for the preview",
+          "body": "In Chrome, open `chrome://settings/content/siteData` (paste it into the address bar). Next to **Not allowed to save data on your device**, choose **Add**, enter `alpha.seedbible.org`, and choose **Add**. (Edge: `edge://settings/content/cookies`, then **Block** → **Add**.) Undo this when you're done."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The app opens when site data is blocked",
+          "why": "The PR says reads now return nothing and saves are skipped when storage is blocked, instead of crashing. Other parts of the app also use browser storage, so if the page fails, describe exactly what you see in your notes.",
+          "steps": [
+            "Open the preview link in a new tab.",
+            "Open **John 1**."
+          ],
+          "expected": [
+            "The page loads and shows John 1 instead of a blank or error page.",
+            "You appear signed out, which is expected: the browser won't let the app remember the sign-in."
+          ]
+        },
+        {
+          "title": "Unblock and check the app is back to normal",
+          "steps": [
+            "Go back to the settings page from the setup step and remove `alpha.seedbible.org` from the blocked list.",
+            "Reload the preview."
+          ],
+          "expected": [
+            "The app loads normally and remembers things again (you can sign in and stay signed in after a reload)."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new lint rule that stops developers using browser storage directly, and the type checks on saved names. These are developer tools covered by automated tests.",
+    "The report sent to the app's error tracking (PostHog) when storage is full; testers can't see it.",
+    "Find the Verse's mute setting, the Twitch extension, the references download prompt and other small saved settings in extensions. They moved to the same safe path with no visible change, and are covered by the full-storage tests above in general."
+  ]
+}
