@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Open the showcase page as a letter when it has a note heading",
+  "summary": "A **showcase page** (the private page a ministry is sent to preview its sample Bible) can now open like a personal letter: a greeting such as \"Dear Grace team,\", the note, and the sender's signature, name and title, with a light/dark button at the top and a \"See it below\" prompt. Pages without a greeting (the **note heading**) should look the same as before. Two tests, **The signature stands in for the profile picture** and **The signature is drawn in the page's text color**, are expected to fail: they check things issue 2502 asks for that this version does differently.",
+  "generatedAt": "2026-12-22T22:05:28Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2504,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2504",
+    "branch": "claude/festive-hamilton-1tug4j",
+    "commit": "903180e7e355ea0d34d538e7601134c83c6bb148"
+  },
+  "links": [
+    {
+      "label": "Issue 2502: Showcase page: open with a personal letter",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2502"
+    },
+    {
+      "label": "Pull request 2496: signature and title (this one builds on it)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2496"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_festive-hamilton-1tug4j/903180e7e355ea0d34d538e7601134c83c6bb148",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Which tests can be run now, and which wait for the merge",
+      "body": "Only the first section can be tested right away. The note heading is saved by two servers (the **MCP server**, which AI assistants talk to, and the **import server**), and the alpha copies of both only run code that's been merged into `develop`. Until this pull request and pull request 2496 are both merged into `develop`, mark every other test **Blocked** with the note \"waiting for merge\". Once they're merged, wait about 10 minutes. Quick check: when you click `createBrandingShowcase` in the Inspector's tool list (below), it should have a box named `noteHeading`. If it doesn't, alpha isn't updated yet."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser (or a desktop window you can make narrow), and an email inbox you can check, to sign in."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for running the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in on the Seed Bible page it sends you to, with your email and the code it sends. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. To set a box to `null`, type `null` (some Inspector versions show a **null** checkbox instead; tick it). Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Make a test sample",
+      "body": "Run **createCustomBranding** with **name** `Letter Test 2504`, **kind** `sample`, **preparedFor** `Letter Test Ministry`, and **domain** `example.org`. Copy the `id` from the answer (it starts with `customization_`). The tests call it the **sample id**. It only has a light theme for now, which the first letter tests need."
+    },
+    {
+      "title": "Find your user ID",
+      "body": "Run **getSeedBibleAccount** with every box empty and copy your user ID from the answer. The tests call it **your user ID**."
+    },
+    {
+      "title": "Make its showcase page",
+      "body": "Run **createBrandingShowcase** with **brandingId** set to the sample id, **note** `We loved your teaching on grace and set this up for your church to try.`, and **contactName** `Craig Bradley`. Copy the `showcaseLink` from the answer. Its last part, after `/showcase/`, is the **showcase code**."
+    },
+    {
+      "title": "Open the showcase page on the preview",
+      "body": "Put your showcase code at the end of this address and open it in a **private/incognito window**, so you see the page signed out, as the ministry would: `https://alpha.seedbible.org/b/claude_festive-hamilton-1tug4j/903180e7e355ea0d34d538e7601134c83c6bb148/en/showcase/<showcase code>`. The tests call this the **showcase page**. Don't use the link from the Inspector as it is: it opens a different version of the app. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Pages without a note heading should not have changed",
+      "intro": "These can be tested before the merge.",
+      "tests": [
+        {
+          "title": "A page without a note heading looks the way it did",
+          "why": "Issue 2502 asks that showcases that exist today look the same until someone adds a greeting.",
+          "steps": [
+            "Open the showcase page.",
+            "Look at the top of the page, before scrolling, then scroll a little."
+          ],
+          "expected": [
+            "The page opens with a centered headline, **Meet the Letter Test 2504 Bible**, and an introduction starting \"We set up Seed Bible with your name\".",
+            "The note is below them in a card, with **Craig Bradley** under it.",
+            "There's no **See it below** prompt and no light/dark button at the top right."
+          ]
+        },
+        {
+          "title": "Dragging sections in the Today editor still works",
+          "why": "A small piece of code this editor uses was moved to a shared file.",
+          "steps": [
+            "In a normal window, open the preview build and sign in.",
+            "Open **Settings** → **Profile** → **Your content**. Under **Branding**, open a Custom Branding you can edit (or choose **Create**, then **Custom Branding**, and name it `Drag test`).",
+            "In its editor, click the **Today screen** row. Drag one of the sections to a new place and let go."
+          ],
+          "expected": [
+            "The other sections slide out of the way as you drag, and the section stays where you dropped it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The page opens as a letter",
+      "intro": "Blocked until the merge (see the first setup step). Do these in order.",
+      "tests": [
+        {
+          "title": "Adding a note heading turns the first screen into a letter",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **noteHeading** `Dear Grace team,`.",
+            "Reload the showcase page on a computer and look at it before scrolling."
+          ],
+          "expected": [
+            "The answer has no error and shows `noteHeading` `Dear Grace team,`.",
+            "From top to bottom, lined up on the left: **A private preview for Letter Test Ministry** (not in capitals), a large **Dear Grace team,**, the note with no card or box around it, and **Craig Bradley**.",
+            "The **Meet the…** headline and the \"We set up Seed Bible\" introduction are gone, and the note appears only once on the page.",
+            "The letter looks finished even with no signature or title: no gap or broken image."
+          ]
+        },
+        {
+          "title": "There's no light/dark button when the sample has one theme",
+          "before": "The sample must still have only its light theme.",
+          "steps": [
+            "Look at the top right corner of the showcase page."
+          ],
+          "expected": [
+            "There's no light/dark button."
+          ]
+        },
+        {
+          "title": "See it below scrolls to the preview",
+          "steps": [
+            "At the top of the showcase page, find **See it below** near the bottom of the screen and click it."
+          ],
+          "expected": [
+            "The page glides down to **Where your people start their day**, the section with the Today screen."
+          ]
+        },
+        {
+          "title": "See it below stays in view while a long letter is read",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **note** set to four or five sentences of your own (up to 600 characters).",
+            "Open the showcase page on a phone (or a narrow window) and scroll slowly through the letter."
+          ],
+          "expected": [
+            "**See it below** stays near the bottom of the screen until the end of the letter, then scrolls away with it.",
+            "You can read it clearly even with the letter's text passing behind it."
+          ]
+        },
+        {
+          "title": "A long heading wraps on a phone",
+          "why": "Issue 2502 asks that a long greeting wraps without sideways scrolling.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **noteHeading** `Dear friends, pastors, elders and volunteers of the Letter Test Ministry and all its partner churches,`.",
+            "Open the showcase page on a phone, or in a window as narrow as it will go. Try to scroll sideways.",
+            "Set **noteHeading** back to `Dear Grace team,`."
+          ],
+          "expected": [
+            "The heading wraps onto several lines with nothing cut off, and the letter doesn't scroll sideways."
+          ]
+        },
+        {
+          "title": "With no note, the standard introduction takes its place",
+          "why": "The pull request says this is on purpose. Issue 2502 asked for the usual page when there's no note.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **note** `null`. Reload the showcase page.",
+            "Set **note** back to `We loved your teaching on grace and set this up for your church to try.`"
+          ],
+          "expected": [
+            "The letter still opens with **Dear Grace team,**, followed by \"We set up Seed Bible with your name, your colors and your teaching…\", then **Craig Bradley**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signature, and light and dark",
+      "intro": "Blocked until the merge.",
+      "setup": [
+        {
+          "title": "Add a dark theme",
+          "body": "Run **addCustomBrandingTheme** with **brandingId** set to the sample id, **name** `Dark`, and **baseTheme** `dark`."
+        },
+        {
+          "title": "Add a signature, a title and your account",
+          "body": "Run **updateBrandingShowcase** with **brandingId** set to the sample id, **contactUserId** set to your user ID, **contactTitle** `Executive Director at AO Lab`, and **contactSignature** set to the text below (a small drawing of a blue squiggle). Then reload the showcase page.",
+          "code": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCAzMDAgODAiPjxwYXRoIGQ9Ik0xMCA2MFE0MCAwIDcwIDQ1VDEzMCA0MFQxOTAgNTBUMjkwIDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMxYTJmOGYiIHN0cm9rZS13aWR0aD0iNSIvPjwvc3ZnPg=="
+        }
+      ],
+      "tests": [
+        {
+          "title": "The letter is signed with the signature, name and title",
+          "steps": [
+            "Look under the note in the letter."
+          ],
+          "expected": [
+            "The squiggle appears under the note, then **Craig Bradley** in bold, then **Executive Director at AO Lab** right under the name in smaller text.",
+            "The squiggle isn't stretched or cut off."
+          ]
+        },
+        {
+          "title": "The signature stands in for the profile picture",
+          "why": "Issue 2502 asks for the signature image in place of the profile picture; the code at this commit shows both instead.",
+          "steps": [
+            "Look at the lines under the note in the letter."
+          ],
+          "expected": [
+            "The signature is there and there's no round profile picture (or circle with initials) beside the name."
+          ]
+        },
+        {
+          "title": "The light/dark button switches the page",
+          "steps": [
+            "With your computer in light mode, click the moon button at the top right of the showcase page.",
+            "Reload the page.",
+            "Click the button again (now a sun)."
+          ],
+          "expected": [
+            "After the first click the page turns dark at once, the button becomes a sun, and every line of the letter is easy to read. The squiggle turns light.",
+            "After reloading, the page is still dark.",
+            "After the second click the page is light again."
+          ]
+        },
+        {
+          "title": "The signature is drawn in the page's text color",
+          "why": "Issue 2502 asks for the signature in the theme's text color; the code at this commit keeps the ink's own color in light, and only turns it light in dark.",
+          "before": "The showcase page must be in its light look.",
+          "steps": [
+            "Compare the color of the squiggle with the color of the note's text."
+          ],
+          "expected": [
+            "The squiggle is the same dark color as the text, not blue."
+          ]
+        },
+        {
+          "title": "See it below jumps when reduce motion is on",
+          "steps": [
+            "Turn on reduced motion (Windows: Settings > Accessibility > Visual effects, turn **Animation effects** off; Mac: System Settings > Accessibility > Display or Motion, turn on **Reduce motion**).",
+            "Reload the showcase page and click **See it below**.",
+            "Turn the setting back when you're done."
+          ],
+          "expected": [
+            "The page goes straight to **Where your people start their day**, with no gliding."
+          ]
+        },
+        {
+          "title": "Removing the note heading brings the usual page back",
+          "before": "Do this last.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **noteHeading** `null`. Reload the showcase page.",
+            "When you're finished with every test, run **deleteCustomBranding** with **brandingId** set to the sample id and **confirm** ticked (`true`) to clean up."
+          ],
+          "expected": [
+            "The centered **Meet the Letter Test 2504 Bible** headline is back, and the note, squiggle, name and title are in and under its card."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Whether the letter matches the mockup and exact sizes in issue 2502. The pull request uses the customization's own fonts on purpose, where the issue names Hanken Grotesk.",
+    "The 100-character limit on the note heading. Automated tests cover it.",
+    "The database change that adds the new column.",
+    "The updated instructions that tell AI assistants about the note heading."
+  ]
+}
