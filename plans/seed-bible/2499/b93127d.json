@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: add Lexend font option and enhance font selection in settings",
+  "summary": "Readers now pick one font, and it replaces every font in the reader: book name, chapter number, translation badge, headings and verses. The choice is in Display & Theme and now also in the quick settings on phones, and there's a new easy-to-read font called Lexend. In a Custom Branding that sets only a Verse font, the headings now use that font too, unless they're given their own.",
+  "generatedAt": "2026-12-22T19:46:44Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2499,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2499",
+    "branch": "feature/2363",
+    "commit": "b93127d785f553d0578dee16dc049bafe3f23b2d"
+  },
+  "links": [
+    {
+      "label": "Issue 2363: Let users choose one font that overrides all reader fonts",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2363"
+    },
+    {
+      "label": "Issue 2364: Quick settings",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2364"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2363/b93127d785f553d0578dee16dc049bafe3f23b2d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link in Chrome, Edge, Firefox or Safari. If it shows an error or doesn't load, wait a few minutes and reload, because the build may still be deploying. If the page looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). Close any welcome message or tutorial card."
+    },
+    {
+      "title": "Start from the default font",
+      "body": "A private/incognito window gives you a clean start with no saved settings. You don't need to sign in until the Custom Branding section."
+    },
+    {
+      "title": "Open Psalm 3",
+      "body": "Open **Psalms 3** in an English translation such as the Berean Standard Bible (BSB). It has a heading and the line \"A Psalm of David…\" above the verses, so you can see every kind of reader text at once."
+    },
+    {
+      "title": "Know what the fonts look like",
+      "body": "**Playfair Display** has small feet on the letters and strong thick and thin strokes. It's easy to recognize, so most tests use it. **Lexend** is plain, round and widely spaced, with no feet."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Choosing a font on a computer",
+      "tests": [
+        {
+          "title": "The Font setting explains itself and lists Lexend",
+          "why": "Issue 2363 asks for a single font choice in settings.",
+          "steps": [
+            "Select the gear icon (**Settings**) in the sidebar, then **Display & Theme**.",
+            "Find the **Font** dropdown, just above **Scripture elements**, and open it."
+          ],
+          "expected": [
+            "The label reads **Font**, and the text under it says it's used for book names, chapter numbers, headings and Scripture.",
+            "**Default** is selected.",
+            "The list has **Default**, **Newsreader**, **System UI**, **Roboto**, **Open Sans**, **Playfair Display**, **Cormorant Garamond**, **Plus Jakarta Sans** and **Lexend**."
+          ]
+        },
+        {
+          "title": "One font replaces every font in the reader",
+          "why": "This is the main thing issue 2363 asks for. The translation badge used to keep its own font.",
+          "steps": [
+            "Set **Font** to **Playfair Display**.",
+            "Look at **Psalms 3**. Close or move the settings if they cover the text."
+          ],
+          "expected": [
+            "All of these change to Playfair Display straight away: the book name, the chapter number, the translation badge beside them, the heading, the \"A Psalm of David…\" line, and the verses.",
+            "Nothing in the chapter stays in the old font.",
+            "Menus, buttons and the settings screen keep their usual font."
+          ]
+        },
+        {
+          "title": "Lexend works",
+          "why": "Lexend is new in the list. It's meant for readers who need an easier font, for example because of dyslexia.",
+          "steps": [
+            "Set **Font** to **Lexend**.",
+            "Look at **Psalms 3**."
+          ],
+          "expected": [
+            "The book name, chapter number, headings and verses all change to Lexend: plain, round letters with wide spacing and no feet."
+          ]
+        },
+        {
+          "title": "The font is still there after a reload",
+          "before": "Leave **Font** on **Lexend** from the test before.",
+          "steps": [
+            "Reload the page (F5, or Cmd+R on Mac).",
+            "Open **Settings**, then **Display & Theme**."
+          ],
+          "expected": [
+            "The chapter is still in Lexend.",
+            "The page doesn't settle on another font first and then switch.",
+            "**Font** still shows **Lexend**."
+          ]
+        },
+        {
+          "title": "Default brings the normal fonts back",
+          "why": "Issue 2363 asks for a way back to the default fonts.",
+          "before": "**Font** is on something other than **Default**.",
+          "steps": [
+            "Set **Font** to **Default**.",
+            "Look at **Psalms 3**, then reload the page and look again."
+          ],
+          "expected": [
+            "The book name and chapter number go back to a font with small feet (Newsreader), and the verses go back to a plain font (Plus Jakarta Sans).",
+            "It stays that way after the reload, and **Font** shows **Default**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Choosing a font on a phone",
+      "intro": "The quick settings are only in the phone layout.",
+      "setup": [
+        {
+          "title": "Use a phone-sized screen",
+          "body": "Open the preview on a phone, or make the browser window as narrow as a phone until the layout changes and a bar with **Bible** and **Discover** shows at the bottom. Open **Psalms 3**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The font is in the quick settings",
+          "why": "Issue 2363 asks for the font choice in quick settings too.",
+          "steps": [
+            "Select the **Settings** icon (two small sliders) at the top right of the reader. The **Theme & text** sheet opens.",
+            "Set **Font** to **Playfair Display**, then close the sheet."
+          ],
+          "expected": [
+            "The sheet has a **Font** dropdown between the text size buttons and **UI size**, with the same choices as **Display & Theme**.",
+            "The book name, the large chapter number, the translation badge at the top, the heading and the verses are all in Playfair Display."
+          ]
+        },
+        {
+          "title": "Both places show the same font",
+          "before": "**Font** is on **Playfair Display** from the test before.",
+          "steps": [
+            "Open the **Theme & text** sheet and choose **Go to all settings**, then **Display & Theme**. Look at **Font**.",
+            "Set it to **Lexend**, go back to the reader, and open the **Theme & text** sheet again."
+          ],
+          "expected": [
+            "**Display & Theme** shows **Playfair Display**, the font you picked in the quick settings.",
+            "The sheet then shows **Lexend**."
+          ]
+        },
+        {
+          "title": "Everything in the sheet can be reached on a small screen",
+          "why": "The new dropdown makes the sheet taller.",
+          "steps": [
+            "Turn the phone sideways, or make the browser window short, and open the **Theme & text** sheet.",
+            "Scroll inside the sheet to the bottom."
+          ],
+          "expected": [
+            "You can scroll to **Go to all settings** and select it.",
+            "The **Font** dropdown and the text under it fit the width and aren't cut off."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Fonts in a Custom Branding",
+      "setup": [
+        {
+          "title": "Set Font back to Default, on a computer",
+          "body": "Go back to a normal computer-sized window and set **Font** to **Default** in **Settings**, then **Display & Theme**. Otherwise your own font hides the branding's fonts."
+        },
+        {
+          "title": "Sign in and make a Custom Branding",
+          "body": "Sign in with an email address whose inbox you can check. Open **Your content**, choose **Create**, then **Custom Branding**, and name it `Font test`. Under **Themes**, open the theme that is **Based on** **Light**, and scroll to **Fonts**. You can delete this branding when you're done."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Headings follow the Verse font",
+          "why": "Issue 2363: \"By default, headings follow the scripture font\". Before this change they kept the standard fonts.",
+          "steps": [
+            "Under **Fonts**, set **Verse** to **Playfair Display**. Leave the other fonts alone.",
+            "Look at the sample text beside **Book title**, **Chapter heading** and **Hebrew subtitle**, and at the preview of the theme."
+          ],
+          "expected": [
+            "The samples for **Book title**, **Chapter heading** and **Hebrew subtitle** change to Playfair Display, though you only changed **Verse**.",
+            "In the preview, the title, the heading and the verse are all in Playfair Display."
+          ]
+        },
+        {
+          "title": "A heading can still have its own font",
+          "why": "Issue 2363 says brandings can still set separate heading and text fonts.",
+          "before": "**Verse** is on **Playfair Display** from the test before.",
+          "steps": [
+            "Set **Book title** to **Roboto**.",
+            "Look at the samples and the preview.",
+            "Use the reset button beside **Book title** (it appears once you've changed the font)."
+          ],
+          "expected": [
+            "After you choose **Roboto**, only the book title changes to Roboto. The heading and verse stay in Playfair Display.",
+            "After the reset, the book title goes back to Playfair Display, the Verse font."
+          ]
+        },
+        {
+          "title": "A reader's own font beats the branding's fonts",
+          "why": "Issue 2363 asks for the reader's font to win even over a branding, for example for someone who needs a dyslexia-friendly font, and for **Default** to mean the branding's fonts.",
+          "steps": [
+            "Set **Verse** to **Playfair Display** and **Book title** to **Roboto**, then save.",
+            "Select **Share** in the editor to copy the branding's link, and open it in a new private/incognito window. Open **Psalms 3**.",
+            "In that window, set **Font** to **Lexend** in **Settings**, then **Display & Theme**.",
+            "Set **Font** back to **Default**."
+          ],
+          "expected": [
+            "At first the book name is in Roboto, and the heading and verses are in Playfair Display.",
+            "With **Lexend** chosen, the book name, chapter number, heading and verses are all in Lexend.",
+            "Back on **Default**, the branding's own fonts return: Roboto for the book name and Playfair Display for the rest."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A branding with no font changes looks as before",
+          "why": "Headings should only follow the verse font when the branding sets one.",
+          "before": "You're signed in.",
+          "steps": [
+            "Make another Custom Branding, open its Light theme, and change only the **Primary** color.",
+            "Look at the preview of the theme and the **Fonts** samples."
+          ],
+          "expected": [
+            "The book title is in the standard font with small feet (Newsreader). The chapter heading and verse are in the standard plain font (Plus Jakarta Sans)."
+          ]
+        },
+        {
+          "title": "The other quick settings still work",
+          "steps": [
+            "In the phone layout, open the **Theme & text** sheet.",
+            "Make the text larger, change the line spacing, choose another **UI size**, and switch **Keep screen awake** on and off."
+          ],
+          "expected": [
+            "Each one still does what it says, and the **Font** choice stays the same."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The AI assistant tools for Custom Branding now mention Lexend and that headings follow the verse font. These are text changes only.",
+    "Other languages. Only the English wording changed, so in another language the label is still that language's words for \"Scripture Font\", and the new text under it is in English until translators add it."
+  ]
+}
