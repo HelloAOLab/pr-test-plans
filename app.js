@@ -80,24 +80,6 @@ const PROJECT_HELP = {
   },
 };
 
-// The device rarely changes between plans, so testers only type it once.
-const DEVICE_KEY = "pr-test-plans:device";
-function rememberedDevice() {
-  try {
-    return localStorage.getItem(DEVICE_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-function rememberDevice(device) {
-  try {
-    if (device) localStorage.setItem(DEVICE_KEY, device);
-    else localStorage.removeItem(DEVICE_KEY);
-  } catch {
-    // Storage blocked: they type it again on the next plan.
-  }
-}
-
 const devMode = new URLSearchParams(location.search).get("dev") === "true";
 
 // Keeps ?dev=true on the way back home so the examples stay listed.
@@ -326,8 +308,6 @@ function renderPlan(id, plan, revisions) {
     }
   };
   const state = load();
-  // What this plan was tested on wins over what was used most recently.
-  state.env ||= rememberedDevice();
 
   const storageNotice = el("p", { class: "notice" });
   storageNotice.textContent =
@@ -570,7 +550,7 @@ function renderPlan(id, plan, revisions) {
       el(
         "label",
         { for: "tester-env" },
-        'Device and browser <span class="hint">(where you\'re running the tests; remembered for your next plan)</span>'
+        'Device and browser <span class="hint">(where you\'re running the tests)</span>'
       )
     );
     const input = el("input", {
@@ -583,7 +563,6 @@ function renderPlan(id, plan, revisions) {
     input.addEventListener("input", () => {
       state.env = input.value;
       save();
-      rememberDevice(input.value.trim());
       refreshPreview();
     });
     field.appendChild(input);
@@ -926,22 +905,18 @@ function renderPlan(id, plan, revisions) {
 
   function renderFinishNotice() {
     const items = thingsToCheck();
-    // Remembered from an earlier plan, so give them a chance to spot an old one.
-    const device = state.env.trim()
-      ? `<p>Device and browser: <strong>${esc(state.env.trim())}</strong>. <a href="#device-check">Change</a></p>`
-      : "";
     barCopyBtn.textContent = items.length ? "Review and copy" : "Copy results";
     if (items.length) {
       setNotice(
         finishNotice,
         "",
-        `<p><strong>Before you copy</strong></p><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>${device}<p>You can still copy your results. They'll mention anything left on this list.</p>`
+        `<p><strong>Before you copy</strong></p><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul><p>You can still copy your results. They'll mention anything left on this list.</p>`
       );
     } else {
       setNotice(
         finishNotice,
         "good",
-        `<p>Ready to copy. Every test is marked${checksCommits ? " and your build is confirmed" : ""}.</p>${device}`
+        `<p>Ready to copy. Every test is marked${checksCommits ? " and your build is confirmed" : ""}.</p>`
       );
     }
   }
@@ -1050,7 +1025,7 @@ function renderPlan(id, plan, revisions) {
       toast(
         count
           ? `Copied, but there ${count === 1 ? "is 1 thing" : `are ${count} things`} to check. See "Before you copy" at the bottom of the page.`
-          : `Copied, with "${state.env.trim()}" as your device and browser. Paste it into a comment on the pull request.`
+          : "Copied. Paste it into a comment on the pull request."
       );
     };
     // Browsers only allow copying right after a click. Handing over a promise
