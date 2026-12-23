@@ -744,7 +744,7 @@ function renderPlan(id, plan, revisions) {
       setNotice(
         planNotice,
         "",
-        `<p><strong>You said this plan still applies.</strong> ${versions} Since then, ${describeChanges(check.changes)}. ${seeChanges}</p><p>Your reason: ${esc(check.reason)}</p><p><button type="button" id="accept-undo">Change my mind</button></p>`
+        `<p><strong>You said this plan still applies.</strong> ${versions} Since then, ${describeChanges(check.changes)}. ${seeChanges}</p><p>Your reason: ${esc(check.reason)}</p><p><button type="button" id="accept-undo">I changed my mind</button></p>`
       );
       return;
     }
