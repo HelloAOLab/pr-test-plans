@@ -3,8 +3,10 @@ import assert from "node:assert/strict";
 import {
   checkBuild,
   checkPlan,
+  comparisonUrls,
   parseCommit,
   pullRequestApiUrl,
+  readComparison,
   readPullRequest,
   sameCommit,
 } from "../lib/commit-check.js";
@@ -40,8 +42,18 @@ test("the commit is found in whatever a tester pastes", () => {
 test("a build matches, doesn't match, or can't be read", () => {
   assert.deepEqual(checkBuild(OLD, "  "), { status: "empty" });
   assert.deepEqual(checkBuild(OLD, "the latest one"), { status: "unreadable" });
-  assert.deepEqual(checkBuild(OLD, "v1.9.0 · 750da28"), { status: "match", commit: "750da28" });
-  assert.deepEqual(checkBuild(OLD, NEW), { status: "mismatch", commit: NEW });
+  assert.deepEqual(checkBuild(OLD, "v1.9.0 · 750da28"), { status: "match", commit: "750da28", newest: false });
+  assert.deepEqual(checkBuild(OLD, NEW), { status: "mismatch", commit: NEW, newest: false });
+});
+
+test("the newest build is right only while the plan still applies to it", () => {
+  const head = { sha: NEW, open: true };
+  for (const status of ["unaffected", "accepted"]) {
+    assert.deepEqual(checkBuild(OLD, NEW, { status, head }), { status: "match", commit: NEW, newest: true });
+    assert.equal(checkBuild(OLD, "abcdef1", { status, head }).status, "mismatch");
+    assert.equal(checkBuild(OLD, OLD, { status, head }).status, "match");
+  }
+  assert.deepEqual(checkBuild(OLD, NEW, { status: "outdated", head }), { status: "mismatch", commit: NEW, newest: true });
 });
 
 test("a plan is current only when it's for the pull request's newest commit", () => {
@@ -66,6 +78,69 @@ test("a plan is current only when it's for the pull request's newest commit", ()
   assert.equal(check(null).status, "unknown");
   assert.equal(check(null).newerRevision.id, "seed-bible/1/bbbbbbb");
   assert.equal(check(NEW, []).status, "outdated");
+});
+
+test("documentation and tests don't count as app changes; anything else does", () => {
+  const appFiles = (...files) =>
+    readComparison({ status: "ahead", total_commits: 2, files: files.map((f) => (typeof f === "string" ? { filename: f } : f)) }).appFiles;
+  assert.equal(
+    appFiles("README.md", "docs/setup.png", "test/unit/a.ts", "tests/b.js", "src/a.test.tsx", "src/__tests__/c.ts", "lib/d.spec.mjs"),
+    0
+  );
+  for (const file of ["src/app.tsx", "src/docs/Page.tsx", "src/test/x.ts", "i18n/en.json", ".github/workflows/cd.yml", "package.json"]) {
+    assert.equal(appFiles("README.md", file), 1, file);
+  }
+  assert.equal(appFiles({ filename: "docs/old.ts", previous_filename: "src/old.ts" }), 1, "moved out of the app");
+});
+
+test("a comparison that may be incomplete isn't trusted", () => {
+  const files = (n) => Array.from({ length: n }, () => ({ filename: "README.md" }));
+  assert.deepEqual(readComparison({ status: "ahead", total_commits: 1, files: files(299) }), { commits: 1, appFiles: 0 });
+  for (const bad of [
+    null,
+    { message: "Not Found" },
+    { status: "ahead", total_commits: 1 },
+    { status: "ahead", total_commits: 1, files: files(300) },
+    { status: "diverged", total_commits: 1, files: files(1) },
+    { status: "behind", total_commits: 0, files: [] },
+  ]) {
+    assert.equal(readComparison(bad), null, JSON.stringify(bad)?.slice(0, 60));
+  }
+});
+
+test("a plan still applies after harmless changes, or when a tester says so with a reason", () => {
+  const id = "seed-bible/1/750da28";
+  const own = { id, commit: OLD };
+  const check = (extra) =>
+    checkPlan({ id, commit: OLD, head: { sha: NEW, open: true }, changes: { commits: 1, appFiles: 2 }, revisions: [own], ...extra });
+  const accepted = { commit: NEW, reason: " Fixed a typo " };
+
+  assert.equal(check({ changes: { commits: 1, appFiles: 0 } }).status, "unaffected");
+  assert.equal(check().canAccept, true);
+  assert.equal(check({ accepted }).status, "accepted");
+  assert.equal(check({ accepted }).reason, "Fixed a typo");
+
+  for (const [why, extra] of [
+    ["no reason", { accepted: { commit: NEW, reason: "  " } }],
+    ["another push since", { accepted: { ...accepted, commit: "abcdef1" } }],
+    ["not known what changed", { accepted, changes: null }],
+    ["a plan for the newest commit exists", { accepted, revisions: [{ id: "seed-bible/1/6651251", commit: NEW }, own] }],
+    ["a newer plan exists", { accepted, revisions: [{ id: "seed-bible/1/bbbbbbb", commit: "bbbbbbb" }, own] }],
+    ["the pull request is closed", { accepted, head: { sha: NEW, open: false } }],
+  ]) {
+    assert.equal(check(extra).status, "outdated", why);
+  }
+  assert.equal(check({ changes: null }).canAccept, false);
+});
+
+test("comparison addresses are only built from safe parts", () => {
+  const pr = { repo: "HelloAOLab/seed-bible", number: 1, commit: OLD };
+  assert.deepEqual(comparisonUrls(pr, NEW), {
+    api: `https://api.github.com/repos/HelloAOLab/seed-bible/compare/${OLD}...${NEW}?per_page=1`,
+    page: `https://github.com/HelloAOLab/seed-bible/compare/${OLD}...${NEW}`,
+  });
+  assert.equal(comparisonUrls(pr, "main"), null);
+  assert.equal(comparisonUrls({ ...pr, repo: "a/.." }, NEW), null);
 });
 
 test("only a real pull request response counts as an answer", () => {

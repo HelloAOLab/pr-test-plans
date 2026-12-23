@@ -1,7 +1,15 @@
-import { checkBuild, checkPlan, pullRequestApiUrl, readPullRequest } from "./lib/commit-check.js";
+import {
+  checkBuild,
+  checkPlan,
+  comparisonUrls,
+  pullRequestApiUrl,
+  readComparison,
+  readPullRequest,
+} from "./lib/commit-check.js";
 import {
   STATUSES,
   STATUS_ORDER,
+  describeChanges,
   isExamplePlan,
   normalizePlan,
   parsePlanRef,
@@ -277,7 +285,7 @@ function renderPlan(id, plan, revisions) {
 
   const STORE_KEY = storageKey(id);
   let storageOk = true;
-  const blank = () => ({ tester: "", env: "", build: "", results: {} });
+  const blank = () => ({ tester: "", env: "", build: "", stillApplies: null, results: {} });
   const load = () => {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
@@ -286,6 +294,10 @@ function renderPlan(id, plan, revisions) {
         tester: typeof s.tester === "string" ? s.tester : "",
         env: typeof s.env === "string" ? s.env : "",
         build: typeof s.build === "string" ? s.build : "",
+        stillApplies:
+          typeof s.stillApplies?.commit === "string" && typeof s.stillApplies.reason === "string"
+            ? s.stillApplies
+            : null,
         results: s.results && typeof s.results === "object" ? s.results : {},
       };
     } catch {
@@ -323,8 +335,17 @@ function renderPlan(id, plan, revisions) {
   // Plans that don't name a commit have nothing to compare, so no checks.
   const checksCommits = Boolean(plan.pr?.commit);
   let head = null;
-  const planCheck = () => checkPlan({ id, commit: plan.pr?.commit, head, revisions });
-  const buildCheck = () => checkBuild(plan.pr?.commit, state.build);
+  let comparison = null; // { sha, changes }: what changed between the plan's commit and sha
+  const planCheck = () =>
+    checkPlan({
+      id,
+      commit: plan.pr?.commit,
+      head,
+      changes: comparison && comparison.sha === head?.sha ? comparison.changes : null,
+      accepted: state.stillApplies,
+      revisions,
+    });
+  const buildCheck = () => checkBuild(plan.pr?.commit, state.build, planCheck());
   const markdown = () =>
     toResultsMarkdown(plan, state, {
       planUrl: planUrl(id),
@@ -360,6 +381,8 @@ function renderPlan(id, plan, revisions) {
 
   const planNotice = el("div", { id: "plan-check", role: "status" });
   header.appendChild(planNotice);
+  const acceptBox = renderAcceptBox();
+  header.appendChild(acceptBox);
   const historyEl = el("details", { class: "history" });
   header.appendChild(historyEl);
   function renderHistory() {
@@ -408,8 +431,56 @@ function renderPlan(id, plan, revisions) {
     app.appendChild(sec);
   }
 
+  // For small changes that don't affect the tests, so a typo fix doesn't need a
+  // whole new plan. The reason is required because reviewers see it.
+  function renderAcceptBox() {
+    const box = el("form", { class: "check-box", id: "accept-check" });
+    box.appendChild(el("h3", null, "Is it only a small change?"));
+    box.appendChild(
+      el(
+        "p",
+        { class: "intro" },
+        "If you've looked at what changed and none of it affects these tests, you can keep using this plan. Your reason goes in the results you copy."
+      )
+    );
+    const field = el("div", { class: "field" });
+    field.appendChild(el("label", { for: "accept-reason" }, "Why does this plan still apply?"));
+    const input = el("input", {
+      type: "text",
+      id: "accept-reason",
+      placeholder: "e.g. It only fixed a typo in a label",
+      autocomplete: "off",
+      required: "",
+    });
+    field.appendChild(input);
+    box.appendChild(field);
+    box.appendChild(el("div", null, '<button type="submit">This plan still applies</button>'));
+    box.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!input.value.trim()) {
+        input.value = "";
+        input.reportValidity();
+        return;
+      }
+      state.stillApplies = { commit: head.sha, reason: input.value.trim() };
+      input.value = "";
+      save();
+      renderChecks();
+      document.getElementById("accept-undo")?.focus();
+    });
+    return box;
+  }
+  planNotice.addEventListener("click", (event) => {
+    if (event.target.id !== "accept-undo") return;
+    document.getElementById("accept-reason").value = state.stillApplies?.reason ?? "";
+    state.stillApplies = null;
+    save();
+    renderChecks();
+    document.getElementById("accept-reason").focus();
+  });
+
   function renderBuildBox() {
-    const box = el("div", { class: "build-check", id: "build-check" });
+    const box = el("div", { class: "check-box", id: "build-check" });
     box.appendChild(el("h3", null, "Check that you're testing the right build"));
     box.appendChild(
       el(
@@ -655,7 +726,28 @@ function renderPlan(id, plan, revisions) {
     }
 
     const parts = [];
+    const urls = comparisonUrls(plan.pr, check.head.sha);
+    const seeChanges = urls
+      ? `<a href="${esc(urls.page)}" target="_blank" rel="noopener">See what changed</a>`
+      : "";
     const versions = `This plan was written for commit ${code(plan.pr.commit)}, but the pull request ${check.head.open ? "is now" : "ended"} at ${code(check.head.sha)}.`;
+    if (check.status === "unaffected") {
+      const own = check.headRevision ?? newer;
+      setNotice(
+        planNotice,
+        "good",
+        `This plan still applies. The pull request is ${check.head.open ? "now" : ""} at ${code(check.head.sha)}, but only documentation or tests changed since this plan was written. ${seeChanges}${own ? ` · ${planLink(own, "Open the newest plan")}` : ""}`
+      );
+      return;
+    }
+    if (check.status === "accepted") {
+      setNotice(
+        planNotice,
+        "",
+        `<p><strong>You said this plan still applies.</strong> ${versions} Since then, ${describeChanges(check.changes)}. ${seeChanges}</p><p>Your reason: ${esc(check.reason)}</p><p><button type="button" id="accept-undo">Change my mind</button></p>`
+      );
+      return;
+    }
     if (!check.head.open) {
       parts.push(
         `<p><strong>This pull request is closed, and this isn't a plan for its final code.</strong> ${versions}</p>`
@@ -664,15 +756,23 @@ function renderPlan(id, plan, revisions) {
       setNotice(planNotice, "", parts.join(""));
       return;
     }
-    parts.push(`<p class="notice-title">Stop: this plan is out of date</p>`, `<p>${versions}</p>`);
+    parts.push(
+      `<p class="notice-title">${check.changes ? "The code has changed since this plan was written" : "Stop: this plan is out of date"}</p>`,
+      `<p>${versions}${check.changes ? ` Since then, ${describeChanges(check.changes)}.` : ""} ${seeChanges}</p>`
+    );
     if (check.headRevision) {
       parts.push(
         `<p><strong>${planLink(check.headRevision, "Open the plan for the newest code")}</strong>. Your results on this page are kept.</p>`
       );
+    } else if (newer) {
+      // The newest plan runs its own check, and says what to do if it's old too.
+      parts.push(
+        `<p><strong>${planLink(newer, "Open the newest plan")}</strong>${newer.commit ? `, written for ${code(newer.commit)}` : ""}. The code has changed since that one too, but it's closer. Your results on this page are kept.</p>`
+      );
     } else {
       const steps = PROJECT_HELP[plan.pr.repo]?.newPlanSteps(prLink);
       parts.push(
-        `<p>There's no plan for the newest code yet. ${steps ? "To get one:" : `Ask the author of the ${prLink} for a new one before you test.`}</p>`
+        `<p>There's no plan for the newest code yet. ${steps ? `${check.canAccept ? "If the changes affect these tests, get a new one" : "To get one"}:` : `Ask the author of the ${prLink} for a new one before you test.`}</p>`
       );
       if (steps) {
         parts.push(
@@ -680,7 +780,6 @@ function renderPlan(id, plan, revisions) {
           `<p>If someone has already done this, the new plan may still be on its way.</p>`
         );
       }
-      if (newer) parts.push(`<p>${planLink(newer, "A newer plan than this one")} exists, but it's out of date too.</p>`);
     }
     setNotice(planNotice, "serious", parts.join(""));
   }
@@ -695,7 +794,19 @@ function renderPlan(id, plan, revisions) {
         "There's no commit in that text. A commit is 7 to 40 characters, using only the numbers 0–9 and the letters a–f."
       );
     } else if (check.status === "match") {
-      setNotice(buildNotice, "good", "Right build. It matches this plan.");
+      setNotice(
+        buildNotice,
+        "good",
+        check.newest
+          ? "Right build. It's the pull request's newest commit, and this plan still applies to it."
+          : "Right build. It matches this plan."
+      );
+    } else if (check.newest) {
+      setNotice(
+        buildNotice,
+        "serious",
+        `<strong>This plan is for an older build than yours.</strong> You're testing the newest commit, ${code(check.commit)}, but this plan is for ${code(plan.pr.commit)}. <a href="#plan-check">See what to do</a>`
+      );
     } else {
       const own = revisions.find((r) => checkBuild(r.commit, check.commit).status === "match");
       const next = [];
@@ -717,12 +828,15 @@ function renderPlan(id, plan, revisions) {
   function renderChecks() {
     const forPlan = planCheck();
     renderPlanNotice(forPlan);
+    acceptBox.hidden = !forPlan.canAccept;
     const alerts = [];
     if (checksCommits) {
       const forBuild = buildCheck();
       renderBuildNotice(forBuild, forPlan.status);
       if (forPlan.status === "outdated" && forPlan.head.open) {
-        alerts.push('This plan is out of date. <a href="#plan-check">What to do</a>');
+        alerts.push(
+          `${forPlan.changes ? "The code has changed since this plan was written." : "This plan is out of date."} <a href="#plan-check">What to do</a>`
+        );
       }
       if (forBuild.status === "mismatch") {
         alerts.push('You\'re testing a different build. <a href="#build-check">See details</a>');
@@ -732,6 +846,17 @@ function renderPlan(id, plan, revisions) {
     bar.hidden = !alerts.length;
     bar.innerHTML = alerts.map((a) => `⚠️ ${a}`).join("<br>");
     refreshPreview();
+  }
+
+  // Throws if GitHub is unreachable, too slow, or refuses.
+  async function askGitHub(url, read) {
+    const res = await fetch(url, {
+      headers: { Accept: "application/vnd.github+json" },
+      cache: "no-cache",
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return read(await res.json());
   }
 
   // GitHub allows 60 of these an hour per internet connection, and testers
@@ -745,21 +870,25 @@ function renderPlan(id, plan, revisions) {
     if (Date.now() - lastCheck < maxAgeMs) return Promise.resolve();
     lastCheck = Date.now();
     running = (async () => {
-      const wasOutdated = planCheck().status === "outdated";
+      const { status } = planCheck();
+      const wasOld = status === "outdated" || status === "accepted";
       let latest = null;
       try {
-        const res = await fetch(apiUrl, {
-          headers: { Accept: "application/vnd.github+json" },
-          cache: "no-cache",
-          signal: AbortSignal.timeout(4000),
-        });
-        if (res.ok) latest = readPullRequest(await res.json());
+        latest = await askGitHub(apiUrl, readPullRequest);
       } catch {
         // Offline, blocked or too slow: reported as "couldn't check".
       }
       // An old "up to date" can't be trusted after a failed check, but a plan
       // that was already out of date still is.
-      if (latest || !wasOutdated) head = latest;
+      if (latest || !wasOld) head = latest;
+      // What changed between two commits never changes, so ask once per commit.
+      if (head && checkPlan({ id, commit: plan.pr.commit, head }).status !== "current" && comparison?.sha !== head.sha) {
+        try {
+          comparison = { sha: head.sha, changes: await askGitHub(comparisonUrls(plan.pr, head.sha).api, readComparison) };
+        } catch {
+          // Not known what changed: keeps the strongest warning, and asks again next time.
+        }
+      }
       const newRevisions = await loadRevisions(parsePlanRef(id));
       if (newRevisions?.length) {
         revisions = newRevisions;

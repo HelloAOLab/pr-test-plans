@@ -210,6 +210,24 @@ test("copied results warn about an old plan or the wrong build", () => {
   }
 });
 
+test("copied results say when a plan for an older commit still applies", () => {
+  const plan = normalizePlan(prPlan(1789, "0123456789abcdef", "2026-10-07T18:00:00Z"));
+  const head = { sha: "fedcba9876543210" };
+  const copy = (planCheck, build) => toResultsMarkdown(plan, {}, { checks: { plan: { head, ...planCheck }, build } });
+  const newest = { status: "match", commit: "fedcba9", newest: true };
+
+  const harmless = copy({ status: "unaffected", changes: { commits: 1, appFiles: 0 } }, newest);
+  assert.match(harmless, /Commit `0123456` · Only documentation or tests changed since, up to `fedcba9` · Tested on build `fedcba9`/);
+  assert.doesNotMatch(harmless, /⚠️|ℹ️/);
+
+  const accepted = copy({ status: "accepted", reason: "Fixed a typo", changes: { commits: 1, appFiles: 2 } }, newest);
+  assert.match(accepted, /> ℹ️ .*tester says it still applies.* 1 commit changed 2 files, not counting documentation and tests\. Their reason: Fixed a typo\n/);
+  assert.doesNotMatch(accepted, /⚠️/);
+
+  const outdated = copy({ status: "outdated", changes: { commits: 3, appFiles: 1 } }, newest);
+  assert.match(outdated, /older commit\.\*\* .* 3 commits changed 1 file, not counting documentation and tests\./);
+});
+
 test("plans without a commit get no commit warnings", () => {
   const md = toResultsMarkdown(normalizePlan(example()), {}, {
     checks: { plan: { status: "unknown" }, build: { status: "empty" } },

@@ -359,10 +359,11 @@ button.danger[data-armed="true"] {
   padding-left: 1.4em;
 }
 #plan-check,
+#accept-check,
 #build-check {
   scroll-margin-top: 150px;
 }
-.build-check {
+.check-box {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -371,10 +372,10 @@ button.danger[data-armed="true"] {
   gap: 10px;
   min-width: 0;
 }
-.build-check h3 {
+.check-box h3 {
   font-size: 16px;
 }
-.build-check .notice:empty {
+.check-box .notice:empty {
   display: none;
 }
 
