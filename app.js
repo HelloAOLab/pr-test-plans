@@ -5,6 +5,7 @@ import {
   pullRequestApiUrl,
   readComparison,
   readPullRequest,
+  sameCommit,
 } from "./lib/commit-check.js";
 import {
   STATUSES,
@@ -339,22 +340,23 @@ function renderPlan(id, plan, revisions) {
   let head = null;
   let lastCheckFailed = false;
   let comparison = null; // { sha, changes }: what changed between the plan's commit and sha
-  const planCheck = () =>
+  let waitingForGitHub = false; // from asking for the newest commit until the answer or an error
+  const planCheck = (unconfirmed = lastCheckFailed) =>
     checkPlan({
       id,
       commit: plan.pr?.commit,
       head,
       changes: comparison && comparison.sha === head?.sha ? comparison.changes : null,
       accepted: state.stillApplies,
-      lastCheckFailed,
+      lastCheckFailed: unconfirmed,
       revisions,
     });
   const buildCheck = () => checkBuild(plan.pr?.commit, state.build, planCheck());
-  const markdown = () =>
+  const markdown = (unconfirmed) =>
     toResultsMarkdown(plan, state, {
       planUrl: planUrl(id),
       date: today(),
-      checks: checksCommits ? { plan: planCheck(), build: buildCheck() } : undefined,
+      checks: checksCommits ? { plan: planCheck(unconfirmed), build: buildCheck() } : undefined,
     });
 
   // Header
@@ -472,7 +474,7 @@ function renderPlan(id, plan, revisions) {
       }
       if (reviewing !== head.sha) {
         renderChecks();
-        document.getElementById("see-changes").focus();
+        document.getElementById("see-changes")?.focus();
         return;
       }
       state.stillApplies = { commit: reviewing, reason: input.value.trim() };
@@ -736,7 +738,7 @@ function renderPlan(id, plan, revisions) {
       return;
     }
     if (check.status === "unknown") {
-      if (running) setNotice(planNotice, "plain", "Checking whether this plan is up to date…");
+      if (waitingForGitHub) setNotice(planNotice, "plain", "Checking whether this plan is up to date…");
       else {
         setNotice(
           planNotice,
@@ -833,10 +835,10 @@ function renderPlan(id, plan, revisions) {
       setNotice(
         buildNotice,
         "serious",
-        `<strong>This plan is for an older build than yours.</strong> You're testing the newest commit, ${code(check.commit)}, but this plan is for ${code(plan.pr.commit)}. <a href="#plan-check">See what to do</a>`
+        `<strong>This plan is for an older build than yours.</strong> You're testing ${lastCheckFailed ? `${code(check.commit)}, which was the newest commit when last checked` : `the newest commit, ${code(check.commit)}`}, but this plan is for ${code(plan.pr.commit)}. <a href="#plan-check">See what to do</a>`
       );
     } else {
-      const own = revisions.find((r) => checkBuild(r.commit, check.commit).status === "match");
+      const own = revisions.find((r) => sameCommit(r.commit, check.commit));
       const next = [];
       if (own) next.push(planLink(own, "Open the plan for the build you're testing"));
       // Don't send anyone to the old build when the plan itself is out of date.
@@ -857,13 +859,16 @@ function renderPlan(id, plan, revisions) {
   // things to check: it only copies once that list is empty.
   const barCopyBtn = document.getElementById("copy-btn");
   function reviewOrCopy() {
-    if (!thingsToCheck().length) {
+    if (!thingsToCheck().length && !firstAnswerPending()) {
       copyResults();
       return;
     }
     finish.scrollIntoView({ block: "start" });
     finishNotice.focus({ preventScroll: true });
   }
+
+  // Nothing is known about the plan yet, so the page can't call it ready.
+  const firstAnswerPending = () => checksCommits && waitingForGitHub && planCheck().status === "unknown";
 
   // What's missing from the results or might make them unreliable, as HTML.
   function thingsToCheck() {
@@ -897,7 +902,7 @@ function renderPlan(id, plan, revisions) {
     const check = planCheck();
     if (check.status === "outdated") {
       items.push('<strong>This plan is for an older commit.</strong> <a href="#plan-check">See details</a>');
-    } else if ((check.status === "unknown" || check.unconfirmed) && !running) {
+    } else if ((check.status === "unknown" || check.unconfirmed) && !waitingForGitHub) {
       items.push('<strong>The page couldn\'t check for newer commits.</strong> <a href="#plan-check">See details</a>');
     }
     return items;
@@ -905,13 +910,16 @@ function renderPlan(id, plan, revisions) {
 
   function renderFinishNotice() {
     const items = thingsToCheck();
-    barCopyBtn.textContent = items.length ? "Review and copy" : "Copy results";
+    const checking = firstAnswerPending();
+    barCopyBtn.textContent = items.length || checking ? "Review and copy" : "Copy results";
     if (items.length) {
       setNotice(
         finishNotice,
         "",
         `<p><strong>Before you copy</strong></p><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul><p>You can still copy your results. They'll mention anything left on this list.</p>`
       );
+    } else if (checking) {
+      setNotice(finishNotice, "plain", "Checking whether this plan is up to date…");
     } else {
       setNotice(
         finishNotice,
@@ -969,7 +977,10 @@ function renderPlan(id, plan, revisions) {
     if (running) return running;
     if (Date.now() - lastCheck < (retrySoon ? Math.min(maxAgeMs, 15 * 1000) : maxAgeMs)) return Promise.resolve();
     lastCheck = Date.now();
+    waitingForGitHub = true;
     running = (async () => {
+      // Doesn't depend on GitHub's answer, so don't make copying wait for both.
+      const revisionsLoaded = Promise.race([loadRevisions(parsePlanRef(id)), wait(4000)]);
       let latest = null;
       let brief = false;
       try {
@@ -980,6 +991,7 @@ function renderPlan(id, plan, revisions) {
       }
       if (latest) head = latest;
       lastCheckFailed = !latest;
+      waitingForGitHub = false;
       // What changed between two commits never changes, so ask once per commit.
       if (head && checkPlan({ id, commit: plan.pr.commit, head }).status !== "current" && comparison?.sha !== head.sha) {
         try {
@@ -990,7 +1002,7 @@ function renderPlan(id, plan, revisions) {
         }
       }
       retrySoon = brief;
-      const newRevisions = await Promise.race([loadRevisions(parsePlanRef(id)), wait(4000)]);
+      const newRevisions = await revisionsLoaded;
       if (newRevisions?.length) {
         revisions = newRevisions;
         renderHistory();
@@ -1010,17 +1022,19 @@ function renderPlan(id, plan, revisions) {
   async function copyResults() {
     const check = checkForNewCommits(60 * 1000);
     if (running) toast("Checking for newer commits, then copying…");
-    const text = Promise.race([check.then(() => true), wait(3000)]).then((finished) => {
-      if (!finished) {
-        // Copy what's known rather than keep them waiting, and say it wasn't
-        // checked. The check carries on and corrects the page when it's done.
-        lastCheckFailed = true;
-        renderChecks();
-      }
-      previewArea.value = markdown();
+    let copiedUnchecked = false;
+    const text = Promise.race([check, wait(3000)]).then(() => {
+      // Copy what's known rather than keep them waiting. If GitHub hasn't
+      // answered yet, only this copy says so: the check carries on.
+      copiedUnchecked = waitingForGitHub;
+      previewArea.value = markdown(copiedUnchecked || lastCheckFailed);
       return previewArea.value;
     });
     const copied = () => {
+      if (copiedUnchecked) {
+        toast("Copied, but the check for newer commits hadn't finished. To include its answer, copy again in a few seconds.");
+        return;
+      }
       const count = thingsToCheck().length;
       toast(
         count
@@ -1131,8 +1145,8 @@ function renderPlan(id, plan, revisions) {
   barCopyBtn.addEventListener("click", reviewOrCopy);
   document.getElementById("next-btn").addEventListener("click", nextUntested);
   document.getElementById("bar").hidden = false;
-  refresh();
   checkForNewCommits(0);
+  refresh();
   renderChecks();
 }
 
