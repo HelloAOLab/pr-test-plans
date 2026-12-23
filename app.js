@@ -697,6 +697,8 @@ function renderPlan(id, plan, revisions) {
       "Copy your results and paste them into a comment on the pull request. Tests you didn't get to are listed as not tested."
     )
   );
+  const finishNotice = el("div", { id: "finish-check" });
+  finish.appendChild(finishNotice);
   const actions = el("div", { class: "finish-actions" });
   const copy2 = el("button", { type: "button", class: "primary", id: "copy-btn-2" }, "Copy results");
   const clearBtn = el("button", { type: "button", class: "danger", id: "clear-btn" }, "Clear my results");
@@ -865,6 +867,56 @@ function renderPlan(id, plan, revisions) {
     }
   }
 
+  // What's missing from the results or might make them unreliable, as HTML.
+  function thingsToCheck() {
+    const items = [];
+    const unmarked = plan.tests.filter((t) => !result(t.id).status);
+    if (unmarked.length === plan.tests.length) items.push("<strong>No tests are marked yet.</strong>");
+    else if (unmarked.length) {
+      const links = unmarked.map((t) => `<a href="#${esc(t.id)}">${esc(t.id)}</a>`).join(", ");
+      items.push(
+        `<strong>${unmarked.length === 1 ? "1 test isn't marked" : `${unmarked.length} tests aren't marked`}:</strong> ${links}`
+      );
+    }
+    if (!checksCommits) return items;
+
+    const build = buildCheck();
+    if (build.status === "empty") {
+      items.push('<strong>You haven\'t said which build you tested.</strong> <a href="#build-check">Add your build</a>');
+    } else if (build.status === "unreadable") {
+      items.push('<strong>The build you entered doesn\'t include a commit.</strong> <a href="#build-check">Fix your build</a>');
+    } else if (build.status === "mismatch") {
+      items.push(
+        `<strong>You tested a different build.</strong> You tested ${code(build.commit)}, but this plan is for ${code(plan.pr.commit)}. <a href="#build-check">See details</a>`
+      );
+    }
+
+    const check = planCheck();
+    if (check.status === "outdated") {
+      items.push('<strong>This plan is for an older commit.</strong> <a href="#plan-check">See details</a>');
+    } else if ((check.status === "unknown" || check.unconfirmed) && !running) {
+      items.push('<strong>The page couldn\'t check for newer commits.</strong> <a href="#plan-check">See details</a>');
+    }
+    return items;
+  }
+
+  function renderFinishNotice() {
+    const items = thingsToCheck();
+    if (items.length) {
+      setNotice(
+        finishNotice,
+        "",
+        `<p><strong>Before you copy</strong></p><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul><p>You can still copy your results. They'll mention anything left on this list.</p>`
+      );
+    } else {
+      setNotice(
+        finishNotice,
+        "good",
+        checksCommits ? "Ready to copy. Every test is marked and your build is confirmed." : "Ready to copy. Every test is marked."
+      );
+    }
+  }
+
   function renderChecks() {
     const forPlan = planCheck();
     renderPlanNotice(forPlan);
@@ -964,12 +1016,14 @@ function renderPlan(id, plan, revisions) {
       previewArea.value = markdown();
       return previewArea.value;
     });
-    const copied = () =>
+    const copied = () => {
+      const count = thingsToCheck().length;
       toast(
-        checksCommits && planCheck().status === "outdated" && head.open
-          ? "Copied, with a warning that this plan is out of date."
+        count
+          ? `Copied, but there ${count === 1 ? "is 1 thing" : `are ${count} things`} to check. See "Before you copy" at the bottom of the page.`
           : "Copied. Paste it into a comment on the pull request."
       );
+    };
     // Browsers only allow copying right after a click. Handing over a promise
     // keeps that permission while the check above finishes.
     try {
@@ -991,11 +1045,8 @@ function renderPlan(id, plan, revisions) {
       } catch {
         ok = false;
       }
-      toast(
-        ok
-          ? "Copied. Paste it into a comment on the pull request."
-          : "Your browser blocked copying. The text is selected below; press Ctrl+C (or Cmd+C on Mac) to copy it."
-      );
+      if (ok) copied();
+      else toast("Your browser blocked copying. The text is selected below; press Ctrl+C (or Cmd+C on Mac) to copy it.");
     };
     if (navigator.clipboard?.writeText) {
       navigator.clipboard
@@ -1048,6 +1099,7 @@ function renderPlan(id, plan, revisions) {
 
   function refreshPreview() {
     previewArea.value = markdown();
+    renderFinishNotice();
   }
 
   function refresh() {
