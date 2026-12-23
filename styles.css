@@ -346,7 +346,8 @@ button.danger[data-armed="true"] {
   border-color: var(--line);
   background: var(--surface-2);
 }
-.notice > * + * {
+.notice > * + *,
+.notice-text > * + * {
   margin-top: 8px;
 }
 .notice .notice-title {
@@ -354,12 +355,22 @@ button.danger[data-armed="true"] {
   font-weight: 700;
   color: var(--fail);
 }
-.notice > ol {
+.notice-text > ol {
   margin-bottom: 0;
   padding-left: 1.4em;
 }
+/* The tester's answer to a notice, inside the same box. */
+.notice > .notice-reply {
+  margin-top: 14px;
+  border-top: 1px solid var(--fail);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+.notice-reply h3 {
+  font-size: 16px;
+}
 #plan-check,
-#accept-check,
 #build-check {
   scroll-margin-top: 150px;
 }

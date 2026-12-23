@@ -379,10 +379,12 @@ function renderPlan(id, plan, revisions) {
   bits.push(`Written ${esc(when(plan.generatedAt))}`);
   header.appendChild(el("p", { class: "meta" }, bits.map((b) => `<span>${b}</span>`).join("")));
 
-  const planNotice = el("div", { id: "plan-check", role: "status" });
-  header.appendChild(planNotice);
+  // The tester's reply sits inside the notice it answers, but outside the part
+  // that's rewritten and read out by screen readers when the status changes.
+  const planNotice = el("div", { id: "plan-check" }, '<div class="notice-text" role="status"></div>');
   const acceptBox = renderAcceptBox();
-  header.appendChild(acceptBox);
+  planNotice.appendChild(acceptBox);
+  header.appendChild(planNotice);
   const historyEl = el("details", { class: "history" });
   header.appendChild(historyEl);
   function renderHistory() {
@@ -434,8 +436,8 @@ function renderPlan(id, plan, revisions) {
   // For small changes that don't affect the tests, so a typo fix doesn't need a
   // whole new plan. The reason is required because reviewers see it.
   function renderAcceptBox() {
-    const box = el("form", { class: "check-box", id: "accept-check" });
-    box.appendChild(el("h3", null, "Is it only a small change?"));
+    const box = el("form", { class: "notice-reply", id: "accept-check" });
+    box.appendChild(el("h3", null, "Or is it only a small change?"));
     box.appendChild(
       el(
         "p",
@@ -685,10 +687,11 @@ function renderPlan(id, plan, revisions) {
 
   function setNotice(node, kind, html) {
     node.className = `notice ${kind}`;
+    const text = node.querySelector(":scope > .notice-text") ?? node;
     // Unchanged text is left alone so screen readers don't repeat it.
-    if (node.dataset.shown === html) return;
-    node.dataset.shown = html;
-    node.innerHTML = html;
+    if (text.dataset.shown === html) return;
+    text.dataset.shown = html;
+    text.innerHTML = html;
   }
 
   const code = (sha) => `<code>${esc(shortSha(sha))}</code>`;
