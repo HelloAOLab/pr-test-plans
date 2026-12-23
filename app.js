@@ -773,15 +773,6 @@ function renderPlan(id, plan, revisions) {
     const unconfirmed = check.unconfirmed
       ? `<p><strong>Couldn't check for newer commits just now.</strong> GitHub didn't answer, or it has been asked too many times in the last hour. Make sure the ${prLink} is still at ${code(check.head.sha)}.</p>`
       : "";
-    if (check.status === "unaffected") {
-      const own = check.headRevision ?? newer;
-      setNotice(
-        planNotice,
-        unconfirmed ? "" : "good",
-        `<p>This plan still applies. The pull request ${at}, but only documentation or tests changed since this plan was written. ${seeChanges}${own ? ` · ${planLink(own, "Open the newest plan")}` : ""}</p>${unconfirmed}`
-      );
-      return;
-    }
     if (check.status === "accepted") {
       setNotice(
         planNotice,
@@ -936,7 +927,7 @@ function renderPlan(id, plan, revisions) {
       // What changed between two commits never changes, so ask once per commit.
       if (head && checkPlan({ id, commit: plan.pr.commit, head }).status !== "current" && comparison?.sha !== head.sha) {
         try {
-          comparison = { sha: head.sha, changes: await askGitHub(comparisonUrls(plan.pr, head.sha).api, (body) => readComparison(body, plan.pr.repo)) };
+          comparison = { sha: head.sha, changes: await askGitHub(comparisonUrls(plan.pr, head.sha).api, readComparison) };
         } catch (err) {
           brief ||= isBriefProblem(err);
           // Not known what changed: keeps the strongest warning, and asks again next time.

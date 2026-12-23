@@ -58,11 +58,10 @@ test("dates and build numbers next to the commit don't hide it", () => {
 
 test("the newest build is right only while the plan still applies to it", () => {
   const head = { sha: NEW, open: true };
-  for (const status of ["unaffected", "accepted"]) {
-    assert.deepEqual(checkBuild(OLD, NEW, { status, head }), { status: "match", commit: NEW, newest: true });
-    assert.equal(checkBuild(OLD, "abcdef1", { status, head }).status, "mismatch");
-    assert.equal(checkBuild(OLD, OLD, { status, head }).status, "match");
-  }
+  const accepted = { status: "accepted", head };
+  assert.deepEqual(checkBuild(OLD, NEW, accepted), { status: "match", commit: NEW, newest: true });
+  assert.equal(checkBuild(OLD, "abcdef1", accepted).status, "mismatch");
+  assert.equal(checkBuild(OLD, OLD, accepted).status, "match");
   assert.deepEqual(checkBuild(OLD, NEW, { status: "outdated", head }), { status: "mismatch", commit: NEW, newest: true });
 });
 
@@ -90,27 +89,9 @@ test("a plan is current only when it's for the pull request's newest commit", ()
   assert.equal(check(NEW, []).status, "outdated");
 });
 
-test("documentation and tests don't count as app changes; anything else does", () => {
-  const count = (repo, files) =>
-    readComparison({ status: "ahead", total_commits: 2, files: files.map((f) => (typeof f === "string" ? { filename: f } : f)) }, repo).appFiles;
-  const appFiles = (...files) => count("HelloAOLab/seed-bible", files);
-  assert.equal(
-    appFiles("README.md", "docs/setup.png", "test/unit/a.ts", "tests/b.js", "src/a.test.tsx", "src/__tests__/c.ts", "lib/d.spec.mjs"),
-    0
-  );
-  for (const file of ["src/app.tsx", "src/docs/Page.tsx", "docs/.vuepress/components/Home.vue", "docs/page.mdx", "src/test/x.ts", "i18n/en.json", ".github/workflows/cd.yml", "package.json"]) {
-    assert.equal(appFiles("README.md", file), 1, file);
-  }
-  assert.equal(appFiles({ filename: "docs/old.ts", previous_filename: "src/old.ts" }), 1, "moved out of the app");
-
-  // Elsewhere documentation may be the product, like bible-api's docs website.
-  assert.equal(count("HelloAOLab/bible-api", ["docs/guide.md", "README.md", "docs/a.png"]), 3);
-  assert.equal(count("HelloAOLab/bible-api", ["test/a.ts", "src/b.test.ts"]), 0);
-});
-
 test("a comparison that may be incomplete isn't trusted", () => {
   const files = (n) => Array.from({ length: n }, () => ({ filename: "README.md" }));
-  assert.deepEqual(readComparison({ status: "ahead", total_commits: 1, files: files(299) }, "HelloAOLab/seed-bible"), { commits: 1, appFiles: 0 });
+  assert.deepEqual(readComparison({ status: "ahead", total_commits: 1, files: files(299) }), { commits: 1, files: 299 });
   for (const bad of [
     null,
     { message: "Not Found" },
@@ -123,14 +104,14 @@ test("a comparison that may be incomplete isn't trusted", () => {
   }
 });
 
-test("a plan still applies after harmless changes, or when a tester says so with a reason", () => {
+test("a plan for an older commit still applies only when a tester says so, with a reason", () => {
   const id = "seed-bible/1/750da28";
   const own = { id, commit: OLD };
   const check = (extra) =>
-    checkPlan({ id, commit: OLD, head: { sha: NEW, open: true }, changes: { commits: 1, appFiles: 2 }, revisions: [own], ...extra });
+    checkPlan({ id, commit: OLD, head: { sha: NEW, open: true }, changes: { commits: 1, files: 2 }, revisions: [own], ...extra });
   const accepted = { commit: NEW, reason: " Fixed a typo " };
 
-  assert.equal(check({ changes: { commits: 1, appFiles: 0 } }).status, "unaffected");
+  assert.equal(check().status, "outdated");
   assert.equal(check().canAccept, true);
   assert.equal(check({ accepted }).status, "accepted");
   assert.equal(check({ accepted }).reason, "Fixed a typo");
@@ -154,12 +135,11 @@ test("after a failed check, nothing is reported as confirmed", () => {
     checkPlan({ id, commit: OLD, head: { sha, open: true }, revisions: [{ id, commit: OLD }], lastCheckFailed: true, ...extra });
   assert.equal(check(OLD).status, "unknown", "an old 'up to date' can't be trusted");
 
-  const changes = { commits: 1, appFiles: 2 };
+  const changes = { commits: 1, files: 2 };
   const accepted = { commit: NEW, reason: "Typo" };
   for (const [status, extra] of [
     ["outdated", { changes }],
     ["accepted", { changes, accepted }],
-    ["unaffected", { changes: { commits: 1, appFiles: 0 } }],
   ]) {
     const result = check(NEW, extra);
     assert.equal(result.status, status);
