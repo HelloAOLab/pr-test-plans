@@ -1,0 +1,267 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add reading plan CRUD tools to MCP server",
+  "summary": "AI assistants connected to Seed Bible can now make, change, publish and delete **reading plans** (a list of sessions, each one sitting's reading), in your own account or in a Custom Branding's content library. Before, they could only do this with playlists. One test, **Moving a reading to another session keeps it marked as read**, is expected to fail at this commit: the tool says readers keep their progress, but they lose it for a moved reading.",
+  "generatedAt": "2026-12-23T21:27:39Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2509,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2509",
+    "branch": "claude/sweet-tesla-kry7rz",
+    "commit": "40940cae909887acf9075fcc92d18edaa936855b"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sweet-tesla-kry7rz/40940cae909887acf9075fcc92d18edaa936855b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Which tests can be run now, and which wait for the merge",
+      "body": "Only the test **Finishing a plan in the app still drops empty sessions**, in the last section, can be done right away, on the preview build. The rest use the **MCP server** (what AI assistants talk to), and its alpha copy only runs code that's been merged into `develop`. So until this pull request is merged, mark those tests **Blocked** with the note \"waiting for merge\". Once it's merged, wait about 10 minutes. Quick check: if the Inspector's tool list (below) has no `createReadingPlan`, alpha isn't updated yet."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari) and an email inbox you can check, to sign in to Seed Bible."
+    },
+    {
+      "title": "Open the preview and sign in",
+      "body": "Open the preview build with the button above and sign in with your email and the code it sends you. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). The tests call this window **the app**. Your plans are under **Profile**, then **Reading plans**. If you can't find **Reading plans** anywhere, reading plans aren't turned on for your account: mark the tests that need it **Blocked** and say so in a note."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for running the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in on the Seed Bible page it sends you to, with the **same email** as in the app. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. Boxes that take a list (**sessions**, **paces**, **changes**) are text boxes: copy the test's text into them exactly, including the square brackets. Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Opening a share link on the preview",
+      "body": "The MCP server's share links start with `https://seedbible.org/en/reading-plan/…`. To open one in this pull request's version of the app, replace `https://seedbible.org` with `https://alpha.seedbible.org/b/claude_sweet-tesla-kry7rz/40940cae909887acf9075fcc92d18edaa936855b` and keep everything after it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A reading plan in your own account",
+      "intro": "Blocked until the merge (see the first setup step). Do these in order.",
+      "tests": [
+        {
+          "title": "Making a plan with sessions gives back a finished plan and its link",
+          "steps": [
+            "Run **createReadingPlan** with **title** `Test Plan 2509`, **description** `A short test plan.`, **coverImage** `https://github.com/HelloAOLab.png`, **paces** `[\"once-daily\", \"every-other-day\"]`, and **sessions** set to:",
+            "`[{\"note\":\"Who does Mark say Jesus is?\",\"readings\":[{\"type\":\"passage\",\"passage\":\"Mark 1:1-20\",\"noteTitle\":\"Look for\",\"note\":\"Watch for the word immediately.\"},{\"type\":\"link\",\"url\":\"https://www.youtube.com/watch?v=jNQXAC9IVRw\",\"title\":\"Overview video\"}]},{\"readings\":[{\"type\":\"passage\",\"passage\":\"Mark 2\"}]},{\"readings\":[{\"type\":\"note\",\"title\":\"Rest\",\"text\":\"Rest today.\"}]}]`",
+            "Copy the `readingPlan` value and the `shareLink` from the answer. The tests below call them the **plan id** and the **share link**."
+          ],
+          "expected": [
+            "The answer has no error and shows `published` `true`, `inLibraryOf` `null`, `sessionCount` `3` and `readingCount` `4`.",
+            "`sessions` lists the three sessions with the passages, link, notes and titles you typed.",
+            "`paces` lists **One session a day** and **One session every other day**.",
+            "`coverImage` is a link, but not the `github.com` one you gave (it was copied into Seed Bible).",
+            "`shareLink` starts with `https://seedbible.org/en/reading-plan/` and ends with `/test-plan-2509`."
+          ]
+        },
+        {
+          "title": "The share link opens the plan for someone signed out",
+          "before": "You need the share link from the previous test.",
+          "steps": [
+            "Open the share link on the preview (see setup) in a **private/incognito window**."
+          ],
+          "expected": [
+            "A window titled **Test Plan 2509** opens with the GitHub logo as its cover, the description `A short test plan.`, **3 sessions**, and a **Start Reading Plan** button."
+          ]
+        },
+        {
+          "title": "The plan shows up in the app and can be read",
+          "steps": [
+            "In the app, reload the page and open **Profile**, then **Reading plans**.",
+            "Under **Not started**, open **Test Plan 2509**.",
+            "Look at the choices under **How do you want to read it?**, choose **At my own pace**, then **Start plan**.",
+            "Look at session 1."
+          ],
+          "expected": [
+            "The plan is listed under **Not started** with its cover and description.",
+            "The choices are one session a day (finishes in 3 days), one session every other day (finishes in 5 days), and **At my own pace**.",
+            "Session 1 lists the Mark 1:1-20 reading and **Overview video**, with a **Reflect** box under them that says `Who does Mark say Jesus is?`."
+          ]
+        },
+        {
+          "title": "Several changes in one call are all saved together",
+          "why": "Every number in one call means the one from before the call, so the changes don't shift each other.",
+          "steps": [
+            "Run **updateReadingPlan** with **readingPlan** set to the plan id, **title** `Test Plan 2509 updated`, and **changes** set to:",
+            "`[{\"action\":\"deleteSessions\",\"sessions\":[3]},{\"action\":\"updateReading\",\"session\":1,\"reading\":1,\"passage\":\"Mark 1:1-13\"},{\"action\":\"addSessions\",\"after\":1,\"sessions\":[{\"readings\":[{\"type\":\"passage\",\"passage\":\"Psalm 23\"}]}]},{\"action\":\"moveSession\",\"session\":2,\"before\":1}]`",
+            "Copy the `updatedAt` value from the answer. A later test calls it the **saved time**.",
+            "Reload the app and open the plan again."
+          ],
+          "expected": [
+            "The answer has no error and shows the new title and `sessionCount` `3`.",
+            "`sessions` is now, in order: Mark 2; then Mark 1:1-13 (still with its **Look for** note) and **Overview video**; then Psalms 23.",
+            "The app shows the new title and the same three sessions in the same order."
+          ]
+        },
+        {
+          "title": "A call with one bad change saves nothing",
+          "steps": [
+            "Run **updateReadingPlan** with **readingPlan** set to the plan id, **title** `Should not save`, and **changes** set to `[{\"action\":\"deleteSessions\",\"sessions\":[9]}]`.",
+            "Run **getReadingPlan** with **readingPlan** set to the plan id."
+          ],
+          "expected": [
+            "The first call answers with an error saying the plan had 3 sessions, so it has no session 9.",
+            "`getReadingPlan` still shows the title `Test Plan 2509 updated` and the same three sessions."
+          ]
+        },
+        {
+          "title": "Changes based on an old read are refused",
+          "before": "You need the saved time from the test with several changes.",
+          "steps": [
+            "Run **updateReadingPlan** with **readingPlan** set to the plan id and **title** `Renamed once`.",
+            "Run it again with **title** `Renamed twice` and **ifUnchangedSince** set to the saved time (the older one, not the `updatedAt` the first call just gave).",
+            "Run **getReadingPlan** with the plan id."
+          ],
+          "expected": [
+            "The first call works.",
+            "The second answers with an error saying the plan has been changed since then, so nothing was changed.",
+            "`getReadingPlan` shows the title `Renamed once`."
+          ]
+        },
+        {
+          "title": "Moving a reading to another session keeps it marked as read",
+          "why": "The updateReadingPlan tool says people keep their progress on the readings that stay, and tells the AI to move readings rather than delete and add them again. The code at this commit loses the mark instead, because the app remembers what's been read session by session.",
+          "steps": [
+            "Run **createReadingPlan** with **title** `Progress Test 2509` and **sessions** set to:",
+            "`[{\"readings\":[{\"type\":\"passage\",\"passage\":\"Mark 1\"},{\"type\":\"passage\",\"passage\":\"Psalm 1\"}]},{\"readings\":[{\"type\":\"passage\",\"passage\":\"Mark 2\"}]}]`",
+            "Copy its `readingPlan` value. In the app, reload, open **Progress Test 2509** from **Reading plans**, choose **At my own pace**, then **Start plan**.",
+            "In session 1, click the circle beside **Psalms 1** so it has a check mark. Wait a few seconds.",
+            "Run **updateReadingPlan** with **readingPlan** set to the value you copied and **changes** set to `[{\"action\":\"moveReading\",\"session\":1,\"reading\":2,\"toSession\":2}]`.",
+            "Reload the app, open the plan and choose session 2."
+          ],
+          "expected": [
+            "Session 2 lists Mark 2 and Psalms 1, and Psalms 1 still has its check mark."
+          ]
+        },
+        {
+          "title": "An empty plan is a draft until it has something to read",
+          "steps": [
+            "Run **createReadingPlan** with **title** `Draft Test 2509` and nothing else. Copy its `readingPlan` value.",
+            "Run **publishReadingPlan** with **readingPlan** set to that value.",
+            "Reload the app and open **Profile**, then **Reading plans**.",
+            "Run **updateReadingPlan** with the same **readingPlan** and **changes** set to `[{\"action\":\"addSessions\",\"sessions\":[{\"readings\":[{\"type\":\"passage\",\"passage\":\"Psalm 23\"}]}]}]`.",
+            "Run **publishReadingPlan** again, then reload the app."
+          ],
+          "expected": [
+            "The first answer shows `published` `false` and a `note` that it's a draft.",
+            "The first publish answers with an error saying to give the plan a title and at least one reading.",
+            "The app lists **Draft Test 2509** under **Drafts**, as **Draft · 0 readings**.",
+            "The second publish shows `published` `true`, and the app then lists the plan under **Not started** instead of **Drafts**."
+          ]
+        },
+        {
+          "title": "Deleting a plan asks first, then removes it everywhere",
+          "steps": [
+            "Run **deleteReadingPlan** with **readingPlan** set to the plan id from the first test, and leave **confirm** unticked.",
+            "Run it again with **confirm** ticked (`true`).",
+            "Run **listReadingPlans** with every box empty.",
+            "Reload the app's **Reading plans**, and reload the share link in the private window."
+          ],
+          "expected": [
+            "The first call answers with an error that says nothing was deleted and to ask the user to confirm.",
+            "The second answers with `deleted` and the plan's title.",
+            "The plan isn't in the list or in the app any more. The other test plans are still there.",
+            "The private window says **Reading plan not found**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A reading plan in a Custom Branding's library",
+      "intro": "Blocked until the merge.",
+      "setup": [
+        {
+          "title": "Make a test sample with a library",
+          "body": "Run **createCustomBranding** with **name** `Plan Test 2509`, **kind** `sample`, **preparedFor** `Plan Test Ministry`, and **domain** `example.org`. Copy the `id` from the answer (it starts with `customization_`); the tests call it the **sample id**. Then run **createContentLibrary** with **branding** set to the sample id."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A library plan starts as a draft that others can't open",
+          "steps": [
+            "Run **createReadingPlan** with **title** `Library Plan 2509`, **brandingId** set to the sample id, and **sessions** set to `[{\"readings\":[{\"type\":\"passage\",\"passage\":\"Psalm 23\"}]}]`.",
+            "Copy its `readingPlan` value and `shareLink`: the **library plan id** and **library share link**.",
+            "Open the library share link on the preview in a **private/incognito window**."
+          ],
+          "expected": [
+            "The answer shows `published` `false`, `inLibraryOf` filled in, and a `note` saying only the library's team can open it.",
+            "The `shareLink` contains `?customization=`.",
+            "The private window doesn't show the plan; it says the plan can't be found or loaded."
+          ]
+        },
+        {
+          "title": "Publishing opens it to everyone in the sample's look, and unpublishing closes it again",
+          "steps": [
+            "Run **publishReadingPlan** with **readingPlan** set to the library plan id.",
+            "Reload the library share link in the private window.",
+            "Run **publishReadingPlan** again with **unpublish** ticked (`true`), and reload the private window once more."
+          ],
+          "expected": [
+            "The first answer shows `published` `true` with no draft note, and the private window shows **Library Plan 2509** with **1 session** and a notice saying it was prepared for Plan Test Ministry.",
+            "The second answer shows `published` `false`, and the private window no longer shows the plan."
+          ]
+        },
+        {
+          "title": "Library plans are listed apart from your own",
+          "steps": [
+            "Run **listReadingPlans** with **brandingId** set to the sample id.",
+            "Run **listReadingPlans** with every box empty.",
+            "To clean up, run **deleteReadingPlan** on the library plan id with **confirm** ticked, then **deleteCustomBranding** with **brandingId** set to the sample id and **confirm** ticked."
+          ],
+          "expected": [
+            "The first list has `Library Plan 2509`; the second doesn't."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Saving and publishing plans in the app now shares its code with the new tools. The first test can be run right away on the preview build; the second is blocked until the merge.",
+      "tests": [
+        {
+          "title": "Finishing a plan in the app still drops empty sessions",
+          "steps": [
+            "In the app, open **Profile**, then **Reading plans**, and choose **Create reading plan**.",
+            "Name it `App Plan 2509`. In **Session 1** add the scripture reading `John 3`. Choose **Add session** twice, and in **Session 3** add `Psalm 23`. Leave **Session 2** empty.",
+            "Choose **Create plan**, then open the plan."
+          ],
+          "expected": [
+            "The plan is under **Not started**, not **Drafts**.",
+            "It says **2 sessions**: the empty one is gone."
+          ]
+        },
+        {
+          "title": "The playlist tools still work",
+          "why": "Their code for passages, links and notes was moved so reading plans can share it.",
+          "steps": [
+            "Run **createPlaylist** with **title** `Playlist Check 2509` and **steps** set to:",
+            "`[{\"type\":\"passage\",\"passage\":\"John 3:16-21\",\"note\":\"First paragraph.\\n\\nSecond paragraph.\"},{\"type\":\"note\",\"title\":\"Discuss\",\"text\":\"What stood out?\"}]`",
+            "Run **updatePlaylist** with **playlist** set to its `playlist` value and **changes** set to `[{\"action\":\"move\",\"step\":2,\"before\":1},{\"action\":\"update\",\"step\":1,\"passage\":\"John 3:16-17\"}]`."
+          ],
+          "expected": [
+            "Neither answer has an error.",
+            "After the update, the steps are the **Discuss** note, then John 3:16-17 with both paragraphs of its note."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Very long plans: 100 sessions shown at a time, and the limits on sessions, readings and links in one call. Automated tests cover the 100-session pages and the link limit.",
+    "Two people saving the same plan at the same moment. An automated test covers it.",
+    "Whether an AI assistant picks the right tool from ordinary conversation. Trying it with a connected assistant is worthwhile, but its answers vary from run to run.",
+    "The new entries on the MCP server's own web page that list these tools."
+  ]
+}
