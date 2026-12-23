@@ -80,6 +80,24 @@ const PROJECT_HELP = {
   },
 };
 
+// The device rarely changes between plans, so testers only type it once.
+const DEVICE_KEY = "pr-test-plans:device";
+function rememberedDevice() {
+  try {
+    return localStorage.getItem(DEVICE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+function rememberDevice(device) {
+  try {
+    if (device) localStorage.setItem(DEVICE_KEY, device);
+    else localStorage.removeItem(DEVICE_KEY);
+  } catch {
+    // Storage blocked: they type it again on the next plan.
+  }
+}
+
 const devMode = new URLSearchParams(location.search).get("dev") === "true";
 
 // Keeps ?dev=true on the way back home so the examples stay listed.
@@ -288,13 +306,12 @@ function renderPlan(id, plan, revisions) {
 
   const STORE_KEY = storageKey(id);
   let storageOk = true;
-  const blank = () => ({ tester: "", env: "", build: "", stillApplies: null, results: {} });
+  const blank = () => ({ env: "", build: "", stillApplies: null, results: {} });
   const load = () => {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
       if (!s || typeof s !== "object") return blank();
       return {
-        tester: typeof s.tester === "string" ? s.tester : "",
         env: typeof s.env === "string" ? s.env : "",
         build: typeof s.build === "string" ? s.build : "",
         stillApplies:
@@ -309,6 +326,8 @@ function renderPlan(id, plan, revisions) {
     }
   };
   const state = load();
+  // What this plan was tested on wins over what was used most recently.
+  state.env ||= rememberedDevice();
 
   const storageNotice = el("p", { class: "notice" });
   storageNotice.textContent =
@@ -419,24 +438,22 @@ function renderPlan(id, plan, revisions) {
 
   // Setup
   const buildNotice = el("p", { class: "notice", role: "status" });
-  if (plan.preview || plan.setup?.length || checksCommits) {
-    const sec = el("section", { id: "setup" });
-    sec.appendChild(el("h2", null, "Before you start"));
-    if (plan.preview) {
-      const p = el("p");
-      p.appendChild(
-        el(
-          "a",
-          { class: "link-button", href: plan.preview.url, target: "_blank", rel: "noopener" },
-          `${esc(plan.preview.label ?? "Open the preview")} ↗`
-        )
-      );
-      sec.appendChild(p);
-    }
-    if (plan.setup?.length) sec.appendChild(renderSetupSteps(plan.setup));
-    if (checksCommits) sec.appendChild(renderBuildBox());
-    app.appendChild(sec);
+  const setupSec = el("section", { id: "setup" });
+  setupSec.appendChild(el("h2", null, "Before you start"));
+  if (plan.preview) {
+    const p = el("p");
+    p.appendChild(
+      el(
+        "a",
+        { class: "link-button", href: plan.preview.url, target: "_blank", rel: "noopener" },
+        `${esc(plan.preview.label ?? "Open the preview")} ↗`
+      )
+    );
+    setupSec.appendChild(p);
   }
+  if (plan.setup?.length) setupSec.appendChild(renderSetupSteps(plan.setup));
+  setupSec.appendChild(renderTestedOnBox());
+  app.appendChild(setupSec);
 
   // For small changes that don't affect the tests, so a typo fix doesn't need a
   // whole new plan. The reason is required because reviewers see it.
@@ -514,75 +531,65 @@ function renderPlan(id, plan, revisions) {
     document.getElementById("accept-reason").focus();
   });
 
-  function renderBuildBox() {
+  function renderTestedOnBox() {
     const box = el("div", { class: "check-box", id: "build-check" });
-    box.appendChild(el("h3", null, "Check that you're testing the right build"));
-    box.appendChild(
+    box.appendChild(el("h3", null, "What are you testing on?"));
+    if (checksCommits) {
+      box.appendChild(
+        el(
+          "p",
+          { class: "intro" },
+          `This plan is for commit <code>${esc(shortSha(plan.pr.commit))}</code>. ${
+            PROJECT_HELP[plan.pr.repo]?.findBuild ??
+            "Paste the commit of the build you're testing, or its preview link if the link includes the commit."
+          }`
+        )
+      );
+      const field = el("div", { class: "field" });
+      field.appendChild(el("label", { for: "tester-build" }, "Which build are you testing?"));
+      const input = el("input", {
+        type: "text",
+        id: "tester-build",
+        placeholder: "Paste the version or commit here",
+        autocomplete: "off",
+        spellcheck: "false",
+      });
+      input.value = state.build;
+      input.addEventListener("input", () => {
+        state.build = input.value;
+        save();
+        renderChecks();
+      });
+      field.appendChild(input);
+      box.appendChild(field);
+      box.appendChild(buildNotice);
+    }
+
+    const field = el("div", { class: "field", id: "device-check" });
+    field.appendChild(
       el(
-        "p",
-        { class: "intro" },
-        `This plan is for commit <code>${esc(shortSha(plan.pr.commit))}</code>. ${
-          PROJECT_HELP[plan.pr.repo]?.findBuild ??
-          "Paste the commit of the build you're testing, or its preview link if the link includes the commit."
-        }`
+        "label",
+        { for: "tester-env" },
+        'Device and browser <span class="hint">(where you\'re running the tests; remembered for your next plan)</span>'
       )
     );
-    const field = el("div", { class: "field" });
-    field.appendChild(el("label", { for: "tester-build" }, "Which build are you testing?"));
     const input = el("input", {
       type: "text",
-      id: "tester-build",
-      placeholder: "Paste the version or commit here",
+      id: "tester-env",
+      placeholder: "e.g. Chrome on Windows, Safari on iPhone",
       autocomplete: "off",
-      spellcheck: "false",
     });
-    input.value = state.build;
+    input.value = state.env;
     input.addEventListener("input", () => {
-      state.build = input.value;
+      state.env = input.value;
       save();
-      renderChecks();
+      rememberDevice(input.value.trim());
+      refreshPreview();
     });
     field.appendChild(input);
     box.appendChild(field);
-    box.appendChild(buildNotice);
     return box;
   }
-
-  // Tester details
-  const testerSec = el("section", { id: "tester" });
-  testerSec.appendChild(el("h2", null, "About you"));
-  testerSec.appendChild(
-    el(
-      "p",
-      { class: "intro" },
-      "Optional. This is added to the results you copy, so the team knows who tested and on what."
-    )
-  );
-  const grid = el("div", { class: "tester" });
-  for (const f of [
-    { id: "tester-name", key: "tester", label: "Your name", hint: "", ph: "e.g. Sam" },
-    {
-      id: "tester-env",
-      key: "env",
-      label: "Device and browser",
-      hint: " (where you ran the tests)",
-      ph: "e.g. Chrome on Windows, Safari on iPhone",
-    },
-  ]) {
-    const wrap = el("div", { class: "field" });
-    wrap.appendChild(el("label", { for: f.id }, `${esc(f.label)}<span class="hint">${esc(f.hint)}</span>`));
-    const input = el("input", { type: "text", id: f.id, placeholder: f.ph, autocomplete: "off" });
-    input.value = state[f.key];
-    input.addEventListener("input", () => {
-      state[f.key] = input.value;
-      save();
-      refreshPreview();
-    });
-    wrap.appendChild(input);
-    grid.appendChild(wrap);
-  }
-  testerSec.appendChild(grid);
-  app.appendChild(testerSec);
 
   // Tests
   plan.sections.forEach((s, i) => {
@@ -890,6 +897,11 @@ function renderPlan(id, plan, revisions) {
         `<strong>${unmarked.length === 1 ? "1 test isn't marked" : `${unmarked.length} tests aren't marked`}:</strong> ${links}`
       );
     }
+    if (!state.env.trim()) {
+      items.push(
+        '<strong>You haven\'t said what device and browser you used.</strong> <a href="#device-check">Add your device</a>'
+      );
+    }
     if (!checksCommits) return items;
 
     const build = buildCheck();
@@ -914,18 +926,22 @@ function renderPlan(id, plan, revisions) {
 
   function renderFinishNotice() {
     const items = thingsToCheck();
+    // Remembered from an earlier plan, so give them a chance to spot an old one.
+    const device = state.env.trim()
+      ? `<p>Device and browser: <strong>${esc(state.env.trim())}</strong>. <a href="#device-check">Change</a></p>`
+      : "";
     barCopyBtn.textContent = items.length ? "Review and copy" : "Copy results";
     if (items.length) {
       setNotice(
         finishNotice,
         "",
-        `<p><strong>Before you copy</strong></p><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul><p>You can still copy your results. They'll mention anything left on this list.</p>`
+        `<p><strong>Before you copy</strong></p><ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>${device}<p>You can still copy your results. They'll mention anything left on this list.</p>`
       );
     } else {
       setNotice(
         finishNotice,
         "good",
-        checksCommits ? "Ready to copy. Every test is marked and your build is confirmed." : "Ready to copy. Every test is marked."
+        `<p>Ready to copy. Every test is marked${checksCommits ? " and your build is confirmed" : ""}.</p>${device}`
       );
     }
   }
@@ -1034,7 +1050,7 @@ function renderPlan(id, plan, revisions) {
       toast(
         count
           ? `Copied, but there ${count === 1 ? "is 1 thing" : `are ${count} things`} to check. See "Before you copy" at the bottom of the page.`
-          : "Copied. Paste it into a comment on the pull request."
+          : `Copied, with "${state.env.trim()}" as your device and browser. Paste it into a comment on the pull request.`
       );
     };
     // Browsers only allow copying right after a click. Handing over a promise
@@ -1096,7 +1112,7 @@ function renderPlan(id, plan, revisions) {
       document.getElementById(`${t.id}-notes`).value = "";
     }
     refresh();
-    toast("Cleared your results. Your name and device were kept.");
+    toast("Cleared your results. Your device and browser were kept.");
   });
 
   function nextUntested() {

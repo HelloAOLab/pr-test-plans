@@ -378,6 +378,7 @@ button.danger[data-armed="true"] {
 }
 #plan-check,
 #build-check,
+#device-check,
 #finish {
   scroll-margin-top: 150px;
 }
@@ -466,11 +467,6 @@ ol.setup li > * + * {
   gap: 10px;
 }
 
-.tester {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
 .field {
   display: grid;
   gap: 4px;

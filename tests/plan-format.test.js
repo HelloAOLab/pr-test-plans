@@ -168,8 +168,7 @@ test("copied results summarise, flag failures and keep multi-line notes", () => 
   const md = toResultsMarkdown(
     plan,
     {
-      tester: " Sam ",
-      env: "Firefox on Linux",
+      env: " Firefox on Linux ",
       results: {
         T1: { status: "pass", notes: "" },
         T2: { status: "fail", notes: "Box closed instead.\n\nOn Firefox." },
@@ -180,12 +179,20 @@ test("copied results summarise, flag failures and keep multi-line notes", () => 
   assert.match(md, /^### 🧪 Manual test results: Plan for 0123456789abcdef/);
   assert.match(
     md,
-    /\[Test plan\]\(https:\/\/helloaolab\.github\.io\/pr-test-plans\/\?plan=seed-bible\/1789\/0123456\) · HelloAOLab\/seed-bible#1789 · Plan written for commit `0123456` · Tested by Sam · Firefox on Linux · 2026-10-07/
+    /\[Test plan\]\(https:\/\/helloaolab\.github\.io\/pr-test-plans\/\?plan=seed-bible\/1789\/0123456\) · HelloAOLab\/seed-bible#1789 · Plan written for commit `0123456` · Firefox on Linux · 2026-10-07/
   );
   assert.match(md, /\*\*3 tests:\*\* 1 passed · 1 failed · 1 not tested/);
   assert.match(md, /❌ \*\*Failed:\*\* T2/);
   assert.match(md, /- ❌ \*\*T2 · Enter on its own still adds a new line\*\*\n  > Box closed instead\.\n  >\n  > On Firefox\./);
   assert.match(md, /- ⬜ \*\*T3 · The Save button still works\*\* \(not tested\)/);
+});
+
+test("copied results say when the device and browser weren't given", () => {
+  const plan = normalizePlan(example());
+  for (const env of [undefined, "", "  "]) {
+    assert.match(toResultsMarkdown(plan, { env }, { date: "2026-10-07" }), /\nDevice and browser not given · 2026-10-07\n/);
+  }
+  assert.doesNotMatch(toResultsMarkdown(plan, { env: "Safari on iPhone" }), /not given/);
 });
 
 test("copied results warn about an old plan or the wrong build", () => {
