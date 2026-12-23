@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Label Chat button with provider name when only one exists",
+  "summary": "The Chat button in the reading toolbar now shows the name of the chat assistant (for example \"Apologist\") instead of \"Chat\" when there's only one assistant to chat with and no shared session is open. With several assistants, or during a shared session, it still says \"Chat\". The last test, about Thai and Lao labels, is expected to fail at this commit: long labels are now cut to fit, and that also cuts the tops off letters in some languages.",
+  "generatedAt": "2026-12-23T21:53:01Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2510,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2510",
+    "branch": "claude/upbeat-einstein-b7bqn9",
+    "commit": "b6bcb9c5d63e16257ca11169d5b5e46bef7324e6"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_upbeat-einstein-b7bqn9/b6bcb9c5d63e16257ca11169d5b5e46bef7324e6",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer and a private window",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer, with the window at full width. Open a new private or incognito window so that extensions you installed earlier don't affect the tests."
+    },
+    {
+      "title": "Open the preview with one assistant",
+      "body": "Paste the address below into the private window. It opens the preview build and installs the **Apologist** chat assistant for you. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac). Close any welcome or tour message.",
+      "code": "https://alpha.seedbible.org/b/claude_upbeat-einstein-b7bqn9/b6bcb9c5d63e16257ca11169d5b5e46bef7324e6?autoinstall-ext_Apologist=true"
+    },
+    {
+      "title": "Find the toolbar",
+      "body": "Choose **Books** in the bar at the bottom of the page and open **John 3**. The tests call that bar **the toolbar**. It has buttons such as **Today**, **Books** and **Discover**, and the chat button, which has a speech bubble icon."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The chat button's name",
+      "tests": [
+        {
+          "title": "With one assistant, the button shows its name",
+          "why": "This is the main change. The chat window's own heading was not part of it.",
+          "steps": [
+            "Look at the button with the speech bubble icon in the toolbar.",
+            "Click it."
+          ],
+          "expected": [
+            "The button says **Apologist**, not \"Chat\".",
+            "A chat window opens. Its heading says **Chat**, or the name of a chat if you already had one open."
+          ]
+        },
+        {
+          "title": "With two assistants, the button says Chat",
+          "why": "With more than one assistant, one name would be misleading.",
+          "steps": [
+            "Close the chat window. Click the gear icon (**Settings**) at the bottom left, then **Extensions**.",
+            "Choose **Bonfire**, then **Install**, and agree if you're asked to.",
+            "Look at the chat button in the toolbar. You don't need to reload."
+          ],
+          "expected": [
+            "The button changes from **Apologist** to **Chat**."
+          ]
+        },
+        {
+          "title": "Removing the second assistant brings the name back",
+          "before": "Bonfire is installed, from the test before this one.",
+          "steps": [
+            "On the same **Bonfire** page, choose **Uninstall**, and confirm if you're asked to.",
+            "Look at the chat button in the toolbar."
+          ],
+          "expected": [
+            "The button changes from **Chat** back to **Apologist**, without a reload."
+          ]
+        },
+        {
+          "title": "With no assistants, there's no chat button",
+          "why": "Checks that the button is still hidden when there's nobody to chat with.",
+          "steps": [
+            "Open a second private window after closing the first, so you start clean.",
+            "Open the preview build with the button at the top of this page (the plain address, without the Apologist part).",
+            "Open **John 3** and look at the toolbar."
+          ],
+          "expected": [
+            "There's no button with a speech bubble icon in the toolbar.",
+            "The other buttons (**Today**, **Books**, **Discover**) are there as usual."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Custom names",
+      "intro": "An assistant can be given its own name, through the link or in settings.",
+      "tests": [
+        {
+          "title": "A custom name in the link shows on the button",
+          "steps": [
+            "Paste this address in the private window: `https://alpha.seedbible.org/b/claude_upbeat-einstein-b7bqn9/b6bcb9c5d63e16257ca11169d5b5e46bef7324e6?autoinstall-ext_Apologist=true&apologistName=Ask%20Grace`",
+            "Open **John 3** and look at the chat button."
+          ],
+          "expected": [
+            "The button says **Ask Grace**."
+          ]
+        },
+        {
+          "title": "A very long name is shortened with dots",
+          "steps": [
+            "Paste this address in the private window: `https://alpha.seedbible.org/b/claude_upbeat-einstein-b7bqn9/b6bcb9c5d63e16257ca11169d5b5e46bef7324e6?autoinstall-ext_Apologist=true&apologistName=Ask%20Grace%20Our%20Very%20Friendly%20Church%20Bible%20Helper`",
+            "Open **John 3** and look at the toolbar."
+          ],
+          "expected": [
+            "The start of the name shows on one line and ends in dots (…).",
+            "The toolbar stays on one line, and the other buttons don't overlap or get pushed off the screen."
+          ]
+        },
+        {
+          "title": "Changing the name in settings changes the button",
+          "before": "You need an email inbox you can check, to sign in.",
+          "steps": [
+            "Paste the address from the setup steps again: `https://alpha.seedbible.org/b/claude_upbeat-einstein-b7bqn9/b6bcb9c5d63e16257ca11169d5b5e46bef7324e6?autoinstall-ext_Apologist=true`",
+            "Click the person icon at the bottom left and sign in with your email and the code it sends you.",
+            "Click the gear icon (**Settings**), then **Extensions**, then **Apologist**.",
+            "In the extension's settings, type `Pastor Pat` in **Agent name**, then click an empty part of the page so it saves.",
+            "Look at the chat button, then clear **Agent name**, click an empty part of the page, and look again."
+          ],
+          "expected": [
+            "After typing the name, the button says **Pastor Pat**.",
+            "After clearing the name the button says **Apologist** again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shared sessions",
+      "intro": "In a shared session, chat also reaches the other people reading with you, so the button goes back to \"Chat\".",
+      "setup": [
+        {
+          "title": "Start from one assistant",
+          "body": "In the private window, open the address from the setup steps again and go to **John 3**. The chat button should say **Apologist**. Sign in if Seed Bible asks you to at any point."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Starting a shared session changes the button to Chat",
+          "steps": [
+            "Click the **Share** icon near the top right of the chapter.",
+            "Choose **Start and share session**.",
+            "Look at the chat button in the toolbar."
+          ],
+          "expected": [
+            "A new tab opens for the shared session.",
+            "The button says **Chat**."
+          ]
+        },
+        {
+          "title": "It stays Chat while a session is open in another tab",
+          "before": "The shared session from the test before this one is still open.",
+          "steps": [
+            "Expand the sidebar on the left if it's narrow (top left icon), so you can see your tabs.",
+            "Click your other tab, the one that isn't the shared session.",
+            "Look at the chat button in the toolbar."
+          ],
+          "expected": [
+            "The button still says **Chat**."
+          ]
+        },
+        {
+          "title": "Closing the session brings the name back",
+          "before": "The shared session is still open in one tab.",
+          "steps": [
+            "In the sidebar, open the menu (three dots) on the shared session's tab and choose **Close**. If it asks, choose **End session**.",
+            "Look at the chat button in the toolbar."
+          ],
+          "expected": [
+            "The shared session's tab is gone.",
+            "The button says **Apologist** again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phones and other languages",
+      "tests": [
+        {
+          "title": "On a phone, the name shows in the More menu",
+          "steps": [
+            "On a phone, or with the browser window made as narrow as it goes, open `https://alpha.seedbible.org/b/claude_upbeat-einstein-b7bqn9/b6bcb9c5d63e16257ca11169d5b5e46bef7324e6?autoinstall-ext_Apologist=true`",
+            "Tap **More** at the bottom right."
+          ],
+          "expected": [
+            "The menu has an **Apologist** item with a speech bubble icon, and no **Chat** item.",
+            "The five buttons along the bottom are still **Today**, **You**, **Bible**, **Discover** and **More**."
+          ]
+        },
+        {
+          "title": "The name follows the app's language",
+          "steps": [
+            "On a computer, open the address from the setup steps, then click the gear icon (**Settings**).",
+            "Under **Language**, choose Spanish (Español).",
+            "Look at the chat button in the toolbar, then switch back to English."
+          ],
+          "expected": [
+            "In Spanish the button says **Apologista**.",
+            "Back in English it says **Apologist**."
+          ]
+        },
+        {
+          "title": "Toolbar labels in Thai and Lao aren't cut off",
+          "why": "This change trims labels that are too long, and the trimming applies to every toolbar button. At this commit it also trims the top of tall letters, so this test is expected to fail. How much is cut depends on your computer's fonts.",
+          "steps": [
+            "On a computer, open Settings and choose Thai (ไทย) under **Language**.",
+            "Zoom the browser in to about 200% (Ctrl and +, or Cmd and + on Mac) and look closely at the tops of the labels in the toolbar. The first button should read `วันนี้`, with a small mark at the very top of the last letter.",
+            "Do the same for Lao (ລາວ). The first two buttons should read `ມື້ນີ້` and `ປຶ້ມ`.",
+            "Compare them with the same words in the steps above, then switch back to English."
+          ],
+          "expected": [
+            "Every mark above the letters shows in full on all the toolbar buttons. Nothing is sliced off along the top edge."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The list of toolbar buttons that other parts of the app read without a page open always uses the plain name \"Chat\". Nothing on screen shows it today."
+  ]
+}
