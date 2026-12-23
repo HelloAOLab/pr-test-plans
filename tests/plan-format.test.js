@@ -188,6 +188,35 @@ test("copied results summarise, flag failures and keep multi-line notes", () => 
   assert.match(md, /- ⬜ \*\*T3 · The Save button still works\*\* \(not tested\)/);
 });
 
+test("copied results warn about an old plan or the wrong build", () => {
+  const plan = normalizePlan(prPlan(1789, "0123456789abcdef", "2026-10-07T18:00:00Z"));
+  const copy = (planCheck, build) => toResultsMarkdown(plan, {}, { checks: { plan: planCheck, build } });
+  const current = { status: "current" };
+  const match = { status: "match", commit: "0123456" };
+
+  const good = copy(current, match);
+  assert.match(good, /Commit `0123456` \(build confirmed by tester\)/);
+  assert.doesNotMatch(good, /⚠️/);
+
+  const old = copy({ status: "outdated", head: { sha: "fedcba9876543210" } }, match);
+  assert.match(old, /\n\n> ⚠️ \*\*This plan is for an older commit\.\*\* .*`0123456`.*`fedcba9`.*\n\n/);
+  assert.match(copy(current, { status: "mismatch", commit: "aaaaaaabbb" }), /A different build was tested\.\*\* .*`aaaaaaa`/);
+  assert.match(copy({ status: "unknown", newerRevision: null }, match), /Plan not checked/);
+  assert.match(copy({ status: "unknown", newerRevision: { id: "x" } }, match), /There's a newer plan/);
+  for (const status of ["empty", "unreadable"]) {
+    const md = copy(current, { status });
+    assert.match(md, /Build not confirmed/);
+    assert.doesNotMatch(md, /confirmed by tester/);
+  }
+});
+
+test("plans without a commit get no commit warnings", () => {
+  const md = toResultsMarkdown(normalizePlan(example()), {}, {
+    checks: { plan: { status: "unknown" }, build: { status: "empty" } },
+  });
+  assert.doesNotMatch(md, /⚠️/);
+});
+
 test("the checklist lists every test as a task", () => {
   const md = toChecklistMarkdown(normalizePlan(example()));
   assert.equal(md.match(/^- \[ \] /gm).length, 3);

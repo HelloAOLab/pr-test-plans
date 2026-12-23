@@ -275,6 +275,15 @@ header h1 {
   color: var(--muted);
   flex-basis: 100%;
 }
+.bar-alert {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fail);
+}
+.bar-alert a {
+  color: inherit;
+}
 .toast:empty {
   display: none;
 }
@@ -324,6 +333,51 @@ button.danger[data-armed="true"] {
   padding: 10px 14px;
   font-size: 14px;
 }
+.notice.serious {
+  border: 2px solid var(--fail);
+  background: var(--fail-bg);
+  font-size: 15px;
+}
+.notice.good {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+.notice.plain {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+.notice > * + * {
+  margin-top: 8px;
+}
+.notice .notice-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fail);
+}
+.notice > ol {
+  margin-bottom: 0;
+  padding-left: 1.4em;
+}
+#plan-check,
+#build-check {
+  scroll-margin-top: 150px;
+}
+.build-check {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.build-check h3 {
+  font-size: 16px;
+}
+.build-check .notice:empty {
+  display: none;
+}
+
 .problem {
   display: grid;
   gap: 12px;
@@ -438,7 +492,7 @@ textarea {
   padding: 16px 18px;
   display: grid;
   gap: 12px;
-  scroll-margin-top: 110px;
+  scroll-margin-top: 150px;
   min-width: 0;
 }
 .test-head {

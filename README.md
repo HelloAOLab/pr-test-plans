@@ -14,6 +14,11 @@ Plans are usually written by the `routine-pr-human-review-plan` Claude Code skil
   - `?plan=seed-bible/1234/abc1234` opens that exact plan.
   - `?plan=seed-bible/1234` opens the newest plan for the pull request. The page then switches the address to the exact plan it opened, so reloading never swaps the plan out from under a tester.
 - An older plan shows a notice linking to the newest one, and every plan with more than one revision lists all of them.
+- **The page checks that testers have the right plan and the right build** (for plans whose `pr` has a `commit`):
+  - It asks GitHub for the pull request's newest commit when the page opens, when the tester comes back to the tab (at most every 5 minutes), and when they copy results. If the plan is for an older commit, a large warning links to the right plan, or explains how to get one if it hasn't been written.
+  - Testers can paste the version or commit of the build they're running, and the page says whether it matches the plan.
+  - Copied results carry a warning if the plan is out of date, the build is different, or either couldn't be confirmed. Nothing is blocked.
+  - The GitHub check needs no login, so it only works for public repositories, and GitHub allows 60 checks an hour per internet connection. When it can't check, the page says so and asks the tester to compare commits themselves.
 - There is one viewer page (`index.html`, `app.js`, `styles.css`) for every plan. A change to the viewer reaches every plan, old and new.
 - Every push to `main` runs the tests and redeploys the site with GitHub Pages ([`.github/workflows/pages.yml`](.github/workflows/pages.yml)). A new plan is live about a minute after it's committed. The deploy also builds `plans/index.json` (the home page list, one entry per pull request) and a `revisions.json` in each pull request's folder (its plans, newest first). Neither is committed.
 - A plan file that isn't valid, or isn't stored at `plans/<repo>/<pr>/<commit>.json`, is left out of those lists (the deploy run shows a warning), and opening its link explains what's wrong. A plan whose location doesn't match its own `pr` details still publishes, with a warning. One bad plan never blocks other plans from publishing.
@@ -41,7 +46,7 @@ Plans under `plans/examples/` are examples for trying out the page. The home pag
 | `title` | yes | What's being tested, usually the pull request title. |
 | `summary` | yes | Two or three plain sentences: what changed for the user and why. |
 | `generatedAt` | yes | When the plan was written: ISO date and time with a time zone, e.g. `"2026-10-07T18:04:00Z"`. Decides which revision is newest. |
-| `pr` | no | `{ "repo": "HelloAOLab/seed-bible", "number": 1234, "url": "https://…", "branch"?: "…", "commit"?: "<full sha>" }`. Should match where the plan is stored. |
+| `pr` | no | Include `commit` whenever you can: without it, the page can't warn testers that the plan is out of date. `{ "repo": "HelloAOLab/seed-bible", "number": 1234, "url": "https://…", "branch"?: "…", "commit"?: "<full sha>" }`. Should match where the plan is stored. |
 | `links` | no | Extra links shown under the title, e.g. linked issues: `[{ "label": "Issue 1200: …", "url": "https://…" }]` |
 | `preview` | no | Where to test, shown as a button: `{ "url": "https://…", "label"?: "Open the preview build" }` |
 | `setup` | no | Steps before the tests: `[{ "title": "…", "body"?: "…", "code"?: "command to copy" }]` |

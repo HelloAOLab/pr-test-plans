@@ -1,3 +1,4 @@
+import { checkBuild, checkPlan, pullRequestApiUrl, readPullRequest } from "./lib/commit-check.js";
 import {
   STATUSES,
   STATUS_ORDER,
@@ -53,6 +54,21 @@ function when(iso) {
     ? iso
     : d.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
+// Project-specific directions, by pull request repo. Other projects get
+// general wording.
+const PROJECT_HELP = {
+  "HelloAOLab/seed-bible": {
+    newPlanSteps: (prLink) => [
+      `Make sure the code is ready to test. Another change would make the new plan out of date too.`,
+      `Open the ${prLink} and choose <strong>Convert to draft</strong>.`,
+      `Choose <strong>Ready for review</strong>. That starts a new test plan and code review.`,
+      `Wait for the test plan comment on the pull request to update, then open the link in it.`,
+    ],
+    findBuild:
+      "In the Seed Bible you're testing, open <strong>Settings</strong>, scroll to the bottom and select the version number. That copies it, so you can paste it here.",
+  },
+};
+
 const devMode = new URLSearchParams(location.search).get("dev") === "true";
 
 // Keeps ?dev=true on the way back home so the examples stay listed.
@@ -261,7 +277,7 @@ function renderPlan(id, plan, revisions) {
 
   const STORE_KEY = storageKey(id);
   let storageOk = true;
-  const blank = () => ({ tester: "", env: "", results: {} });
+  const blank = () => ({ tester: "", env: "", build: "", results: {} });
   const load = () => {
     try {
       const s = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null");
@@ -269,6 +285,7 @@ function renderPlan(id, plan, revisions) {
       return {
         tester: typeof s.tester === "string" ? s.tester : "",
         env: typeof s.env === "string" ? s.env : "",
+        build: typeof s.build === "string" ? s.build : "",
         results: s.results && typeof s.results === "object" ? s.results : {},
       };
     } catch {
@@ -303,7 +320,17 @@ function renderPlan(id, plan, revisions) {
     else state.results[tid] = next;
     save();
   };
-  const markdown = () => toResultsMarkdown(plan, state, { planUrl: planUrl(id), date: today() });
+  // Plans that don't name a commit have nothing to compare, so no checks.
+  const checksCommits = Boolean(plan.pr?.commit);
+  let head = null;
+  const planCheck = () => checkPlan({ id, commit: plan.pr?.commit, head, revisions });
+  const buildCheck = () => checkBuild(plan.pr?.commit, state.build);
+  const markdown = () =>
+    toResultsMarkdown(plan, state, {
+      planUrl: planUrl(id),
+      date: today(),
+      checks: checksCommits ? { plan: planCheck(), build: buildCheck() } : undefined,
+    });
 
   // Header
   app.replaceChildren(storageNotice);
@@ -331,21 +358,12 @@ function renderPlan(id, plan, revisions) {
   bits.push(`Written ${esc(when(plan.generatedAt))}`);
   header.appendChild(el("p", { class: "meta" }, bits.map((b) => `<span>${b}</span>`).join("")));
 
-  const position = revisions.findIndex((r) => r.id === id);
-  if (position > 0) {
-    const newest = revisions[0];
-    const commit = newest.commit ? ` for commit <code>${esc(shortSha(newest.commit))}</code>` : "";
-    header.appendChild(
-      el(
-        "p",
-        { class: "notice" },
-        `<strong>There's a newer plan.</strong> This one was written for an earlier version of the change. A new plan was written ${esc(when(newest.generatedAt))}${commit}. Your results on this page are kept. <a href="${esc(planHref(newest.id))}">Open the newest plan</a>`
-      )
-    );
-  }
-  if (revisions.length > 1) {
-    const historyEl = el("details", { class: "history" });
-    historyEl.appendChild(el("summary", null, `All ${revisions.length} plans for this pull request`));
+  const planNotice = el("div", { id: "plan-check", role: "status" });
+  header.appendChild(planNotice);
+  const historyEl = el("details", { class: "history" });
+  header.appendChild(historyEl);
+  function renderHistory() {
+    historyEl.hidden = revisions.length < 2;
     const ul = el("ul");
     revisions.forEach((r, i) => {
       const label = `${esc(when(r.generatedAt))}${r.commit ? ` · commit <code>${esc(shortSha(r.commit))}</code>` : ""}${i === 0 ? " · newest" : ""}`;
@@ -353,9 +371,12 @@ function renderPlan(id, plan, revisions) {
         el("li", null, r.id === id ? `${label} <strong>(this plan)</strong>` : `<a href="${esc(planHref(r.id))}">${label}</a>`)
       );
     });
-    historyEl.appendChild(ul);
-    header.appendChild(historyEl);
+    historyEl.replaceChildren(
+      el("summary", null, `All ${revisions.length} plans for this pull request`),
+      ul
+    );
   }
+  renderHistory();
   header.appendChild(el("p", { class: "summary" }, fmt(plan.summary)));
   header.appendChild(
     el(
@@ -367,7 +388,8 @@ function renderPlan(id, plan, revisions) {
   app.appendChild(header);
 
   // Setup
-  if (plan.preview || plan.setup?.length) {
+  const buildNotice = el("p", { class: "notice", role: "status" });
+  if (plan.preview || plan.setup?.length || checksCommits) {
     const sec = el("section", { id: "setup" });
     sec.appendChild(el("h2", null, "Before you start"));
     if (plan.preview) {
@@ -382,7 +404,42 @@ function renderPlan(id, plan, revisions) {
       sec.appendChild(p);
     }
     if (plan.setup?.length) sec.appendChild(renderSetupSteps(plan.setup));
+    if (checksCommits) sec.appendChild(renderBuildBox());
     app.appendChild(sec);
+  }
+
+  function renderBuildBox() {
+    const box = el("div", { class: "build-check", id: "build-check" });
+    box.appendChild(el("h3", null, "Check that you're testing the right build"));
+    box.appendChild(
+      el(
+        "p",
+        { class: "intro" },
+        `This plan is for commit <code>${esc(shortSha(plan.pr.commit))}</code>. ${
+          PROJECT_HELP[plan.pr.repo]?.findBuild ??
+          "Paste the commit of the build you're testing, or its preview link if the link includes the commit."
+        }`
+      )
+    );
+    const field = el("div", { class: "field" });
+    field.appendChild(el("label", { for: "tester-build" }, "Which build are you testing?"));
+    const input = el("input", {
+      type: "text",
+      id: "tester-build",
+      placeholder: "Paste the version or commit here",
+      autocomplete: "off",
+      spellcheck: "false",
+    });
+    input.value = state.build;
+    input.addEventListener("input", () => {
+      state.build = input.value;
+      save();
+      renderChecks();
+    });
+    field.appendChild(input);
+    box.appendChild(field);
+    box.appendChild(buildNotice);
+    return box;
   }
 
   // Tester details
@@ -555,9 +612,190 @@ function renderPlan(id, plan, revisions) {
     toastTimer = setTimeout(() => (toastEl.textContent = ""), 6000);
   };
 
-  function copyResults() {
-    const md = markdown();
-    previewArea.value = md;
+  function setNotice(node, kind, html) {
+    node.className = `notice ${kind}`;
+    // Unchanged text is left alone so screen readers don't repeat it.
+    if (node.dataset.shown === html) return;
+    node.dataset.shown = html;
+    node.innerHTML = html;
+  }
+
+  const code = (sha) => `<code>${esc(shortSha(sha))}</code>`;
+  const planLink = (revision, text) => `<a href="${esc(planHref(revision.id))}">${text}</a>`;
+
+  function renderPlanNotice(check) {
+    planNotice.hidden = false;
+    const newer = check.newerRevision;
+    const newerPlan = newer
+      ? `<strong>There's a newer plan.</strong> This one was written for an earlier version of the change. A new plan was written ${esc(when(newer.generatedAt))}${newer.commit ? ` for commit ${code(newer.commit)}` : ""}. Your results on this page are kept. ${planLink(newer, "Open the newest plan")}`
+      : "";
+    if (!checksCommits) {
+      planNotice.hidden = !newer;
+      if (newer) setNotice(planNotice, "", newerPlan);
+      return;
+    }
+    const prLink = `<a href="${esc(plan.pr.url)}" target="_blank" rel="noopener">pull request</a>`;
+
+    if (check.status === "current") {
+      setNotice(planNotice, "good", `This plan is up to date. It matches the newest commit on the pull request, ${code(check.head.sha)}.`);
+      return;
+    }
+    if (check.status === "unknown") {
+      if (running) setNotice(planNotice, "plain", "Checking whether this plan is up to date…");
+      else {
+        setNotice(
+          planNotice,
+          "",
+          newer
+            ? `<p>${newerPlan}</p><p>The page couldn't ask GitHub whether the pull request has changed again since then.</p>`
+            : `<p><strong>Couldn't check whether this plan is up to date.</strong> GitHub didn't answer, or it has been asked too many times in the last hour. Before you test, open the ${prLink} and make sure its newest commit is ${code(plan.pr.commit)}.</p>`
+        );
+      }
+      return;
+    }
+
+    const parts = [];
+    const versions = `This plan was written for commit ${code(plan.pr.commit)}, but the pull request ${check.head.open ? "is now" : "ended"} at ${code(check.head.sha)}.`;
+    if (!check.head.open) {
+      parts.push(
+        `<p><strong>This pull request is closed, and this isn't a plan for its final code.</strong> ${versions}</p>`
+      );
+      if (check.headRevision) parts.push(`<p>${planLink(check.headRevision, "Open the plan for the final code")}</p>`);
+      setNotice(planNotice, "", parts.join(""));
+      return;
+    }
+    parts.push(`<p class="notice-title">Stop: this plan is out of date</p>`, `<p>${versions}</p>`);
+    if (check.headRevision) {
+      parts.push(
+        `<p><strong>${planLink(check.headRevision, "Open the plan for the newest code")}</strong>. Your results on this page are kept.</p>`
+      );
+    } else {
+      const steps = PROJECT_HELP[plan.pr.repo]?.newPlanSteps(prLink);
+      parts.push(
+        `<p>There's no plan for the newest code yet. ${steps ? "To get one:" : `Ask the author of the ${prLink} for a new one before you test.`}</p>`
+      );
+      if (steps) {
+        parts.push(
+          `<ol>${steps.map((s) => `<li>${s}</li>`).join("")}</ol>`,
+          `<p>If someone has already done this, the new plan may still be on its way.</p>`
+        );
+      }
+      if (newer) parts.push(`<p>${planLink(newer, "A newer plan than this one")} exists, but it's out of date too.</p>`);
+    }
+    setNotice(planNotice, "serious", parts.join(""));
+  }
+
+  function renderBuildNotice(check, planStatus) {
+    if (check.status === "empty") {
+      setNotice(buildNotice, "plain", "");
+    } else if (check.status === "unreadable") {
+      setNotice(
+        buildNotice,
+        "",
+        "There's no commit in that text. A commit is 7 to 40 characters, using only the numbers 0–9 and the letters a–f."
+      );
+    } else if (check.status === "match") {
+      setNotice(buildNotice, "good", "Right build. It matches this plan.");
+    } else {
+      const own = revisions.find((r) => checkBuild(r.commit, check.commit).status === "match");
+      const next = [];
+      if (own) next.push(planLink(own, "Open the plan for the build you're testing"));
+      // Don't send anyone to the old build when the plan itself is out of date.
+      if (plan.preview && planStatus !== "outdated") {
+        next.push(
+          `<a href="${esc(plan.preview.url)}" target="_blank" rel="noopener">Open the build this plan is for</a>`
+        );
+      }
+      setNotice(
+        buildNotice,
+        "serious",
+        `<strong>Wrong build for this plan.</strong> You're testing ${code(check.commit)}, but this plan is for ${code(plan.pr.commit)}, so your results may not be right. ${next.join(" · ")}`
+      );
+    }
+  }
+
+  function renderChecks() {
+    const forPlan = planCheck();
+    renderPlanNotice(forPlan);
+    const alerts = [];
+    if (checksCommits) {
+      const forBuild = buildCheck();
+      renderBuildNotice(forBuild, forPlan.status);
+      if (forPlan.status === "outdated" && forPlan.head.open) {
+        alerts.push('This plan is out of date. <a href="#plan-check">What to do</a>');
+      }
+      if (forBuild.status === "mismatch") {
+        alerts.push('You\'re testing a different build. <a href="#build-check">See details</a>');
+      }
+    }
+    const bar = document.getElementById("bar-alert");
+    bar.hidden = !alerts.length;
+    bar.innerHTML = alerts.map((a) => `⚠️ ${a}`).join("<br>");
+    refreshPreview();
+  }
+
+  // GitHub allows 60 of these an hour per internet connection, and testers
+  // switch tabs constantly, so callers say how old an answer they can accept.
+  const apiUrl = pullRequestApiUrl(plan.pr);
+  let lastCheck = 0;
+  let running = null;
+  function checkForNewCommits(maxAgeMs) {
+    if (!apiUrl) return Promise.resolve();
+    if (running) return running;
+    if (Date.now() - lastCheck < maxAgeMs) return Promise.resolve();
+    lastCheck = Date.now();
+    running = (async () => {
+      const wasOutdated = planCheck().status === "outdated";
+      let latest = null;
+      try {
+        const res = await fetch(apiUrl, {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: "no-cache",
+          signal: AbortSignal.timeout(4000),
+        });
+        if (res.ok) latest = readPullRequest(await res.json());
+      } catch {
+        // Offline, blocked or too slow: reported as "couldn't check".
+      }
+      // An old "up to date" can't be trusted after a failed check, but a plan
+      // that was already out of date still is.
+      if (latest || !wasOutdated) head = latest;
+      const newRevisions = await loadRevisions(parsePlanRef(id));
+      if (newRevisions?.length) {
+        revisions = newRevisions;
+        renderHistory();
+      }
+      running = null;
+      renderChecks();
+    })();
+    return running;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") checkForNewCommits(5 * 60 * 1000);
+  });
+
+  async function copyResults() {
+    const text = checkForNewCommits(60 * 1000).then(() => {
+      previewArea.value = markdown();
+      return previewArea.value;
+    });
+    const copied = () =>
+      toast(
+        checksCommits && planCheck().status === "outdated" && head.open
+          ? "Copied, with a warning that this plan is out of date."
+          : "Copied. Paste it into a comment on the pull request."
+      );
+    // Browsers only allow copying right after a click. Handing over a promise
+    // keeps that permission while the check above finishes.
+    try {
+      const blob = text.then((md) => new Blob([md], { type: "text/plain" }));
+      await navigator.clipboard.write([new ClipboardItem({ "text/plain": blob })]);
+      copied();
+      return;
+    } catch {
+      // Not supported here: use the older ways below.
+    }
+    const md = await text;
     const fallback = () => {
       previewDetails.open = true;
       previewArea.focus();
@@ -577,7 +815,7 @@ function renderPlan(id, plan, revisions) {
     if (navigator.clipboard?.writeText) {
       navigator.clipboard
         .writeText(md)
-        .then(() => toast("Copied. Paste it into a comment on the pull request."), fallback);
+        .then(copied, fallback);
     } else {
       fallback();
     }
@@ -599,7 +837,11 @@ function renderPlan(id, plan, revisions) {
     clearTimeout(armTimer);
     disarm();
     state.results = {};
+    state.build = "";
     save();
+    const buildInput = document.getElementById("tester-build");
+    if (buildInput) buildInput.value = "";
+    renderChecks();
     for (const t of plan.tests) {
       for (const k of STATUS_ORDER) document.getElementById(`${t.id}-${k}`).checked = false;
       document.getElementById(`${t.id}-notes`).value = "";
@@ -652,6 +894,8 @@ function renderPlan(id, plan, revisions) {
   document.getElementById("next-btn").addEventListener("click", nextUntested);
   document.getElementById("bar").hidden = false;
   refresh();
+  checkForNewCommits(0);
+  renderChecks();
 }
 
 // The saved choice is applied by the inline script in index.html before first
