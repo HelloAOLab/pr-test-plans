@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix(discover): show people, places, events and references under \"All\"",
+  "summary": "In Discover, **All** now lists everything found for the chapter, including people, places, events and references. Before, those only appeared after you picked their own filter. Because their lists are long, they now come after everything else. Two tests are likely to fail on this build because of problems found while writing the plan: \"An open card closes when the list changes\" and \"In the Discover popup, References comes last\". If they fail for you too, that isn't your mistake; mark them **Fail**.",
+  "generatedAt": "2026-12-23T15:37:14Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2505,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2505",
+    "branch": "claude/blissful-heisenberg-s504rp",
+    "commit": "972b8b32ac60e582eb2bec454584242c3db86d4d"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_blissful-heisenberg-s504rp/972b8b32ac60e582eb2bec454584242c3db86d4d",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. You need an account to write a note and install extensions."
+    },
+    {
+      "title": "Install two extensions",
+      "body": "Open **Settings**, then **Extensions**. Install **Theographic Data** (people, places and events) and **References** (cross-references). If either is already under **Installed**, leave it. If you're asked **Save cross-references for offline use?**, choose **Not now**. If you can't find one of them, mark the tests that use it **Blocked** and say so in the note."
+    },
+    {
+      "title": "Make sure Discover shows beside the text",
+      "body": "Open **Settings** and check that **Show discovered content** is turned on. When you read a chapter, a panel headed **Discover** should show next to the text (or below it in a narrow window). The tests call this \"the Discover panel\"."
+    },
+    {
+      "title": "Write one note",
+      "body": "Open **Exodus 4**. Select verse **1**, choose **Note**, type `All filter test`, and click **Save**. Then clear the verse selection by clicking the verse again. Unless a test says otherwise, stay on **Exodus 4** with no verse selected."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Everything shows under All",
+      "intro": "The main change, in the Discover panel beside the text.",
+      "tests": [
+        {
+          "title": "All includes people, places, events and references",
+          "why": "This is what the PR is for. Before, these sections were missing from All.",
+          "steps": [
+            "Open **Exodus 4** and wait a few seconds for the Discover panel to fill in.",
+            "Check that the **All** filter at the top of the panel is selected.",
+            "Scroll to the bottom of the panel, noting each section heading.",
+            "Compare the headings with the filters at the top of the panel."
+          ],
+          "expected": [
+            "Your note `All filter test` is listed.",
+            "There are sections for **People**, **Places** and **References**, each with cards in it and a count in its heading. **Events** is there too if it has a filter.",
+            "Every filter other than All has a matching section in the list."
+          ]
+        },
+        {
+          "title": "The long lists come after everything else",
+          "why": "People and references can run to dozens of cards, so they're placed last to keep your own notes easy to find.",
+          "steps": [
+            "With **All** selected, scroll from the top of the Discover panel to the bottom.",
+            "Look at the order of the filters at the top."
+          ],
+          "expected": [
+            "The sections run in this order: notes first, then **People**, **Places**, **Events** (if present), and **References** last.",
+            "The filters are in the same order, after **All**."
+          ]
+        },
+        {
+          "title": "Cards start closed and open when clicked",
+          "why": "All can now be long, so cards should stay small until you want one.",
+          "steps": [
+            "With **All** selected, look at the cards under **People** and **References**.",
+            "Click the name on the first card under **People**.",
+            "Click the arrow on the first card under **References**."
+          ],
+          "expected": [
+            "Before you click, every card is closed: a name or verse with small verse buttons under it.",
+            "The person's card opens and shows details about them.",
+            "The reference card opens and quotes the text of a cross-reference."
+          ]
+        },
+        {
+          "title": "Selecting a verse narrows the list under All",
+          "steps": [
+            "With **All** selected, note the number beside the **People** heading.",
+            "Select verse **14** in the text.",
+            "Look at **People** and **References** in the Discover panel.",
+            "Clear the selection by clicking verse 14 again."
+          ],
+          "expected": [
+            "While verse 14 is selected, **People** lists only people whose card has 4:14 among its verses, and the number goes down.",
+            "**References** shows only the card for Exodus 4:14.",
+            "Clearing the selection brings the full lists back."
+          ]
+        },
+        {
+          "title": "An open card closes when the list changes",
+          "why": "The problem isn't new, but it used to need the People filter first and now shows in the default view. At this commit an open card's details are expected to end up under another person's name.",
+          "before": "No verse is selected and all People cards are closed.",
+          "steps": [
+            "With **All** selected, open the first card under **People** and wait for its details. Remember one fact, such as the birth year.",
+            "Look at the verse buttons on that card. Pick a verse that is **not** among them but **is** on another person's card, and select that verse in the text.",
+            "Look at the first card now under **People**."
+          ],
+          "expected": [
+            "The first card belongs to a different person, and it does **not** show the first person's details.",
+            "Any details shown under a name are about that person."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other places Discover opens",
+      "tests": [
+        {
+          "title": "The Discover popup shows everything under All",
+          "before": "No verse is selected.",
+          "steps": [
+            "On the computer, click **Discover** in the reader's toolbar.",
+            "Without typing in the search box, scroll through the popup with **All** selected."
+          ],
+          "expected": [
+            "A popup opens over the reader.",
+            "It lists your note and the **People**, **Places** and **References** sections."
+          ]
+        },
+        {
+          "title": "In the Discover popup, References comes last",
+          "why": "The PR says references are placed last. The popup sets sections side by side in columns, and at this commit the References list is expected to start at the top of the second column, next to your notes.",
+          "before": "The browser window is at full size, so the popup has two columns.",
+          "steps": [
+            "Open the Discover popup on **Exodus 4** with **All** selected.",
+            "Without scrolling, look at what is at the top of each column.",
+            "Scroll down and compare how far down each column goes."
+          ],
+          "expected": [
+            "**References** isn't at the top of the popup beside your notes; it comes after the other sections.",
+            "Neither column has a long empty space while the other keeps going."
+          ]
+        },
+        {
+          "title": "All works on a phone",
+          "before": "Open the preview on a phone and sign in with the same account. (A narrow browser window on a computer is a fallback.) If the two extensions aren't installed there, install them.",
+          "steps": [
+            "Open **Exodus 4** and tap **Discover** in the toolbar.",
+            "With **All** selected, scroll to the bottom.",
+            "Swipe the row of filters sideways."
+          ],
+          "expected": [
+            "Your note, **People**, **Places** and **References** are all listed, with **References** last.",
+            "The filters scroll sideways and none is cut off for good.",
+            "Cards fit the width of the screen."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Each filter still shows only its own section",
+          "steps": [
+            "In the Discover panel, choose **People**.",
+            "Choose **References**.",
+            "Choose **Notes**.",
+            "Choose **All** again."
+          ],
+          "expected": [
+            "**People** shows only people, **References** only reference cards, and **Notes** only your notes.",
+            "**All** brings everything back."
+          ]
+        },
+        {
+          "title": "Removing an extension removes its section",
+          "before": "Do this last, since it uninstalls References.",
+          "steps": [
+            "Open **Settings**, then **Extensions**, and uninstall **References**.",
+            "Go back to **Exodus 4** and look at the Discover panel."
+          ],
+          "expected": [
+            "The **References** filter and section are gone.",
+            "Your note, **People** and **Places** are still under **All**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Where a Custom Branding's content library, friends' playlists, videos and websites sit in the order. Checking these needs a published library, friends with playlists, or an extension that supplies videos; automated tests cover the order of the library, videos and websites.",
+    "Groups, Objects and Topics. No extension in the setup above supplies them. They follow the same rule as People and Places, and an automated test covers their order.",
+    "Content library categories that are set to stay out of All. Only an AI assistant connected to a Custom Branding can turn that setting on, which is too much setup for this plan; an automated test covers it.",
+    "The updated extension documentation and code comments."
+  ]
+}
