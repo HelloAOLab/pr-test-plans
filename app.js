@@ -56,6 +56,9 @@ function today() {
   const pad = (n) => String(n).padStart(2, "0");
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 function when(iso) {
   const d = new Date(iso);
   return Number.isNaN(d.getTime())
@@ -335,6 +338,7 @@ function renderPlan(id, plan, revisions) {
   // Plans that don't name a commit have nothing to compare, so no checks.
   const checksCommits = Boolean(plan.pr?.commit);
   let head = null;
+  let lastCheckFailed = false;
   let comparison = null; // { sha, changes }: what changed between the plan's commit and sha
   const planCheck = () =>
     checkPlan({
@@ -343,6 +347,7 @@ function renderPlan(id, plan, revisions) {
       head,
       changes: comparison && comparison.sha === head?.sha ? comparison.changes : null,
       accepted: state.stillApplies,
+      lastCheckFailed,
       revisions,
     });
   const buildCheck = () => checkBuild(plan.pr?.commit, state.build, planCheck());
@@ -435,6 +440,9 @@ function renderPlan(id, plan, revisions) {
 
   // For small changes that don't affect the tests, so a typo fix doesn't need a
   // whole new plan. The reason is required because reviewers see it.
+  // `reviewing` is the commit the tester was shown. If someone pushes while
+  // they're reading or typing, they must look again before vouching for it.
+  let reviewing = null;
   function renderAcceptBox() {
     const box = el("form", { class: "notice-reply", id: "accept-check" });
     box.appendChild(el("h3", null, "Or is it only a small change?"));
@@ -456,6 +464,7 @@ function renderPlan(id, plan, revisions) {
     });
     field.appendChild(input);
     box.appendChild(field);
+    box.appendChild(el("p", { id: "accept-changed", role: "alert" }));
     box.appendChild(el("div", null, '<button type="submit">This plan still applies</button>'));
     box.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -464,7 +473,12 @@ function renderPlan(id, plan, revisions) {
         input.reportValidity();
         return;
       }
-      state.stillApplies = { commit: head.sha, reason: input.value.trim() };
+      if (reviewing !== head.sha) {
+        renderChecks();
+        document.getElementById("see-changes").focus();
+        return;
+      }
+      state.stillApplies = { commit: reviewing, reason: input.value.trim() };
       input.value = "";
       save();
       renderChecks();
@@ -472,6 +486,25 @@ function renderPlan(id, plan, revisions) {
     });
     return box;
   }
+  function renderAcceptBoxState(canAccept) {
+    acceptBox.hidden = !canAccept;
+    if (!canAccept) return;
+    reviewing ??= head.sha;
+    const message = document.getElementById("accept-changed");
+    const text =
+      reviewing === head.sha
+        ? ""
+        : `The code changed again while this page was open, and it's now at ${code(head.sha)}. Select See what changed above and look again before you confirm.`;
+    if (message.innerHTML !== text) message.innerHTML = text;
+    message.hidden = !text;
+  }
+  const onSeeChanges = (event) => {
+    if (event.target.id !== "see-changes" || !planCheck().canAccept) return;
+    reviewing = head.sha;
+    renderChecks();
+  };
+  planNotice.addEventListener("click", onSeeChanges);
+  planNotice.addEventListener("auxclick", onSeeChanges); // middle-click: open in a new tab
   planNotice.addEventListener("click", (event) => {
     if (event.target.id !== "accept-undo") return;
     document.getElementById("accept-reason").value = state.stillApplies?.reason ?? "";
@@ -731,15 +764,21 @@ function renderPlan(id, plan, revisions) {
     const parts = [];
     const urls = comparisonUrls(plan.pr, check.head.sha);
     const seeChanges = urls
-      ? `<a href="${esc(urls.page)}" target="_blank" rel="noopener">See what changed</a>`
+      ? `<a id="see-changes" href="${esc(urls.page)}" target="_blank" rel="noopener">See what changed</a>`
       : "";
-    const versions = `This plan was written for commit ${code(plan.pr.commit)}, but the pull request ${check.head.open ? "is now" : "ended"} at ${code(check.head.sha)}.`;
+    const at = check.unconfirmed
+      ? `was at ${code(check.head.sha)} when last checked`
+      : `${check.head.open ? "is now" : "ended"} at ${code(check.head.sha)}`;
+    const versions = `This plan was written for commit ${code(plan.pr.commit)}, but the pull request ${at}.`;
+    const unconfirmed = check.unconfirmed
+      ? `<p><strong>Couldn't check for newer commits just now.</strong> GitHub didn't answer, or it has been asked too many times in the last hour. Make sure the ${prLink} is still at ${code(check.head.sha)}.</p>`
+      : "";
     if (check.status === "unaffected") {
       const own = check.headRevision ?? newer;
       setNotice(
         planNotice,
-        "good",
-        `This plan still applies. The pull request is ${check.head.open ? "now" : ""} at ${code(check.head.sha)}, but only documentation or tests changed since this plan was written. ${seeChanges}${own ? ` · ${planLink(own, "Open the newest plan")}` : ""}`
+        unconfirmed ? "" : "good",
+        `<p>This plan still applies. The pull request ${at}, but only documentation or tests changed since this plan was written. ${seeChanges}${own ? ` · ${planLink(own, "Open the newest plan")}` : ""}</p>${unconfirmed}`
       );
       return;
     }
@@ -747,7 +786,7 @@ function renderPlan(id, plan, revisions) {
       setNotice(
         planNotice,
         "",
-        `<p><strong>You said this plan still applies.</strong> ${versions} Since then, ${describeChanges(check.changes)}. ${seeChanges}</p><p>Your reason: ${esc(check.reason)}</p><p><button type="button" id="accept-undo">I changed my mind</button></p>`
+        `<p><strong>You said this plan still applies.</strong> ${versions} Since then, ${describeChanges(check.changes)}. ${seeChanges}</p><p>Your reason: ${esc(check.reason)}</p>${unconfirmed}<p><button type="button" id="accept-undo">I changed my mind</button></p>`
       );
       return;
     }
@@ -756,6 +795,11 @@ function renderPlan(id, plan, revisions) {
         `<p><strong>This pull request is closed, and this isn't a plan for its final code.</strong> ${versions}</p>`
       );
       if (check.headRevision) parts.push(`<p>${planLink(check.headRevision, "Open the plan for the final code")}</p>`);
+      else if (newer) {
+        parts.push(
+          `<p>${planLink(newer, "Open the newest plan")}${newer.commit ? `, written for ${code(newer.commit)}` : ""}. It isn't for the final code either, but it's closer.</p>`
+        );
+      }
       setNotice(planNotice, "", parts.join(""));
       return;
     }
@@ -800,9 +844,11 @@ function renderPlan(id, plan, revisions) {
       setNotice(
         buildNotice,
         "good",
-        check.newest
-          ? "Right build. It's the pull request's newest commit, and this plan still applies to it."
-          : "Right build. It matches this plan."
+        check.newest && lastCheckFailed
+          ? "Right build, as far as the page can tell. It was the newest commit when last checked, and this plan still applies to it."
+          : check.newest
+            ? "Right build. It's the pull request's newest commit, and this plan still applies to it."
+            : "Right build. It matches this plan."
       );
     } else if (check.newest) {
       setNotice(
@@ -831,7 +877,7 @@ function renderPlan(id, plan, revisions) {
   function renderChecks() {
     const forPlan = planCheck();
     renderPlanNotice(forPlan);
-    acceptBox.hidden = !forPlan.canAccept;
+    renderAcceptBoxState(Boolean(forPlan.canAccept));
     const alerts = [];
     if (checksCommits) {
       const forBuild = buildCheck();
@@ -858,41 +904,46 @@ function renderPlan(id, plan, revisions) {
       cache: "no-cache",
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) throw Object.assign(new Error(`HTTP ${res.status}`), { status: res.status });
     return read(await res.json());
   }
+  // Worth asking again soon: a dropped connection or GitHub having trouble. Not
+  // a refusal, which would only use up more of the hourly limit.
+  const isBriefProblem = (err) => !err.status || err.status >= 500;
 
   // GitHub allows 60 of these an hour per internet connection, and testers
   // switch tabs constantly, so callers say how old an answer they can accept.
   const apiUrl = pullRequestApiUrl(plan.pr);
   let lastCheck = 0;
   let running = null;
+  let retrySoon = false;
   function checkForNewCommits(maxAgeMs) {
     if (!apiUrl) return Promise.resolve();
     if (running) return running;
-    if (Date.now() - lastCheck < maxAgeMs) return Promise.resolve();
+    if (Date.now() - lastCheck < (retrySoon ? Math.min(maxAgeMs, 15 * 1000) : maxAgeMs)) return Promise.resolve();
     lastCheck = Date.now();
     running = (async () => {
-      const { status } = planCheck();
-      const wasOld = status === "outdated" || status === "accepted";
       let latest = null;
+      let brief = false;
       try {
         latest = await askGitHub(apiUrl, readPullRequest);
-      } catch {
+      } catch (err) {
         // Offline, blocked or too slow: reported as "couldn't check".
+        brief = isBriefProblem(err);
       }
-      // An old "up to date" can't be trusted after a failed check, but a plan
-      // that was already out of date still is.
-      if (latest || !wasOld) head = latest;
+      if (latest) head = latest;
+      lastCheckFailed = !latest;
       // What changed between two commits never changes, so ask once per commit.
       if (head && checkPlan({ id, commit: plan.pr.commit, head }).status !== "current" && comparison?.sha !== head.sha) {
         try {
-          comparison = { sha: head.sha, changes: await askGitHub(comparisonUrls(plan.pr, head.sha).api, readComparison) };
-        } catch {
+          comparison = { sha: head.sha, changes: await askGitHub(comparisonUrls(plan.pr, head.sha).api, (body) => readComparison(body, plan.pr.repo)) };
+        } catch (err) {
+          brief ||= isBriefProblem(err);
           // Not known what changed: keeps the strongest warning, and asks again next time.
         }
       }
-      const newRevisions = await loadRevisions(parsePlanRef(id));
+      retrySoon = brief;
+      const newRevisions = await Promise.race([loadRevisions(parsePlanRef(id)), wait(4000)]);
       if (newRevisions?.length) {
         revisions = newRevisions;
         renderHistory();
@@ -905,9 +956,20 @@ function renderPlan(id, plan, revisions) {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") checkForNewCommits(5 * 60 * 1000);
   });
+  window.addEventListener("online", () => {
+    if (retrySoon) checkForNewCommits(0);
+  });
 
   async function copyResults() {
-    const text = checkForNewCommits(60 * 1000).then(() => {
+    const check = checkForNewCommits(60 * 1000);
+    if (running) toast("Checking for newer commits, then copying…");
+    const text = Promise.race([check.then(() => true), wait(3000)]).then((finished) => {
+      if (!finished) {
+        // Copy what's known rather than keep them waiting, and say it wasn't
+        // checked. The check carries on and corrects the page when it's done.
+        lastCheckFailed = true;
+        renderChecks();
+      }
       previewArea.value = markdown();
       return previewArea.value;
     });

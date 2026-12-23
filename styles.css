@@ -367,6 +367,10 @@ button.danger[data-armed="true"] {
   display: grid;
   gap: 10px;
 }
+#accept-changed {
+  font-weight: 600;
+  color: var(--fail);
+}
 .notice-reply h3 {
   font-size: 16px;
 }

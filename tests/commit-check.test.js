@@ -4,7 +4,7 @@ import {
   checkBuild,
   checkPlan,
   comparisonUrls,
-  parseCommit,
+  findCommits,
   pullRequestApiUrl,
   readComparison,
   readPullRequest,
@@ -35,7 +35,7 @@ test("the commit is found in whatever a tester pastes", () => {
     ["", null],
     [undefined, null],
   ]) {
-    assert.equal(parseCommit(text), expected, String(text));
+    assert.equal(findCommits(text)[0] ?? null, expected, String(text));
   }
 });
 
@@ -44,6 +44,16 @@ test("a build matches, doesn't match, or can't be read", () => {
   assert.deepEqual(checkBuild(OLD, "the latest one"), { status: "unreadable" });
   assert.deepEqual(checkBuild(OLD, "v1.9.0 · 750da28"), { status: "match", commit: "750da28", newest: false });
   assert.deepEqual(checkBuild(OLD, NEW), { status: "mismatch", commit: NEW, newest: false });
+});
+
+test("dates and build numbers next to the commit don't hide it", () => {
+  assert.equal(checkBuild(OLD, "v1.9.0 build 20261223 (750da28)").status, "match");
+  assert.equal(checkBuild(OLD, "20261223-750da28").status, "match");
+  assert.deepEqual(checkBuild(OLD, "build 20261223 (6651251b)"), { status: "mismatch", commit: "6651251b", newest: false });
+  assert.equal(checkBuild(OLD, "https://x.dev/b/fix-1234567/").status, "unreadable");
+  // Some real shas have no letters.
+  assert.equal(checkBuild("1234567" + "a".repeat(33), "v1.9.0 · 1234567").status, "match");
+  assert.equal(checkBuild(OLD, " 1234567 ").status, "mismatch");
 });
 
 test("the newest build is right only while the plan still applies to it", () => {
@@ -81,21 +91,26 @@ test("a plan is current only when it's for the pull request's newest commit", ()
 });
 
 test("documentation and tests don't count as app changes; anything else does", () => {
-  const appFiles = (...files) =>
-    readComparison({ status: "ahead", total_commits: 2, files: files.map((f) => (typeof f === "string" ? { filename: f } : f)) }).appFiles;
+  const count = (repo, files) =>
+    readComparison({ status: "ahead", total_commits: 2, files: files.map((f) => (typeof f === "string" ? { filename: f } : f)) }, repo).appFiles;
+  const appFiles = (...files) => count("HelloAOLab/seed-bible", files);
   assert.equal(
     appFiles("README.md", "docs/setup.png", "test/unit/a.ts", "tests/b.js", "src/a.test.tsx", "src/__tests__/c.ts", "lib/d.spec.mjs"),
     0
   );
-  for (const file of ["src/app.tsx", "src/docs/Page.tsx", "src/test/x.ts", "i18n/en.json", ".github/workflows/cd.yml", "package.json"]) {
+  for (const file of ["src/app.tsx", "src/docs/Page.tsx", "docs/.vuepress/components/Home.vue", "docs/page.mdx", "src/test/x.ts", "i18n/en.json", ".github/workflows/cd.yml", "package.json"]) {
     assert.equal(appFiles("README.md", file), 1, file);
   }
   assert.equal(appFiles({ filename: "docs/old.ts", previous_filename: "src/old.ts" }), 1, "moved out of the app");
+
+  // Elsewhere documentation may be the product, like bible-api's docs website.
+  assert.equal(count("HelloAOLab/bible-api", ["docs/guide.md", "README.md", "docs/a.png"]), 3);
+  assert.equal(count("HelloAOLab/bible-api", ["test/a.ts", "src/b.test.ts"]), 0);
 });
 
 test("a comparison that may be incomplete isn't trusted", () => {
   const files = (n) => Array.from({ length: n }, () => ({ filename: "README.md" }));
-  assert.deepEqual(readComparison({ status: "ahead", total_commits: 1, files: files(299) }), { commits: 1, appFiles: 0 });
+  assert.deepEqual(readComparison({ status: "ahead", total_commits: 1, files: files(299) }, "HelloAOLab/seed-bible"), { commits: 1, appFiles: 0 });
   for (const bad of [
     null,
     { message: "Not Found" },
@@ -131,6 +146,26 @@ test("a plan still applies after harmless changes, or when a tester says so with
     assert.equal(check(extra).status, "outdated", why);
   }
   assert.equal(check({ changes: null }).canAccept, false);
+});
+
+test("after a failed check, nothing is reported as confirmed", () => {
+  const id = "seed-bible/1/750da28";
+  const check = (sha, extra) =>
+    checkPlan({ id, commit: OLD, head: { sha, open: true }, revisions: [{ id, commit: OLD }], lastCheckFailed: true, ...extra });
+  assert.equal(check(OLD).status, "unknown", "an old 'up to date' can't be trusted");
+
+  const changes = { commits: 1, appFiles: 2 };
+  const accepted = { commit: NEW, reason: "Typo" };
+  for (const [status, extra] of [
+    ["outdated", { changes }],
+    ["accepted", { changes, accepted }],
+    ["unaffected", { changes: { commits: 1, appFiles: 0 } }],
+  ]) {
+    const result = check(NEW, extra);
+    assert.equal(result.status, status);
+    assert.equal(result.unconfirmed, true, status);
+    assert.equal(check(NEW, { ...extra, lastCheckFailed: false }).unconfirmed, false, status);
+  }
 });
 
 test("comparison addresses are only built from safe parts", () => {

@@ -221,11 +221,23 @@ test("copied results say when a plan for an older commit still applies", () => {
   assert.doesNotMatch(harmless, /⚠️|ℹ️/);
 
   const accepted = copy({ status: "accepted", reason: "Fixed a typo", changes: { commits: 1, appFiles: 2 } }, newest);
-  assert.match(accepted, /> ℹ️ .*tester says it still applies.* 1 commit changed 2 files, not counting documentation and tests\. Their reason: Fixed a typo\n/);
+  assert.match(accepted, /> ℹ️ .*tester says it still applies.* 1 commit changed 2 files that could affect this plan\. Their reason: Fixed a typo\n/);
   assert.doesNotMatch(accepted, /⚠️/);
 
   const outdated = copy({ status: "outdated", changes: { commits: 3, appFiles: 1 } }, newest);
-  assert.match(outdated, /older commit\.\*\* .* 3 commits changed 1 file, not counting documentation and tests\./);
+  assert.match(outdated, /older commit\.\*\* .* 3 commits changed 1 file that could affect this plan\./);
+});
+
+test("copied results say when the newest commit couldn't be checked again", () => {
+  const plan = normalizePlan(prPlan(1789, "0123456789abcdef", "2026-10-07T18:00:00Z"));
+  const copy = (planCheck) =>
+    toResultsMarkdown(plan, {}, {
+      checks: { plan: { head: { sha: "fedcba9876543210" }, unconfirmed: true, ...planCheck }, build: { status: "match" } },
+    });
+  const changes = { commits: 1, appFiles: 2 };
+  assert.match(copy({ status: "accepted", reason: "Typo", changes }), /when last checked[^]*⚠️ \*\*Newest commit not checked\.\*\* .*`fedcba9`/);
+  assert.match(copy({ status: "unaffected", changes }), /⚠️ \*\*Newest commit not checked/);
+  assert.match(copy({ status: "outdated", changes }), /was at `fedcba9` when last checked\./);
 });
 
 test("plans without a commit get no commit warnings", () => {
