@@ -1101,11 +1101,7 @@ function renderPlan(id, plan, revisions) {
 
   function nextUntested() {
     const t = plan.tests.find((t) => !result(t.id).status);
-    if (!t) {
-      toast("Every test has a result. Copy your results when you're ready.");
-      finish.scrollIntoView({ block: "start" });
-      return;
-    }
+    if (!t) return;
     document.getElementById(t.id).scrollIntoView({ block: "start" });
     document.getElementById(`${t.id}-pass`).focus({ preventScroll: true });
   }
@@ -1123,6 +1119,7 @@ function renderPlan(id, plan, revisions) {
     }
     const done = STATUS_ORDER.reduce((n, k) => n + c[k], 0);
     const total = plan.tests.length;
+    document.getElementById("next-btn").hidden = done === total;
     document.getElementById("progress-label").innerHTML = [
       `<strong>${done} of ${total} tested</strong>`,
       ...STATUS_ORDER.filter((k) => c[k]).map((k) => `<span>${c[k]} ${STATUSES[k].word}</span>`),
