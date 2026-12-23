@@ -120,6 +120,7 @@ a {
   color: var(--link);
 }
 a:focus-visible,
+#finish-check:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
@@ -275,6 +276,15 @@ header h1 {
   color: var(--muted);
   flex-basis: 100%;
 }
+.bar-alert {
+  flex-basis: 100%;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fail);
+}
+.bar-alert a {
+  color: inherit;
+}
 .toast:empty {
   display: none;
 }
@@ -324,6 +334,70 @@ button.danger[data-armed="true"] {
   padding: 10px 14px;
   font-size: 14px;
 }
+.notice.serious {
+  border: 2px solid var(--fail);
+  background: var(--fail-bg);
+  font-size: 15px;
+}
+.notice.good {
+  border-color: var(--pass);
+  background: var(--pass-bg);
+}
+.notice.plain {
+  border-color: var(--line);
+  background: var(--surface-2);
+}
+.notice > * + *,
+.notice-text > * + * {
+  margin-top: 8px;
+}
+.notice .notice-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--fail);
+}
+.notice > ul,
+.notice-text > ol {
+  margin-bottom: 0;
+  padding-left: 1.4em;
+}
+/* The tester's answer to a notice, inside the same box. */
+.notice > .notice-reply {
+  margin-top: 14px;
+  border-top: 1px solid var(--fail);
+  padding-top: 14px;
+  display: grid;
+  gap: 10px;
+}
+#accept-changed {
+  font-weight: 600;
+  color: var(--fail);
+}
+.notice-reply h3 {
+  font-size: 16px;
+}
+#plan-check,
+#build-check,
+#device-check,
+#finish {
+  scroll-margin-top: 150px;
+}
+.check-box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.check-box h3 {
+  font-size: 16px;
+}
+.check-box .notice:empty {
+  display: none;
+}
+
 .problem {
   display: grid;
   gap: 12px;
@@ -393,11 +467,6 @@ ol.setup li > * + * {
   gap: 10px;
 }
 
-.tester {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 12px;
-}
 .field {
   display: grid;
   gap: 4px;
@@ -438,7 +507,7 @@ textarea {
   padding: 16px 18px;
   display: grid;
   gap: 12px;
-  scroll-margin-top: 110px;
+  scroll-margin-top: 150px;
   min-width: 0;
 }
 .test-head {

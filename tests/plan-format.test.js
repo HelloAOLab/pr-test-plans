@@ -168,8 +168,7 @@ test("copied results summarise, flag failures and keep multi-line notes", () => 
   const md = toResultsMarkdown(
     plan,
     {
-      tester: " Sam ",
-      env: "Firefox on Linux",
+      env: " Firefox on Linux ",
       results: {
         T1: { status: "pass", notes: "" },
         T2: { status: "fail", notes: "Box closed instead.\n\nOn Firefox." },
@@ -180,12 +179,78 @@ test("copied results summarise, flag failures and keep multi-line notes", () => 
   assert.match(md, /^### 🧪 Manual test results: Plan for 0123456789abcdef/);
   assert.match(
     md,
-    /\[Test plan\]\(https:\/\/helloaolab\.github\.io\/pr-test-plans\/\?plan=seed-bible\/1789\/0123456\) · HelloAOLab\/seed-bible#1789 · Commit `0123456` · Tested by Sam · Firefox on Linux · 2026-10-07/
+    /\[Test plan\]\(https:\/\/helloaolab\.github\.io\/pr-test-plans\/\?plan=seed-bible\/1789\/0123456\) · HelloAOLab\/seed-bible#1789 · Plan written for commit `0123456` · Firefox on Linux · 2026-10-07/
   );
   assert.match(md, /\*\*3 tests:\*\* 1 passed · 1 failed · 1 not tested/);
   assert.match(md, /❌ \*\*Failed:\*\* T2/);
   assert.match(md, /- ❌ \*\*T2 · Enter on its own still adds a new line\*\*\n  > Box closed instead\.\n  >\n  > On Firefox\./);
   assert.match(md, /- ⬜ \*\*T3 · The Save button still works\*\* \(not tested\)/);
+});
+
+test("copied results warn when the device and browser weren't given", () => {
+  const plan = normalizePlan(example());
+  for (const env of [undefined, "", "  "]) {
+    assert.match(toResultsMarkdown(plan, { env }), /\n\n> ⚠️ \*\*Device and browser not given\.\*\* .*\n\n/);
+  }
+  const given = toResultsMarkdown(plan, { env: "Safari on iPhone" }, { date: "2026-10-07" });
+  assert.match(given, /\nSafari on iPhone · 2026-10-07\n/);
+  assert.doesNotMatch(given, /⚠️/);
+});
+
+test("copied results warn about an old plan or the wrong build", () => {
+  const plan = normalizePlan(prPlan(1789, "0123456789abcdef", "2026-10-07T18:00:00Z"));
+  const copy = (planCheck, build) => toResultsMarkdown(plan, { env: "Chrome on Windows" }, { checks: { plan: planCheck, build } });
+  const current = { status: "current" };
+  const match = { status: "match", commit: "0123456" };
+
+  const good = copy(current, match);
+  assert.match(good, /Plan written for commit `0123456` · Tested on commit `0123456`/);
+  assert.doesNotMatch(good, /⚠️/);
+
+  const old = copy({ status: "outdated", head: { sha: "fedcba9876543210" } }, match);
+  assert.match(old, /\n\n> ⚠️ \*\*This plan is for an older commit\.\*\* .*`0123456`.*`fedcba9`.*\n\n/);
+  assert.match(copy(current, { status: "mismatch", commit: "aaaaaaabbb" }), /Plan written for commit `0123456` · Tested on commit `aaaaaaa`[^]*A different build was tested\.\*\* .*`aaaaaaa`/);
+  assert.match(copy({ status: "unknown", newerRevision: null }, match), /Plan not checked/);
+  assert.match(copy({ status: "unknown", newerRevision: { id: "x" } }, match), /There's a newer plan/);
+  for (const status of ["empty", "unreadable"]) {
+    const md = copy(current, { status });
+    assert.match(md, /Build not confirmed/);
+    assert.match(md, /Plan written for commit `0123456`/);
+    assert.doesNotMatch(md, /Tested on commit/);
+  }
+});
+
+test("copied results say when a plan for an older commit still applies", () => {
+  const plan = normalizePlan(prPlan(1789, "0123456789abcdef", "2026-10-07T18:00:00Z"));
+  const head = { sha: "fedcba9876543210" };
+  const copy = (planCheck, build) => toResultsMarkdown(plan, { env: "Chrome on Windows" }, { checks: { plan: { head, ...planCheck }, build } });
+  const newest = { status: "match", commit: "fedcba9", newest: true };
+
+  const accepted = copy({ status: "accepted", reason: "Fixed a typo", changes: { commits: 1, files: 2 } }, newest);
+  assert.match(accepted, /> ℹ️ .*tester says it still applies.* 1 commit changed 2 files\. Their reason: Fixed a typo\n/);
+  assert.match(accepted, /Plan written for commit `0123456` · Tested on commit `fedcba9`/);
+  assert.doesNotMatch(accepted, /⚠️/);
+
+  const outdated = copy({ status: "outdated", changes: { commits: 3, files: 1 } }, newest);
+  assert.match(outdated, /older commit\.\*\* .* 3 commits changed 1 file\./);
+});
+
+test("copied results say when the newest commit couldn't be checked again", () => {
+  const plan = normalizePlan(prPlan(1789, "0123456789abcdef", "2026-10-07T18:00:00Z"));
+  const copy = (planCheck) =>
+    toResultsMarkdown(plan, {}, {
+      checks: { plan: { head: { sha: "fedcba9876543210" }, unconfirmed: true, ...planCheck }, build: { status: "match" } },
+    });
+  const changes = { commits: 1, files: 2 };
+  assert.match(copy({ status: "accepted", reason: "Typo", changes }), /when last checked[^]*⚠️ \*\*Newest commit not checked\.\*\* .*`fedcba9`/);
+  assert.match(copy({ status: "outdated", changes }), /was at `fedcba9` when last checked\./);
+});
+
+test("plans without a commit get no commit warnings", () => {
+  const md = toResultsMarkdown(normalizePlan(example()), { env: "Chrome on Windows" }, {
+    checks: { plan: { status: "unknown" }, build: { status: "empty" } },
+  });
+  assert.doesNotMatch(md, /⚠️/);
 });
 
 test("the checklist lists every test as a task", () => {

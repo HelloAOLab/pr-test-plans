@@ -37,6 +37,7 @@ The page uses `fetch` and ES modules, so it must be served over HTTP; opening `i
 ## Architecture
 
 - `lib/plan-format.js`: **the single source of truth for the format**. Validation, test numbering (T1..Tn), the browser storage key, the copied-results markdown, and the checklist markdown. Imported by both `app.js` (browser) and `tools/plan.mjs` (Node), so it must stay a dependency-free ES module that runs in both. Don't duplicate its rules elsewhere.
+- `lib/commit-check.js`: decides whether a plan is for the pull request's newest commit, and whether the build a tester pasted matches the plan. Pure logic (no page or network code) so Node can test it; `app.js` does the GitHub requests and shows the result. Project-specific directions (how to get a new plan, where to find the build's commit) are in `PROJECT_HELP` in `app.js`.
 - `app.js`, `index.html`, `styles.css`: the viewer. Home page (no `?plan`) lists `plans/index.json`, one entry per pull request linking to its newest revision. A plan page loads the subject's `revisions.json` to resolve the newest revision, show a "there's a newer plan" notice on older ones, and list every revision. It validates the plan before rendering and shows a plain-language error page for a bad link, a missing plan, a load failure, or an invalid plan.
 - `tools/plan.mjs`: CLI wrapper around `lib/plan-format.js`.
 - `tools/serve.mjs`: local preview server only, never deployed. No caching, refuses paths outside the repo and dot-folders, and reruns `plan.mjs index` when `plans/index.json` or a `revisions.json` is requested.
@@ -52,7 +53,8 @@ The page uses `fetch` and ES modules, so it must be served over HTTP; opening `i
 - **"Newest" is decided by `generatedAt`** (a full timestamp with a time zone) via `sortRevisions`, not by file name, since commit shas don't sort.
 - **A plan stored somewhere that doesn't match its own `pr` details** (`locationMismatches`) is a warning, not an error: it still publishes.
 - **One bad plan must not block the deploy.** The workflow validates while indexing and skips invalid plans with a warning. Don't make validation failures fail the workflow.
-- **No build step, no dependencies, no frameworks.** The site is the files as committed. Fonts come from Google Fonts; nothing else loads from other hosts.
+- **Commit checks warn, never block, and never guess.** A failed GitHub check must show "couldn't check", not "up to date". Whether a newer commit affects the tests is always a person's decision, never guessed from which files changed. GitHub allows 60 requests an hour per internet connection without a login, so don't add requests or shorten the waits in `checkForNewCommits` lightly.
+- **No build step, no dependencies, no frameworks.** The site is the files as committed. Only two things come from other hosts: fonts from Google Fonts, and the pull request's newest commit and changed files from `api.github.com`. The page must keep working when either is unavailable.
 
 ## Commits to this repo
 
