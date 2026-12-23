@@ -120,6 +120,7 @@ a {
   color: var(--link);
 }
 a:focus-visible,
+#finish-check:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
@@ -376,7 +377,8 @@ button.danger[data-armed="true"] {
   font-size: 16px;
 }
 #plan-check,
-#build-check {
+#build-check,
+#finish {
   scroll-margin-top: 150px;
 }
 .check-box {

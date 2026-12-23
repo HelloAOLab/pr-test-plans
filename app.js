@@ -697,7 +697,7 @@ function renderPlan(id, plan, revisions) {
       "Copy your results and paste them into a comment on the pull request. Tests you didn't get to are listed as not tested."
     )
   );
-  const finishNotice = el("div", { id: "finish-check" });
+  const finishNotice = el("div", { id: "finish-check", tabindex: "-1" });
   finish.appendChild(finishNotice);
   const actions = el("div", { class: "finish-actions" });
   const copy2 = el("button", { type: "button", class: "primary", id: "copy-btn-2" }, "Copy results");
@@ -867,6 +867,18 @@ function renderPlan(id, plan, revisions) {
     }
   }
 
+  // The button in the bar is always in reach, so it mustn't skip the list of
+  // things to check: it only copies once that list is empty.
+  const barCopyBtn = document.getElementById("copy-btn");
+  function reviewOrCopy() {
+    if (!thingsToCheck().length) {
+      copyResults();
+      return;
+    }
+    finish.scrollIntoView({ block: "start" });
+    finishNotice.focus({ preventScroll: true });
+  }
+
   // What's missing from the results or might make them unreliable, as HTML.
   function thingsToCheck() {
     const items = [];
@@ -902,6 +914,7 @@ function renderPlan(id, plan, revisions) {
 
   function renderFinishNotice() {
     const items = thingsToCheck();
+    barCopyBtn.textContent = items.length ? "Review and copy" : "Copy results";
     if (items.length) {
       setNotice(
         finishNotice,
@@ -1127,7 +1140,7 @@ function renderPlan(id, plan, revisions) {
   }
 
   copy2.addEventListener("click", copyResults);
-  document.getElementById("copy-btn").addEventListener("click", copyResults);
+  barCopyBtn.addEventListener("click", reviewOrCopy);
   document.getElementById("next-btn").addEventListener("click", nextUntested);
   document.getElementById("bar").hidden = false;
   refresh();
