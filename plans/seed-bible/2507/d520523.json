@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Ask an AI agent your question straight from Discover's search box",
+  "summary": "Since the last plan, Bonfire can recover after a dropped connection, and text already waiting in the message box is kept when you ask something from Discover. When you type in Discover's search box, a sparkle button (✨, \"Ask AI\") opens an AI agent's private chat and sends your question for you. The first time, you accept a notice about AI's limits before anything is sent.",
+  "generatedAt": "2026-12-24T00:07:11Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2507,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2507",
+    "branch": "claude/epic-clarke-0264t8",
+    "commit": "d5205239d5233ed0ef6280a5933d642edaf77571"
+  },
+  "links": [
+    {
+      "label": "Issue 2046: Ask people to acknowledge AI's limits before their first AI chat (background)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2046"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_epic-clarke-0264t8/d5205239d5233ed0ef6280a5933d642edaf77571",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window",
+      "body": "On a computer, open a private (incognito) window in Chrome, Edge, Firefox or Safari, and open the preview link in it. A private window gives you a clean start, with no AI agents installed. If the page shows an error or doesn't load, wait a few minutes and reload; the build may still be uploading."
+    },
+    {
+      "title": "Close any welcome messages",
+      "body": "If a tour or a seasonal message appears at any point, choose **Skip** or **Not now**. If you're asked about tutorials, choose **Turn off tutorials**."
+    },
+    {
+      "title": "Check you have the new version",
+      "body": "If something in the tests is missing, do a hard refresh: `Ctrl+Shift+R` on Windows, `Cmd+Shift+R` on Mac. You don't need to sign in."
+    },
+    {
+      "title": "Open a chapter",
+      "body": "Choose **Books** in the bar at the bottom, then open **John 11**. Make the window wide enough that the **Discover** panel shows to the right of the text."
+    },
+    {
+      "title": "Do the tests in order",
+      "body": "Later tests use the AI agents and chats that earlier ones set up. Keep the same private window open, and don't reload it, until the phone tests."
+    }
+  ],
+  "sections": [
+    {
+      "title": "With no AI agent installed",
+      "tests": [
+        {
+          "title": "The Ask AI button isn't shown",
+          "why": "There's nobody to ask yet, so the button shouldn't be offered.",
+          "before": "No AI agent has been installed in this private window.",
+          "steps": [
+            "Choose **Discover** in the bar at the bottom.",
+            "Type `why did Jesus weep` in the search box."
+          ],
+          "expected": [
+            "The only button inside the search box is the × that clears it. There's no sparkle (✨) button.",
+            "Search results appear as usual."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "With one AI agent",
+      "setup": [
+        {
+          "title": "Install Apologist",
+          "body": "Close Discover. Choose the **Settings** gear, then **Extensions**, then **Apologist**, then **Install**. Close Settings and the Extensions page so you're back at John 11."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The button appears only once you've typed something",
+          "steps": [
+            "Choose **Discover** in the bar at the bottom.",
+            "Look at the empty search box.",
+            "Press the space bar a few times.",
+            "Now type `why did Jesus weep`.",
+            "Rest the mouse on the sparkle (✨) button."
+          ],
+          "expected": [
+            "With the box empty or holding only spaces, there's no sparkle button.",
+            "After you type words, a sparkle button appears just before the ×.",
+            "Resting the mouse on it shows the label **Ask AI**."
+          ]
+        },
+        {
+          "title": "Closing the chat before accepting the AI notice doesn't send your question",
+          "why": "First-time users must accept the notice about AI's limits (issue 2046) before anything is sent.",
+          "before": "`why did Jesus weep` is typed in the Discover popup, and you haven't used an AI chat in this window yet.",
+          "steps": [
+            "Choose the sparkle (✨) button.",
+            "Look at the chat that opens, without choosing anything in it.",
+            "Close the chat with its ×.",
+            "Choose **Chat** in the bar at the bottom. If you see a list of chats, choose **Apologist**."
+          ],
+          "expected": [
+            "Discover closes and a chat named **Apologist** opens. It shows **Before you chat with AI**, and you can't type or send yet.",
+            "`why did Jesus weep` is in the message box, but isn't in the chat as a sent message.",
+            "After you close and reopen the chat, the question still hasn't been sent. It's still in the message box and the notice is still there."
+          ]
+        },
+        {
+          "title": "Your question is sent by itself once you accept the AI notice",
+          "why": "Changed since commit `e156327`: accepting sends only the question you just asked. Text that was already in the message box stays there, as the pull request describes.",
+          "before": "You haven't accepted the AI notice yet, and `why did Jesus weep` is still waiting in the message box from the test before.",
+          "steps": [
+            "Close the chat. Choose **Discover** and type `why did Lazarus die`.",
+            "Choose the sparkle (✨) button and look at the message box.",
+            "Choose the button that starts **I understand that AI can make mistakes**. Don't press send."
+          ],
+          "expected": [
+            "Before you accept, the message box holds both questions, with `why did Lazarus die` below the earlier one.",
+            "After you accept, the notice goes away and only `why did Lazarus die` appears in the chat, once, as a message from you.",
+            "`why did Jesus weep` is still in the message box, not sent."
+          ]
+        },
+        {
+          "title": "The agent answers",
+          "why": "The author has tried this by hand with the real agent; it's the main thing the button is for.",
+          "before": "Your question is in the Apologist chat from the test before.",
+          "steps": [
+            "Wait up to a minute."
+          ],
+          "expected": [
+            "Apologist replies to `why did Lazarus die`."
+          ]
+        },
+        {
+          "title": "It works from the panel beside the text, and continues the same chat",
+          "why": "The question is sent by itself and the search box empties.",
+          "before": "Delete the text left in the message box, then close the chat with its ×.",
+          "steps": [
+            "In the **Discover** panel to the right of John 11, type `who was Lazarus` in the search box.",
+            "Choose the sparkle (✨) button. Don't press send.",
+            "Close the chat and look at the panel's search box."
+          ],
+          "expected": [
+            "The sparkle button and the × both fit inside the search box.",
+            "The Apologist chat opens with your earlier question and its answer still there.",
+            "`who was Lazarus` is sent by itself, once, and Apologist replies.",
+            "The panel's search box is empty afterwards, and the panel shows the chapter's content again."
+          ]
+        },
+        {
+          "title": "Text you typed but didn't send is left alone",
+          "why": "A question from Discover should never send or erase something you were still writing.",
+          "steps": [
+            "Open the Apologist chat from **Chat** in the bottom bar and type `half a thought` in the message box. Don't send it.",
+            "Close the chat with its ×.",
+            "In the Discover panel beside the text, type `where is Bethany` and choose the sparkle (✨) button."
+          ],
+          "expected": [
+            "`where is Bethany` is sent as its own message.",
+            "`half a thought` is still in the message box, not sent."
+          ]
+        },
+        {
+          "title": "If you're offline, the chat says so and keeps your question",
+          "why": "The pull request says the question is still in the chat when the answer fails.",
+          "steps": [
+            "Close the chat. Turn off Wi-Fi (or unplug the network cable). Don't reload the page.",
+            "In the Discover panel, type `who was Mary` and choose the sparkle (✨) button.",
+            "Turn Wi-Fi back on and wait until you're connected.",
+            "Close the chat, type `who was Martha` in the Discover panel and choose the sparkle (✨) button."
+          ],
+          "expected": [
+            "While offline, `who was Mary` is in the chat, followed by a message starting **Sorry, something went wrong generating a response**.",
+            "Once you're back online, `who was Martha` is sent and Apologist replies."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "With two AI agents",
+      "setup": [
+        {
+          "title": "Install Bonfire too",
+          "body": "Choose the **Settings** gear, then **Extensions**, then **Bonfire**, then **Install**. Close Settings and the Extensions page. Then open the Apologist chat from **Chat** in the bottom bar, delete anything left in its message box, and close the chat."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Bonfire answers again after the connection drops",
+          "why": "New since commit `e156327`. Bonfire has to set up when its chat starts. If that failed once, every later question in that chat failed too, even back online. This should now be fixed.",
+          "before": "You haven't chatted with Bonfire in this window yet. The Discover panel is showing beside John 11.",
+          "steps": [
+            "Turn off Wi-Fi (or unplug the network cable). Don't reload the page.",
+            "In the Discover panel, type `what is faith`, choose the sparkle (✨) button, then **Bonfire AI**.",
+            "Wait for the error message, then turn Wi-Fi back on and wait until you're connected.",
+            "Close the chat, type `what is love` in the Discover panel, choose the sparkle (✨) button, then **Bonfire AI**.",
+            "Wait up to a minute."
+          ],
+          "expected": [
+            "While offline, `what is faith` is in the chat, followed by a message starting **Sorry, something went wrong generating a response**.",
+            "Back online, the same Bonfire AI chat opens, `what is love` is sent, and Bonfire AI replies to it with no error."
+          ]
+        },
+        {
+          "title": "You can pick which agent to ask, and it answers",
+          "why": "The first time Bonfire is asked, it has to set up its chat before it can answer.",
+          "steps": [
+            "Close the chat. Choose **Discover** in the bar at the bottom and type `what is grace`.",
+            "Choose the sparkle (✨) button.",
+            "Choose **Bonfire AI** in the list. Don't press send.",
+            "Wait up to a minute."
+          ],
+          "expected": [
+            "The list shows both **Apologist** and **Bonfire AI**, on top of the Discover popup and fully readable.",
+            "After you pick, Discover closes and the **Bonfire AI** chat opens with `what is grace` already sent.",
+            "Bonfire AI replies."
+          ]
+        },
+        {
+          "title": "Escape closes the list without closing Discover",
+          "steps": [
+            "Close the chat. Choose **Discover** and type `what is grace`.",
+            "Choose the sparkle (✨) button.",
+            "Press `Esc` once."
+          ],
+          "expected": [
+            "The list of agents closes.",
+            "Discover stays open with `what is grace` still in the search box."
+          ]
+        },
+        {
+          "title": "Using only the keyboard, your question goes to the agent you picked",
+          "why": "The question used to land in the chat that was already open.",
+          "before": "Close Discover. Open the **Apologist** chat from **Chat** in the bottom bar and leave it open, with its message box empty and the cursor in it. The Discover panel is showing beside John 11.",
+          "steps": [
+            "Don't use the mouse. Press `Shift+Tab` until the cursor is in the search box of the Discover panel beside the text. (In Safari on a Mac, press `Option+Shift+Tab`.)",
+            "Select anything already in the box (`Ctrl+A`, or `Cmd+A` on Mac) and type `what is mercy`.",
+            "Press `Tab` to reach the sparkle (✨) button, then `Enter`.",
+            "Use the arrow keys to highlight **Bonfire AI** and press `Enter`.",
+            "Look at the chat. Then choose the back arrow at the top of the chat and open **Apologist**."
+          ],
+          "expected": [
+            "The **Bonfire AI** chat opens with `what is mercy` sent in it.",
+            "The Apologist chat doesn't have `what is mercy`, either as a message or in its message box."
+          ]
+        },
+        {
+          "title": "Using only the keyboard, you can type a follow-up straight away",
+          "why": "New since commit `e156327`. When the agent's chat was already open, the keyboard used to lose its place after asking.",
+          "before": "The **Apologist** chat is open from the test before, and its message box is empty.",
+          "steps": [
+            "Don't use the mouse. Press `Shift+Tab` until the cursor is in the search box of the Discover panel beside the text. (In Safari on a Mac, press `Option+Shift+Tab`.)",
+            "Type `what is peace`, press `Tab` to reach the sparkle (✨) button, then `Enter`.",
+            "Use the arrow keys to highlight **Apologist** and press `Enter`.",
+            "Without clicking or pressing `Tab`, type `thank you`."
+          ],
+          "expected": [
+            "`what is peace` is sent in the Apologist chat that was already open.",
+            "`thank you` appears in that chat's message box as you type."
+          ]
+        },
+        {
+          "title": "A chat with two agents in it isn't used",
+          "why": "In a chat with two agents, the wrong one could answer. The cost, noted in the pull request, is that the agent doesn't see that earlier conversation.",
+          "steps": [
+            "Delete anything in the **Apologist** chat's message box. (If the chat is closed, open it from **Chat** in the bottom bar.)",
+            "Type `@`, choose **Bonfire AI** from the suggestions, then type `hello` and send it. Wait for a reply. The top of the chat now names both agents.",
+            "Close the chat. Choose **Discover** and type `what is hope`.",
+            "Choose the sparkle (✨) button, then **Apologist**."
+          ],
+          "expected": [
+            "A different chat opens, with only **Apologist** named at the top and none of your earlier messages.",
+            "`what is hope` is sent there, and Apologist is the one who replies."
+          ]
+        },
+        {
+          "title": "The button goes away when the agents are uninstalled",
+          "steps": [
+            "In **Settings**, then **Extensions**, open **Apologist** and choose **Uninstall**. Do the same for **Bonfire**.",
+            "Close Settings and the Extensions page, choose **Discover** and type `what is grace`."
+          ],
+          "expected": [
+            "There's no sparkle button in the search box."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Set up on a phone",
+          "body": "Open the preview link in a private tab on a phone. Tap **Bible** in the bar at the bottom, then the **Settings** button at the top of the page. If a tour appears, tap **Skip**, then **Turn off tutorials**. Tap **Go to all settings**, then **Extensions**, then **Apologist**, then **Install**. If a seasonal message is in the way, tap **Not now**. Then close Settings."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Asking from the phone's Discover screen",
+          "why": "The question is sent once you accept the notice, and the search box empties.",
+          "steps": [
+            "Tap **Discover** in the bar at the bottom.",
+            "Type `why did Jesus weep at the tomb of Lazarus`.",
+            "Tap the sparkle (✨) button.",
+            "Accept the AI notice. Don't tap send.",
+            "Wait for the reply, then close the chat with its ×."
+          ],
+          "expected": [
+            "The sparkle button and the × both fit in the search box and are easy to tap separately.",
+            "The Apologist chat fills the screen above the bottom bar, with your whole question waiting in the message box.",
+            "After you accept the notice, the question is sent by itself and Apologist replies.",
+            "After closing the chat you're back in Discover, with an empty search box."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "setup": [
+        {
+          "title": "Install an agent again",
+          "body": "On the computer, install **Apologist** again from **Settings**, then **Extensions**, and open **John 11**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Ask AI on selected verses still works",
+          "why": "Both buttons share the same code, and only Discover's should send by itself.",
+          "steps": [
+            "Click verse **35** of John 11 to select it.",
+            "Choose **Ask AI** in the bar that appears."
+          ],
+          "expected": [
+            "The Apologist chat opens with the text of John 11:35 in the message box. It isn't sent; it waits for you to add a question."
+          ]
+        },
+        {
+          "title": "Searching and clearing in Discover still work",
+          "steps": [
+            "Close the chat, choose **Discover** and type `Lazarus`.",
+            "Choose the ×.",
+            "Type `Lazarus` again and open one of the results."
+          ],
+          "expected": [
+            "Results appear as you type.",
+            "The × empties the box and leaves the cursor in it.",
+            "Opening a result closes Discover and goes to that passage."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In a shared session",
+      "setup": [
+        {
+          "title": "Start a session with a second person",
+          "body": "On the computer, with Apologist still installed, choose **Share**, then **Start and share session** (sign in if you're asked to). A link is copied for you. Open it in a different browser, or on another device, to act as the second person."
+        },
+        {
+          "title": "Add Apologist to the group chat",
+          "body": "In the first window, open the session's group chat from **Chat** in the bottom bar. Type `@`, choose **Apologist**, type `hello` and send it. Check that the message also appears for the second person."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A question from Discover stays out of the group chat",
+          "why": "With everyone else away, the question used to go into the group chat, where others could read it later. The author hasn't been able to try this in a real shared session.",
+          "steps": [
+            "Close the second person's window completely, and wait until the first window shows they've left or are inactive.",
+            "In the first window, close the chat. Choose **Discover** and type `a private question`.",
+            "Choose the sparkle (✨) button.",
+            "Open the shared link in the second browser again and look at the group chat there."
+          ],
+          "expected": [
+            "A private chat with **Apologist** opens, not the session's group chat, and `a private question` is sent there.",
+            "The second person doesn't see `a private question` in the group chat."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Before you've accepted the AI notice",
+      "setup": [
+        {
+          "title": "Start again in a new private window",
+          "body": "Close all private windows on the computer, then open the preview link in a new one. Install **Apologist** from **Settings**, then **Extensions**, and open **John 11**. Don't accept the AI notice until the test says to."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Verses waiting in the message box aren't lost",
+          "why": "Changed since commit `e156327`: the question used to replace the verse, and the last plan expected this test to fail. It should pass now.",
+          "steps": [
+            "Click verse **35** of John 11, then choose **Ask AI** in the bar that appears.",
+            "The Apologist chat opens with the verse in the message box, under the AI notice. Close the chat without accepting.",
+            "Choose **Discover**, type `why did Jesus weep` and choose the sparkle (✨) button.",
+            "Accept the AI notice."
+          ],
+          "expected": [
+            "After you choose the sparkle button, the message box holds the verse with `why did Jesus weep` below it.",
+            "After you accept, only `why did Jesus weep` is sent.",
+            "The text of John 11:35 is still in the message box, not sent."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Removing Bonfire from a chat, or sending it a second question, in the moment while it's still setting up. The moment is too short to catch by hand, so automated tests cover it.",
+    "Moving the chat-opening code into its own file. It has no visible effect beyond the verse \"Ask AI\" test above."
+  ]
+}
