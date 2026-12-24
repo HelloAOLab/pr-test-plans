@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix(discover): show everything under \"All\" and tidy the popup's two-column layout",
+  "summary": "Since the last plan, the Discover popup's layout was rebuilt so sections stay put when you open a card, a lone video shows its picture beside its text, and playing a video closes the popup. The pull request as a whole makes **All** in Discover list everything found for the chapter, including people, places, events and references. Before, those only appeared after you picked their own filter. Because their lists are long, they come after everything else. In the test \"A video that has the row to itself shows its picture beside the text\", the play button may end up slightly off the middle of the picture. If it does, that's the build, not a mistake on your side.",
+  "generatedAt": "2026-12-24T00:10:05Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2505,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2505",
+    "branch": "claude/blissful-heisenberg-s504rp",
+    "commit": "0d5b3f5856b3241d0c5e5649dfe384868c6aad81"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_blissful-heisenberg-s504rp/0d5b3f5856b3241d0c5e5649dfe384868c6aad81",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. You need an account to write a note and install extensions."
+    },
+    {
+      "title": "Install two extensions",
+      "body": "Open **Settings**, then **Extensions**. Install **Theographic Data** (people, places and events) and **References** (cross-references). If either is already under **Installed**, leave it. If you're asked **Save cross-references for offline use?**, choose **Not now**. If you can't find one of them, mark the tests that use it **Blocked** and say so in the note."
+    },
+    {
+      "title": "Make sure Discover shows beside the text",
+      "body": "Open **Settings** and check that **Show discovered content** is turned on. When you read a chapter, a panel headed **Discover** should show next to the text (or below it in a narrow window). The tests call this \"the Discover panel\"."
+    },
+    {
+      "title": "Write one note",
+      "body": "Open **Exodus 4**. Select verse **1**, choose **Note**, type `All filter test`, and click **Save**. Then clear the verse selection by clicking the verse again. Unless a test says otherwise, stay on **Exodus 4** with no verse selected."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Everything shows under All",
+      "intro": "The main change, in the Discover panel beside the text.",
+      "tests": [
+        {
+          "title": "All includes people, places, events and references",
+          "why": "This is what the PR is for. Before, these sections were missing from All.",
+          "steps": [
+            "Open **Exodus 4** and wait a few seconds for the Discover panel to fill in.",
+            "Check that the **All** filter at the top of the panel is selected.",
+            "Scroll to the bottom of the panel, noting each section heading.",
+            "Compare the headings with the filters at the top of the panel."
+          ],
+          "expected": [
+            "Your note `All filter test` is listed.",
+            "There are sections for **People**, **Places** and **References**, each with cards in it and a count in its heading. **Events** is there too if it has a filter.",
+            "Every filter other than All has a matching section in the list."
+          ]
+        },
+        {
+          "title": "The long lists come after everything else",
+          "why": "People and references can run to dozens of cards, so they're placed last to keep your own notes easy to find.",
+          "steps": [
+            "With **All** selected, scroll from the top of the Discover panel to the bottom.",
+            "Look at the order of the filters at the top."
+          ],
+          "expected": [
+            "The sections run in this order: notes first, then **People**, **Places**, **Events** (if present), and **References** last.",
+            "The filters are in the same order, after **All**."
+          ]
+        },
+        {
+          "title": "Cards start closed and open when clicked",
+          "why": "All can now be long, so cards should stay small until you want one.",
+          "steps": [
+            "With **All** selected, look at the cards under **People** and **References**.",
+            "Click the name on the first card under **People**.",
+            "Click the arrow on the first card under **References**."
+          ],
+          "expected": [
+            "Before you click, every card is closed: a name or verse with small verse buttons under it.",
+            "The person's card opens and shows details about them.",
+            "The reference card opens and quotes the text of a cross-reference."
+          ]
+        },
+        {
+          "title": "Selecting a verse narrows the list under All",
+          "steps": [
+            "With **All** selected, note the number beside the **People** heading.",
+            "Select verse **14** in the text.",
+            "Look at **People** and **References** in the Discover panel.",
+            "Clear the selection by clicking verse 14 again."
+          ],
+          "expected": [
+            "While verse 14 is selected, **People** lists only people whose card has 4:14 among its verses, and the number goes down.",
+            "**References** shows only the card for Exodus 4:14.",
+            "Clearing the selection brings the full lists back."
+          ]
+        },
+        {
+          "title": "An open card closes when the list changes",
+          "why": "An early build of this pull request (commit `972b8b3`) showed one person's details under another person's name. This should stay fixed.",
+          "before": "No verse is selected and all People cards are closed.",
+          "steps": [
+            "With **All** selected, open the first card under **People** and wait for its details. Remember one fact, such as the birth year.",
+            "Look at the verse buttons on that card. Pick a verse that is **not** among them but **is** on another person's card, and select that verse in the text.",
+            "Look at the first card now under **People**."
+          ],
+          "expected": [
+            "The first card belongs to a different person, and it does **not** show the first person's details.",
+            "Any details shown under a name are about that person.",
+            "The first card is closed until you open it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Discover popup and phones",
+      "tests": [
+        {
+          "title": "The Discover popup shows everything under All",
+          "before": "No verse is selected.",
+          "steps": [
+            "On the computer, click **Discover** in the reader's toolbar.",
+            "Without typing in the search box, scroll through the popup with **All** selected."
+          ],
+          "expected": [
+            "A popup opens over the reader.",
+            "It lists your note, a **Bible Project** video, and the **People**, **Places** and **References** sections."
+          ]
+        },
+        {
+          "title": "In the Discover popup, References comes last",
+          "why": "In an early build of this pull request (commit `972b8b3`), the References list started at the top of the second column, next to your notes. This should stay fixed.",
+          "before": "The browser window is at full size, so the popup has room for two cards side by side.",
+          "steps": [
+            "Open the Discover popup on **Exodus 4** with **All** selected.",
+            "Without scrolling, look at what is at the top of the popup.",
+            "Scroll to the bottom, noting the order of the section headings."
+          ],
+          "expected": [
+            "Your note is at the top, and **References** isn't beside it.",
+            "**References** starts below all the other sections and is the last one.",
+            "No section covers or runs into another."
+          ]
+        },
+        {
+          "title": "Sections with more than one card show two cards across",
+          "why": "Changed since commit `57a0c4c`: every section with two or more cards now uses the popup's full width. Before, only sections with more than 8 cards always did.",
+          "before": "The browser window is at full size.",
+          "steps": [
+            "Open the Discover popup on **Exodus 4** with **All** selected. Look at **People**, **Places** and **References**.",
+            "Close the popup, open **Matthew 1**, open the popup again and look at **People**.",
+            "Still in the popup, choose the **People** filter, then choose **All** again."
+          ],
+          "expected": [
+            "Each section with 2 or more cards (the number is in the heading) has its heading above the whole width of the popup, with its cards in two columns below it.",
+            "**People** in Matthew 1 looks the same way, both under **All** and with the **People** filter chosen.",
+            "No two sections with 2 or more cards sit side by side."
+          ]
+        },
+        {
+          "title": "Opening a card in the popup leaves the others where they are",
+          "why": "An earlier build of this pull request left a blank space beside an open card. Each side of the list should stack on its own.",
+          "before": "The popup is open on **Exodus 4** with **All** selected, and the browser window is at full size.",
+          "steps": [
+            "Scroll to **References** and remember which cards are on the left and which are on the right.",
+            "Click the arrow on one of the left-hand cards near the top of the list.",
+            "Look at the right-hand cards beside it.",
+            "Click the arrow again to close the card."
+          ],
+          "expected": [
+            "The card opens and quotes a verse. Only the cards below it on the left move down.",
+            "The right-hand cards don't move, and there's no blank space between them.",
+            "Every card stays on the side it was on, and no card covers another.",
+            "Closing the card puts the left side back as it was."
+          ]
+        },
+        {
+          "title": "Opening a card keeps every section in place",
+          "why": "Changed since commit `57a0c4c`: in that build, opening a card could make a whole section jump to the other column, and a long quoted verse could be drawn over the cards below it. The new commits are meant to fix both.",
+          "before": "The browser window is at full size.",
+          "steps": [
+            "Open **John 7** and open the Discover popup with **All** selected.",
+            "Under **Events**, open the card **Feast of Tabernacles** and wait for its details. If there's no such card, use the first one under **Events**.",
+            "Scroll inside the box that quotes the Bible text.",
+            "Close that card, then open and close the first card under **People** and under **Places**."
+          ],
+          "expected": [
+            "No section moves to the other side. The card you clicked opens downward from where it was.",
+            "A long quote scrolls inside its own box. It isn't drawn over the rest of the card or the cards below.",
+            "Sections below move down to make room, and move back up when you close the card."
+          ]
+        },
+        {
+          "title": "Notes in the popup show two across",
+          "why": "Changed since commit `57a0c4c`: the space between groups of notes is now the same as elsewhere in Discover.",
+          "before": "The browser window is at full size.",
+          "steps": [
+            "Open **Matthew 1**. On verses **1**, **2** and **3**, add a note to each: select the verse, choose **Note**, type `Popup layout test`, and click **Save**. For verse **1**, type a much longer note, about ten lines.",
+            "Clear the verse selection and open the Discover popup with **All** selected.",
+            "Look at the notes and at where the next section starts.",
+            "Click the heading **Matthew 1:2** above that verse's note to fold it, then click it again.",
+            "Close the popup, open **Exodus 4**, which has one note, and open the popup again."
+          ],
+          "expected": [
+            "In Matthew 1, the notes are in two columns: verses 1 and 3 on the left, verse 2 on the right. Everything else starts below all of them.",
+            "The long note is shown in full, and no note covers another. There's a small gap between the notes for verses 1 and 3.",
+            "Folding the verse 2 note hides its text without moving the notes on the left.",
+            "In Exodus 4, the single note uses the full width of the popup."
+          ]
+        },
+        {
+          "title": "Two single-video sections sit side by side",
+          "why": "New since commit `57a0c4c`. Sections with one card each share a row, so they don't leave half the popup blank.",
+          "before": "You installed **Seed Bible Default Content**. The browser window is at full size.",
+          "steps": [
+            "Open **John 10** and open the Discover popup with **All** selected.",
+            "Find the **Bible Project** and **Expedition Bible** headings near the top.",
+            "If a video's description ends in **Read more**, choose it, then choose **Read less**."
+          ],
+          "expected": [
+            "The two sections are next to each other, one video each, with the picture above the title.",
+            "**Read more** shows the whole description and only that card gets taller. Neither section changes sides, and nothing covers anything else."
+          ]
+        },
+        {
+          "title": "A video that has the row to itself shows its picture beside the text",
+          "why": "New since commit `57a0c4c`. A single picture across the whole popup used to be stretched and cropped. What should happen when the text is taller than the picture isn't stated in the pull request; at this commit the play button moves slightly below the middle of the picture.",
+          "before": "You installed **Seed Bible Default Content**. The browser window is at full size.",
+          "steps": [
+            "Open **John 7** and open the Discover popup with **All** selected.",
+            "Look at the video under **Bible Project**.",
+            "Close the popup, open **Genesis 10**, and open the popup again.",
+            "Under **Expedition Bible**, choose **Read more** on the video about Sodom."
+          ],
+          "expected": [
+            "In John 7, the picture is on the left, about half the popup wide, and the title and description are on the right. The picture isn't stretched or cut down to a thin strip.",
+            "In Genesis 10, the whole description shows on the right. The picture keeps its shape and the play button stays in the middle of it."
+          ]
+        },
+        {
+          "title": "Playing a video closes the popup",
+          "why": "New since commit `57a0c4c`. The popup used to stay open on top of the video player.",
+          "before": "You installed **Seed Bible Default Content**.",
+          "steps": [
+            "Open **John 7** and open the Discover popup.",
+            "Click the **Four Jewish Feasts** video.",
+            "While the video is playing, open the Discover popup again and click the same video."
+          ],
+          "expected": [
+            "The popup closes and the video plays in the reader, next to the Bible text.",
+            "The second time, the popup closes again and the video carries on. It doesn't start over."
+          ]
+        },
+        {
+          "title": "The popup layout works in Safari and Firefox",
+          "why": "Changed since commit `57a0c4c`: very long lists could overlap at the bottom in Firefox, and the new commits are meant to fix that. The pull request says Safari hasn't been checked, so a Safari result is especially useful.",
+          "before": "You need Safari on a Mac, or Firefox on any computer. Sign in there and install the two extensions if they're missing. If you have neither browser, mark this **Skip**. Say in the note which browser you used.",
+          "steps": [
+            "Open **Matthew 1** and open the Discover popup with **All** selected.",
+            "Scroll from top to bottom, and open two or three cards along the way.",
+            "Close the popup, open **Psalm 119**, open the popup and choose the **References** filter.",
+            "Open five or six cards in the left column, then scroll to the very bottom."
+          ],
+          "expected": [
+            "Notes and sections with 2 or more cards show two across, as they do in Chrome.",
+            "No card covers another, including the last cards at the bottom of Psalm 119."
+          ]
+        },
+        {
+          "title": "The popup uses one column in a narrow window",
+          "why": "The two-column layout only applies when the window is wide enough.",
+          "steps": [
+            "In a computer browser, open the Discover popup on **Matthew 1** with **All** selected.",
+            "Slowly make the window narrower, to about half its width, then wide again."
+          ],
+          "expected": [
+            "When the window gets narrow, everything moves into one column, with your notes first and **References** last.",
+            "No card covers another or is cut off at either width.",
+            "Making the window wide again brings back the two columns."
+          ]
+        },
+        {
+          "title": "All works on a phone",
+          "before": "Open the preview on a phone and sign in with the same account. (A narrow browser window on a computer is a fallback.) If the two extensions aren't installed there, install them.",
+          "steps": [
+            "Open **Exodus 4** and tap **Discover** in the toolbar.",
+            "With **All** selected, scroll to the bottom.",
+            "Swipe the row of filters sideways."
+          ],
+          "expected": [
+            "Your note, **People**, **Places** and **References** are all listed, with **References** last.",
+            "The filters scroll sideways and none is cut off for good.",
+            "Cards fit the width of the screen."
+          ]
+        }
+      ],
+      "setup": [
+        {
+          "title": "Install one more extension",
+          "body": "Open **Settings**, then **Extensions**, and install **Seed Bible Default Content**. It adds videos to some chapters, under headings such as **Bible Project** and **Expedition Bible**. If you can't find it, mark the video tests **Blocked** and say so in the note."
+        },
+        {
+          "title": "Know how to open the popup",
+          "body": "On a computer, click **Discover** in the reader's toolbar. Close it with the X or by clicking outside it. Keep the browser window at full size unless a test says otherwise, so the popup has room for two cards side by side."
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Each filter still shows only its own section",
+          "steps": [
+            "In the Discover panel, choose **People**.",
+            "Choose **References**.",
+            "Choose **Notes**.",
+            "Choose **All** again."
+          ],
+          "expected": [
+            "**People** shows only people, **References** only reference cards, and **Notes** only your notes.",
+            "**All** brings everything back."
+          ]
+        },
+        {
+          "title": "Removing an extension removes its section",
+          "before": "Do this last, since it uninstalls References.",
+          "steps": [
+            "Open **Settings**, then **Extensions**, and uninstall **References**.",
+            "Go back to **Exodus 4** and look at the Discover panel."
+          ],
+          "expected": [
+            "The **References** filter and section are gone.",
+            "Your note, **People** and **Places** are still under **All**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Where a Custom Branding's content library, friends' playlists, and the shared Videos and Websites sections sit in the order. Checking these needs a published library, friends with playlists, or an extension that supplies those sections; automated tests cover the order of the library, videos and websites.",
+    "Groups, Objects and Topics. No extension in the setup above supplies them. They follow the same rule as People and Places, and an automated test covers their order.",
+    "Content library categories that are set to stay out of All. Only an AI assistant connected to a Custom Branding can turn that setting on, which is too much setup for this plan; an automated test covers it.",
+    "The updated extension documentation and code comments."
+  ]
+}
