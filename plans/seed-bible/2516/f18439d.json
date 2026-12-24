@@ -1,0 +1,229 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fixed the reference content para formatting",
+  "summary": "Cross-reference cards now lay out the Bible text the way the reader does. Before, lines of poetry (like the Psalms) ran together with no space between them, everything sat in one block, and Discover added its own quote marks. Now each line of a poem gets its own line, breaks between verses are kept, Jesus' words are red, and the extra quote marks are gone.",
+  "generatedAt": "2026-12-24T20:43:27Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2516,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2516",
+    "branch": "task/issue-2512",
+    "commit": "f18439df655d24851d1fdfc85f4d6ee6460d5738"
+  },
+  "links": [
+    {
+      "label": "Issue 2512: Fix formatting issue in cross reference cards",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2512"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2512/f18439df655d24851d1fdfc85f4d6ee6460d5738",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (**Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac)."
+    },
+    {
+      "title": "Install the References extension",
+      "body": "Open **Settings**, then **Extensions**, and install **References**. If it's already under **Installed**, leave it. If you're asked to save cross-references for offline use, choose **Not now**."
+    },
+    {
+      "title": "Check two settings",
+      "body": "In **Settings**, make sure **Show red lettering** (under **Scripture elements**) and **Show discovered content** are both on. Use the **BSB** (Berean Standard Bible) translation unless a test says otherwise."
+    },
+    {
+      "title": "Learn where the cards are",
+      "body": "When you read a chapter, a panel headed **Discover** shows beside the text. Choose its **References** filter if there is one. Each card is for one verse of the chapter, with small buttons naming other verses. Clicking one of those buttons opens the card and quotes that verse. The tests call this \"the card\". Clicking the verse name at the top of a card opens the larger **References pane**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The quoted verse in a Discover card",
+      "tests": [
+        {
+          "title": "Lines of a poem no longer run together",
+          "why": "This is the problem the pull request fixes. Before, the last word of one line was joined to the first word of the next, like `manwho`.",
+          "steps": [
+            "Open **Psalm 1**.",
+            "In the Discover panel, find the card for **Psalm 1:1**.",
+            "Click any button on it that names a verse from **Psalms** or **Proverbs**.",
+            "Read the quoted verse, then click two or three of the other buttons and read those."
+          ],
+          "expected": [
+            "Every line of the poem starts on its own line, and some lines may sit further in than others.",
+            "No two words are joined together where one line ends and the next begins."
+          ]
+        },
+        {
+          "title": "A poem breaks into the same lines as in the reader",
+          "before": "The card for Psalm 1:1 is open on a verse from Psalms or Proverbs.",
+          "steps": [
+            "Remember where each line of the quoted verse ends.",
+            "Click **Go to verse**.",
+            "Compare that verse in the reader with what you saw in the card."
+          ],
+          "expected": [
+            "The verse breaks after the same words in both places. A long line may also wrap because the card is narrower; that's fine.",
+            "Lines that sit further in than others in the reader also do in the card."
+          ]
+        },
+        {
+          "title": "No extra quote marks around the verse",
+          "why": "Before, Discover wrapped every quoted verse in its own quote marks, so a verse that already had some got two sets.",
+          "steps": [
+            "Open **Genesis 1** and find the card for **Genesis 1:1**.",
+            "Click several of its buttons, one at a time.",
+            "For any quote that starts or ends with a quote mark, click **Go to verse** to see whether the Bible text has that mark too. Then go back to Genesis 1."
+          ],
+          "expected": [
+            "The quoted verse shows only quote marks that are in the Bible text itself."
+          ]
+        },
+        {
+          "title": "Jesus' words are red",
+          "steps": [
+            "Open **John 10** and check that verse **11** (\"I am the good shepherd\") is red in the reader.",
+            "Open **Psalm 23** and find the card for **Psalm 23:1**.",
+            "Click the button for **John 10:11**. If it isn't there, click any button for a verse where Jesus is speaking, or the **+… more** button to look for one in the References pane."
+          ],
+          "expected": [
+            "Jesus' words are in red in the quoted verse, the same words that are red in the reader.",
+            "The spaces around the red words look normal: none missing, and none extra beside a quote mark."
+          ]
+        },
+        {
+          "title": "Turning red lettering off also turns it off in the card",
+          "before": "The card for Psalm 23:1 is open on a verse with red words (the previous test).",
+          "steps": [
+            "Open **Settings** and turn off **Show red lettering**.",
+            "Go back to **Psalm 23** and look at the same quoted verse. Open the card again if it closed.",
+            "Turn **Show red lettering** back on and look again."
+          ],
+          "expected": [
+            "With the setting off, the quoted verse has no red words.",
+            "With it back on, the red words return, without reloading the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The References pane",
+      "intro": "The larger view, opened by clicking the verse name at the top of a card.",
+      "tests": [
+        {
+          "title": "A range of poetry verses has neat verse numbers",
+          "why": "Poems that span several verses now have small numbers hanging to the left of the text, as in the reader.",
+          "steps": [
+            "Open **Genesis 1** and click the name **Genesis 1:1** at the top of its card.",
+            "In the References pane, look for a reference with a range under **Wisdom** or **Prophets**, such as **Proverbs 8:22–30**. Click the round arrow button **Show more references** at the bottom if you need more.",
+            "Click the reference to show its text."
+          ],
+          "expected": [
+            "Each verse has a small number at the start of its first line.",
+            "No number is cut off at the left edge or printed over the words.",
+            "Each line of the poem is on its own line."
+          ]
+        },
+        {
+          "title": "Breaks between verses are kept in a longer passage",
+          "steps": [
+            "Still in the pane, open a reference that covers three or more verses of ordinary (not poetry) text, such as **John 1:1–3**.",
+            "Read the passage, then click **Go to chapter** (or the diagonal arrow on that row) and compare it with the reader."
+          ],
+          "expected": [
+            "Where the reader starts a new paragraph between two of these verses, the pane leaves a small gap there too.",
+            "Where the reader runs verses on in one paragraph, the pane does too, with a space before each verse number.",
+            "Section headings from the reader aren't shown in the pane."
+          ]
+        },
+        {
+          "title": "The one-line preview has its spaces",
+          "why": "The short preview under each reference had the same joined-up words.",
+          "steps": [
+            "In the References pane for **Psalm 1:1**, look at the short text under each reference that isn't open."
+          ],
+          "expected": [
+            "Each preview is plain text on one line, with a space between all words, and cut off at the end if it's long."
+          ]
+        },
+        {
+          "title": "The text looks right in the wide pane too",
+          "before": "The References pane is open.",
+          "steps": [
+            "Drag the edge of the pane to make it wide, until the list moves to the left and the chosen verse shows on the right.",
+            "Click a few poetry references in the list.",
+            "Drag it narrow again."
+          ],
+          "expected": [
+            "The verse on the right has the same line breaks, indents and verse numbers as in the narrow pane.",
+            "No text is cut off or runs outside the pane at either size."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other screens and languages",
+      "tests": [
+        {
+          "title": "The card is readable in the dark theme",
+          "steps": [
+            "In **Settings**, under **Display & Theme**, choose **Dark**.",
+            "Open **Psalm 23** and open the card for verse 1 on **John 10:11**, then on a verse from Psalms.",
+            "Switch back to your usual theme."
+          ],
+          "expected": [
+            "The verse text and the red words are easy to read on the dark background."
+          ]
+        },
+        {
+          "title": "The card works on a phone",
+          "before": "Open the preview on a phone and install **References** there. A narrow browser window is a fallback.",
+          "steps": [
+            "Open **Psalm 1**, scroll to the Discover content or tap **Discover**, and open the card for verse 1.",
+            "Tap the verse name at the top of the card to open the References pane, and open a few references."
+          ],
+          "expected": [
+            "Each line of a poem starts on its own line, and long lines wrap inside the card.",
+            "Nothing is cut off, and the page doesn't scroll sideways."
+          ]
+        },
+        {
+          "title": "Spacing is right in another language",
+          "why": "The app now works out for itself where a space belongs between two pieces of a verse. The rules differ by language, and this is the part most likely to go wrong.",
+          "steps": [
+            "Switch to a Bible in a language you can read other than English. Spanish, Russian and Chinese are the most useful. If you only read English, choose **Skip**.",
+            "Open **Psalm 23**, open the card for verse 1, and read several quotes, especially ones with quote marks or where Jesus speaks.",
+            "Compare any odd spacing with the same verse in the reader."
+          ],
+          "expected": [
+            "There's no extra space just inside a quote mark, before a full stop or in the middle of a word.",
+            "In Chinese or Japanese, there are no spaces between the words.",
+            "In French, the usual spaces inside « » and before `!`, `?` and `:` are kept."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Chapters in the reader look the same",
+          "why": "The code that splits poetry into lines moved to a shared place, so the reader now uses it from there.",
+          "steps": [
+            "Open **Psalm 1**, then **Matthew 5**, then **Hebrews 1**.",
+            "Open the same chapters at https://seedbible.org in another window and compare."
+          ],
+          "expected": [
+            "Line breaks, indents, verse numbers, footnote marks and red words are the same in both."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "How spacing is worked out for every language and punctuation mark. Automated tests cover English, French, German, Swedish and Chinese examples."
+  ]
+}
