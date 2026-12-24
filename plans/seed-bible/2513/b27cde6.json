@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "chore: prepare release v1.25.0",
+  "summary": "This gets version 1.25.0 of Seed Bible ready to release. The only thing that changes inside the app is the version number shown in Settings, which goes from 1.24.0 to 1.25.0. The rest of the change is the written list of release notes, which isn't shown in the app.",
+  "generatedAt": "2026-12-24T13:48:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2513,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2513",
+    "branch": "claude/trusting-heisenberg-arqd5f",
+    "commit": "b27cde6142b28aa5efce33196669bbebe652e563"
+  },
+  "links": [
+    {
+      "label": "Release notes in this pull request (CHANGELOG.md)",
+      "url": "https://github.com/HelloAOLab/seed-bible/blob/b27cde6142b28aa5efce33196669bbebe652e563/CHANGELOG.md"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_trusting-heisenberg-arqd5f/b27cde6142b28aa5efce33196669bbebe652e563",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, wait a few minutes and reload; it may still be deploying. You don't need to sign in."
+    },
+    {
+      "title": "Make sure you have the new version",
+      "body": "The app saves a copy of itself in your browser, so it can show an older version. Do a hard refresh once: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The new version number",
+      "tests": [
+        {
+          "title": "Settings shows version 1.25.0",
+          "why": "People quote this number when they report a problem, so it has to match the release.",
+          "steps": [
+            "Choose the **Settings** gear at the bottom left of the page.",
+            "Scroll to the very bottom of the Settings list, below **Report a bug**."
+          ],
+          "expected": [
+            "The small text at the bottom reads `v1.25.0 · b27cde6`."
+          ]
+        },
+        {
+          "title": "Choosing the version number copies it",
+          "why": "This is how people paste their version into a bug report. The way it works shouldn't have changed, only the number.",
+          "before": "Settings is open from the first test, scrolled to the bottom.",
+          "steps": [
+            "Choose the version text once.",
+            "Open any place you can type, such as a new email or a notes app, and paste (**Ctrl+V** on Windows, **Cmd+V** on Mac)."
+          ],
+          "expected": [
+            "The version text changes to **Copied** for a moment, then goes back.",
+            "The pasted text is `v1.25.0 (b27cde6142b28aa5efce33196669bbebe652e563)`."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The features and fixes listed in the release notes. They were already merged in their own pull requests, and this one doesn't change them.",
+    "The **Release Notes** button on the About page. It opens the notes of the version that's already released, so it won't list 1.25.0 until the release goes out.",
+    "The release itself (publishing the notes, the Discord announcement and the developer packages). That happens later, when the release is merged into the main branch.",
+    "The version number in the iOS and Android apps, which need their own build."
+  ]
+}
