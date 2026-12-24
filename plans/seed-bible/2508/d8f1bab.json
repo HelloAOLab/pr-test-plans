@@ -1,0 +1,367 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Auto-install Apologist and Default Content, and stop sign-in from removing extensions",
+  "summary": "Since the last plan, a link that installs an extension now brings back one you had uninstalled, and signing in tells your account right away what you had uninstalled on that device. Overall, two extensions (optional add-ons) now switch themselves on once for everyone: Apologist, an AI you can chat with, and Seed Bible Default Content, which fills Discover with videos. An extension someone uninstalled shouldn't come back when they sign in on a new device, and one they added themselves shouldn't disappear.",
+  "generatedAt": "2026-12-24T00:08:12Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2508,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2508",
+    "branch": "claude/sharp-keller-dadvt7",
+    "commit": "d8f1baba8369960a2d3189df7e56ccd1aee5942f"
+  },
+  "links": [
+    {
+      "label": "PR 2507: Add an Ask AI button to Discover's search box",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2507"
+    },
+    {
+      "label": "Issue 2413: Apologist chat fails in the native apps",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2413"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_sharp-keller-dadvt7/d8f1baba8369960a2d3189df7e56ccd1aee5942f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with Chrome, Edge or Firefox",
+      "body": "You'll use a normal window and private windows (called Incognito in Chrome, InPrivate in Edge). A private window acts like a brand-new device, because nothing is saved in it yet."
+    },
+    {
+      "title": "Know how to start fresh",
+      "body": "Several tests say \"start fresh\". That means: close **all** private windows, open a new one, and open the preview link in it. If one private window stays open, the new one remembers what you did."
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the preview link above. If it shows an error or doesn't load, wait a few minutes and reload; it may still be deploying. If the page looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Find the Extensions list",
+      "body": "Choose the **Settings** gear at the bottom left, then **Extensions**. Extensions that are switched on are under **Installed** and the rest are under **Available**. Choose one to open its page, which has the **Install** or **Uninstall** button."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A new reader, signed out",
+      "tests": [
+        {
+          "title": "Both extensions are installed without doing anything",
+          "steps": [
+            "Start fresh and open the preview link.",
+            "Wait about 10 seconds.",
+            "Choose the **Settings** gear at the bottom left, then **Extensions**."
+          ],
+          "expected": [
+            "**Apologist** and **Seed Bible Default Content** are under **Installed**, along with **Audio Reader** and **Compare**.",
+            "Nothing asked you to approve or install them."
+          ]
+        },
+        {
+          "title": "You can chat with Apologist",
+          "why": "The author didn't try sending a real message to Apologist.",
+          "before": "Keep using the window from the first test.",
+          "steps": [
+            "Close Settings. If the Welcome screen shows, choose **Read the Bible**.",
+            "Choose **Chat** in the bar at the bottom.",
+            "Choose the round **+** button and pick **Apologist**.",
+            "Read the \"Before you chat with AI\" notice and choose the orange button under it.",
+            "Type `Who was Nicodemus?` and send it."
+          ],
+          "expected": [
+            "**Apologist** is in the list the **+** button opens.",
+            "After you accept the notice, you can send the message.",
+            "An answer from Apologist appears in the chat, with no error message."
+          ]
+        },
+        {
+          "title": "Discover shows content beside a chapter",
+          "before": "Keep using the same window.",
+          "steps": [
+            "Close the chat and open **John 3**.",
+            "Choose **Discover** in the bar at the bottom, or look at the Discover panel beside the text."
+          ],
+          "expected": [
+            "Discover has content for the chapter, including a video called \"The Bible vs. the Book of Mormon\" by Expedition Bible.",
+            "The preview pictures load."
+          ]
+        },
+        {
+          "title": "Both work on a phone-sized screen",
+          "steps": [
+            "On a phone, open the preview link in a private tab. (No phone? Make a fresh private window as narrow as it will go.)",
+            "Choose **Open Bible** and go to **John 3**.",
+            "Choose **Discover** in the bottom bar and look through it.",
+            "Choose **More**, then **Chat**, then the **+** button."
+          ],
+          "expected": [
+            "Discover shows videos for John 3, and nothing is cut off at the sides.",
+            "**Apologist** is in the list the **+** button opens."
+          ]
+        },
+        {
+          "title": "An uninstalled extension stays uninstalled",
+          "steps": [
+            "Start fresh, open the preview link and wait about 10 seconds.",
+            "Choose the **Settings** gear at the bottom left, then **Extensions**.",
+            "Open **Apologist** and choose **Uninstall**.",
+            "Go back, open **Seed Bible Default Content** and choose **Uninstall**.",
+            "Reload the page, wait about 10 seconds, and open **Settings**, then **Extensions** again."
+          ],
+          "expected": [
+            "After the reload, both are under **Available**, not **Installed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing in on a new device",
+      "intro": "The normal window stands for your first device, and a private window for a new one.",
+      "setup": [
+        {
+          "title": "Sign in on your \"first device\"",
+          "body": "Open the preview link in a **normal** window. Sign in: choose the profile picture at the bottom left, then **Log in**, type your email address and enter the code from your inbox. You can use an account you already have, but these tests change which extensions it has."
+        },
+        {
+          "title": "Start with everything installed",
+          "body": "In **Settings**, then **Extensions**, install **Apologist**, **Seed Bible Default Content** and **Word Study** if any of them is under **Available**. Then wait about 10 seconds so your account is saved."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Signing in on a new device keeps the extensions you added yourself",
+          "why": "Before this pull request, signing in on a new device could delete extensions you had added from your account.",
+          "before": "**Word Study** is installed in the normal window, and you installed it before opening the private window.",
+          "steps": [
+            "Start fresh: open the preview link in a new private window, **without** signing in yet, and wait about 10 seconds.",
+            "In the private window, sign in with the same account.",
+            "Wait about 10 seconds, then open **Settings**, then **Extensions** in the private window.",
+            "Reload the normal window, wait about 10 seconds, and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "**Word Study** is under **Installed** in the private window.",
+            "**Word Study** is still under **Installed** in the normal window."
+          ]
+        },
+        {
+          "title": "An extension you uninstalled doesn't come back",
+          "why": "Before this pull request, signing in on a new device put the extension back in your account.",
+          "steps": [
+            "In the normal window, open **Settings**, then **Extensions**. Open **Apologist** and choose **Uninstall**. Wait about 10 seconds.",
+            "Start fresh: open the preview link in a new private window, **without** signing in yet, and wait about 10 seconds.",
+            "In the private window, check that **Apologist** is under **Installed**.",
+            "Sign in there with the same account and wait about 10 seconds.",
+            "Reload the private window, wait about 10 seconds, and open **Settings**, then **Extensions**.",
+            "Reload the normal window and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "Before signing in, the private window has **Apologist** installed.",
+            "After signing in and reloading, **Apologist** is under **Available** in the private window. (It's fine if it was still there until you reloaded.)",
+            "**Apologist** is still under **Available** in the normal window."
+          ]
+        },
+        {
+          "title": "You can install it again afterwards",
+          "before": "Do this right after the previous test.",
+          "steps": [
+            "In the private window, open **Apologist** in the Extensions list and choose **Install**. Wait about 10 seconds.",
+            "Reload the private window and open **Settings**, then **Extensions**.",
+            "Reload the normal window and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "**Apologist** is under **Installed** in both windows."
+          ]
+        },
+        {
+          "title": "An extension you install again by hand before signing in is kept",
+          "why": "Only an extension that installed itself should give way to an earlier uninstall, not one you chose yourself.",
+          "before": "**Apologist** is under **Installed** in the normal window when you start.",
+          "steps": [
+            "In the normal window, open **Settings**, then **Extensions**. Open **Apologist** and choose **Uninstall**. Wait about 10 seconds.",
+            "Start fresh: open the preview link in a new private window, **without** signing in yet, and wait about 10 seconds.",
+            "In the private window, open **Settings**, then **Extensions**. Open **Apologist**, choose **Uninstall**, then choose **Install**. Wait about 10 seconds.",
+            "Sign in there with the same account and wait about 10 seconds.",
+            "Reload the private window, wait about 10 seconds, and open **Settings**, then **Extensions**.",
+            "Reload the normal window, wait about 10 seconds, and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "**Apologist** is under **Installed** in both windows."
+          ]
+        },
+        {
+          "title": "A link that installs an extension brings back one you had uninstalled",
+          "why": "New since commit `0f8d979`. Opening a link like this counts as asking for the extension. Before, it did nothing if the browser already had the extension, and signing in then removed it.",
+          "before": "**Apologist** is under **Installed** in the normal window when you start.",
+          "steps": [
+            "In the normal window, open **Settings**, then **Extensions**. Open **Apologist** and choose **Uninstall**. Wait about 10 seconds.",
+            "Start fresh: open the preview link in a new private window, **without** signing in yet, and wait about 10 seconds.",
+            "In the same private window, open https://alpha.seedbible.org/b/claude_sharp-keller-dadvt7/d8f1baba8369960a2d3189df7e56ccd1aee5942f?autoinstall-ext_Apologist=true and wait about 10 seconds.",
+            "Sign in there with the same account and wait about 10 seconds.",
+            "In the private window, open the plain preview link again (without the part after the `?`). Wait about 10 seconds, then open **Settings**, then **Extensions**.",
+            "Reload the normal window, wait about 10 seconds, and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "**Apologist** is under **Installed** in both windows."
+          ]
+        },
+        {
+          "title": "Uninstalling one extension before signing in removes only that one",
+          "why": "Before this pull request, uninstalling anything before signing in could delete other extensions from your account too.",
+          "before": "**Apologist**, **Seed Bible Default Content** and **Word Study** are all under **Installed** in the normal window when you start.",
+          "steps": [
+            "Start fresh: open the preview link in a new private window, **without** signing in yet, and wait about 10 seconds.",
+            "In the private window, open **Settings**, then **Extensions**. Open **Seed Bible Default Content** and choose **Uninstall**.",
+            "Sign in there with the same account and wait about 10 seconds.",
+            "Reload the private window, wait about 10 seconds, and open **Settings**, then **Extensions**.",
+            "Reload the normal window, wait about 10 seconds, and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "**Seed Bible Default Content** is under **Available** in both windows, because you uninstalled it.",
+            "**Word Study** and **Apologist** are under **Installed** in both windows."
+          ]
+        },
+        {
+          "title": "When two devices disagree, the newer change wins",
+          "why": "The author confirmed this is the intended behavior: an install made on your account after you uninstalled the extension on a signed-out device brings it back there.",
+          "before": "**Apologist** is under **Installed** in the normal window when you start.",
+          "steps": [
+            "Start fresh: open the preview link in a new private window, **without** signing in yet, and wait about 10 seconds.",
+            "In the private window, open **Settings**, then **Extensions**. Open **Apologist** and choose **Uninstall**.",
+            "Now go to the normal window and open **Settings**, then **Extensions**. Open **Apologist**, choose **Uninstall**, then choose **Install**. Wait about 10 seconds.",
+            "Go back to the private window, sign in with the same account and wait about 10 seconds.",
+            "Reload the private window, wait about 10 seconds, and open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "**Apologist** is under **Installed** in the private window, because installing it in the normal window was the last thing you did.",
+            "**Apologist** is still under **Installed** in the normal window after you reload it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Creating a new account",
+      "setup": [
+        {
+          "title": "Have three email addresses that have never been used with Seed Bible",
+          "body": "Each test here needs its own. With Gmail and many others you can add `+` and a word before the @, like `yourname+seedtest1@gmail.com`, `yourname+seedtest2@gmail.com` and `yourname+seedtest3@gmail.com`. The codes still arrive in your normal inbox."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A new account keeps everything that was installed before you signed up",
+          "why": "Before this pull request, a new account kept only the extension you installed by hand.",
+          "steps": [
+            "Start fresh, open the preview link and wait about 10 seconds. Don't reload the page until the last step.",
+            "Choose the **Settings** gear at the bottom left, then **Extensions**.",
+            "Open **Word Study** and choose **Install**.",
+            "Choose the profile picture at the bottom left, then **Log in**, and sign in with the new email address. If it asks for a name, type `Test`.",
+            "Wait about 10 seconds, then reload the page and open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "**Word Study**, **Apologist**, **Seed Bible Default Content**, **Audio Reader** and **Compare** are all under **Installed**."
+          ]
+        },
+        {
+          "title": "A new account doesn't bring back what you uninstalled before signing up",
+          "why": "Signing up copies this device's whole list of extensions, so it should also respect what you removed.",
+          "before": "Use the second new email address.",
+          "steps": [
+            "Start fresh, open the preview link and wait about 10 seconds.",
+            "Open **Settings**, then **Extensions**. Open **Apologist** and choose **Uninstall**.",
+            "Choose the profile picture at the bottom left, then **Log in**, and sign in with the second new email address. If it asks for a name, type `Test`.",
+            "Wait about 10 seconds, then reload the page, wait another 10 seconds, and open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "**Apologist** is under **Available**.",
+            "**Seed Bible Default Content**, **Audio Reader** and **Compare** are under **Installed**."
+          ]
+        },
+        {
+          "title": "A new account remembers an uninstall when you sign in on a second device",
+          "why": "A new account should know what you had uninstalled before signing up, so a second device doesn't bring it back.",
+          "before": "Use the third new email address. You also need a second device where you're not signed in: a private window in a **different** browser (for example Edge or Firefox if you've been using Chrome), or a private tab on a phone.",
+          "steps": [
+            "On the second device, open the preview link, wait about 10 seconds, open **Settings**, then **Extensions**, and install **Word Study**. Leave it open.",
+            "In your usual browser, start fresh, open the preview link and wait about 10 seconds. Install **Word Study** there too, wait a few seconds, then choose **Uninstall** on the same page.",
+            "Still in your usual browser, choose the profile picture at the bottom left, then **Log in**, and sign in with the third new email address. If it asks for a name, type `Test`. Wait about 10 seconds.",
+            "On the second device, sign in with that same email address and wait about 10 seconds.",
+            "Reload the page on the second device, wait about 10 seconds, and open **Settings**, then **Extensions**.",
+            "Reload the page in your usual browser, wait about 10 seconds, and open **Settings**, then **Extensions** there too."
+          ],
+          "expected": [
+            "**Word Study** is under **Available** on both devices, because uninstalling it was the last thing you did with it.",
+            "**Apologist**, **Seed Bible Default Content**, **Audio Reader** and **Compare** are under **Installed** on both devices."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "An account that hasn't used this version yet",
+      "intro": "Most people's accounts will be like this when the change goes out.",
+      "setup": [
+        {
+          "title": "Create an account on the live site",
+          "body": "You need one more email address that has never been used with Seed Bible, like `yourname+seedtest4@gmail.com`. Open a new private window, go to https://seedbible.org and sign in with that address: choose the profile picture at the bottom left, then **Log in**. If it asks for a name, type `Test`. Wait about 10 seconds, then close **all** private windows. Don't use this account in the preview before the test."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Signing in tells your account what you had uninstalled, without a reload",
+          "why": "New since commit `0f8d979`. Before, your account only heard about the uninstall the next time you opened the page, so another device could install the extension again first.",
+          "before": "You've just made the account on the live site, and the live site doesn't have this change yet: **Apologist** was not installed there by itself.",
+          "steps": [
+            "Start fresh, open the preview link and wait about 10 seconds.",
+            "Open **Settings**, then **Extensions**. Open **Apologist** and choose **Uninstall**.",
+            "Sign in with the account you made on the live site and wait about 10 seconds. **Don't reload the page.**",
+            "Close all private windows. Open a new one, open the preview link **without** signing in yet, and wait about 10 seconds. This is your second device.",
+            "Sign in with the same account and wait about 10 seconds.",
+            "Reload the page, wait about 10 seconds, and open **Settings**, then **Extensions**."
+          ],
+          "expected": [
+            "**Apologist** is under **Available**, because you uninstalled it on the first device.",
+            "**Seed Bible Default Content**, **Audio Reader** and **Compare** are under **Installed**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A Bonfire link still adds the Bonfire agent",
+          "steps": [
+            "Start fresh and open https://alpha.seedbible.org/b/claude_sharp-keller-dadvt7/d8f1baba8369960a2d3189df7e56ccd1aee5942f?autoinstall-ext_Bonfire=true",
+            "Wait about 10 seconds, choose **Chat**, then the **+** button."
+          ],
+          "expected": [
+            "The list shows both the Bonfire agent and **Apologist**."
+          ],
+          "why": "Changed since commit `0f8d979`: the code that handles links like this one was reworked, so this needs checking again."
+        },
+        {
+          "title": "A new Custom Branding doesn't turn these two on by itself",
+          "before": "You're signed in.",
+          "steps": [
+            "Create a new **Custom Branding** and open its editor.",
+            "Open the **Extensions** section and find **Apologist** and **Seed Bible Default Content**."
+          ],
+          "expected": [
+            "Neither of them says **Auto-installed**.",
+            "**Audio Reader** still says **Auto-installed**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The iOS and Android apps. Apologist chat is already known not to work there yet (issue 2413).",
+    "Discover content in other languages. All of it is in English for now, which the pull request says is expected.",
+    "A browser that used Seed Bible before this change getting both extensions once. It needs saved data from an older version; the author checked it by hand.",
+    "The Ask AI button in Discover's search box, which is a separate pull request (2507).",
+    "Closing or reloading the page, or signing in, while the automatic installs are still running on a first visit. The timing is too hard to hit by hand. Automatic tests check closing the page early.",
+    "Uninstalls made in versions of Seed Bible from before this change. The pull request says an extension uninstalled back then could still come back once when signing in.",
+    "On a device that several people share, one person's uninstall can carry over to the next person who signs in. The author knows about this and left it as it is because it's rare."
+  ]
+}
