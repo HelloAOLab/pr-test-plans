@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Hide the compact discover panel in playlists and shared sessions",
+  "summary": "Since the last plan (commit `16b42ea`), the Discover popup got better at knowing when to get out of the way: it closes when you follow a verse link in a note or edit a note, and it stays open when someone else in a session changes chapter. Overall, this change hides the small Discover panel that sits beside the Bible text (on a computer) while a playlist is playing and while you're in a shared session. Your notes are still reachable: clicking a verse's note marker, or the **Discover** button in the toolbar, opens Discover as a popup instead.",
+  "generatedAt": "2026-12-24T16:03:01Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2492,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2492",
+    "branch": "feature/2383",
+    "commit": "44bd5ae0d7c6ebac861212f6d8a859738945b527"
+  },
+  "links": [
+    {
+      "label": "Issue 2383: Hide the compact discover panel in playlists and shared sessions",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2383"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2383/44bd5ae0d7c6ebac861212f6d8a859738945b527",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the browser window wide (full screen is best). Open the preview link above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page still looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll be sent a code, so use an email inbox you can check. A private/incognito window gives you a clean start if anything looks odd."
+    },
+    {
+      "title": "Turn on discovered content",
+      "body": "Open **Settings** and make sure **Show discovered content** is on. Leave **Show in shared sessions** as it is for now; the session tests say when to change it."
+    },
+    {
+      "title": "Make a note on John 3:16",
+      "body": "Open **John 3**, select verse 16, and add a note with the text `Test note for PR 2492, see John 3:1`. Save it. The `John 3:1` part turns into a link, and a note marker appears beside verse 16."
+    },
+    {
+      "title": "Make a playlist that includes John 3",
+      "body": "Create a playlist (the **Playlist** item in the create menu) with at least two Bible passages, one of them **John 3**. Save it. If you already have a playlist with John 3 in it, you can use that one."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Normal reading (should not have changed)",
+      "tests": [
+        {
+          "title": "The Discover panel still shows beside the text when you're just reading",
+          "why": "The panel should only disappear in playlists and shared sessions, not everywhere.",
+          "steps": [
+            "Make sure no playlist is playing and you're not in a shared session.",
+            "Open **John 3**."
+          ],
+          "expected": [
+            "The Discover panel shows beside the Bible text, with a search box (`Search verses, notes, and more`) and content for John 3.",
+            "Your note `Test note for PR 2492` is listed in the panel."
+          ]
+        },
+        {
+          "title": "Clicking a note marker scrolls to the note in the panel beside the text",
+          "steps": [
+            "Still on **John 3**, click the note marker beside verse 16."
+          ],
+          "expected": [
+            "The note `Test note for PR 2492` is scrolled into view and highlighted in the Discover panel beside the text.",
+            "No popup opens."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "While a playlist plays",
+      "tests": [
+        {
+          "title": "The Discover panel is hidden while the playlist plays",
+          "why": "Issue 2383 asks for the compact panel to be hidden completely in a playlist.",
+          "steps": [
+            "Open your playlist and choose **Play playlist**.",
+            "Move through the items until the **John 3** passage is showing."
+          ],
+          "expected": [
+            "The Bible text for John 3 shows, but the Discover panel is not beside it or below it.",
+            "The playlist player is still open."
+          ]
+        },
+        {
+          "title": "Clicking a note marker in a playlist opens your note in a popup",
+          "why": "Issue 2383 says people must still be able to open their own notes during a playlist.",
+          "before": "The playlist is still playing, showing John 3.",
+          "steps": [
+            "Click the note marker beside verse 16."
+          ],
+          "expected": [
+            "Discover opens as a popup over the page, scrolled to `Test note for PR 2492`.",
+            "The playlist player stays open and still on the John 3 item. The playlist did not stop or move to another item."
+          ]
+        },
+        {
+          "title": "Following a verse link in a note closes the popup",
+          "why": "New since commit `16b42ea`. The link goes to the same chapter, so the popup used to stay open and cover the verse.",
+          "before": "The playlist is still playing, showing John 3, and the popup is open on your note from the previous test. If you closed it, click the note marker beside verse 16 again.",
+          "steps": [
+            "In your note, click the `John 3:1` link."
+          ],
+          "expected": [
+            "The popup closes and the reader shows John 3:1.",
+            "The playlist player is still open."
+          ]
+        },
+        {
+          "title": "Editing a note from the popup closes the popup and opens the note editor",
+          "why": "New since commit `16b42ea`. The note editor takes over the side panel the playlist player uses, and the popup used to stay on top of it.",
+          "before": "The playlist is still playing. If the reader has left the John 3 step, go back to that step in the player.",
+          "steps": [
+            "Click the note marker beside verse 16 to open the popup.",
+            "On your note, open the **Annotation options** menu (the three dots) and choose **Edit**.",
+            "Look at the screen, then cancel the edit without changing the note."
+          ],
+          "expected": [
+            "When you choose **Edit**, the popup closes and the note editor is open at the side with your note's text in it.",
+            "After you cancel, the playlist player is back at the side and the playlist is still on the John 3 step."
+          ]
+        },
+        {
+          "title": "The Discover toolbar button opens the popup with no option to put it beside the text",
+          "before": "The playlist is still playing. Close the popup from the previous test if it's open.",
+          "steps": [
+            "Click the **Discover** button in the toolbar (the magnifying glass and compass icon).",
+            "Look at the buttons at the top of the popup, next to its close button."
+          ],
+          "expected": [
+            "Discover opens as a popup with the search box, and your notes for John 3 are reachable in it.",
+            "There's no **Show Discover beside the text** button, since the panel can't be shown beside the text during a playlist."
+          ]
+        },
+        {
+          "title": "Going to a verse in another chapter from a card closes the popup",
+          "why": "New since commit `16b42ea`. During a playlist or session, the popup now closes for a chapter change only when it comes from a click on one of its cards.",
+          "before": "The playlist is still playing, showing John 3. This test needs a cross-references card, which comes from the **References** extension. If the popup has no cards that say how many cross-references a verse has, install **References** from the app's extensions list first, or mark this test Skip.",
+          "steps": [
+            "Click the **Discover** button in the toolbar.",
+            "Find a card that says something like `12 cross-references` and click one of its verses that is in a different book or chapter. The card opens and shows that verse's text.",
+            "Click **Go to verse** in the card."
+          ],
+          "expected": [
+            "The popup closes and the reader shows the verse you chose.",
+            "The playlist player is still open."
+          ]
+        },
+        {
+          "title": "The Discover panel comes back when the playlist is closed",
+          "steps": [
+            "Close the popup if it's open.",
+            "Choose **Close playlist** to stop the playlist.",
+            "Open **John 3** again."
+          ],
+          "expected": [
+            "The Discover panel is back beside the Bible text, as in the first test."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In a shared session",
+      "setup": [
+        {
+          "title": "Start a session",
+          "body": "With no playlist playing, open **John 3** and start a shared session with **Start and share session**. You don't need anyone else to join."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Discover panel is hidden in a shared session",
+          "why": "Issue 2383 asks for the compact panel to be hidden completely in sessions. Before this change, a session showed a \"Discovered content is off in shared sessions\" prompt, and \"Not now\" still left your own notes showing, which was confusing.",
+          "steps": [
+            "Look beside and below the Bible text for John 3."
+          ],
+          "expected": [
+            "There's no Discover panel beside or below the text.",
+            "There's no \"Discovered content is off in shared sessions\" prompt or banner in the reading area."
+          ]
+        },
+        {
+          "title": "The panel stays hidden even with \"Show in shared sessions\" turned on",
+          "why": "Issue 2383 says to hide the panel completely in shared sessions. The code at this commit ignores this setting for the panel beside the text; whether the setting should still do something (for example in the popup) isn't stated in the issue.",
+          "steps": [
+            "Open **Settings** and turn on **Show in shared sessions**.",
+            "Go back to **John 3** in the session."
+          ],
+          "expected": [
+            "The Discover panel still doesn't show beside or below the text."
+          ]
+        },
+        {
+          "title": "Clicking a note marker in a session opens your note in a popup",
+          "steps": [
+            "Click the note marker beside verse 16."
+          ],
+          "expected": [
+            "Discover opens as a popup, scrolled to `Test note for PR 2492`.",
+            "You're still in the shared session.",
+            "If discovered content is off for the session, a \"Discovered content is off in shared sessions\" message may show in the popup. That's how it works at this commit."
+          ]
+        },
+        {
+          "title": "The Discover popup in a session has no option to put it beside the text",
+          "steps": [
+            "Close the popup if it's open.",
+            "Click the **Discover** button in the toolbar.",
+            "Look at the buttons at the top of the popup, next to its close button."
+          ],
+          "expected": [
+            "Discover opens as a popup with the search box, and your notes for John 3 are reachable in it.",
+            "There's no **Show Discover beside the text** button."
+          ]
+        },
+        {
+          "title": "The popup stays open when someone else in the session changes chapter",
+          "why": "New since commit `16b42ea`. The popup used to close, and lose what you had typed, whenever another person moved the session to a new chapter.",
+          "before": "You need a second person in the session. Copy the session link, open it in a private/incognito window (or on another computer), and join. Keep both windows on **John 3**.",
+          "steps": [
+            "In the **second** window, click the **Discover** button in the toolbar and type `love` in the search box.",
+            "In the **first** window (the one that started the session), go to the next chapter, John 4.",
+            "Look at the second window.",
+            "Close the popup in the second window."
+          ],
+          "expected": [
+            "In the second window, the popup is still open and `love` is still in the search box.",
+            "After you close the popup, the second window shows John 4, the same as the first."
+          ]
+        },
+        {
+          "title": "The Discover panel comes back after the session ends",
+          "steps": [
+            "Close the popup if it's open.",
+            "End the session (**End session**).",
+            "Open **John 3** again."
+          ],
+          "expected": [
+            "The Discover panel is back beside the Bible text."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone (should not have changed)",
+      "setup": [
+        {
+          "title": "Use a phone",
+          "body": "Open the same preview link on a phone and sign in with the same account (or make your browser window very narrow, about the width of a phone)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Tapping a note marker during a playlist still shows the note",
+          "why": "Issue 2383 says notes stay reachable through the verse toolbar on a phone.",
+          "steps": [
+            "Play your playlist and move to the **John 3** item.",
+            "Tap the note marker beside verse 16."
+          ],
+          "expected": [
+            "`Test note for PR 2492` shows (in the verse toolbar at the bottom, or in Discover full screen).",
+            "The playlist keeps playing on the John 3 item."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Split view with a playlist on one side and normal reading on the other: the code decides per side, and automated tests check it, but setting it up by hand is fiddly.",
+    "Opening a note thread from the Today page while a playlist plays. It uses the same new rule and is covered by automated tests.",
+    "The popup staying open when a playlist moves to its next step by itself. Automated tests check it; by hand it needs a step that ends at just the right moment.",
+    "The popup closing when a video from Discover starts in the reader. That already worked before this change and is covered by automated tests."
+  ]
+}
