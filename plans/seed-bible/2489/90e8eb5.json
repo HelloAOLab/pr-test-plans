@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Community feed: notes up to two weeks old, and always the latest few",
+  "summary": "Since the last plan, the feed was fixed so the older rows stay the same when you leave Today and come back, and so it can offer older rows again after a bad connection hid them. The COMMUNITY feed on the Today screen used to show only the last two days, so it often looked empty. Now it shows the last two weeks straight away, and when those two weeks are quiet it fills up with older activity so you see at least 8 rows (as long as your community has that much activity at all). Reading two people did around the same time still pairs up as \"You and Sam both read ...\", but only when the readings were within about two days of each other.",
+  "generatedAt": "2026-12-24T16:14:34Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2489,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2489",
+    "branch": "feature/2387",
+    "commit": "90e8eb5c26701b6dbddd386782ae2336c983328b"
+  },
+  "links": [
+    {
+      "label": "Issue 2387: Community feed: notes up to two weeks old, and always the latest few",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2387"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2387/90e8eb5c26701b6dbddd386782ae2336c983328b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in two browsers",
+      "body": "Some tests need two accounts that are friends, so use two browsers side by side: for example Chrome and Firefox, or a normal window and a private/incognito window. Open the **Open the preview build** link above in both. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "The app saves a copy of itself in your browser. If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Use accounts that have some history",
+      "body": "This change is about **older** activity, which can't be faked: the app records reading and notes at the time you do them. So in your **first browser**, sign in with an account you (or your team) have used for a few weeks or more, with reading or notes from more than two weeks ago. Your own activity counts: the feed shows it as **You**. If you only have brand-new accounts, the tests marked as needing older activity can't be done: mark them **Blocked** and say so in the note."
+    },
+    {
+      "title": "Sign in",
+      "body": "Click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. In the **second browser**, sign in with a different email address; you need to be able to check both inboxes. The tests call the first browser **you** and the second **your friend**."
+    },
+    {
+      "title": "Make the two accounts friends",
+      "body": "If they aren't friends yet: in your friend's browser, open **Friends** from the Today page, copy the friend link it offers, and open that link in your browser to send a request. Accept the request in your friend's browser (it shows under **Friend requests**)."
+    },
+    {
+      "title": "Where the feed is",
+      "body": "Open the **Today** page (the **Today** button in the sidebar or bottom bar) and scroll down to the **COMMUNITY** section. The activity card has **All / Notes / Reading** pills and a **History** button (a clock icon) at the top. Each row shows a person, what they did (like **You read Psalm 1** or **Name noted on John 3:16**) and when on the right: a time for today, **Yesterday**, or a date like **Dec 15** (with the year added for earlier years)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The last two weeks show straight away",
+      "tests": [
+        {
+          "title": "Activity from 3 to 14 days ago shows without clicking See more",
+          "why": "Issue 2387 asks for the feed to show activity up to two weeks old by default. Before this change, anything older than the day before yesterday only appeared after clicking See more.",
+          "before": "Needs older activity: you or your friend read a chapter or wrote a note between 3 and 14 days ago. If you're not sure, click **History** on the feed card and pick a day from that range to check, then click **History** again to close it.",
+          "steps": [
+            "In your browser, open the **Today** page and scroll to **COMMUNITY**.",
+            "Make sure the **All** pill is selected and **History** is closed.",
+            "Without clicking **See more**, look at the dates on the right of each row."
+          ],
+          "expected": [
+            "Rows dated 3 to 14 days ago (for example **Dec 10**) appear in the list without clicking anything.",
+            "Rows are in order, newest at the top."
+          ]
+        },
+        {
+          "title": "The Notes and Reading pills show two weeks too",
+          "before": "Needs older activity: a note and some reading from 3 to 14 days ago.",
+          "steps": [
+            "On the **COMMUNITY** card, click the **Notes** pill.",
+            "Look at the dates of the notes.",
+            "Click the **Reading** pill and look at the dates again."
+          ],
+          "expected": [
+            "**Notes** shows only note rows (**... noted on ...** or **... replied on ...**), including ones from 3 to 14 days ago.",
+            "**Reading** shows only reading rows (**... read ...**, **... both read ...**), including ones from 3 to 14 days ago."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A quiet feed fills up with older activity",
+      "intro": "When the last two weeks have fewer than 8 rows, the feed adds older rows until it shows 8.",
+      "tests": [
+        {
+          "title": "A quiet two weeks still shows at least 8 rows",
+          "why": "Issue 2387 asks for the 5 to 10 most recent items to always load, even if they're older. The code uses 8.",
+          "before": "Needs an account whose community has fewer than 8 rows in the last two weeks but more activity before that, within the last three years. A brand-new friend account plus your long-used account usually works if you haven't been very active lately.",
+          "steps": [
+            "Open the **Today** page, scroll to **COMMUNITY**, and select **All**.",
+            "Wait until any **Loading more activity…** label at the top of the list has gone.",
+            "Count the rows, and look at the dates of the bottom ones."
+          ],
+          "expected": [
+            "There are at least 8 rows.",
+            "The bottom rows are older than two weeks (dates further back, maybe with a year), and they continue in newest-first order after the recent rows.",
+            "The rows don't jump around or disappear once loading is done."
+          ]
+        },
+        {
+          "title": "Notes fill up the same way, from any age",
+          "before": "Needs a community with fewer than 8 notes in the last two weeks but more notes from before that.",
+          "steps": [
+            "On the **COMMUNITY** card, click the **Notes** pill.",
+            "Wait for loading to finish and count the note rows."
+          ],
+          "expected": [
+            "There are at least 8 note rows (or every note your community has ever written, if that's fewer than 8).",
+            "Older notes appear after the recent ones, newest first, even if they're more than a year old."
+          ]
+        },
+        {
+          "title": "See more adds older rows and goes away at the end",
+          "steps": [
+            "On the **COMMUNITY** card, select **All**.",
+            "If a **See more** button shows under the list, click it and wait.",
+            "Keep clicking **See more** until it no longer appears (stop after about 10 clicks if it keeps going).",
+            "Click **Notes**, then **Reading**, and repeat with **See more** on each."
+          ],
+          "expected": [
+            "Each click adds up to 8 older rows below the existing ones; nothing already shown disappears or repeats.",
+            "When there's nothing older left, **See more** stops showing, rather than showing and adding nothing.",
+            "While a click is loading, the button is greyed out and can't be clicked twice."
+          ]
+        },
+        {
+          "title": "Older rows are the same after leaving Today and coming back",
+          "why": "New since commit `7d52534`. Coming back to Today quietly loads the older rows again. That used to be able to slip in extra old rows that weren't there before; it now reloads only what was already loaded.",
+          "before": "Needs a community with enough activity that the list has rows older than two weeks, either on their own or after clicking **See more**. If you have a lot of older activity, click **See more** once or twice.",
+          "steps": [
+            "On the **COMMUNITY** card, select **All** and wait for loading to finish.",
+            "Click **See more** once or twice, if it shows.",
+            "Write down (or take a screenshot of) the last five rows and their dates.",
+            "Open any chapter, and leave it again within about 20 seconds so it doesn't count as reading.",
+            "Go back to **Today**, scroll to **COMMUNITY**, and wait about 15 seconds."
+          ],
+          "expected": [
+            "The same rows are there straight away, including the ones **See more** added.",
+            "After the wait, the last five rows are still the ones you wrote down. No extra old rows appear between or below them, and none go missing (unless a friend read or wrote something meanwhile)."
+          ]
+        },
+        {
+          "title": "A community with no activity shows the empty message",
+          "before": "Use a brand-new account with no friends and no reading or notes. A fresh email address in a private/incognito window works. Sign in, then go straight to Today without opening any chapter.",
+          "steps": [
+            "Open the **Today** page and scroll to **COMMUNITY** (if the page shows a first-visit welcome screen without COMMUNITY, note that and mark this test Skip).",
+            "Wait about 15 seconds."
+          ],
+          "expected": [
+            "The grey placeholder rows go away and the card says **No activity in this time frame yet.**",
+            "No **See more** button shows, and the card doesn't keep loading."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading together",
+      "tests": [
+        {
+          "title": "Reading the same chapter on the same day still pairs up",
+          "why": "Pairing now only joins readings within about two days of each other, so a two-week feed doesn't pair readings far apart. Same-day reading must still pair.",
+          "steps": [
+            "In your friend's browser, open **Colossians 3** and stay on it for at least a minute (shorter visits don't count as reading).",
+            "In your browser, open **Colossians 3** and stay on it for at least a minute too.",
+            "In your browser, open **Today**, scroll to **COMMUNITY**, and select **All**."
+          ],
+          "expected": [
+            "One row reads **You and <friend's name> both read Colossians 3** (or the names in the other order), with today's time.",
+            "There's no separate **You read Colossians 3** row for that reading."
+          ]
+        },
+        {
+          "title": "A friend's new note shows after coming back to Today",
+          "steps": [
+            "In your browser, keep the **Today** page open on **COMMUNITY**.",
+            "In your friend's browser, open **John 3**, select verse **16**, choose **Note** in the verse toolbar, type `Two week feed test`, and click **Save**.",
+            "In your browser, open any chapter, then go back to **Today** and scroll to **COMMUNITY**."
+          ],
+          "expected": [
+            "A row **<friend's name> noted on John 3:16** with `Two week feed test` appears at the top, with today's time.",
+            "The rows shown before are still there below it, in the same order. In a quiet feed that shows exactly 8 rows, the very last row may drop off to make room for the new one: that's fine."
+          ],
+          "why": "Changed since commit `7d52534`: the expected result now says what happens to the bottom row in a quiet feed, which the earlier plan left out."
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "History still shows the day you pick",
+          "steps": [
+            "On the **COMMUNITY** card, click **History** (the clock icon).",
+            "Pick a day on the timeline that has activity.",
+            "Click **History** again to close it."
+          ],
+          "expected": [
+            "With History open, the list shows only that day's activity, with the date shown above the list.",
+            "After closing History, the normal feed (two weeks, plus older fill-up rows) comes back."
+          ]
+        },
+        {
+          "title": "The feed works at phone width",
+          "steps": [
+            "Make your browser window narrow (about the width of a phone), or open the preview on a phone and sign in.",
+            "Open **Today** and scroll to **COMMUNITY**.",
+            "Switch between **All**, **Notes** and **Reading**, and click **See more** once if it shows."
+          ],
+          "expected": [
+            "Rows, pills and the **See more** button fit the screen without sideways scrolling.",
+            "The same kind of rows appear as on a wide screen."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That two readings of the same chapter more than two days apart no longer pair up as \"both read\": it needs reading history from specific past days, which can't be created on demand. Automated tests cover it.",
+    "How many years back the feed looks on its own (up to three), and how it skips a gap of two or more years with no activity: that needs years of history with a hole in it. Automated tests cover it.",
+    "**See more** coming back after older notes couldn't be read at first (for example on a bad connection): it only happens to a community whose newest older activity is more than two years back. Automated tests cover it.",
+    "The demo Today screen on showcase pages, which got a matching small change.",
+    "The changelog entry."
+  ]
+}
