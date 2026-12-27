@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "verses can be shared as images now",
+  "summary": "You can now turn verses into a picture to share. Select one or more verses, choose **Share**, then **Share as image**, and an editor opens with the words, the reference and the translation already filled in. You can change the background, shape, font, text size, alignment and text color, then share, copy or download the picture.",
+  "generatedAt": "2026-12-27T00:08:19Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2518,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2518",
+    "branch": "task/issue-2347",
+    "commit": "bf69e9a9196a2ee2f32d55fd8d50b8f01366aca8"
+  },
+  "links": [
+    {
+      "label": "Issue 2347: Create shareable verse images (verse text over a background picture)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2347"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2347/bf69e9a9196a2ee2f32d55fd8d50b8f01366aca8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build signed out",
+      "body": "Open the **Open the preview build** link in a private or incognito window of Chrome, Edge, Safari or Firefox, and don't sign in. Everything here should work without an account. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (**Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac)."
+    },
+    {
+      "title": "Use the BSB translation",
+      "body": "Check that the translation name at the top of the Bible text is **BSB** (Berean Standard Bible). Use it unless a test says otherwise."
+    },
+    {
+      "title": "Learn how to open the image editor",
+      "body": "Click a verse to select it (click more verses to add them). In the toolbar that appears, choose **Share**, then **Share as image**. The tests call the window that opens \"the image editor\". The picture in it is \"the preview\". To start again with other verses, close the editor and select them."
+    },
+    {
+      "title": "Have two files ready",
+      "body": "You need one photo of your own (JPEG or PNG) and one file that isn't a picture, such as a PDF or text file."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Making an image",
+      "tests": [
+        {
+          "title": "The editor opens with the verse filled in",
+          "why": "This is the main thing issue 2347 asks for.",
+          "steps": [
+            "Open **Psalm 23** and click verse **1**.",
+            "Choose **Share** in the verse toolbar, then **Share as image**."
+          ],
+          "expected": [
+            "The Share window is replaced by one titled **Share as image**.",
+            "The preview shows the words of Psalm 23:1 over a photo of a rocky shore.",
+            "Under the words is the reference with the translation, like \"Psalm 23:1 BSB\" (\"Psalms\" is fine too).",
+            "The psalm's title (\"A Psalm of David.\") is not part of the words."
+          ]
+        },
+        {
+          "title": "Skipped verses are marked",
+          "why": "Without a mark, the picture would read as if verse 4 came straight after verse 2. The issue doesn't say how to show this.",
+          "steps": [
+            "In **Psalm 23**, select verses **1**, **2** and **4**, and open the image editor."
+          ],
+          "expected": [
+            "The words of verses 1 and 2 are followed by \"…\" and then verse 4.",
+            "The reference reads like \"Psalm 23:1-2, 4 BSB\"."
+          ]
+        },
+        {
+          "title": "Gallery photos can be used as the background",
+          "steps": [
+            "Open the image editor for **Psalm 23:1**.",
+            "Under **Background photo**, click five or six different photos, including **Snowy mountains**, **Country church** and **Starry sky** (hold the pointer over a photo to see its name)."
+          ],
+          "expected": [
+            "The preview changes to each photo you click, and that photo gets an outline.",
+            "The words, the reference and the small site name in the corner are easy to read on every photo, bright or dark."
+          ]
+        },
+        {
+          "title": "Plain and gradient colors can be used as the background",
+          "steps": [
+            "In the image editor, under **Background color**, click **Dusk**, then **White**.",
+            "Click the last, square swatch (**Choose another color**) and pick a bright yellow."
+          ],
+          "expected": [
+            "The preview background changes to each color.",
+            "The words turn dark on **White** and on yellow, and light on **Dusk**, so they're always easy to read."
+          ]
+        },
+        {
+          "title": "Your own photo can be used as the background",
+          "steps": [
+            "In the image editor, click the first tile under **Background photo** (**Use your own photo**).",
+            "Choose the photo you got ready."
+          ],
+          "expected": [
+            "Your photo fills the preview the right way up and isn't stretched. Its edges may be cut off to fit the shape.",
+            "The words are easy to read on it."
+          ]
+        },
+        {
+          "title": "A file that isn't a picture is refused",
+          "why": "The issue asks for this error to be handled.",
+          "steps": [
+            "With any background showing, click **Use your own photo** again.",
+            "Choose the file that isn't a picture. If your computer only lets you pick pictures, switch the file type menu in the file window to **All files**."
+          ],
+          "expected": [
+            "A red message says \"Couldn't open that file as a picture. Try a JPEG or PNG.\"",
+            "The background you had before is still there, and **Download** can still be clicked."
+          ]
+        },
+        {
+          "title": "Font, size, alignment, color and site name change the preview",
+          "steps": [
+            "Under **Font**, click each font in turn. Use the arrows beside them to reach the last one.",
+            "Try each choice under **Text size**, **Text alignment** and **Text color**.",
+            "At the bottom of the options, turn off the switch that starts with **Show** and names the site."
+          ],
+          "expected": [
+            "The preview updates straight away after every click.",
+            "Each font looks different, and the words stay inside the picture at every size and alignment.",
+            "With **Dark** text the photo gets lighter behind the words; with **Light** text it gets darker.",
+            "The site name in the corner disappears when its switch is off."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Shapes and long passages",
+      "tests": [
+        {
+          "title": "The three shapes download at the right size",
+          "why": "Issue 2347 asks for square, portrait and tall shapes about 1080 pixels wide.",
+          "steps": [
+            "Open the image editor for **Psalm 23:1**.",
+            "Under **Shape**, choose **Square** and click **Download**.",
+            "Do the same for **Portrait** and **Story**.",
+            "Open the three files. Check their size in the file's properties (**Get Info** on a Mac)."
+          ],
+          "expected": [
+            "Each time, a message says \"Image downloaded\" and a PNG file is saved.",
+            "The sizes are 1080 × 1080 (Square), 1080 × 1350 (Portrait) and 1080 × 1920 (Story).",
+            "Each file looks the same as the preview did and is sharp."
+          ]
+        },
+        {
+          "title": "A passage too long for one shape says so",
+          "why": "The issue says text must never run off the image.",
+          "steps": [
+            "Open **Ephesians 1** and select verses **3** to **14** (click each one).",
+            "Open the image editor and leave **Shape** on **Square**.",
+            "Then choose **Story**."
+          ],
+          "expected": [
+            "On **Square**, a red message says \"This passage is too long for this shape. Try a taller one, or select fewer verses.\" and **Download** can't be clicked.",
+            "On **Story**, the message goes away, all the words fit inside the picture, and **Download** works."
+          ]
+        },
+        {
+          "title": "A passage too long for any shape says so",
+          "steps": [
+            "In **Ephesians 1**, select every verse from **1** to **23** and open the image editor.",
+            "Choose **Story**."
+          ],
+          "expected": [
+            "A red message says \"This passage is too long for one image. Select fewer verses.\"",
+            "The buttons at the bottom can't be clicked, and no words run off the preview."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sharing the image",
+      "tests": [
+        {
+          "title": "Copy image puts the picture on the clipboard",
+          "before": "If there's no **Copy image** button, your browser can't copy pictures. Mark this Skip and note the browser.",
+          "steps": [
+            "In Chrome, Edge or Safari on a computer, open the image editor for **Psalm 23:1**.",
+            "Pick a different photo, then click **Copy image**.",
+            "Paste into an email, a chat or a document (**Ctrl+V**, or **Cmd+V** on a Mac)."
+          ],
+          "expected": [
+            "A message says \"Image copied\".",
+            "The pasted picture matches the preview, with the photo you picked."
+          ]
+        },
+        {
+          "title": "Sharing from a phone sends the picture",
+          "why": "Most people will share from a phone.",
+          "steps": [
+            "On an iPhone or Android phone, open the preview link in Safari or Chrome.",
+            "Tap verse **1** of **Psalm 23** and open the image editor.",
+            "Swipe through the photos and pick one, then choose **Story**.",
+            "Tap **Share** at the bottom of the editor, and send the picture to yourself in any app."
+          ],
+          "expected": [
+            "The editor slides up from the bottom, with the preview at the top and the options scrolling under it. The buttons at the bottom stay in view.",
+            "The phone's own share menu opens with the picture in it.",
+            "The picture arrives in the app you chose and matches the preview."
+          ]
+        },
+        {
+          "title": "Closing the phone's share menu does nothing else",
+          "steps": [
+            "On the same phone, tap **Share** in the image editor.",
+            "Close the phone's share menu without choosing anything."
+          ],
+          "expected": [
+            "You're back in the image editor with your design unchanged.",
+            "No file is downloaded and no error message appears."
+          ]
+        },
+        {
+          "title": "Losing the connection gives a clear message",
+          "steps": [
+            "Open the image editor and wait for the first photo to show.",
+            "Turn off Wi-Fi (or turn on airplane mode).",
+            "Click a photo you haven't used yet.",
+            "Turn the connection back on and click the same photo again."
+          ],
+          "expected": [
+            "While offline, a red message says \"Couldn't load that photo. Check your connection and try again.\" and the earlier background stays.",
+            "Back online, the photo loads and the message goes away."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other languages and dark mode",
+      "tests": [
+        {
+          "title": "A right-to-left Bible is laid out correctly",
+          "why": "Issue 2347 asks for right-to-left translations to be laid out correctly.",
+          "steps": [
+            "Click the translation name at the top of the Bible text and choose an Arabic or Hebrew Bible. Typing `Arabic` or `Hebrew` in the search box helps find one. If it asks **Switch language?**, choose **Don't Switch**.",
+            "Open **Psalm 23**, select two verses and open the image editor.",
+            "Under **Text alignment**, try **Right** and **Left**."
+          ],
+          "expected": [
+            "The words read from right to left in the same order as in the Bible text, with full stops at the left end of the sentence.",
+            "The site name is in the bottom **left** corner. If the translation's owner is named in small print, that's on the bottom right."
+          ]
+        },
+        {
+          "title": "The editor looks right in dark mode",
+          "steps": [
+            "Switch Seed Bible to its dark theme in **Settings**.",
+            "Open the image editor for **Psalm 23:1**."
+          ],
+          "expected": [
+            "All headings, buttons and the selected photo's outline are easy to see on the dark window.",
+            "The picture itself looks the same as it did in the light theme."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The other share options still work",
+          "why": "The pull request changes code these options also use.",
+          "steps": [
+            "Select verses **1** and **2** of **Psalm 23** and choose **Share**.",
+            "Choose **Copy verses**, then paste somewhere."
+          ],
+          "expected": [
+            "A message says \"Copied\".",
+            "What you paste has the words of both verses, a reference like \"(Psalm 23:1-2 BSB)\", and a link."
+          ]
+        },
+        {
+          "title": "Sharing a chapter doesn't offer an image",
+          "why": "The issue only asks for images from selected verses.",
+          "steps": [
+            "Make sure no verse is selected.",
+            "Use the reader's own **Share** button (the one that shares the page you're reading)."
+          ],
+          "expected": [
+            "The Share window opens without **Share as image**, because no verses are selected."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Sharing and saving in the iPhone and Android apps. The issue asks for this, but it needs an app build made from this branch. If you have one, check that **Share** opens the phone's share menu, that **Download** saves to **Documents/Seed Bible** on Android 11 or newer, and that it opens the share menu on iPhone.",
+    "The licenses of the gallery photos. The pull request lists each photo's source; checking them is a reading job, not a test.",
+    "New text being added to the English file only, and the automated tests. Developers check these in the code."
+  ]
+}
