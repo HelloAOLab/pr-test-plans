@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Opening a multi-verse note or card from Your content only highlights …",
+  "summary": "Opening a note, highlight or save that covers several verses now keeps all of its verses bright for about 3 seconds while the rest of the chapter dims. Before, only the first verse stayed bright and the others dimmed with the chapter. This applies to cards in Your content, cards on a friend's profile, and note rows in the community list on Today.",
+  "generatedAt": "2026-12-28T10:29:14Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2520,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2520",
+    "branch": "feature/2477",
+    "commit": "6db5ae9f2be99405abfc72d73f394582cbd1ce38"
+  },
+  "links": [
+    {
+      "label": "Issue 2477: Opening a multi-verse note or card from Your content only highlights the first verse",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2477"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2477/6db5ae9f2be99405abfc72d73f394582cbd1ce38",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari in a wide window. If it shows an error or doesn't load, wait a few minutes and reload, because the build may still be deploying. If the page looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check (the app emails you a code)."
+    },
+    {
+      "title": "Know what to look for",
+      "body": "When you open a card, the chapter opens and most of its text turns pale for about 3 seconds, then goes back to normal. The verses that stay at full strength during those 3 seconds are the **bright verses**. It's quick, so watch the text as soon as you click. If you miss it, open the card again."
+    },
+    {
+      "title": "Make a note on verses 1 to 3",
+      "body": "Open **John 3** and click verses **1**, **2** and **3** so all three are selected. Choose **Note** in the toolbar that appears, type `Range note`, and save it."
+    },
+    {
+      "title": "Make a highlight on verses 4 to 6",
+      "body": "Still in **John 3**, select verses **4**, **5** and **6**, choose **Highlight**, and pick a color."
+    },
+    {
+      "title": "Save verses 7 to 9",
+      "body": "Still in **John 3**, select verses **7**, **8** and **9** and choose **Save** in the toolbar. Pick a folder, or make one with **Add to new**, and save."
+    },
+    {
+      "title": "How to open Your content",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. If there are many cards, use the filter to show only **Annotations** (your notes), **Highlights** or **Saves**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening cards from Your content",
+      "tests": [
+        {
+          "title": "A note on several verses keeps all of them bright",
+          "why": "This is the problem issue 2477 reports.",
+          "steps": [
+            "Open **Your content** and find the note `Range note`.",
+            "Click the quoted verse on its card and watch the text."
+          ],
+          "expected": [
+            "**John 3** opens with verses **1**, **2** and **3** all bright while the rest of the chapter is pale.",
+            "After about 3 seconds the whole chapter looks normal again.",
+            "The note is shown in **Discover** beside the text."
+          ]
+        },
+        {
+          "title": "A highlight on several verses keeps all of them bright",
+          "steps": [
+            "Open **Your content** and find the **John 3:4-6** highlight.",
+            "Click it and watch the text."
+          ],
+          "expected": [
+            "**John 3** opens with verses **4**, **5** and **6** all bright while the rest is pale, then everything returns to normal."
+          ]
+        },
+        {
+          "title": "A save on several verses keeps all of them bright",
+          "steps": [
+            "Open **Your content** and find the **John 3:7-9** save.",
+            "Click it and watch the text."
+          ],
+          "expected": [
+            "**John 3** opens with verses **7**, **8** and **9** all bright while the rest is pale, then everything returns to normal."
+          ]
+        },
+        {
+          "title": "A note on verses that aren't next to each other keeps only those bright",
+          "steps": [
+            "Open **John 3**, select verses **16** and **18** but not 17, choose **Note**, type `Gap note`, and save.",
+            "Open **Your content** and click the quoted verse on the `Gap note` card."
+          ],
+          "expected": [
+            "Verses **16** and **18** are bright.",
+            "Verse **17**, between them, is pale like the rest of the chapter."
+          ]
+        },
+        {
+          "title": "It works when the chapter isn't already open, and scrolls to the first verse",
+          "why": "Opening a chapter in a new tab takes a different path through the app than reusing an open one.",
+          "steps": [
+            "Open **Psalm 119**, select verses **100**, **101** and **102**, choose **Highlight** and pick a color.",
+            "Go to **Genesis 1** in that tab, and close any other tab showing **Psalm 119**.",
+            "Open **Your content** and click the **Psalm 119:100-102** highlight."
+          ],
+          "expected": [
+            "**Psalm 119** opens and scrolls down so verse **100** is on screen.",
+            "Verses **100**, **101** and **102** are bright while the rest is pale. On a slow connection some of the 3 seconds may pass while the chapter loads, so if you miss it, repeat the test."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Opening notes from Today",
+      "tests": [
+        {
+          "title": "A community note row keeps all of its verses bright",
+          "before": "You made `Range note` in setup.",
+          "steps": [
+            "Open the **Today** page and scroll to **COMMUNITY**.",
+            "Choose the **Notes** pill and find your `Range note` row.",
+            "Click the reference (**John 3:1-3**) in that row and watch the text."
+          ],
+          "expected": [
+            "**John 3** opens with verses **1**, **2** and **3** all bright while the rest is pale, then everything returns to normal."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Opening cards from a friend's profile",
+      "setup": [
+        {
+          "title": "Sign in as a second person",
+          "body": "You need a second account with its own email inbox. Open the preview in a private/incognito window (or another browser) and sign in there. This is your **friend**."
+        },
+        {
+          "title": "Become friends",
+          "body": "Skip this if you already are. In your own window open **Profile**, then **Friends**, choose **Add a friend**, and send a request to the friend's email. In the friend's window open **Profile**, then **Friends**, and choose **Accept**."
+        },
+        {
+          "title": "Give the friend a note and a highlight",
+          "body": "In the friend's window open **Romans 8**. Select verses **1** to **3**, choose **Note**, type `Friend range note`, and save. Then select verses **5** to **7**, choose **Highlight**, and pick a color. Wait about 15 seconds so they're stored."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A friend's note and highlight keep all of their verses bright",
+          "steps": [
+            "In your own window open **Profile**, then **Friends**, choose your friend, then **View full profile**.",
+            "Click the quoted verse on `Friend range note` and watch the text.",
+            "Go back to the friend's full profile and click the **Romans 8:5-7** highlight."
+          ],
+          "expected": [
+            "For the note, **Romans 8** opens with verses **1**, **2** and **3** all bright.",
+            "For the highlight, **Romans 8** opens with verses **5**, **6** and **7** all bright.",
+            "Each time the rest of the chapter is pale for about 3 seconds."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A card on one verse keeps just that verse bright",
+          "steps": [
+            "Open **John 3**, select only verse **20**, choose **Highlight** and pick a color.",
+            "Open **Your content** and click the **John 3:20** highlight."
+          ],
+          "expected": [
+            "Only verse **20** is bright while the rest of the chapter is pale."
+          ]
+        },
+        {
+          "title": "A card on a whole chapter opens it with nothing dimmed",
+          "steps": [
+            "Open **Psalm 23** and select no verses. Save the chapter with the star button (**Save chapter**) and pick a folder.",
+            "Open **Your content** and click the **Psalm 23** save."
+          ],
+          "expected": [
+            "**Psalm 23** opens and no verse turns pale."
+          ]
+        },
+        {
+          "title": "Opening the note from Discover still works",
+          "steps": [
+            "Open **John 3**, open **Discover**, and find `Range note`.",
+            "Click the note's text."
+          ],
+          "expected": [
+            "Verses **1**, **2** and **3** are all bright while the rest is pale, the same as when it's opened from **Your content**."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Links from a ministry's showcase page (its sample Today screen) can now carry several verses. The sample notes there only ever use one verse, so there's nothing different to see. Automated tests cover the link itself.",
+    "Other cards on Today that can name several verses, such as the verse of the day or a ministry's recent content. Issue 2477 doesn't ask for them and this change leaves them as they were."
+  ]
+}
