@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add notifications: a bell on Today, toasts, and push for friend requests",
+  "summary": "Since the last plan, a notification that arrives while Seed Bible is in a background tab is announced when you come back to that tab, instead of while nobody can see it. The rest of that update is about how the server sends push notifications, which can't be tried here. Overall, Today gets a bell that opens a list of notifications. Friend requests show up there, can be answered or dismissed on the spot, and are announced with a small pop-up message (a toast). Push notifications to phones are part of the change too, but they can't be tried on this preview build (see \"Not covered\").",
+  "generatedAt": "2026-12-28T18:11:04Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2156,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2156",
+    "branch": "claude/seed-bible-notifications-yha0kw",
+    "commit": "c8413874105b6aa29f1cff1abdbacbe50b2446ac"
+  },
+  "links": [
+    {
+      "label": "Issue 2002: Add support for push notifications",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2002"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_seed-bible-notifications-yha0kw/c8413874105b6aa29f1cff1abdbacbe50b2446ac",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in two browsers",
+      "body": "You need two accounts, so use two browsers side by side: for example Chrome and Firefox, or a normal window and a private/incognito window. Open the preview build link above in both. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "If anything looks like an older version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Sign in with a different account in each browser",
+      "body": "In each browser, click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. Use a different email address in each browser, and give each account a name you'll recognize. The tests call the first browser **yours** and the second one **Ada's**."
+    },
+    {
+      "title": "Read a chapter in each browser",
+      "body": "In both browsers, open **John 3** and stay on it for about 10 seconds, then open **Today**. You should see a greeting such as **Good morning**, with your name. If you see **Welcome** instead, read another chapter and reload. The bell is always there once an account has read something; on **Welcome** it only shows while something is unread."
+    },
+    {
+      "title": "Make sure the two accounts are not friends",
+      "body": "Open **Friends** from the Today page in both browsers. If the accounts already list each other, choose **Remove**. If a request is waiting under **Friend requests** or **Sent requests**, decline or cancel it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The bell and an incoming friend request",
+      "tests": [
+        {
+          "title": "The bell opens an empty list when there's nothing new",
+          "steps": [
+            "In **your** browser, open **Today**.",
+            "Find the bell at the top right, next to the close button.",
+            "Click the bell."
+          ],
+          "expected": [
+            "The bell and the close button sit side by side without overlapping, and the bell has no number on it.",
+            "A window titled **Notifications** opens and says **You're all caught up.**"
+          ]
+        },
+        {
+          "title": "A friend request brings a toast and a number on the bell",
+          "why": "Friend requests are what issue 2002 asks people to be told about. This one is sent with a friend link.",
+          "before": "Close the **Notifications** window and leave **your** browser on **Today**.",
+          "steps": [
+            "In **your** browser, open **Friends**, click **Copy your friend link**, then go back to **Today**.",
+            "In **Ada's** browser, open that link and send the request.",
+            "Wait 30 seconds, then click another window or tab and come back to **your** browser."
+          ],
+          "expected": [
+            "Within a few seconds a toast appears at the bottom of the screen (near the top on a phone): **<Ada's name> sent you a friend request**, with **Tap to see your notifications** under it. It shows Ada's name, not a placeholder.",
+            "The bell shows a **1**."
+          ]
+        },
+        {
+          "title": "The list shows the request, marks it as new, and clears the number",
+          "before": "You need the request from the test above.",
+          "steps": [
+            "In **your** browser, click the bell (or the toast, if it's still showing).",
+            "Look at the request in the list.",
+            "Close the window with its close button, then look at the bell.",
+            "Open the list again."
+          ],
+          "expected": [
+            "The first time, the request is tinted and has a small dot. It shows Ada's name, **Sent you a friend request**, a time, and **Accept** and **Decline** buttons.",
+            "After closing, the bell has no number.",
+            "The second time, the request is still listed but no longer has the tint or the dot."
+          ]
+        },
+        {
+          "title": "\"View full profile\" from a request shows the profile",
+          "why": "Changed since commit `822c5c4`: the list used to stay open on top of the profile page. This checks that it now closes.",
+          "before": "You need Ada's request in the list.",
+          "steps": [
+            "In **your** browser, open the list from the bell and click Ada's name.",
+            "In the profile card that opens, click **View full profile**.",
+            "Use the browser's Back button."
+          ],
+          "expected": [
+            "Ada's full profile page is what you see. The notifications window isn't covering it.",
+            "Back returns you to **Today** with the notifications list open again."
+          ]
+        },
+        {
+          "title": "Dismissing a request hides the notification but keeps the request",
+          "before": "Close anything still open and go back to **Today**. You need Ada's request in the list.",
+          "steps": [
+            "In **your** browser, open the list and click the close button at the end of Ada's row.",
+            "Close the list and open **Friends** from Today."
+          ],
+          "expected": [
+            "The row disappears and the list says **You're all caught up.**",
+            "Ada's request is still waiting under **Friend requests** in Friends."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Announcing and answering new requests",
+      "intro": "Each test here starts with a fresh request from Ada.",
+      "setup": [
+        {
+          "title": "How to send a fresh request",
+          "body": "In **Ada's** browser, open **Friends**. If a request to you is listed under **Sent requests**, cancel it. Then paste **your** user ID into the box under **Add a friend** and click **Send request**. Your user ID is in **your** browser under **Friends**, next to **Copy your user ID**. In **your** browser, wait 30 seconds, click another window, and come back."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A request sent by user ID also arrives, and can be declined",
+          "why": "Issue 2002 asks for requests to be announced whether they're sent by friend link or by user ID.",
+          "steps": [
+            "Send yourself a fresh request from Ada, using your user ID.",
+            "In **your** browser, open the list from the bell.",
+            "Click **Decline** on Ada's row."
+          ],
+          "expected": [
+            "The new request is announced and listed as new, even though you dismissed the earlier one.",
+            "After **Decline**, the row disappears and a toast says **Declined <Ada's name>'s friend request.**",
+            "The request is gone from **Friends** too."
+          ]
+        },
+        {
+          "title": "A request waiting in a background tab is announced when you switch to it",
+          "why": "New since commit `0cb57c6`. The toast used to show, and disappear, while the tab was still in the background, so nobody saw it.",
+          "before": "In **your** browser, be signed in, then close every Seed Bible tab but keep the browser open.",
+          "steps": [
+            "Send yourself a fresh request from Ada, but don't open Seed Bible in **your** browser to look for it.",
+            "In **your** browser, open a page that has the preview link on it, such as this test plan. Right-click the link and choose to open it in a new tab. If the browser jumps to the new tab, go straight back to the page you were on.",
+            "Wait 20 seconds without looking at the Seed Bible tab.",
+            "Switch to the Seed Bible tab and watch the bottom of the screen."
+          ],
+          "expected": [
+            "Within a few seconds of switching, a toast says **<Ada's name> sent you a friend request**.",
+            "On **Today**, the bell shows a **1**."
+          ]
+        },
+        {
+          "title": "Accepting from the list makes you friends",
+          "steps": [
+            "Send yourself another fresh request from Ada.",
+            "In **your** browser, open the list and click **Accept** on Ada's row.",
+            "Open **Friends** in your browser."
+          ],
+          "expected": [
+            "The row disappears and a toast says **You're now friends with <Ada's name>.**",
+            "Ada is listed as a friend."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Several notifications and other devices",
+      "setup": [
+        {
+          "title": "Get two requests waiting",
+          "body": "You need two requests to your account at once. Remove Ada as a friend, send a request from Ada, then send another from a third account (sign out in Ada's browser and sign in with a third email address). If you only have two email addresses, mark the \"Dismiss all\" test **Skip** and use one request for the others."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Two new requests are announced together, and \"Dismiss all\" clears them",
+          "steps": [
+            "In **your** browser, wait 30 seconds after the second request, click another window, and come back.",
+            "Tap the toast before it goes away. If you miss it, use the bell.",
+            "Click **Dismiss all**."
+          ],
+          "expected": [
+            "If both arrived together, a single toast says **You have 2 new notifications**. If you looked in between, each is announced by name instead.",
+            "Tapping the toast opens the list with both requests, newest first.",
+            "**Dismiss all** empties the list, and it says **You're all caught up.**"
+          ]
+        },
+        {
+          "title": "What you dismiss just before leaving stays dismissed on another device",
+          "why": "Changed since commit `822c5c4`: a dismissal is now saved as soon as you leave the page. Before, leaving straight away could lose it on other devices.",
+          "before": "You need a request waiting in **your** browser that you haven't dismissed or answered. The notifications list is open.",
+          "steps": [
+            "In **your** browser, dismiss the request with the close button at the end of its row, then straight away switch to another tab. (On a phone, go to the home screen.)",
+            "Wait about 5 seconds.",
+            "Open the preview build in a third browser or on another device, and sign in with **your** account.",
+            "Open **Today**. If there's a bell, click it."
+          ],
+          "expected": [
+            "No toast mentions that request, and the bell (if there is one) has no number.",
+            "The dismissed request isn't in the list, but it's still in **Friends**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone, dark theme, Welcome, and embedded readers",
+      "tests": [
+        {
+          "title": "On a phone the list is a sheet from the bottom",
+          "before": "Have at least one request waiting that you haven't dismissed.",
+          "steps": [
+            "Open the preview build on a phone and sign in with **your** account.",
+            "Open **Today** and tap the bell.",
+            "Use the phone's Back button or gesture."
+          ],
+          "expected": [
+            "The list slides up from the bottom. Names, times and the **Accept** and **Decline** buttons fit without being cut off.",
+            "Back closes the list and leaves you on **Today**."
+          ]
+        },
+        {
+          "title": "The bell and list are readable in the dark theme",
+          "before": "Have at least one request waiting that you haven't dismissed.",
+          "steps": [
+            "In **your** browser, open **Settings**, choose the **Dark** theme, and go back to **Today**.",
+            "Click the bell."
+          ],
+          "expected": [
+            "The bell, the number on it (if there is one), the text and the buttons are all easy to read against the dark background."
+          ]
+        },
+        {
+          "title": "A brand-new account sees the bell on Welcome while a request is unread",
+          "why": "Changed since commit `822c5c4`: Welcome, the screen for accounts that haven't read anything, used to have no bell, so a missed toast left no sign of the request.",
+          "before": "You need an email address that has never been used with Seed Bible, and Ada's account.",
+          "steps": [
+            "In a private/incognito window, sign in to the preview build with the new email address. Don't open any chapters. Click the profile picture, open **Friends**, choose **Copy your user ID**, then go back to **Today**.",
+            "In **Ada's** browser, open **Friends**, paste that user ID under **Add a friend**, and click **Send request**.",
+            "In the private window, wait 30 seconds, click another window, and come back.",
+            "Let the toast go away without tapping it.",
+            "Click the bell at the top right of **Welcome**.",
+            "Close the list."
+          ],
+          "expected": [
+            "Before the request arrives, **Welcome** has no bell.",
+            "The toast names Ada. After it's gone, a bell with a **1** stays at the top right and doesn't cover anything else on the screen.",
+            "The bell opens the list with Ada's request in it.",
+            "After you close the list, the bell is gone, because nothing is unread. The request still waits in **Friends**."
+          ]
+        },
+        {
+          "title": "A reader embedded in another website shows no notifications",
+          "why": "New since commit `822c5c4`. Other websites can show a small Seed Bible reader inside their own pages, and it used to announce the visitor's notifications there.",
+          "before": "In **your** browser, be signed in, then close every Seed Bible tab. After that, send yourself a fresh request from Ada (see \"How to send a fresh request\" above, but don't open Seed Bible in your browser to look for it).",
+          "steps": [
+            "In **your** browser, open https://alpha.seedbible.org/b/claude_seed-bible-notifications-yha0kw/c8413874105b6aa29f1cff1abdbacbe50b2446ac?embed=minimal",
+            "Wait 15 seconds.",
+            "Close that tab, open the preview build link as usual, and wait 15 seconds."
+          ],
+          "expected": [
+            "The embedded reader shows only the Bible text and small controls. No toast appears.",
+            "In the full app, the toast about Ada's request does appear."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The Friends screen answers requests as before",
+          "why": "Its Accept and Decline buttons were moved into a piece shared with the notifications list.",
+          "before": "Have a request from Ada waiting.",
+          "steps": [
+            "In **your** browser, open **Friends** and look at **Friend requests**.",
+            "Click Ada's name, then **View full profile**. Look at the page, then go back to **Friends**.",
+            "Click **Accept** on her request."
+          ],
+          "expected": [
+            "The request shows Ada's picture and name with **Accept** and **Decline** beside it.",
+            "The full profile page opens in plain view.",
+            "After **Accept**, a toast says **You're now friends with <Ada's name>.** and Ada moves to your list of friends."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Push notifications, which are what issue 2002 asks for. Preview builds can't receive them, and the server setup listed in the pull request hasn't been done, so no push card appears here. The pull request lists what to check with two real devices after the first deploy, including that a push arrives for requests sent both by friend link and by user ID.",
+    "Tapping a push while a showcase page (a sample page made for a church) is open, holding back a toast until that page is closed, and the number on an installed app's icon. Automated tests cover the logic.",
+    "How the server signs in to send pushes, which changed since the last plan, and turning push on during a first visit or after a browser error. These need the live site with push set up. Automated tests cover them with a stand-in for the real server.",
+    "The server finishing any pushes it has accepted before it restarts. An automated test covers this.",
+    "The \"Seed Bible was updated to version …\" notice. It only appears when an account moves from one release to a newer one, which can't be made to happen on a single preview build.",
+    "The limits on how many pushes can be sent, and how the server checks that a request is real. Automated tests cover these.",
+    "Translations. The new text is in English only for now, so other languages show it in English."
+  ]
+}
