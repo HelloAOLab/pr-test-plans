@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Inline critical CSS to reduce first paint delays",
+  "summary": "Seed Bible's first screen should now look right as soon as it appears, instead of being drawn half-styled and jumping into place, which was worst on slow phones. The look of the Today page, the reader and the bottom bar now comes with the page itself, along with a small set of icons. Most of these tests check two things: nothing jumps while loading, and everything still looks the same once it has loaded.",
+  "generatedAt": "2026-12-28T19:51:31Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2531,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2531",
+    "branch": "claude/festive-mendel-2bleyb",
+    "commit": "93990703de8cbe8cdf388f8761f07d4b154eb264"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_festive-mendel-2bleyb/93990703de8cbe8cdf388f8761f07d4b154eb264",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Have a phone and a computer ready",
+      "body": "Any recent phone browser (Safari on iPhone, Chrome on Android) and any recent computer browser will do. If you only have one device, do what you can and mark the rest **Skip**."
+    },
+    {
+      "title": "Open the preview build in a private window",
+      "body": "Use a private (incognito) window so you start signed out, with nothing saved. Open the preview link above and wait for a Bible chapter to appear. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Open the current site for comparison",
+      "body": "In another tab, open https://seedbible.org so you can check whether something looked that way before this change."
+    },
+    {
+      "title": "Know how to watch a page load",
+      "body": "Loading is quick, so record your screen while you reload, then play the recording back slowly. iPhone and Android both have a screen recorder in the quick settings you swipe down from the top. If you can, use mobile data with a weak signal, because slow loading makes problems easier to see."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The first screen, signed out",
+      "tests": [
+        {
+          "title": "Today loads without jumping on a phone",
+          "why": "This is the main thing the change delivers.",
+          "steps": [
+            "On the phone, in the private window, open the preview and choose **Today** in the bar at the bottom.",
+            "Start a screen recording.",
+            "Reload the page, wait until it has finished loading, then stop the recording and play it back slowly."
+          ],
+          "expected": [
+            "The page shows the date, **Welcome!**, a verse from John 1:1, and the buttons **Read John 1**, **Open Bible** and **Take a tour**.",
+            "Bible chapter text never shows through or underneath the Today page while it loads.",
+            "Once the verse and buttons are on screen, they stay in place. They don't slide down when the orange Seed Bible logo appears above them."
+          ]
+        },
+        {
+          "title": "The logo still plays its opening animation",
+          "why": "The logo now starts sooner when the verse is already there, so it's worth checking it still animates.",
+          "before": "You are signed out.",
+          "steps": [
+            "On Today, reload the page and watch the space above the date."
+          ],
+          "expected": [
+            "The orange Seed Bible logo grows into place above the date and stays there."
+          ]
+        },
+        {
+          "title": "A chapter loads without jumping on a phone",
+          "steps": [
+            "Choose **Bible** in the bar at the bottom to go to a chapter.",
+            "Start a screen recording, reload the page, then play the recording back slowly."
+          ],
+          "expected": [
+            "The chapter text appears once and stays put. It doesn't disappear and get drawn again.",
+            "The bar at the bottom sits in its final place from the start."
+          ]
+        },
+        {
+          "title": "Icons never show up as words while loading",
+          "why": "Icons used to be spelled out (for example `chevron_left`) on slow connections.",
+          "steps": [
+            "Look at the two recordings you made, especially the bar at the bottom and the top of the page.",
+            "Reload once more on the slowest connection you have."
+          ],
+          "expected": [
+            "Every icon is either its normal picture or, briefly, an empty space. You never see words such as `chevron_left`, `menu` or `arrow_right_alt`.",
+            "Once the page has finished loading, no icon is missing."
+          ]
+        },
+        {
+          "title": "Today and a chapter load cleanly on a computer",
+          "steps": [
+            "On the computer, open the preview in a private window and choose **Today** in the bar at the bottom.",
+            "Reload and watch the page load.",
+            "Close Today, then reload on the Bible chapter and watch again."
+          ],
+          "expected": [
+            "Today fills the area to the right of the sidebar, and the sidebar stays visible beside it.",
+            "On the chapter, the reader is a card with rounded corners.",
+            "Nothing jumps around while either page loads."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The first screen, signed in",
+      "setup": [
+        {
+          "title": "Sign in and read something",
+          "body": "On the phone, sign in with an email inbox you can check (you'll be sent a code). Then open any chapter, read and scroll for a minute or two, and open **Today**. Carry on once Today greets you by name and shows a card for picking up where you left off."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A returning reader doesn't see the guest Welcome screen first",
+          "why": "The page first arrives drawn for a guest. A signed-in reader with reading to resume should get grey placeholder blocks instead until their own page is ready.",
+          "steps": [
+            "On Today, start a screen recording.",
+            "Reload the page, wait for it to finish, then play the recording back slowly."
+          ],
+          "expected": [
+            "You see plain grey blocks and then your own Today page.",
+            "The guest page (**Welcome!** with the John 1:1 verse) never appears, not even for a moment.",
+            "The grey blocks go away completely once your page is there."
+          ]
+        },
+        {
+          "title": "Signing out brings the guest Welcome screen back",
+          "before": "Do this after the test above.",
+          "steps": [
+            "Sign out from your account settings.",
+            "Open **Today** and reload the page."
+          ],
+          "expected": [
+            "The guest page appears, with the logo, **Welcome!**, the verse and the three buttons.",
+            "There are no grey blocks left on the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "The styles for these moved to a different place. They should look and work just as they do on https://seedbible.org.",
+      "tests": [
+        {
+          "title": "Icon buttons look and respond the same",
+          "steps": [
+            "On the computer, open a chapter.",
+            "Move the mouse over the small icon buttons at the top of the chapter and in the sidebar.",
+            "Press Tab a few times to move between buttons."
+          ],
+          "expected": [
+            "Each button shows a soft round background when the mouse is over it or when it's selected with Tab.",
+            "Sizes, spacing and colors match the current site."
+          ]
+        },
+        {
+          "title": "Holding a finger on an icon button doesn't select it",
+          "why": "The rule that stops this moved, and iPhones need their own version of it.",
+          "steps": [
+            "On a phone, ideally an iPhone, open a chapter.",
+            "Press and hold one of the icon buttons at the top of the chapter for about two seconds, then let go.",
+            "Do the same with an icon button in a menu or side panel."
+          ],
+          "expected": [
+            "A small label naming the button may appear.",
+            "Nothing gets highlighted as selected text, and no Copy / Look Up menu pops up."
+          ]
+        },
+        {
+          "title": "Dark mode looks right from the start",
+          "steps": [
+            "Open **Settings** and switch to the dark theme.",
+            "Open **Today** and reload, then open a chapter and reload."
+          ],
+          "expected": [
+            "Both pages load dark, with no flash of white panels.",
+            "Text, buttons and icons are all easy to read."
+          ]
+        },
+        {
+          "title": "A panel over the page still fits above the bottom bar on a phone",
+          "steps": [
+            "On the phone, open a chapter and choose **Discover** in the bar at the bottom.",
+            "Scroll to the end of the panel, then close it."
+          ],
+          "expected": [
+            "The panel fills the screen down to the bottom bar, and the bar stays visible and usable.",
+            "No strip of the chapter shows between the panel and the bar."
+          ]
+        },
+        {
+          "title": "Today works in another language",
+          "why": "The verse on the Welcome screen is written out separately for each language.",
+          "steps": [
+            "While signed out, open **Settings** and change the language to Spanish.",
+            "Open **Today** and reload."
+          ],
+          "expected": [
+            "The greeting, buttons and verse are in Spanish, and part of the verse is highlighted in color.",
+            "If the verse arrives a moment after the rest, it fades in smoothly."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The verse being part of the page before any of the app has loaded. Preview builds may have their first screen drawn by a different version of Seed Bible, so on a preview the verse may arrive a moment later than it will on the live site. Automated tests cover this.",
+    "What happens when the icon font can never be downloaded (for example, a network that blocks Google Fonts). That needs special tools to set up.",
+    "The new report of how much the page moves while loading, which goes to the team's analytics.",
+    "The service worker (the part that lets the app work offline) loading later. Preview builds don't turn it on."
+  ]
+}
