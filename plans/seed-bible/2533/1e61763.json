@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add CSS audit tooling to analyze stylesheet usage and duplication",
+  "summary": "Most of this pull request is a tool for developers, but it also changes the app. The playlist editor and the Custom Branding editor now download the first time you open them, instead of with every page, so you may see a short **Loading…** message. The window that asks a new account to choose a name looks like a proper window again, and a lot of old styling that nothing used was deleted. No issue is linked to this pull request, so the tests check what its description and commit messages promise.",
+  "generatedAt": "2026-12-28T22:04:18Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2533,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2533",
+    "branch": "claude/gallant-cray-jg0tg8",
+    "commit": "1e617630509152f839d85317e9d83a467bb478d0"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_gallant-cray-jg0tg8/1e617630509152f839d85317e9d83a467bb478d0",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in **Chrome or Edge** on a computer, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Playlists and Custom Brandings need an account. Below, this is called **your usual account**."
+    },
+    {
+      "title": "Know how to open a fresh private window",
+      "body": "Some tests need a browser that has never opened an editor before. For those, close every private window, then open a new one (Ctrl+Shift+N on Windows, Cmd+Shift+N on Mac) and paste the preview link: https://alpha.seedbible.org/b/claude_gallant-cray-jg0tg8/1e617630509152f839d85317e9d83a467bb478d0"
+    }
+  ],
+  "sections": [
+    {
+      "title": "The playlist editor",
+      "intro": "It now downloads the first time you open it.",
+      "tests": [
+        {
+          "title": "Making a playlist on a computer opens the full editor",
+          "why": "The editor and its styling are now a separate download, so this checks that all of it arrives.",
+          "before": "Use a fresh private window, signed in to your usual account, with **John 3** open.",
+          "steps": [
+            "Open **Discover**, choose **Create**, then **Playlist**.",
+            "Watch the panel at the side as it opens.",
+            "Choose the playlist's title (**Untitled playlist**), type `Editor test`, and choose **Done**.",
+            "Choose **Add a step**, then **Scripture**, and pick **John 3**.",
+            "Choose **Add note** and type `First note`.",
+            "Choose **Save & Publish**."
+          ],
+          "expected": [
+            "The side panel may say **Loading…** for a moment. The Bible text stays on screen while it does.",
+            "The editor then looks finished: buttons, icons, boxes and spacing are all in place, with no plain unstyled text.",
+            "The step and its note can be added, and the playlist saves."
+          ]
+        },
+        {
+          "title": "The playlist editor works on a phone",
+          "before": "Use a phone signed in to your usual account. Without a phone, make your browser window as narrow as it goes and reload.",
+          "steps": [
+            "Open the `Editor test` playlist from the first test and choose to edit it.",
+            "Open its **John 3** step.",
+            "Go back to the list of steps, then close the editor."
+          ],
+          "expected": [
+            "If **Loading…** shows, it takes the place of the Bible text rather than sitting on top of it.",
+            "The list of steps, then the step, fill the screen and look finished.",
+            "After closing the editor, you can read and scroll the Bible as usual."
+          ]
+        },
+        {
+          "title": "On a phone, a long note gets more room while you edit it",
+          "why": "One of the commits says an open note can now take up to about 70% of the screen's height. Before, it stopped at about 40%.",
+          "before": "Same phone or narrow window. `Editor test` is open in the editor on its **John 3** step.",
+          "steps": [
+            "Tap the note above the chapter buttons to open it.",
+            "Type at least 20 short lines, pressing Enter after each one.",
+            "Close the on-screen keyboard if there is one.",
+            "Scroll up and down inside the note."
+          ],
+          "expected": [
+            "The note grows to clearly more than half of the screen, then stops growing and scrolls inside.",
+            "The top of the note, with the arrow that closes it, stays on screen."
+          ]
+        },
+        {
+          "title": "The playlist editor opens without internet, even if you never opened it before",
+          "why": "The app now saves this editor in the background after the page loads.",
+          "before": "Use a fresh private window in Chrome or Edge, signed in to your usual account. Don't open the playlist editor yet.",
+          "steps": [
+            "Open **John 3** and leave the page open for two minutes.",
+            "Turn off Wi-Fi (and any network cable).",
+            "Open **Discover**, choose **Create**, then **Playlist**.",
+            "Choose **Add a step** and look at the choices.",
+            "Turn Wi-Fi back on."
+          ],
+          "expected": [
+            "The full editor opens. You don't see **Couldn't open the playlist editor**.",
+            "Its buttons and icons look the same as they did online."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The Custom Branding editor",
+      "intro": "A Custom Branding is a set of colors, a logo and settings for someone's own version of Seed Bible. Its editor now downloads the first time you open it, too.",
+      "setup": [
+        {
+          "title": "Make a Custom Branding",
+          "body": "In your normal window, signed in to your usual account, open your **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**. Set its **Name** to `Lazy test`, save it, and go back."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Opening a Custom Branding shows the full editor",
+          "before": "Use a fresh private window, signed in to your usual account.",
+          "steps": [
+            "Open **Profile**, then **Your content**, and find `Lazy test` under **Branding**. Look at its card.",
+            "Choose the card.",
+            "Open one of its themes, then use the **Back** arrow at the top left until you leave the editor."
+          ],
+          "expected": [
+            "The card shows a small colored preview with the name under it, and nothing overlaps.",
+            "The editor may say **Loading…** for a moment, with the name `Lazy test` already at the top.",
+            "The editor looks finished, including the list of sections and the theme preview.",
+            "**Back** takes you out of the theme first, and in the end to **Your content**."
+          ]
+        },
+        {
+          "title": "Leaving with unsaved changes still asks first",
+          "before": "`Lazy test` is open in the editor.",
+          "steps": [
+            "Change its **Name** to `Lazy test 2` and don't save.",
+            "Choose the **X** at the top right."
+          ],
+          "expected": [
+            "A message asks what to do with your unsaved changes. The editor doesn't just close."
+          ]
+        },
+        {
+          "title": "Without internet, you get a clear message, and Try again works",
+          "why": "Unlike the playlist editor, this one isn't saved for offline use, so it needs to say what went wrong.",
+          "before": "Use a fresh private window, signed in to your usual account. Don't open any Custom Branding in it yet: once the editor has opened there, this test can't fail the way it needs to.",
+          "steps": [
+            "Open **Profile**, then **Your content**, and wait until the `Lazy test` card shows under **Branding**.",
+            "Turn off Wi-Fi (and any network cable).",
+            "Choose the `Lazy test` card.",
+            "Turn Wi-Fi back on, wait until you're connected, and choose **Try again**."
+          ],
+          "expected": [
+            "Without internet it says **Couldn't open the Custom Branding editor** and **Check your internet connection and try again.**, with **Close** and **Try again** buttons.",
+            "After **Try again**, the full editor opens and looks finished, with its colors, boxes and spacing in place."
+          ]
+        },
+        {
+          "title": "Close on that message takes you back out",
+          "before": "Use another fresh private window, signed in to your usual account, with the `Lazy test` card showing in **Your content**.",
+          "steps": [
+            "Turn off Wi-Fi.",
+            "Choose the `Lazy test` card.",
+            "On the message, choose **Close**.",
+            "Turn Wi-Fi back on."
+          ],
+          "expected": [
+            "The message goes away and you can use the rest of the app. You aren't stuck on an empty page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Choosing a name on a new account",
+      "setup": [
+        {
+          "title": "Get two new email addresses",
+          "body": "The name window only shows for an account that has never signed in to Seed Bible before. With Gmail and many others you can add `+` and a word before the @, like `yourname+pr2533a@gmail.com` and `yourname+pr2533b@gmail.com`. The codes still arrive in your normal inbox. Use a fresh private window for each account, and finish or skip the welcome windows if they show first."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The name window looks like a window, and a click outside doesn't close it",
+          "why": "Before this change it had lost its styling and sat beside the page.",
+          "before": "Use a fresh private window.",
+          "steps": [
+            "Sign in with your first new address and wait for **Choose a display name**.",
+            "Type `Ada Test` without clicking in the box first.",
+            "Click the dimmed page outside the window.",
+            "Choose **Save name**.",
+            "Open your **Profile**."
+          ],
+          "expected": [
+            "A window is centered over a dimmed page. It shows your picture with a default name, a box called **Your name**, and the buttons **Keep default** and **Save name**.",
+            "The cursor is already in the box.",
+            "Clicking outside does nothing: the window stays and still says `Ada Test`.",
+            "After saving, your profile shows `Ada Test`."
+          ]
+        },
+        {
+          "title": "Pressing Escape keeps the default name, and it doesn't ask again",
+          "before": "Use another fresh private window.",
+          "steps": [
+            "Sign in with your second new address and wait for **Choose a display name**.",
+            "Press the Escape key.",
+            "Wait 10 seconds, then reload the page."
+          ],
+          "expected": [
+            "The window closes when you press Escape.",
+            "It doesn't come back after you reload."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Notes without internet",
+      "tests": [
+        {
+          "title": "The note editor with formatting buttons works offline the first time",
+          "why": "Before, you got a plain text box offline unless you had already opened the note editor online in that version.",
+          "before": "Use a fresh private window in Chrome or Edge. Don't open the note editor yet.",
+          "steps": [
+            "Open **John 3** and leave the page open for two minutes.",
+            "Turn off Wi-Fi (and any network cable).",
+            "Click verse **16** and choose **Note**.",
+            "Type `Offline note`, select the word `Offline` and make it bold with the formatting buttons.",
+            "Choose **Save**.",
+            "Turn Wi-Fi back on."
+          ],
+          "expected": [
+            "The note editor has formatting buttons (bold, italic and so on). It isn't a plain text box with a message about the formatting editor.",
+            "**Annotation saved** shows, and the note appears with **Offline** in bold."
+          ]
+        },
+        {
+          "title": "The same in Safari",
+          "why": "Safari may save notes in a different way from Chrome. The pull request doesn't mention any browser that's left out, so it should work here too.",
+          "before": "Needs a Mac, iPhone or iPad. Use Safari in a normal window (not private). In Safari's settings, first remove any saved website data for `seedbible.org`, and don't open the note editor or any note while online.",
+          "steps": [
+            "Open the preview link and **John 3**, and leave the page open for two minutes.",
+            "Turn off Wi-Fi (and mobile data on a phone).",
+            "Choose verse **16**, then **Note**. Type `Safari offline note` and choose **Save**.",
+            "Turn Wi-Fi back on."
+          ],
+          "expected": [
+            "The note saves: **Annotation saved** shows. You don't see **Couldn't save the annotation.**"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Rules for about 140 unused style names were deleted, and the rest now load in a different order. Look for anything that lost its spacing, colors, borders or icons. It helps to have https://seedbible.org open beside the preview to compare.",
+      "tests": [
+        {
+          "title": "The main screens look the same on a computer",
+          "steps": [
+            "Look over a chapter such as **Psalm 23**, with the bar at the side and the toolbar at the bottom.",
+            "Choose the book name to open the book list. Open a book and look at its chapter numbers. Then open the list of translations.",
+            "Open **Settings** and look through its sections, including **Extensions**.",
+            "Open **Today**, **Chat**, **Discover** and your **Profile**, one at a time."
+          ],
+          "expected": [
+            "Every screen matches https://seedbible.org, apart from differences you know come from other recent changes.",
+            "Buttons, menus and text boxes have their usual size, rounded corners and colors."
+          ]
+        },
+        {
+          "title": "The main screens look the same on a phone, in dark mode",
+          "before": "Use a phone, or make your browser window as narrow as it goes and reload. In **Settings**, then **Display & Theme**, choose **Dark**.",
+          "steps": [
+            "Look over a chapter, scroll down, then back up.",
+            "Tap a verse and look at the bar of highlight colors and buttons.",
+            "Open the book list, **Today**, **Settings** and **Discover**."
+          ],
+          "expected": [
+            "Text is readable everywhere, with no white boxes.",
+            "The bottom toolbar and chapter buttons are in place, and move away and back as you scroll."
+          ]
+        },
+        {
+          "title": "Playing a playlist still shows its note",
+          "before": "You need the `Editor test` playlist from the first test.",
+          "steps": [
+            "Open `Editor test` and choose **Start Reading**.",
+            "Look at the note, then hide it and show it again."
+          ],
+          "expected": [
+            "The note **First note** shows above the toolbar in its usual box, and hides and shows as you choose."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The new CSS audit command (`pnpm css-audit`) and its report. It's a tool for developers that never runs in the app.",
+    "How much smaller the first download is. The build size report on the pull request shows that.",
+    "The **Couldn't open the playlist editor** message. The app saves that editor in the background, so it's hard to make it fail by hand. Automated tests cover it.",
+    "The short guided tour that starts the first time an account makes a Custom Branding. It shows only once per account, so most testers have already seen it. If you see it while making `Lazy test`, check that it points at the right parts of the editor.",
+    "The iPhone and Android apps from the app stores, which need their own build."
+  ]
+}
