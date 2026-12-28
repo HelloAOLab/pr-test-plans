@@ -1,0 +1,195 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Handle unhandled errors from browser and extensions gracefully",
+  "summary": "Several small failures used to go unhandled: closing the last tab, importing translations from a bad address, closing the phone's share menu, and losing the connection. Now each one is dealt with quietly, and a failed import shows a message. Most of the change is behind the scenes, so these tests check the import message and that everyday use around the other fixes still works.",
+  "generatedAt": "2026-12-28T17:11:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2526,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2526",
+    "branch": "claude/compassionate-gauss-mj43ka",
+    "commit": "ea7e0c87c8068876a003d799dc20f12a7b922845"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_compassionate-gauss-mj43ka/ea7e0c87c8068876a003d799dc20f12a7b922845",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari in a private or incognito window, as wide as a laptop screen, and don't sign in yet. If the page shows an error or doesn't load, wait a few minutes and reload, because the build may still be deploying. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Close the welcome pop-ups",
+      "body": "A new visitor may be offered a tour or other extras. Dismiss them, then open **John 3** in the reader."
+    },
+    {
+      "title": "Know where custom translations are",
+      "body": "In the reader, open the book picker (the book and chapter name in the toolbar), choose the translation name at its top to show the list of translations, then choose **Custom translations** at the bottom of the list. A box labeled **Enter URL** and an **Import** button appear."
+    },
+    {
+      "title": "Have a phone ready",
+      "body": "Two tests need a phone, iPhone or Android. Open the same preview link there."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Importing translations from an address",
+      "intro": "A bad address used to do nothing at all when you chose Import.",
+      "tests": [
+        {
+          "title": "A website that isn't a translation source shows a message",
+          "why": "This message is the main visible change.",
+          "steps": [
+            "In the reader, open the book picker (the book and chapter name in the toolbar), choose the translation name at its top to show the list of translations, then choose **Custom translations** at the bottom of the list.",
+            "In **Enter URL**, type `https://example.com/`.",
+            "Choose **Import** and wait a few seconds."
+          ],
+          "expected": [
+            "A small message appears near the bottom of the screen: **Couldn't load translations from that URL.**",
+            "The message sits on top of the translation list, so you can read it without closing anything.",
+            "The translation list stays open, and `https://example.com/` is still in the box so you can fix it."
+          ]
+        },
+        {
+          "title": "Text that isn't an address shows the same message",
+          "steps": [
+            "In the same box, replace the text with `hello`.",
+            "Choose **Import**.",
+            "Wait for the message to go away, then clear the box completely and choose **Import** again."
+          ],
+          "expected": [
+            "Both times, the message **Couldn't load translations from that URL.** appears.",
+            "The app keeps working: you can still scroll the list and type in the box."
+          ]
+        },
+        {
+          "title": "A working address still imports",
+          "why": "Checks that a good address isn't treated as a failure.",
+          "steps": [
+            "In the translation list, pick **Berean Standard Bible** (search for `Berean` if needed) and wait for its text to load.",
+            "Open the book picker (the book and chapter name in the toolbar), choose the translation name at its top to show the list of translations, then choose **Custom translations** at the bottom of the list.",
+            "In **Enter URL**, type `https://bible.helloao.org/`.",
+            "Choose **Import** and wait a few seconds."
+          ],
+          "expected": [
+            "The message **Couldn't load translations from that URL.** does not appear.",
+            "The list closes and the reader changes to another translation, the first one that source offers. It may be in a language you don't read; that's expected."
+          ]
+        },
+        {
+          "title": "On a phone, the message can be read too",
+          "why": "On phones, messages appear at the top instead of the bottom.",
+          "steps": [
+            "On the phone, open the book picker, then the list of translations, then **Custom translations** at the bottom.",
+            "In **Enter URL**, type `https://example.com/` and tap **Import**."
+          ],
+          "expected": [
+            "The message **Couldn't load translations from that URL.** appears near the top of the screen, fully visible and not hidden behind the list or the keyboard."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Closing the last tab",
+      "tests": [
+        {
+          "title": "Closing the only tab leaves a working app",
+          "why": "On a computer, the toolbar used to hit an error at the moment the last tab closed.",
+          "before": "Use a computer with a wide window; the error didn't happen in the phone layout.",
+          "steps": [
+            "Open the sidebar so the list of **Tabs** shows.",
+            "If there's more than one tab, close them until one is left: hover a tab, choose its three-dot button (**Open tab menu**), then **Close**.",
+            "Close that last tab the same way.",
+            "Choose **Create new tab** (the plus beside **Tabs**) and open **Psalm 23** in it.",
+            "Use the next and previous chapter arrows in the toolbar."
+          ],
+          "expected": [
+            "After the last tab closes, the chapter and the reading toolbar go away, and the rest of the page stays usable. It doesn't freeze or go completely blank.",
+            "The new tab opens **Psalm 23** and the toolbar comes back.",
+            "The arrows move to Psalm 24 and back to Psalm 23."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Sharing with the device's own menu",
+      "intro": "**Share via…** only appears in browsers that can open the device's share menu, so use a phone.",
+      "tests": [
+        {
+          "title": "Closing the phone's share menu does nothing",
+          "why": "Changing your mind used to be recorded as an error.",
+          "steps": [
+            "On the phone, open **John 3** and tap verse **16** to select it.",
+            "Tap **Share**, then **Share via…**.",
+            "When the phone's own share menu opens, close it without sharing.",
+            "Do steps 1 to 3 once more."
+          ],
+          "expected": [
+            "The phone's share menu opens both times.",
+            "After closing it you're back in John 3, with no error message."
+          ]
+        },
+        {
+          "title": "Sharing through the phone still sends the link",
+          "steps": [
+            "On the phone, select **John 3:16** again, tap **Share**, then **Share via…**.",
+            "Choose an app such as Notes or Messages, and send or save it to yourself.",
+            "Open the link you shared."
+          ],
+          "expected": [
+            "What you shared includes a link to the verse.",
+            "The link opens Seed Bible at **John 3**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Today without a connection",
+      "tests": [
+        {
+          "title": "The Today page still opens when its verse can't be loaded",
+          "why": "This verse failing to load is now handled instead of being an unhandled error.",
+          "before": "Start from a fresh private window on a computer, not signed in, and don't open John 1 first.",
+          "steps": [
+            "Open **Today** from the toolbar once, then go back to the reader.",
+            "Change the translation to **Berean Standard Bible**, open **Genesis 1** and wait for the text.",
+            "Turn off Wi-Fi (or use airplane mode). Don't reload the page.",
+            "Open **Today**.",
+            "Turn the connection back on, wait a few seconds, go back to the reader, then open **Today** again."
+          ],
+          "expected": [
+            "While offline, Today opens with its greeting and buttons. The opening verse is simply missing: there are no empty quote marks and no verse left over from another translation. Other parts of the page that need a connection may say they couldn't load; that's fine.",
+            "Once you're back online and have reopened Today, **JOHN 1:1** and its verse appear."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Extension settings still save to your account",
+          "why": "The code that loads these settings from your account was changed.",
+          "steps": [
+            "Sign in with an email address whose inbox you can check (the app emails you a code).",
+            "Open **Settings**, then **Extensions**, and install **Word Study** if it's under **Available**.",
+            "Open **Word Study**, choose its **Settings** tab, and turn **Show transliteration** off.",
+            "Wait about 10 seconds, then reload the page.",
+            "Go back to the same **Settings** tab."
+          ],
+          "expected": [
+            "**Show transliteration** is still off after the reload.",
+            "The message **Couldn't save your settings.** does not appear."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Which errors are left out of the team's error reports (browser resize notices, link scanners, browser extensions). That only shows in the PostHog dashboard, and automated tests cover it.",
+    "What happens when a browser refuses to install the offline helper (the service worker). Preview builds don't include it, so it can't be seen there.",
+    "The account server being unreachable just as the app starts. Someone testing by hand can't cause that without developer tools, and automated tests cover it."
+  ]
+}
