@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: add quiet mode and a calmer welcome page",
+  "summary": "Two things changed. **Quiet mode** fades the menus and buttons away while you read and brings them back when you need them. **Today** is now a calm welcome page with one verse and one main button for anyone with no reading history. Some tests describe what the pull request promises and are likely to fail on this build: **Show navigation** with a mouse click, bringing the controls back on a phone after scrolling down, reaching the end of a chapter on a phone, a link straight to Settings, and a Custom Branding's logo. If they fail, that isn't your mistake: mark them Fail.",
+  "generatedAt": "2026-12-28T01:27:37Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2519,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2519",
+    "branch": "claude/project-thread-nx45iz",
+    "commit": "9e3bb2cef46d5a6dbcb988c1ceb45dcdf6aefea4"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_project-thread-nx45iz/9e3bb2cef46d5a6dbcb988c1ceb45dcdf6aefea4",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build signed out, on a computer",
+      "body": "Open the **Open the preview build** link in a private or incognito window of Chrome, Edge, Safari or Firefox, and don't sign in. Make the window at least as wide as a small laptop screen. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (**Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac)."
+    },
+    {
+      "title": "Know how to start fresh",
+      "body": "When a test says \"start fresh\", close every private window, open a new one and open the preview build again. That makes you a brand-new visitor."
+    },
+    {
+      "title": "Close pop-ups before timing anything",
+      "body": "A new visitor gets a few pop-ups in the reader: a tour offer (**No, thanks**), an offer to install the app (**Maybe later**), an offer to save the Bible for offline reading (**Not now**) and, in December, a Christmas theme card (**Not now**). Some of them keep the menus on screen while they're open. Close them all, then start counting seconds."
+    },
+    {
+      "title": "Have a phone ready",
+      "body": "The phone tests need a real phone, iPhone or Android. Open the same preview link there in a private tab."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The welcome page",
+      "intro": "What someone with no reading history sees on Today.",
+      "tests": [
+        {
+          "title": "A new visitor sees one verse and nothing else around it",
+          "why": "This is the main change to Today.",
+          "steps": [
+            "Start fresh and open the preview build.",
+            "Watch the page as it loads, then look at the whole window."
+          ],
+          "expected": [
+            "The verse \"In the beginning was the Word…\" is in the middle of the window, with \"John 1:1\" under it.",
+            "The verse doesn't jump sideways while the page loads.",
+            "Below it are **Read John 1**, **Take a quick tour** and, at the bottom of the window, **Show navigation**.",
+            "There is no sidebar, no bottom bar, no date, no greeting and no Seed Bible logo."
+          ]
+        },
+        {
+          "title": "Read John 1 opens the reader",
+          "steps": [
+            "On the welcome page, click **Read John 1**."
+          ],
+          "expected": [
+            "The message fades out and **John 1** opens.",
+            "The narrow sidebar on the left and the bottom bar are now on screen."
+          ]
+        },
+        {
+          "title": "The tour is offered after 10 seconds of reading",
+          "why": "It used to appear after about 2 seconds.",
+          "steps": [
+            "Start fresh, click **Read John 1** and start counting.",
+            "Leave the page alone for 12 seconds."
+          ],
+          "expected": [
+            "Nothing asks about a tutorial in the first few seconds.",
+            "About 10 seconds after the chapter opens, a card asks \"Would you like a tutorial?\"",
+            "The sidebar and bottom bar are on screen while the card is."
+          ]
+        },
+        {
+          "title": "Take a quick tour starts the tour",
+          "steps": [
+            "Start fresh and click **Take a quick tour**.",
+            "Click **Next** through a few steps."
+          ],
+          "expected": [
+            "The tour starts with \"Select books and chapters\".",
+            "The sidebar and bottom bar stay on screen for the whole tour, and each step points at the right thing."
+          ]
+        },
+        {
+          "title": "Hovering over Show navigation brings up the bottom bar",
+          "steps": [
+            "Start fresh. Move the mouse over **Show navigation** without clicking.",
+            "Move the mouse back to the middle of the window and wait about 12 seconds."
+          ],
+          "expected": [
+            "The bottom bar slides up when you reach **Show navigation**.",
+            "After about 10 seconds the bar has faded away, and **Show navigation** is back."
+          ]
+        },
+        {
+          "title": "Clicking Show navigation only shows the bar",
+          "why": "The pull request says a click brings up the bar. On this build the bar arrives under the mouse, so the click can land on a bar button.",
+          "steps": [
+            "Start fresh. Move the mouse to **Show navigation** and click it straight away, the way you'd click any link.",
+            "Do it again from a fresh start, waiting about half a second before you click."
+          ],
+          "expected": [
+            "The bottom bar appears.",
+            "Nothing else opens: no Discover, no Books, no chapter."
+          ]
+        },
+        {
+          "title": "A link straight to Settings shows Settings",
+          "why": "This is a documented kind of link. The welcome page hides the sidebar that Settings opens in.",
+          "steps": [
+            "Start fresh and open https://alpha.seedbible.org/b/claude_project-thread-nx45iz/9e3bb2cef46d5a6dbcb988c1ceb45dcdf6aefea4?settingsView=display-and-theme"
+          ],
+          "expected": [
+            "The **Display & Theme** settings are on screen."
+          ]
+        },
+        {
+          "title": "A Custom Branding's logo fits the page",
+          "why": "The pull request says the logo still shows to guests. The sizes it used to have were removed.",
+          "before": "You need a link to a Custom Branding with a logo, ideally one with its own sections on Today. If you don't have one, mark this test Skip.",
+          "steps": [
+            "Signed out, open your branding's link on the preview build, on **Today**."
+          ],
+          "expected": [
+            "The logo sits above the verse at a small, sensible size.",
+            "The verse and **Read John 1** are on screen without scrolling.",
+            "If the branding has its own sections, you can scroll to the end of the last one, and the bottom bar doesn't cover it after you click **Show navigation**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quiet mode on a computer",
+      "setup": [
+        {
+          "title": "Open the reader",
+          "body": "Click **Read John 1** and close all the pop-ups (see the setup above)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The interface dims, then disappears",
+          "why": "This is the main thing quiet mode does.",
+          "before": "The sidebar is narrow, not open wide.",
+          "steps": [
+            "Put the mouse in the middle of the Bible text and don't move it.",
+            "Count to 12."
+          ],
+          "expected": [
+            "After about 5 seconds the sidebar, the bottom bar and the buttons by the chapter title turn faint.",
+            "After about 10 seconds they are all gone, and only the Bible text is left.",
+            "They fade together, not one by one."
+          ]
+        },
+        {
+          "title": "Everything comes back when you reach for it",
+          "steps": [
+            "With everything hidden, move the mouse to the bottom edge of the window.",
+            "Let it all hide again, then move the mouse from the right side of the window toward the sidebar.",
+            "Let it all hide again, then press **Tab** a few times."
+          ],
+          "expected": [
+            "Each time, the sidebar, bottom bar and buttons all come back at once.",
+            "Moving toward the sidebar brings it back when you're a bit more than halfway there."
+          ]
+        },
+        {
+          "title": "An open sidebar closes itself, and your choice is remembered",
+          "steps": [
+            "Open the sidebar wide with the button at its top.",
+            "Put the mouse in the middle of the Bible text and wait about 17 seconds.",
+            "Reload the page."
+          ],
+          "expected": [
+            "After about 15 seconds the sidebar shrinks to its narrow form.",
+            "After the reload the sidebar is wide again."
+          ]
+        },
+        {
+          "title": "Menus, Settings and selected verses keep everything on screen",
+          "steps": [
+            "Click a verse to select it. Move the mouse to the empty space beside the text and wait 12 seconds.",
+            "Click the verse again to deselect it. Open **Settings** (the gear in the sidebar), move the mouse to the text and wait 12 seconds."
+          ],
+          "expected": [
+            "Nothing fades in either case."
+          ]
+        },
+        {
+          "title": "The two settings work",
+          "steps": [
+            "Open **Settings**, then **Display & Theme**. Turn off **Hide translation in quiet mode** and close Settings.",
+            "Wait for everything to hide.",
+            "Go back to **Display & Theme**, turn off **Quiet mode** and close Settings. Wait 15 seconds.",
+            "Reload the page and wait 15 seconds."
+          ],
+          "expected": [
+            "First, everything hides except the translation button beside the chapter title.",
+            "With **Quiet mode** off, nothing fades, and that's still true after the reload.",
+            "With **Quiet mode** off, the **Hide translation in quiet mode** row isn't shown."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Quiet mode on a phone",
+      "setup": [
+        {
+          "title": "Open the reader on your phone",
+          "body": "Open the preview build in a private tab, tap **Read John 1**, and close all the pop-ups. The waits are half as long on a phone."
+        },
+        {
+          "title": "Turn Quiet mode back on",
+          "body": "If you turned it off on this phone, tap the settings button at the top right and turn **Quiet mode** on."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The interface disappears after 5 seconds and a tap brings it back",
+          "steps": [
+            "At the top of **John 1**, don't touch the screen for 6 seconds.",
+            "Tap an empty part of the page, not the words."
+          ],
+          "expected": [
+            "The top bar, chapter arrows and bottom bar turn faint after about 2 to 3 seconds and are gone after about 5.",
+            "The tap brings them all back."
+          ]
+        },
+        {
+          "title": "Controls come back after scrolling down",
+          "why": "The pull request says a tap brings everything back. It doesn't say what should happen to the verse under your finger, so add a note on how it felt.",
+          "steps": [
+            "Scroll down a little way into **John 1** and wait 6 seconds.",
+            "Tap the Bible text once.",
+            "Close anything that opened. Wait 6 seconds, then scroll up a little."
+          ],
+          "expected": [
+            "The tap brings back the top bar and the bottom bar, and doesn't select the verse you happened to touch.",
+            "Scrolling up brings everything back too."
+          ]
+        },
+        {
+          "title": "The chapter arrows are there at the end of a chapter",
+          "why": "This already worked before quiet mode, and people rely on it to keep reading.",
+          "steps": [
+            "Open **John 1** and scroll down slowly to the last verse, taking more than 10 seconds and never tapping or scrolling up."
+          ],
+          "expected": [
+            "At the end of the chapter the chapter arrows and bottom bar are on screen, so you can go to **John 2**."
+          ]
+        },
+        {
+          "title": "Quiet mode can be turned off from the phone's settings",
+          "steps": [
+            "Tap the settings button at the top right.",
+            "Turn off **Quiet mode**, close the sheet and wait 10 seconds."
+          ],
+          "expected": [
+            "The sheet has a **Quiet mode** switch with \"Fade buttons and menus away while you read\" under it.",
+            "With it off, nothing fades."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Today still shows your history when you have some",
+          "before": "You need a Seed Bible account that has reading history, and an email inbox you can check to sign in.",
+          "steps": [
+            "Sign in with an account that has read a few chapters.",
+            "Open **Today**, then reload the page."
+          ],
+          "expected": [
+            "You see the usual Today page with **CONTINUE WHERE YOU LEFT OFF**, not the welcome verse.",
+            "The sidebar is there, and the reload doesn't leave it missing."
+          ]
+        },
+        {
+          "title": "The welcome page and quiet mode look right in dark mode",
+          "steps": [
+            "Signed out, open **Settings**, then **Display & Theme**, and choose the dark theme. Close Settings.",
+            "Wait for everything to hide.",
+            "Open **Today** from the bottom bar."
+          ],
+          "expected": [
+            "When everything hides, the space the sidebar left is the same dark color as the page, not a strip of another color.",
+            "The welcome verse and its buttons are easy to read."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Whether the first moment of page loading lines up on very slow connections beyond what you can see by eye.",
+    "The compact version of Seed Bible that other websites embed, where quiet mode doesn't run.",
+    "Shared reading sessions and playlists while everything is hidden. The code review covers these.",
+    "The exact timing rules and saved settings, which automated tests check."
+  ]
+}
