@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix(notifications): let push be turned on again after turning it off",
+  "summary": "Turning push notifications off and then on again used to fail every time with \"Couldn't turn on notifications. Try again.\" It should now work, and so should turning them on in a second browser on the same account. This can't be tested on a preview build, because previews never offer push notifications. Test it on https://alpha.seedbible.org once this pull request has been merged.",
+  "generatedAt": "2026-12-28T23:58:59Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2535,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2535",
+    "branch": "claude/project-thread-cv78n9",
+    "commit": "fb2d497fe26a4ad8cc782f2a2ed5b9df7b28a136"
+  },
+  "links": [
+    {
+      "label": "Pull request 2156: the notifications feature this fixes",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2156"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Wait until the pull request is merged, then use alpha",
+      "body": "Run every test on https://alpha.seedbible.org. Don't use the pull request's preview link (an address with `/b/` in it): notifications can't be turned on there. If the pull request isn't marked **Merged** yet, the fix isn't on alpha, so come back later. After merging, allow about 15 minutes for alpha to update. This page may warn that your build doesn't match the plan. That's expected here, because merging gives the build a new commit."
+    },
+    {
+      "title": "Get two browsers ready for your account",
+      "body": "Use two different browsers in normal windows, for example Chrome and Edge on a computer, or a computer and an Android phone. Don't use private/incognito windows for these, because browsers limit notifications there. An iPhone or iPad only works if Seed Bible has been added to the Home Screen and opened from there. The tests call them **Browser A** and **Browser B**."
+    },
+    {
+      "title": "Sign in with the same account in both",
+      "body": "In each browser, open https://alpha.seedbible.org and do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac). Click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. Use the **same** email address in both."
+    },
+    {
+      "title": "Find the notifications card",
+      "body": "In each browser, open **John 3** and stay on it for about 10 seconds, then open **Today** and click the bell at the top right. At the top of the **Notifications** window there should be a card with a **Turn on** or **Turn off** button. If there's no card after reloading and waiting 15 seconds, mark the tests **Blocked** and say so in your notes: alpha's server may not be set up for push."
+    },
+    {
+      "title": "Allow notifications on your device",
+      "body": "Check that your computer or phone lets these browsers show notifications, and that Do Not Disturb or Focus is off."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Turning notifications on again",
+      "tests": [
+        {
+          "title": "Notifications can be turned off and on again",
+          "why": "This is the bug being fixed. The second Turn on used to fail every time.",
+          "before": "Have the **Notifications** window open in **Browser A**.",
+          "steps": [
+            "If the card has a **Turn on** button, click it, and choose **Allow** if the browser asks. If it already says **Turn off**, carry on.",
+            "Click **Turn off** and wait for the button to change.",
+            "Click **Turn on** again and wait for the button to stop loading."
+          ],
+          "expected": [
+            "After **Turn off**, the card says **Get notifications on this device** and has a **Turn on** button.",
+            "After the last step, the card says **Notifications are on for this device** and has a **Turn off** button.",
+            "No red message appears at any point."
+          ]
+        },
+        {
+          "title": "Notifications can be turned on in a second browser",
+          "why": "The pull request says a second phone or browser on the same account failed in the same way.",
+          "before": "Notifications are on in **Browser A** from the test above. **Browser B** is signed in to the same account.",
+          "steps": [
+            "In **Browser B**, open the **Notifications** window from the bell.",
+            "Click **Turn on**, and choose **Allow** if the browser asks. (If it's already on, click **Turn off** first.)",
+            "Go back to **Browser A**, reload the page, and open the **Notifications** window."
+          ],
+          "expected": [
+            "**Browser B** says **Notifications are on for this device**, with no red message.",
+            "**Browser A** still says **Notifications are on for this device**."
+          ]
+        },
+        {
+          "title": "Notifications can be turned on again after signing out",
+          "why": "Signing out turns notifications off on that device, so turning them on afterwards goes through the same step that used to fail.",
+          "before": "Notifications are on in **Browser A**.",
+          "steps": [
+            "In **Browser A**, choose **Sign out** from your profile.",
+            "Sign in again with the same email address.",
+            "Open **Today**, click the bell, and click **Turn on**."
+          ],
+          "expected": [
+            "After signing back in, the card offers **Turn on**.",
+            "After clicking it, the card says **Notifications are on for this device**, with no red message."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Notifications still arrive",
+      "intro": "The card saying \"on\" isn't enough. These check that a friend request really reaches the device.",
+      "setup": [
+        {
+          "title": "Get a second account ready",
+          "body": "Open https://alpha.seedbible.org in a third browser or a private/incognito window, and sign in with a **different** email address. The tests call this account **Ada**. Ada doesn't need notifications turned on."
+        },
+        {
+          "title": "Make sure you and Ada aren't friends",
+          "body": "In Ada's window, open **Friends** from Today. If you're listed as a friend, choose **Remove**. If a request to you is under **Sent requests**, choose **Cancel**. In your own browser, open **Friends** and decline any request from Ada."
+        },
+        {
+          "title": "Don't send more than three requests",
+          "body": "Only three friend request notifications a day are sent from one person to another. These tests use two. If you need to start over, use a different second account."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A friend request reaches a browser where notifications were turned on again",
+          "before": "Notifications are on in both **Browser A** and **Browser B**, and **Browser A** was turned off and on again in the first section.",
+          "steps": [
+            "In **Browser A**, open **Friends** and click **Copy your user ID**.",
+            "Close the Seed Bible tabs in **Browser A** and **Browser B**, but leave both browsers running.",
+            "In **Ada's** window, open **Friends**, paste your user ID under **Add a friend**, and click **Send request**.",
+            "Wait up to a minute, then click the notification from **Browser A**."
+          ],
+          "expected": [
+            "Each browser shows one notification titled **New friend request**, saying that Ada wants to be your friend on Seed Bible.",
+            "Clicking it opens Seed Bible on **Today** with the **Notifications** window open and Ada's request in it."
+          ]
+        },
+        {
+          "title": "Turning notifications off in one browser leaves the other one on",
+          "why": "This is why turning off keeps part of the setup on your account, which is what the fix has to work with.",
+          "before": "You've done the test above.",
+          "steps": [
+            "In **Browser A**, open the **Notifications** window and click **Turn off**.",
+            "In **Ada's** window, open **Friends**, choose **Cancel** on the request to you, and then send you a new one.",
+            "Wait up to a minute."
+          ],
+          "expected": [
+            "**Browser B** shows a **New friend request** notification.",
+            "**Browser A** doesn't show one."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A real failure still shows the error, and trying again works",
+          "why": "The fix makes the app ignore one particular answer from the server. Other problems should still be reported.",
+          "before": "Notifications are off in **Browser A**, and its **Notifications** window is open with the **Turn on** button showing.",
+          "steps": [
+            "Turn off Wi-Fi (or unplug the network cable, or use airplane mode) without closing the window.",
+            "Click **Turn on** and wait for the button to stop loading.",
+            "Turn the connection back on and wait until you're online.",
+            "Click **Turn on** again."
+          ],
+          "expected": [
+            "While offline, a red message says **Couldn't turn on notifications. Try again.** and the button still says **Turn on**.",
+            "Once you're back online, the card changes to **Notifications are on for this device** and the red message is gone."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Anything before the pull request is merged. Preview builds never offer push notifications, so this fix can't be tried there. An automated test covers turning them on, off and on again with a stand-in for the real server.",
+    "Notifications turning themselves back on when you sign in after your session expired. It uses the same setup step, but a session can't easily be made to expire by hand.",
+    "The iOS and Android apps. They can't receive push notifications yet."
+  ]
+}
