@@ -1,0 +1,184 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Retry failed stylesheets when connection returns",
+  "summary": "If the connection dropped while Seed Bible was loading, the app could open with its menus and buttons looking broken, and it stayed that way until you restarted it. Now the app keeps asking for the missing styling and fixes itself once the connection is back. These tests use a blocker add-on to stop the styling from loading, because a real dropped connection is hard to time. **The test about icons is expected to fail at this commit:** the icons' own styling isn't retried yet. That isn't a mistake on your side, so mark it Fail.",
+  "generatedAt": "2026-12-28T17:12:56Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2527,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2527",
+    "branch": "claude/nifty-euler-dqggw9",
+    "commit": "2f633a7ed2f23c9b769610cd16ddf40570df0808"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_nifty-euler-dqggw9/2f633a7ed2f23c9b769610cd16ddf40570df0808",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use Firefox on a computer",
+      "body": "These tests need the Firefox browser, because the add-on in the next step works fully there. If you don't have it, get it from https://www.mozilla.org/firefox/"
+    },
+    {
+      "title": "Open the preview build",
+      "body": "Open the link above in Firefox and wait for the Bible chapter to appear. You don't need to sign in. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. Look at how the page normally looks, especially the sidebar on the left and the **Discover** panel, so you can compare later. If the Discover panel isn't open, choose **Discover** in the bar at the bottom."
+    },
+    {
+      "title": "Add uBlock Origin to Firefox",
+      "body": "Go to https://addons.mozilla.org/firefox/addon/ublock-origin/ and choose **Add to Firefox**. Its shield button appears at the top right of Firefox (it may be inside the puzzle-piece menu). You can remove it when you're done."
+    },
+    {
+      "title": "Allow your own filters",
+      "body": "Click the shield button, then the gear icon, to open its dashboard. Choose **My filters**. If there is a checkbox for enabling your custom filters, tick it. Each group of tests below says which line to put in the box."
+    },
+    {
+      "title": "Know how to switch the blocker on and off",
+      "body": "With the Seed Bible tab in front, click the shield button. The big power icon turns the blocker on (colored) or off (grey) for Seed Bible. It takes effect at once; you don't need to reload."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The page fixes itself",
+      "intro": "These check the main change.",
+      "setup": [
+        {
+          "title": "Block the app's own styling",
+          "body": "Open the uBlock Origin dashboard (its button, then the gear icon) and choose **My filters**. Make sure the box holds only this line: `/assets/*$css,domain=alpha.seedbible.org`. Click **Apply changes**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The page gets its normal look back without a reload",
+          "why": "This is the main change. Before it, the page stayed broken until you restarted the app.",
+          "steps": [
+            "Go to the Seed Bible tab. Click the uBlock Origin button and make sure the big power icon is colored (**on**).",
+            "Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac.",
+            "Wait about 5 seconds and look at the page.",
+            "Click the uBlock Origin button and click the big power icon so it turns grey (**off**). Click back on the page, but **don't reload it**.",
+            "Wait up to 35 seconds."
+          ],
+          "expected": [
+            "With the blocker on: the page opens but looks broken: the sidebar on the left is missing or jumbled, and buttons are plain grey boxes.",
+            "After you turn the blocker off: the page has its normal look: the sidebar is on the left, **Create** in the Discover panel is a rounded, colored button, and the Discover panel sits in a card.",
+            "The page changed by itself; you didn't have to reload it."
+          ]
+        },
+        {
+          "title": "The book picker looks normal after the page fixes itself",
+          "why": "The changelog names the book picker as one of the things that stayed broken.",
+          "before": "Do this right after the test above, without reloading.",
+          "steps": [
+            "Choose **Books** in the bar at the bottom.",
+            "Look at the book picker, then pick **John** and chapter **3**."
+          ],
+          "expected": [
+            "The book picker looks tidy, with books laid out neatly and no plain grey buttons.",
+            "**John 3** opens."
+          ]
+        },
+        {
+          "title": "Switching back to the tab fixes the page right away",
+          "why": "After about a minute of trying, the app stops asking on a timer. Coming back to the tab should make it try again.",
+          "steps": [
+            "Go to the Seed Bible tab. Click the uBlock Origin button and make sure the big power icon is colored (**on**).",
+            "Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac.",
+            "Wait **2 full minutes** with the page still looking broken.",
+            "Click the uBlock Origin button and click the big power icon so it turns grey (**off**). Click back on the page, but **don't reload it**.",
+            "Open a new tab (**Ctrl+T**, or **Cmd+T** on Mac), wait 2 seconds, then click back on the Seed Bible tab."
+          ],
+          "expected": [
+            "Within a few seconds of coming back to the tab: the page has its normal look: the sidebar is on the left, **Create** in the Discover panel is a rounded, colored button, and the Discover panel sits in a card.",
+            "You didn't have to reload the page."
+          ]
+        },
+        {
+          "title": "Getting the internet back fixes the page",
+          "why": "Losing the connection is the most common cause of the problem, so the app also tries again when the device comes back online.",
+          "steps": [
+            "Go to the Seed Bible tab. Click the uBlock Origin button and make sure the big power icon is colored (**on**).",
+            "Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac.",
+            "When the page appears and looks broken, turn off Wi-Fi (or unplug the network cable) on your computer.",
+            "Click the uBlock Origin button and click the big power icon so it turns grey (**off**). Click back on the page, but **don't reload it**.",
+            "Wait 10 seconds, then turn Wi-Fi back on. Stay on the Seed Bible tab and wait up to 40 seconds after the computer reconnects."
+          ],
+          "expected": [
+            "While Wi-Fi is off, the page still looks broken.",
+            "After Wi-Fi is back: the page has its normal look: the sidebar is on the left, **Create** in the Discover panel is a rounded, colored button, and the Discover panel sits in a card.",
+            "You didn't have to reload the page or leave the tab."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Icons",
+      "intro": "The app's icons have their own styling, loaded from Google.",
+      "setup": [
+        {
+          "title": "Block all styling, including the icons'",
+          "body": "Open the uBlock Origin dashboard (its button, then the gear icon) and choose **My filters**. Make sure the box holds only this line: `*$css,domain=alpha.seedbible.org`. Click **Apply changes**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Icons come back too, instead of showing as words",
+          "why": "The pull request says the page renders correctly once the connection is restored; the code at this commit doesn't retry the icons' styling, so they stay as words such as `left_panel_open` until a reload.",
+          "steps": [
+            "Go to the Seed Bible tab. Click the uBlock Origin button and make sure the big power icon is colored (**on**).",
+            "Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac.",
+            "Wait about 5 seconds. Some icons now show as words, such as `share` or `chevron_left`.",
+            "Click the uBlock Origin button and click the big power icon so it turns grey (**off**). Click back on the page, but **don't reload it**.",
+            "Open a new tab, wait 2 seconds, then click back on the Seed Bible tab. Wait 35 seconds."
+          ],
+          "expected": [
+            "The sidebar and buttons get their normal look back.",
+            "Every icon is a picture again. No icon shows as a word such as `share`, `add` or `chevron_left`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "setup": [
+        {
+          "title": "Turn the blocker off",
+          "body": "On the Seed Bible tab, turn the blocker **off** (grey power icon) and do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A normal load looks right from the start",
+          "why": "The change touches how every page loads its styling.",
+          "steps": [
+            "Do a hard refresh: **Ctrl+Shift+R** on Windows, **Cmd+Shift+R** on Mac.",
+            "Watch the page as it loads.",
+            "Open **Settings** from the sidebar, look at it, and close it.",
+            "Choose **Books** and open **Genesis 1**."
+          ],
+          "expected": [
+            "The page loads with its normal look, with icons shown as pictures, and doesn't jump back to a broken look.",
+            "Settings, the book picker and the chapter all look normal."
+          ]
+        },
+        {
+          "title": "A normal load looks right on a phone",
+          "before": "You need a phone. No add-on is needed for this one.",
+          "steps": [
+            "Open the preview build link in your phone's browser.",
+            "Open **Books** and pick **John 3**.",
+            "Switch to another app for 5 seconds, then come back."
+          ],
+          "expected": [
+            "The page and the book picker look normal, with nothing overlapping or cut off.",
+            "Nothing on the page flickers or changes look when you come back."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A connection that really drops halfway through loading, such as on a train. It's too hard to time by hand, so the tests use a blocker to cause the same failure.",
+    "The change to how new releases of the live site are published (clearing old copies of the app's offline helper from Amazon's delivery network). It only runs when a release goes to the live site, so it can't be seen in this preview.",
+    "The exact waiting times between tries, which automated tests check."
+  ]
+}
