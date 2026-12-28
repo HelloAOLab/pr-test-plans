@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Handle malformed URLs with extra leading slashes",
+  "summary": "Links with extra slashes right after the site's name, like `seedbible.org//en/today`, used to make the whole site's server stop. Now the server sends the visitor to the same page with the extra slashes removed. This change is in the server, which preview builds don't include, so these tests run Seed Bible on your own computer.",
+  "generatedAt": "2026-12-28T16:45:20Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2525,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2525",
+    "branch": "claude/vibrant-rubin-nzwrya",
+    "commit": "8adec7d2777a12995e27fbf0e761653b1a9154bf"
+  },
+  "setup": [
+    {
+      "title": "Don't try these links on the live sites",
+      "body": "Please use only the `localhost` addresses in this plan. The live sites (`seedbible.org` and `alpha.seedbible.org`, including this pull request's preview) may still run the old server, and there a link like this can take the site down for everyone."
+    },
+    {
+      "title": "Install the tools (once)",
+      "body": "You'll run Seed Bible on your own computer, using a terminal (on Mac: the **Terminal** app; on Windows: **PowerShell**). Install **Git** (https://git-scm.com/downloads), **Node.js version 24.15 or newer** (https://nodejs.org), and **Bun** (https://bun.sh). Then open a new terminal and turn on pnpm, the tool the project uses, with this command.",
+      "code": "corepack enable"
+    },
+    {
+      "title": "Download this pull request's code",
+      "body": "Run these commands one at a time. They download Seed Bible into a folder called `seed-bible` and switch it to the exact code this plan was written for.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2525/head\ngit checkout 8adec7d2777a12995e27fbf0e761653b1a9154bf"
+    },
+    {
+      "title": "Install and start Seed Bible",
+      "body": "Run these one at a time. The first can take a few minutes, and yellow warnings are normal. Seed Bible is ready when the terminal shows `Seed Bible dev server running at http://localhost:3002`. Leave this terminal open while you test; closing it stops Seed Bible.",
+      "code": "pnpm install\npnpm dev"
+    },
+    {
+      "title": "Open a private window",
+      "body": "Use a new private or incognito window in Chrome, Edge or Firefox, so nothing saved from earlier visits gets in the way. Open `http://localhost:3002/en/BSB/john/3` and wait until the text of John 3 shows. The first page can take up to a minute."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Links with extra slashes",
+      "intro": "Type or paste each address into the browser's address bar exactly as written, extra slashes included, and press Enter.",
+      "tests": [
+        {
+          "title": "The site's address with an extra slash opens Seed Bible",
+          "why": "This is the exact kind of link that used to stop the server.",
+          "steps": ["Open `http://localhost:3002//`."],
+          "expected": [
+            "Seed Bible opens on its **Today** page, not an error or a \"can't reach this page\" message.",
+            "The address bar has only one slash after `3002`, for example `http://localhost:3002/en/today`. The `en` may be another language code if your browser isn't set to English."
+          ]
+        },
+        {
+          "title": "A chapter link with an extra slash opens that chapter",
+          "why": "The rest of the link has to survive, not just the front page.",
+          "steps": [
+            "Open `http://localhost:3002//en/BSB/john/3?verse=16`.",
+            "In a second tab, open the same link without the extra slash: `http://localhost:3002/en/BSB/john/3?verse=16`.",
+            "Compare the two tabs."
+          ],
+          "expected": [
+            "The first tab shows **John 3**, and its address has only one slash after `3002`.",
+            "Both tabs show the same chapter at the same place."
+          ]
+        },
+        {
+          "title": "Several extra slashes work too",
+          "steps": ["Open `http://localhost:3002////en/about`."],
+          "expected": [
+            "The **About** page opens.",
+            "The address bar shows `http://localhost:3002/en/about`."
+          ]
+        },
+        {
+          "title": "A link that looks like another website stays on Seed Bible",
+          "why": "Browsers can read `//example.com` as \"go to example.com\". The server must never send a visitor to another site because of an odd link.",
+          "steps": ["Open `http://localhost:3002//example.com/page`."],
+          "expected": [
+            "The address bar still starts with `http://localhost:3002/`.",
+            "You are not taken to the example.com website. What Seed Bible shows for this made-up address doesn't matter."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The server is still running and normal links still work",
+          "why": "One odd link used to stop the server for everyone.",
+          "before": "Do this after all the tests above, without restarting anything.",
+          "steps": [
+            "Look at the terminal where you ran `pnpm dev`.",
+            "In the browser, open `http://localhost:3002/en/BSB/john/3`.",
+            "Go to the next chapter with the arrow in the reader.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The terminal is still running Seed Bible; it hasn't gone back to waiting for a command.",
+            "John 3 opens, then John 4.",
+            "After the reload you're still on John 4."
+          ]
+        },
+        {
+          "title": "An extra slash in the middle of a link still opens the chapter",
+          "why": "Only slashes at the very start are handled by this change. The app already dealt with ones further along.",
+          "steps": ["Open `http://localhost:3002/en//BSB/john/3`."],
+          "expected": ["John 3 opens."]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The live server's own version of this fix. It runs differently from the one on your computer, and automated tests cover it.",
+    "Preview links (`/b/...`) with broken codes like `%zz` in them, which should show a \"404\" page. That only happens on the live server, and automated tests cover it.",
+    "Addresses so broken that no browser would send them, which get a \"Bad request\" answer. Automated tests cover it.",
+    "The new safety net that keeps the server running if a single request hits an unexpected bug. There's no known way to set it off by hand."
+  ]
+}
