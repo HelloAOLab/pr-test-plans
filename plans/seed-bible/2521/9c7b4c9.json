@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Long note text covers or cuts off the annotation options button",
+  "summary": "Long web addresses and other unbroken text in a note used to run sideways under the three-dot **Annotation options** button. They should now wrap onto the next line, so the button stays clear. Long names in the author line and at the top of the reply screen should wrap too. We expect the last test in the friend section (\"Replied to\" with a long name) to fail at this commit; that isn't your mistake.",
+  "generatedAt": "2026-12-28T10:51:15Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2521,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2521",
+    "branch": "feature/2473",
+    "commit": "9c7b4c99b05af187ddc7bf832f1b64af095d9821"
+  },
+  "links": [
+    {
+      "label": "Issue 2473: Long note text covers or cuts off the annotation options button",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2473"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2473/9c7b4c99b05af187ddc7bf832f1b64af095d9821",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari. If it shows an error or doesn't load, wait a few minutes and reload, because the build may still be deploying. If the page looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check (the app emails you a code). A private/incognito window gives you a clean start."
+    },
+    {
+      "title": "Know where to look",
+      "body": "Open **John 3** and open **Discover**. Your notes are listed there under **Notes**. Each of your own notes has a three-dot button (**Annotation options**) at its right edge. On a computer it only appears while your mouse is over the note; on a phone it always shows."
+    },
+    {
+      "title": "Have this long address ready to paste",
+      "body": "Several tests use it. Copy it from here.",
+      "code": "https://example.com/a-very-long-address-with-no-spaces-at-all-that-keeps-going-and-going-and-going-until-it-is-wider-than-the-panel"
+    }
+  ],
+  "sections": [
+    {
+      "title": "Long text in your own notes",
+      "intro": "On a computer.",
+      "tests": [
+        {
+          "title": "A long web address wraps and leaves the options button clear",
+          "why": "This is the main fix for issue 2473.",
+          "steps": [
+            "In **John 3**, click verse **16** and choose **Note**.",
+            "Paste the long address and choose **Save**.",
+            "Find the note in **Discover** and move your mouse over it.",
+            "Click the three-dot button."
+          ],
+          "expected": [
+            "The address continues on the next line or lines. No part of it is under or behind the three-dot button, and none is cut off at the edge of the panel.",
+            "The three-dot button is fully visible, and clicking it opens a menu with **Edit** and **Delete**."
+          ]
+        },
+        {
+          "title": "A long note of ordinary text leaves the options button clear",
+          "why": "Issue 2473 describes a long passage of text that wraps onto several lines.",
+          "steps": [
+            "Click verse **17** and choose **Note**.",
+            "Type `This is a long test note to check the options button.`, then copy it and paste it about 20 times in a row.",
+            "Choose **Save**, find the note in **Discover** and move your mouse over it.",
+            "Scroll slowly from the top of the note to the bottom.",
+            "Click the three-dot button."
+          ],
+          "expected": [
+            "The text wraps before it reaches the three-dot button all the way down the note.",
+            "The button stays fully visible while you scroll through the note, and clicking it opens the menu."
+          ]
+        },
+        {
+          "title": "A long line in a code block wraps",
+          "why": "Code blocks normally keep everything on one line, so this change handles them separately.",
+          "steps": [
+            "Click verse **18** and choose **Note**.",
+            "On the empty line, type three backtick characters (on a US keyboard, the key to the left of 1) and then press Space. The line turns into a code block.",
+            "Paste the long address, press Space, and paste it again. Choose **Save**.",
+            "Find the note in **Discover** and move your mouse over it."
+          ],
+          "expected": [
+            "The text wraps onto several lines and stops before the three-dot button."
+          ]
+        },
+        {
+          "title": "The reply screen keeps the long address inside its box",
+          "before": "Needs the note on verse 16 from the first test.",
+          "steps": [
+            "On the verse 16 note, choose **Reply**.",
+            "Look at the copy of the original note at the top of the reply screen, then choose **Cancel**."
+          ],
+          "expected": [
+            "The address wraps inside the bordered box and shows at most three lines, ending in \"…\" if it is longer.",
+            "Nothing sticks out of the box."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Open the preview on a phone",
+          "body": "Open the same preview link on a phone and sign in with the same account. If you don't have a phone handy, make your browser window as narrow as it goes."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The options button is clear and works on a phone",
+          "before": "Needs the notes on verses 16 and 17 from the first section.",
+          "steps": [
+            "Open **John 3** and find your notes in **Discover**.",
+            "Tap the three-dot button on the verse 16 note, then close the menu.",
+            "Do the same on the verse 17 note."
+          ],
+          "expected": [
+            "Text in both notes wraps before it reaches the three-dot button.",
+            "Each button is fully visible and opens a menu with **Edit** and **Delete**.",
+            "The list does not scroll sideways."
+          ]
+        },
+        {
+          "title": "Notes shown when you tap a verse also wrap",
+          "steps": [
+            "Close **Discover** and tap verse **16** in the Bible text.",
+            "Swipe the sheet at the bottom of the screen up until you see your note."
+          ],
+          "expected": [
+            "The long address wraps, and the three-dot button beside it is fully visible and opens its menu."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Long names, with a friend",
+      "intro": "Use a phone or a narrow browser window for your own account here. Names only show on other people's notes; your own say **You**.",
+      "setup": [
+        {
+          "title": "Sign in as a second person",
+          "body": "You need a second account with its own email inbox. Open the preview in a private/incognito window or another browser and sign in there. This is your **friend**."
+        },
+        {
+          "title": "Give the friend a very long name",
+          "body": "In the friend's window open **Profile**, choose **Edit profile**, paste this as the **Profile name**, and save.",
+          "code": "MaximilianAlexanderChristopherBartholomewMontgomeryFitzgeraldWolfeschlegelsteinhausen"
+        },
+        {
+          "title": "Become friends",
+          "body": "Skip this if you already are. In your own window open **Profile**, then **Friends**, choose **Add a friend**, and send a request to the friend's email. In the friend's window open **Profile**, then **Friends**, and choose **Accept**."
+        },
+        {
+          "title": "Have the friend reply to your note",
+          "body": "In the friend's window open **John 3**, find your verse 16 note in **Discover**, choose **Reply**, type `Friend reply`, and choose **Reply**. Wait about 15 seconds, then reload the page in your own window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A friend's long name wraps under their reply",
+          "steps": [
+            "In your own window open **John 3** and find your verse 16 note in **Discover**.",
+            "Choose **1 reply** to show the replies.",
+            "Look at the line under `Friend reply` with the name, date and translation."
+          ],
+          "expected": [
+            "The long name breaks onto more than one line and stays inside the panel. Nothing is cut off at the edge."
+          ]
+        },
+        {
+          "title": "The long name fits on the reply screen",
+          "steps": [
+            "On `Friend reply`, choose **Reply**.",
+            "Look at the box at the top, which shows `Friend reply` and who wrote it."
+          ],
+          "expected": [
+            "The friend's long name wraps inside the box. Nothing sticks out of it."
+          ]
+        },
+        {
+          "title": "\"Replied to\" with a long name leaves the options button clear",
+          "why": "Issue 2473 asks for the button to stay fully visible, and this PR sets out to cover long names as well. The code at this commit wraps the name in the author line but not in the \"Replied to\" line, so we expect this to fail.",
+          "before": "Keep the reply screen from the previous test open.",
+          "steps": [
+            "Type `My reply back` and choose **Reply**.",
+            "Find `My reply back` under the verse 16 note. Above it is a line starting with **Replied to** and the friend's name.",
+            "Look at where that line ends, and at the three-dot button beside the reply."
+          ],
+          "expected": [
+            "The name wraps onto the next line and stops before the three-dot button.",
+            "The button is fully visible and opens its menu."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Back on a computer, in your own account.",
+      "tests": [
+        {
+          "title": "A short note still looks normal",
+          "steps": [
+            "Click verse **20**, choose **Note**, type `Short note`, and choose **Save**.",
+            "Find it in **Discover**."
+          ],
+          "expected": [
+            "The note is on one line. **You**, the date and the translation are below it, separated by `|`, with no words broken in the middle."
+          ]
+        },
+        {
+          "title": "Long notes also fit in Your content",
+          "why": "That screen shows notes with the same styling, so it changes too.",
+          "steps": [
+            "Open **Settings**, then **Profile**, then **Your content**.",
+            "Find the note with the long address."
+          ],
+          "expected": [
+            "The address wraps and stays inside its card."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Text pasted with \"non-breaking\" spaces (some websites and word processors use them) should also wrap now. They look the same as ordinary spaces, so there is no simple way to be sure a test really uses them."
+  ]
+}
