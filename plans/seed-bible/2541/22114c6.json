@@ -1,0 +1,167 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(notifications): receive invites to shared sessions from friends",
+  "summary": "This is a first step: Seed Bible can now receive an invite to a shared session from a friend and list it under Notifications with a Join button. Nothing in the app can send an invite yet, so you can't see one in this build. These tests check that what the change touches still works as before: friend requests in the Notifications window, and joining a friend's shared session.",
+  "generatedAt": "2026-12-29T16:59:13Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2541,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2541",
+    "branch": "claude/project-thread-ucome9",
+    "commit": "22114c62558a14413ba7263fb014249f86d263df"
+  },
+  "links": [
+    {
+      "label": "Issue 2394: Rework shared-session notifications to use service worker push",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2394"
+    },
+    {
+      "label": "Issue 1965: Add the ability to invite your friends to a shared session",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/1965"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_project-thread-ucome9/22114c62558a14413ba7263fb014249f86d263df",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in two browsers",
+      "body": "You need two accounts, so use two browsers side by side: for example Chrome and Firefox, or a normal window and a private/incognito window. Open the preview build link above in both. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "Do a hard refresh in both browsers: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. The app saves a copy of itself, so it can show an older version."
+    },
+    {
+      "title": "Sign in with a different account in each browser",
+      "body": "In each browser, click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. Use a different email address in each browser, and give each account a name you'll recognize. The tests call the first browser **yours** and the second one **Ada's**."
+    },
+    {
+      "title": "Read a chapter in your browser",
+      "body": "In **your** browser, open **John 3**, stay on it for about 10 seconds, then open **Today**. There should be a bell at the top right. It only appears once an account has read something."
+    },
+    {
+      "title": "Make sure the two accounts are not friends yet",
+      "body": "Open **Friends** in both browsers. If the accounts list each other, choose **Remove**. If a request is waiting under **Friend requests** or **Sent requests**, decline or cancel it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Friend requests in the Notifications window",
+      "intro": "Session invites use the same window and the same kind of message between accounts, so friend requests need checking.",
+      "tests": [
+        {
+          "title": "A friend request is still announced and listed",
+          "why": "Friend requests and session invites now come from the same list on the server, and the app has to tell them apart.",
+          "before": "Leave **your** browser on **Today**, with the **Notifications** window closed.",
+          "steps": [
+            "In **your** browser, open **Friends**, click **Copy your friend link**, then go back to **Today**.",
+            "In **Ada's** browser, open that link and send the request.",
+            "Wait 30 seconds, then click another window and come back to **your** browser.",
+            "Click the bell at the top right of **Today**."
+          ],
+          "expected": [
+            "A message at the bottom says **<Ada's name> sent you a friend request**, with Ada's real name.",
+            "The **Notifications** window lists Ada once, with **Sent you a friend request**, a time, and **Accept** and **Decline** buttons.",
+            "Nothing in the window mentions a shared session."
+          ]
+        },
+        {
+          "title": "The full profile still opens in plain view",
+          "why": "The code behind clicking a person's name in this window was moved so invites can use it too.",
+          "before": "Ada's request from the test above is still in the list.",
+          "steps": [
+            "In **your** browser, with the **Notifications** window open, click Ada's name.",
+            "In the profile card that opens, click **View full profile**.",
+            "Press the browser's Back button."
+          ],
+          "expected": [
+            "Ada's full profile page is what you see. The **Notifications** window isn't covering it.",
+            "Back takes you to the **Notifications** window again."
+          ]
+        },
+        {
+          "title": "Accepting from the list makes you friends",
+          "before": "Ada's request is still in the list.",
+          "steps": [
+            "In **your** browser, click **Accept** on Ada's row in the **Notifications** window.",
+            "Close the window and open **Friends**."
+          ],
+          "expected": [
+            "The row disappears and a message says **You're now friends with <Ada's name>.**",
+            "Ada is listed as a friend."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Joining a friend's shared session",
+      "intro": "Joining from an invite reuses the code for joining in the ways that already existed.",
+      "setup": [
+        {
+          "title": "The two accounts must be friends",
+          "body": "The section above ends with you and Ada as friends. If you skipped it, use **Add a friend** in **Friends** first. Then reload both browsers."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The card for a friend's live session still joins it",
+          "before": "**Your** browser is on a chapter, such as **John 3**, with no window or page open over it.",
+          "steps": [
+            "In **Ada's** browser, open **Genesis 1**, open **Share** and choose **Start and share session**.",
+            "In **your** browser, wait for the card that says Ada **is sharing — click to join**.",
+            "Click the card."
+          ],
+          "expected": [
+            "The shared session opens in a new tab in **your** browser and shows **Genesis 1**.",
+            "The card goes away.",
+            "When Ada moves to **Genesis 2**, your tab follows."
+          ]
+        },
+        {
+          "title": "Staying in a session for a few minutes brings no surprises",
+          "why": "Anyone signed in with at least one friend now has the app check for invites every minute while it's on screen.",
+          "before": "You're in Ada's session from the test above.",
+          "steps": [
+            "Keep **your** browser on screen for 3 minutes and read or scroll in the session."
+          ],
+          "expected": [
+            "No message about notifications appears, and no error.",
+            "The page doesn't jump, flicker or reload, and you stay in the session."
+          ]
+        },
+        {
+          "title": "When the friend ends the session, your tab closes",
+          "before": "You're still in Ada's session.",
+          "steps": [
+            "In **Ada's** browser, open the menu (three dots) on the shared session's tab in the sidebar and choose **Close**. If it asks, choose **End session**.",
+            "Watch **your** browser."
+          ],
+          "expected": [
+            "The shared session's tab closes by itself in **your** browser, and you see your other tab.",
+            "The card inviting you to join doesn't come back."
+          ]
+        },
+        {
+          "title": "A session link still joins the session",
+          "before": "No shared session is running.",
+          "steps": [
+            "In **Ada's** browser, open **Share** and choose **Start and share session**. This copies a link.",
+            "Paste the link into the address bar of a new tab in **your** browser and press Enter."
+          ],
+          "expected": [
+            "Seed Bible opens in the shared session, on the chapter Ada is reading.",
+            "Ada and you are both shown as being in the session."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Session invites themselves: how one looks under Notifications, the **Join** button, and the messages for a session that has ended or can't be joined. Nothing in the app can send an invite yet, so they should be tested by hand in the pull request that adds the Invite buttons. Automated tests cover them for now.",
+    "Invites sent as push notifications, which issue 2394 asks for. The pull request says this comes in a later step.",
+    "No longer keeping one shared list of everyone's live sessions, the privacy problem issue 2394 describes. The pull request says that list is removed in a later step, so it still exists in this build."
+  ]
+}
