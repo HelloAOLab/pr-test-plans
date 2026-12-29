@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: a playlist't step's note gets hidden when something covers the reader",
+  "summary": "Since the last plan, the small **Show note** tab also goes away while a full-screen page is open. As before: on a computer, a playlist step's note used to stay floating on top of the profile and other full-screen pages. Now the note goes away while one of those pages covers the Bible text, and comes back when you close the page. A note you hid yourself should stay hidden.",
+  "generatedAt": "2026-12-29T16:46:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2532,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2532",
+    "branch": "feature/playlist-note-hide",
+    "commit": "091711f5402f3400e711b81b1be49d705c93d543"
+  },
+  "links": [
+    {
+      "label": "Issue 2497: Playlist step note stays on screen over the profile and other full-screen panes (desktop)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2497"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_playlist-note-hide/091711f5402f3400e711b81b1be49d705c93d543",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer, with the window at full size. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Making a playlist needs an account."
+    },
+    {
+      "title": "Make a test playlist with notes",
+      "body": "Open **Discover**, choose **Create**, then **Playlist**. Choose the playlist's title (**Untitled playlist**), type `Note test`, and choose **Done**. Choose **Add a step**, then **Scripture**, and pick **John 3**. With that step open, choose **Add note** and type `First note`. Add a second scripture step, **Psalm 23**, with the note `Second note`. Choose **Save & Publish**."
+    },
+    {
+      "title": "Play it",
+      "body": "The playlist's own page opens after you save. Choose **Start Reading** there. **John 3** opens with a small box showing **First note**. That box is the note these tests are about. If you see a different step, use **Previous** in the toolbar at the bottom."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The note steps aside for full-screen pages",
+      "intro": "Do these on a computer.",
+      "tests": [
+        {
+          "title": "Opening your profile hides the note, and closing it brings the note back",
+          "why": "This is the problem reported in issue 2497.",
+          "before": "`Note test` is playing on **John 3** and the note is showing.",
+          "steps": [
+            "Choose your picture (**Open profile**) at the bottom of the bar on the left side.",
+            "Look over the whole profile page.",
+            "Close the profile with the **X** at its top right."
+          ],
+          "expected": [
+            "While the profile is open, the **First note** box isn't anywhere on screen.",
+            "After closing it, **John 3** is back and the **First note** box shows again.",
+            "The list of steps at the side doesn't come back. That's a known separate issue (2498), so don't fail this test for it."
+          ]
+        },
+        {
+          "title": "Today hides the note too",
+          "why": "Issue 2497 asks for this on any full-screen page, not only the profile.",
+          "before": "The note is showing on **John 3**.",
+          "steps": [
+            "Choose **Today** in the toolbar at the bottom.",
+            "Close Today, using its close button or by choosing the **John 3** tab in the bar on the left side."
+          ],
+          "expected": [
+            "The note isn't on screen while Today is open.",
+            "The note shows again once **John 3** is back."
+          ]
+        },
+        {
+          "title": "The Extensions page hides the note too",
+          "before": "The note is showing on **John 3**.",
+          "steps": [
+            "Choose **Settings** (the gear) at the bottom of the bar on the left side, then **Extensions**.",
+            "Close the Extensions page with its **X**."
+          ],
+          "expected": [
+            "The note isn't on top of the Extensions page.",
+            "The note shows again once the page is closed."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When you hid the note yourself",
+      "tests": [
+        {
+          "title": "A note you hid stays hidden after visiting your profile",
+          "why": "Coming back to the Bible text shouldn't undo your choice.",
+          "before": "The note is showing on **John 3**.",
+          "steps": [
+            "Choose the **X** (**Hide note**) on the note.",
+            "Open your profile, then close it.",
+            "Choose **Show note**, the small tab on top of the toolbar at the bottom."
+          ],
+          "expected": [
+            "After closing the profile, the note is still hidden.",
+            "**Show note** brings the note back."
+          ]
+        },
+        {
+          "title": "The Show note tab goes away while your profile is open",
+          "why": "Changed since commit `f14aab5`: the **Show note** tab used to stay on top of the profile, and choosing it there seemed to do nothing. Now it's hidden until you're back at the Bible text.",
+          "before": "`Note test` is playing on **John 3**, and either the note or the **Show note** tab is showing.",
+          "steps": [
+            "If the note is showing, choose the **X** (**Hide note**) on it. The **Show note** tab appears on top of the toolbar at the bottom.",
+            "Open your profile, and look just above the toolbar at the bottom.",
+            "Close the profile.",
+            "Choose **Show note**."
+          ],
+          "expected": [
+            "While the profile is open, neither the note nor the **Show note** tab is on screen. The toolbar itself is still there.",
+            "After closing the profile, the **Show note** tab is back on top of the toolbar.",
+            "Choosing it brings the **First note** box back."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The note stays up beside the list of steps",
+          "why": "Only pages that cover the Bible text should hide the note. A panel at the side doesn't.",
+          "steps": [
+            "Stop the playlist by closing its list of steps, if it's showing.",
+            "Open the `Note test` playlist's page again and choose **Start Reading**.",
+            "With the list of steps showing at the side, choose **Next** on the note, then **Previous**."
+          ],
+          "expected": [
+            "The note and the list of steps are on screen together.",
+            "The note changes to **Second note** on **Psalm 23** and back to **First note** on **John 3**."
+          ]
+        },
+        {
+          "title": "The Show note tab still shows beside the list of steps",
+          "why": "New since commit `f14aab5`. The **Show note** tab should only go away for pages that cover the Bible text, not for a panel at the side.",
+          "before": "The list of steps is showing at the side and the note is showing on **John 3**, as at the end of the test before this one.",
+          "steps": [
+            "Choose the **X** (**Hide note**) on the note.",
+            "Look just above the toolbar at the bottom.",
+            "Choose **Show note**."
+          ],
+          "expected": [
+            "The **Show note** tab is on top of the toolbar while the list of steps is still showing.",
+            "Choosing it brings the **First note** box back."
+          ]
+        },
+        {
+          "title": "On a phone, the note still shows only with the Bible text",
+          "before": "Open the preview link on a phone and sign in with the same account. Without a phone, make your browser window as narrow as it goes and reload.",
+          "steps": [
+            "Open the `Note test` playlist and choose **Start Reading**.",
+            "If the list of steps shows first, choose **John 3**.",
+            "Choose **You** at the bottom of the screen.",
+            "Choose **Bible** at the bottom of the screen."
+          ],
+          "expected": [
+            "**First note** shows in a sheet above the chapter buttons.",
+            "The sheet isn't on screen while **You** is open.",
+            "The sheet is back on the **Bible** tab."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The code change that puts \"is the Bible text covered?\" in one shared place. Automated tests cover it.",
+    "Bringing the list of steps back after a full-screen page closes. That's issue 2498, not part of this change."
+  ]
+}
