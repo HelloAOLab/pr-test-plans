@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "now tab shows which pane they are in",
+  "summary": "Seed Bible can show several passages side by side, each in its own pane. Before, nothing in the list of tabs told you which pane a tab was in. Now, when more than one pane is open, each tab that is in a pane has a small picture of the pane layout with that tab's pane filled in.",
+  "generatedAt": "2026-12-29T15:20:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2538,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2538",
+    "branch": "feature/issue-2370",
+    "commit": "ca1d1db69250965a7d502c0f865139a9a1f8689f"
+  },
+  "links": [
+    {
+      "label": "Issue 2370: Show which pane a tab is in",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2370"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2370/ca1d1db69250965a7d502c0f865139a9a1f8689f",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Open the preview link above in a private/incognito window, in any up-to-date browser, with the window as wide as you can make it. You don't need to sign in. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Close the welcome messages",
+      "body": "If a welcome message offers a tour, choose **No, thanks**. If a holiday theme is offered, choose **Not now**. If the **Today** page covers the Bible text, choose **Open Bible**. Close any other tip that appears during the tests."
+    },
+    {
+      "title": "Open the list of tabs",
+      "body": "The tabs are in the sidebar on the left, under the heading **Tabs**. If the sidebar is only a narrow strip, click the button at its very top (**Expand sidebar**)."
+    },
+    {
+      "title": "Open four tabs",
+      "body": "Use the **+** button next to **Tabs** (**Create new tab**) and pick a book and chapter each time, until the list holds John 3, Psalms 139, 1 Thessalonians 5 and Genesis 1. Any four chapters will do; the tests use these names."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "Click the gear at the bottom of the sidebar. The bottom of **Settings** should end in `ca1d1db`. If it doesn't, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. Close **Settings** again with its X."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The pane icon on tabs",
+      "intro": "Do these in order. Each one carries on from the one before.",
+      "tests": [
+        {
+          "title": "With one pane open, tabs have no pane icon",
+          "why": "With only one pane there is nothing to tell apart.",
+          "steps": [
+            "Click **John 3** in the list of tabs.",
+            "Look at all four tabs."
+          ],
+          "expected": [
+            "Only one passage is on screen.",
+            "None of the tabs has a small picture of panes on it."
+          ]
+        },
+        {
+          "title": "Opening more panes marks the tab that is in one",
+          "why": "This is what issue 2370 asks for.",
+          "steps": [
+            "At the top of the sidebar, click the button with four squares (**Select pane layout**). If a tip titled **Arrange your panes** appears, choose **Done** and click the button again.",
+            "Choose the layout with four panes in the corners (two rows of two).",
+            "Look at the list of tabs."
+          ],
+          "expected": [
+            "The reading area splits into four panes. John 3 is in the top left one and the other three are empty, each with a **Books** button.",
+            "The **John 3** tab has a small picture of four boxes near its end, with the top left box filled in and the other three faint.",
+            "The other tabs have no picture."
+          ]
+        },
+        {
+          "title": "Each tab's icon matches the pane it is in",
+          "steps": [
+            "Click an empty spot in the top right pane, then click the **Psalms 139** tab.",
+            "Click an empty spot in the bottom right pane, then click the **1 Thessalonians 5** tab.",
+            "Compare each tab's picture with where its passage is on screen.",
+            "Hold the mouse still over the picture on the **Psalms 139** tab."
+          ],
+          "expected": [
+            "**John 3** has the top left box filled in, **Psalms 139** the top right, and **1 Thessalonians 5** the bottom right.",
+            "**Genesis 1**, which is in no pane, has no picture.",
+            "A small label saying **Pane 2 of 4** appears."
+          ]
+        },
+        {
+          "title": "The icon moves when a different tab takes over a pane",
+          "steps": [
+            "Click inside the top right pane (Psalms 139) so it's the active one.",
+            "Click the **Genesis 1** tab."
+          ],
+          "expected": [
+            "Genesis 1 opens in the top right pane.",
+            "**Genesis 1** now has the picture with the top right box filled in, and **Psalms 139** no longer has a picture."
+          ]
+        },
+        {
+          "title": "The icon is redrawn when the layout changes",
+          "steps": [
+            "Click **Select pane layout** and choose the layout with one tall pane on the left and two stacked on the right.",
+            "Compare each tab's picture with where its passage is on screen.",
+            "Click **Select pane layout** again and choose three panes side by side. Compare again."
+          ],
+          "expected": [
+            "Each time, the pictures change to the shape you chose, and each filled box is where that tab's passage is on screen.",
+            "Every tab that is in a pane has a picture, and tabs in no pane have none."
+          ]
+        },
+        {
+          "title": "The icons are gone again with a single pane",
+          "steps": [
+            "Click **Select pane layout** and choose the single pane (the first one).",
+            "Look at the list of tabs."
+          ],
+          "expected": [
+            "One passage is on screen and no tab has a pane picture."
+          ]
+        },
+        {
+          "title": "Opening a tab in a new panel updates the icons",
+          "why": "A second way to open panes. When the tab is already on screen, the new pane gets a separate copy that has never had a tab of its own in the list, so no tab is marked for it. Neither the pull request nor the issue says what should happen there, so note it if you find it confusing.",
+          "before": "Only one pane is open, showing John 3 (click the **John 3** tab if it isn't).",
+          "steps": [
+            "Hover over the **John 3** tab, click its three dots, and choose **Open in new panel**.",
+            "Look at the list of tabs.",
+            "Click inside the pane on the right, then click the **Genesis 1** tab."
+          ],
+          "expected": [
+            "After **Open in new panel**, John 3 shows in two panes side by side, and the **John 3** tab has a picture of two boxes with the left one filled in.",
+            "After clicking **Genesis 1**, it opens on the right and its tab has the picture with the right box filled in."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "How the icon looks elsewhere",
+      "setup": [
+        {
+          "title": "Put three tabs in panes",
+          "body": "Choose the layout with one tall pane on the left and two stacked on the right. Click each pane in turn and then a tab, so John 3 is on the left, Psalms 139 top right and 1 Thessalonians 5 bottom right."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The narrow sidebar shows the icons too",
+          "steps": [
+            "Click the button at the very top left of the sidebar (**Collapse sidebar**).",
+            "Look at the tabs in the narrow strip.",
+            "Click the button at the top again to widen the sidebar."
+          ],
+          "expected": [
+            "Under the short names of the three tabs in panes there is a small picture with the right box filled in. It fits inside the strip and doesn't cover the name.",
+            "**GEN 1** has no picture."
+          ]
+        },
+        {
+          "title": "The icon fits next to a long name and other markers",
+          "steps": [
+            "In the 1 Thessalonians 5 pane, click **Bookmark this chapter** (the ribbon next to the title). If a window opens, finish adding the bookmark.",
+            "Look at the **1 Thessalonians 5** tab, then move the mouse on and off it a few times."
+          ],
+          "expected": [
+            "The name, the small bookmark ribbon and the pane picture are all visible on one line and don't overlap.",
+            "When the three dots appear, the picture slides aside. The row doesn't get taller."
+          ]
+        },
+        {
+          "title": "The icon is easy to read in dark mode",
+          "steps": [
+            "Click the gear at the bottom of the sidebar, choose **Display & Theme**, and pick **Dark**.",
+            "Close **Settings** and look at the tabs, including the selected one."
+          ],
+          "expected": [
+            "On every tab in a pane you can tell the filled box from the faint ones, including on the selected tab."
+          ]
+        },
+        {
+          "title": "In a right-to-left language the icon is mirrored like the panes",
+          "why": "In Arabic the sidebar moves to the right and the panes swap sides, so the picture has to swap too.",
+          "before": "Remember where the **Language** list is (at the bottom of **Settings**), so you can switch back to English.",
+          "steps": [
+            "Click the gear, open the **Language** list and choose **العربية**. If you're asked about changing the Bible translation too, either answer is fine.",
+            "Close **Settings** and compare each tab's picture with where its passage is on screen.",
+            "Switch the language back to **English**."
+          ],
+          "expected": [
+            "The tall pane is now on the right of the reading area, and the tall box in each picture is on the right too.",
+            "Each filled box still matches where that tab's passage is on screen."
+          ]
+        },
+        {
+          "title": "On a phone, tabs have no pane icon",
+          "why": "A phone always shows one passage at a time.",
+          "before": "Use a real phone, or make the computer's browser window as narrow as it goes (narrower than about 480 pixels). Without a phone or a window that narrow, mark this test Skip.",
+          "steps": [
+            "Open the preview link on the phone and close any welcome messages. In a narrow computer window, stay on the page you have.",
+            "Go to the Bible text and tap **Tabs** at the top."
+          ],
+          "expected": [
+            "Your open tabs are listed and none of them has a pane picture."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The pane layout picker still looks and works the same",
+          "why": "The small pictures in this menu are now drawn by the same code as the tab icons.",
+          "steps": [
+            "On a computer, click **Select pane layout**.",
+            "Look at the six choices, then click a different one."
+          ],
+          "expected": [
+            "Each choice shows a large picture with its panes numbered from 1. The current layout has a colored border and stronger colors.",
+            "The reading area changes to the layout you clicked."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "What a screen reader says for each tab, such as \"Pane 2 of 3\". An automated test checks this wording.",
+    "One tab filling several panes at once. The menus don't offer a way to do this, so only an automated test covers it.",
+    "Translations of the new \"Pane 2 of 3\" label. It appears in English in every language until translators add it."
+  ]
+}
