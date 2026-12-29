@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: reopen the phone book picker where it was left",
+  "summary": "On a phone, the book picker (the full-screen list of Bible books) used to start at Genesis every time you opened it, then slowly scroll down to the book you were reading. Now it should open already showing your book. The change also touches how the picker decides it is loading, so a few tests check that it still works on a computer and with no tab open.",
+  "generatedAt": "2026-12-29T20:11:09Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2547,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2547",
+    "branch": "ryan-claude/trusting-clarke-lbdyb5",
+    "commit": "5e1116b475114908edb0478fecb9afeaf2c58c02"
+  },
+  "links": [
+    {
+      "label": "Issue 2543: Phone book picker scrolls down from Genesis every time it opens",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2543"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/ryan-claude_trusting-clarke-lbdyb5/5e1116b475114908edb0478fecb9afeaf2c58c02",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. You don't need to sign in."
+    },
+    {
+      "title": "Close any pop-ups first",
+      "body": "On a first visit the app may offer a tour, installing the app, or saving the translation for offline reading. Some appear several seconds after the page loads. Close or decline each one before you start."
+    }
+  ],
+  "sections": [
+    {
+      "title": "On a phone",
+      "intro": "These tests are the main point of the change.",
+      "setup": [
+        {
+          "title": "Use a real phone",
+          "body": "Open the preview build on a real phone, because the issue asks for a check on one. An iPhone and an Android phone are both worth trying if you have them; add a note saying which phone and browser you used. If you have no phone, make a computer's browser window very narrow (under 500 pixels) and say so in a note."
+        },
+        {
+          "title": "Go to John 3",
+          "body": "Tap **Bible** in the bottom bar. A full-screen list titled **Books** opens: this is the book picker. Tap **John**, then tap **3**. The picker closes and **John 3** opens."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Reopening the picker shows your book straight away",
+          "why": "This is the bug in issue 2543. It used to start at Genesis and scroll down on every open.",
+          "before": "You are reading **John 3**.",
+          "steps": [
+            "Tap **Bible** in the bottom bar and wait two seconds.",
+            "Tap the **X** at the top of the picker to close it.",
+            "Tap **Bible** again, watching the list as it opens.",
+            "Close and reopen it three more times."
+          ],
+          "expected": [
+            "Each time you reopen it, the list already shows **John** open, with chapter **3** marked.",
+            "You never see Genesis first, and the list never scrolls by itself.",
+            "The words \"Loading books…\" don't flash up."
+          ]
+        },
+        {
+          "title": "A small scroll is kept when you reopen",
+          "before": "You are reading **John 3**.",
+          "steps": [
+            "Tap **Bible**.",
+            "Scroll the list a little, so John's chapter **3** is still on screen but in a different place.",
+            "Remember where chapter **3** is on the screen, then tap the **X**.",
+            "Tap **Bible** again."
+          ],
+          "expected": [
+            "The list is where you left it, with chapter **3** in the same place on the screen."
+          ]
+        },
+        {
+          "title": "If you scrolled away from your book, reopening brings it back",
+          "why": "Issue 2543 asks for this to keep working.",
+          "before": "You are reading **John 3**.",
+          "steps": [
+            "Tap **Bible**.",
+            "Scroll all the way up until you see **Genesis**, then tap the **X**.",
+            "Tap **Bible** again."
+          ],
+          "expected": [
+            "**John** is on screen, with chapter **3** marked.",
+            "The list doesn't visibly scroll through the other books to get there. A very brief blink of the top of the list is fine."
+          ]
+        },
+        {
+          "title": "The first open after loading the page goes straight to your book",
+          "before": "You are reading **John 3**.",
+          "steps": [
+            "Reload the page and wait for **John 3** to show.",
+            "Tap **Bible**, watching the list as it opens."
+          ],
+          "expected": [
+            "**John** is on screen, with chapter **3** marked.",
+            "The list doesn't visibly scroll through the other books to get there. A very brief blink of the top of the list, or of \"Loading books…\", is fine."
+          ]
+        },
+        {
+          "title": "Opening another book without choosing a chapter doesn't stick",
+          "before": "You are reading **John 3**.",
+          "steps": [
+            "Tap **Bible**, scroll up to **1 Samuel** and tap it, but don't tap a chapter.",
+            "Tap the **X**.",
+            "Tap **Bible** again."
+          ],
+          "expected": [
+            "The picker is back on **John**, with John's chapters open and chapter **3** marked.",
+            "1 Samuel's chapters are closed."
+          ]
+        },
+        {
+          "title": "Tapping a book near the bottom of the screen shows its chapters",
+          "why": "The list now moves in one jump here, where it used to glide for about a third of a second. Neither the issue nor the pull request says which is wanted, so this test only checks that the chapters come into view.",
+          "steps": [
+            "Tap **Bible** and scroll until **1 Samuel** is near the bottom of the screen.",
+            "Tap **1 Samuel**."
+          ],
+          "expected": [
+            "1 Samuel's chapter numbers open and are on screen, without you having to scroll.",
+            "You can still tell which book you opened. If the list's movement makes you lose your place, add a note."
+          ]
+        },
+        {
+          "title": "Psalms reopens on your chapter, even with its group closed",
+          "why": "Psalms' chapters are split into five groups that open and close, so its chapters can be hidden.",
+          "steps": [
+            "Tap **Bible**, tap **Psalms**, and tap chapter **123** (open the last group, **5 Psalms**, if you can't see it).",
+            "Tap **Bible** again, tap the **5 Psalms** heading so its chapters are hidden, then tap the **X**.",
+            "Tap **Bible** once more."
+          ],
+          "expected": [
+            "The group is open again, and chapter **123** is on screen and marked."
+          ]
+        },
+        {
+          "title": "The picker stays on your book after changing translation",
+          "steps": [
+            "Open **John 3**.",
+            "Tap the translation's short name at the top of the page (such as `BSB`), and tap a different English translation in the list.",
+            "When the chapter has loaded, tap **Bible**."
+          ],
+          "expected": [
+            "The page shows **John 3** in the new translation.",
+            "The picker shows **John** open, with chapter **3** marked."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "setup": [
+        {
+          "title": "Switch to a computer",
+          "body": "Open the preview build on a computer, in a window at least 1000 pixels wide, and open **John 3**. If the page looks like an old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Opening the picker from the keyboard puts you on the current chapter",
+          "why": "Issue 2543 asks for this to keep working.",
+          "before": "You are reading **John 3** on a computer. If you use Safari, use Chrome, Edge or Firefox for this test instead.",
+          "steps": [
+            "Press **Tab** until an outline appears around **Books** in the bottom toolbar, then press **Enter**.",
+            "Look at where the outline is, then press the **Right** arrow key once.",
+            "Press **Escape** until the picker closes, then press **Enter** to open it again."
+          ],
+          "expected": [
+            "When the picker opens, the outline is on chapter **3** of John.",
+            "The Right arrow moves the outline to chapter **4**.",
+            "When the picker closes, the outline goes back to **Books**. Opening it again puts the outline on chapter **3**."
+          ]
+        },
+        {
+          "title": "Choosing a book and chapter with the mouse still works",
+          "steps": [
+            "Click **Books** in the bottom toolbar.",
+            "Click **Romans**, then click chapter **8**.",
+            "Click **Books** again."
+          ],
+          "expected": [
+            "The picker closes and **Romans 8** opens.",
+            "When you reopen the picker, Romans is open with chapter **8** marked."
+          ]
+        },
+        {
+          "title": "The picker still opens when no tab is open",
+          "why": "With no tab open, the picker has to work out which translation to show. That is the one case where it may still say it's loading as it opens.",
+          "steps": [
+            "In the sidebar, open the three-dot menu on each tab and choose **Close**, until no tabs are left.",
+            "Click **Books** in the bottom toolbar.",
+            "Click **Romans**, then click chapter **2**."
+          ],
+          "expected": [
+            "The picker shows the list of books. \"Loading books…\" may show briefly first, but it doesn't stay.",
+            "**Romans 2** opens in a new tab."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The \"The books couldn't be loaded\" message and its **Try again** button. They need the Bible service to fail at an exact moment, so automated tests check them instead.",
+    "Which book the picker opens on when you switch to a translation that doesn't have the book you were reading. The issue doesn't ask for it, and few translations are missing whole books."
+  ]
+}
