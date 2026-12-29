@@ -1,0 +1,179 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: reloading the editor of a never-saved playlist applies the correct styles to the page",
+  "summary": "Reloading the page while making a new playlist you hadn't saved yet used to bring the editor back with a jumbled layout: the reader squeezed, Duplicate and Delete at the bottom, the note sheet showing only icons, and a cramped bottom bar. The editor should now look the same after a reload as it did before it, with your unsaved steps still there.",
+  "generatedAt": "2026-12-29T17:01:21Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2542,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2542",
+    "branch": "feature/issue-2534",
+    "commit": "1ce846fd84c63dcf58220c18c77ea19f887a7888"
+  },
+  "links": [
+    {
+      "label": "Issue 2534: Reloading the editor of a never-saved playlist leaves the page with broken styles",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2534"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2534/1ce846fd84c63dcf58220c18c77ea19f887a7888",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer",
+      "body": "Choose **Open the preview build** above, in Chrome, Edge, Firefox or Safari, with the window as wide as your screen. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "If something looks old, hard refresh",
+      "body": "The app keeps a copy of itself in your browser, so it can show an older version. Before you start, press Ctrl+Shift+R (Cmd+Shift+R on Mac) once. In the tests themselves, **reload** means the browser's normal reload button."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Making a playlist needs an account."
+    },
+    {
+      "title": "Know where to create a playlist",
+      "body": "Open your profile (your picture at the bottom of the sidebar on a computer, or the **You** tab on a phone), then **Your content**. Choose **Create**, then **Playlist**. The playlist editor opens: the list of steps in a panel at the side, and the step you're working on in the main area."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Reloading a playlist you haven't saved",
+      "intro": "Don't choose Save & Publish until a test asks you to. The problem only happened with playlists that had never been saved.",
+      "tests": [
+        {
+          "title": "A Bible passage step looks the same after a reload",
+          "why": "This is the problem reported in issue 2534.",
+          "steps": [
+            "Create a new playlist (**Your content**, **Create**, **Playlist**).",
+            "Choose **Add a step**, then **Scripture**, and pick **John**, chapter **3**.",
+            "Take a screenshot of the whole window, or look carefully at where everything is.",
+            "Reload the page and wait for it to finish loading."
+          ],
+          "expected": [
+            "The editor comes back on the same step, showing John 3.",
+            "The page looks the same as before the reload. The Bible text is as wide as it was, not squeezed.",
+            "**Duplicate** and **Delete** are at the top, above the Bible text, not at the bottom.",
+            "The **Add note** bar shows its words as well as its icons.",
+            "The bar at the bottom of the reader has its normal spacing, and nothing overlaps."
+          ]
+        },
+        {
+          "title": "A written note step looks the same after a reload",
+          "before": "Continue with the unsaved playlist from the previous test.",
+          "steps": [
+            "Choose the **+** button at the top of the side panel (hovering it says **Add a step**), then **Note**.",
+            "Type `Testing a reload` as the note's text.",
+            "Look at where everything is, then reload the page."
+          ],
+          "expected": [
+            "The editor comes back on the note step, and the text still says **Testing a reload**.",
+            "The note's card, the side panel, and the **Duplicate** and **Delete** buttons at the top look the same as before the reload."
+          ]
+        },
+        {
+          "title": "The list with no step open looks the same after a reload",
+          "before": "Continue with the same unsaved playlist.",
+          "steps": [
+            "Choose the back arrow at the top of the side panel once (hovering it says **Back to items**).",
+            "Check the main area says **Choose a step from the list to edit it.**",
+            "Reload the page."
+          ],
+          "expected": [
+            "The side panel lists both steps, John 3 and the note.",
+            "The main area still says **Choose a step from the list to edit it.**, with the same layout as before the reload."
+          ]
+        },
+        {
+          "title": "The playlist can still be edited and saved after a reload",
+          "why": "Checks that the redrawn editor works, not just that it looks right.",
+          "before": "Continue right after the reload in the previous test.",
+          "steps": [
+            "Open the note step from the list and change its text to `Edited after reload`.",
+            "Choose **Duplicate**, then **Delete** to remove the copy.",
+            "Choose the playlist's title (**Untitled playlist**), type `Reload test` as the title, and close the box.",
+            "Choose **Save & Publish**."
+          ],
+          "expected": [
+            "Each button works on the first press, and the list goes from 2 steps to 3 and back to 2.",
+            "The playlist saves and the editor closes to the playlist's own page, titled **Reload test**, with both steps."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Use a phone",
+          "body": "Open the preview build on a phone, in its browser, and sign in. If you don't have one, make your computer's browser window as narrow as it goes, though a real phone is better."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A Bible passage step looks right after a reload on a phone",
+          "why": "Issue 2534 mentions the note sheet showing only icons and a cramped bottom bar, which are easiest to see on a phone.",
+          "steps": [
+            "Create a new playlist and add a **Scripture** step for **John 3**.",
+            "Look at the title bar, the **Add note** bar and the bottom of the screen, then reload the page.",
+            "Tap **Add note**."
+          ],
+          "expected": [
+            "After the reload, the title bar shows the passage with **Step 1 of 1 · Scripture** under it.",
+            "The **Add note** bar shows its words as well as its icons, and the bar at the bottom isn't cramped.",
+            "Tapping **Add note** opens a sheet with a title box and a note box, both easy to read."
+          ]
+        },
+        {
+          "title": "The list of steps looks right after a reload on a phone",
+          "before": "Continue with the unsaved playlist from the previous test.",
+          "steps": [
+            "Close the note sheet if it's open, then tap the back arrow at the top once to reach the list of steps.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The list fills the screen, with the playlist's title at the top and John 3 in the list.",
+            "**Save & Publish** is at the bottom, and nothing overlaps or runs off the side."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A saved playlist with unsaved changes still reloads properly",
+          "why": "Issue 2534 says saved playlists didn't seem to be affected, so this should look right too.",
+          "before": "Use a computer. You need the saved **Reload test** playlist from the earlier test.",
+          "steps": [
+            "Open **Your content**, find **Reload test** and edit it.",
+            "Open the note step and change its text to `Changed but not saved`. Don't save.",
+            "Reload the page."
+          ],
+          "expected": [
+            "The editor comes back on the note step with **Changed but not saved** in it. It may take a moment while the playlist loads.",
+            "The layout looks the same as before the reload."
+          ]
+        },
+        {
+          "title": "Reloading the normal reader works as before",
+          "before": "Close the playlist editor first. If it asks about unsaved changes, choose **Discard Changes**.",
+          "steps": [
+            "Open **John 3** in the reader.",
+            "Reload the page."
+          ],
+          "expected": [
+            "John 3 shows again with its normal layout, and the playlist editor doesn't open."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "How the app chooses between reusing the page the server sent and drawing it again. That's covered by automated tests.",
+    "Offline reloads, which this change doesn't touch."
+  ]
+}
