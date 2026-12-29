@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "fix: return to Discover from a playlist page after Start Reading, and repair develop's tests",
+  "summary": "Since the last plan (commit `3cdef80`), the playlist page's Back arrow no longer reopens Discover or Settings after you've opened and closed one of them over the page. The way the app remembers where a playlist was opened from was also rewritten, so the earlier tests are worth doing again. The pull request as a whole fixes that Back arrow: if you open a playlist from Discover or **Your content**, choose **Start Reading**, return to the playlist's page and choose Back, you're back where you opened it. Before, the page closed and you landed on a Bible chapter.",
+  "generatedAt": "2026-12-29T22:03:39Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2549,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2549",
+    "branch": "claude/fix-discover-back-tests",
+    "commit": "1a4cfe43d354064ea6ba56845c0887200bf593e7"
+  },
+  "links": [
+    {
+      "label": "Issue 2360: Back from a friend's playlist page doesn't reopen Discover",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2360"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_fix-discover-back-tests/1a4cfe43d354064ea6ba56845c0887200bf593e7",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a phone",
+      "body": "Open this address in your phone's browser: https://alpha.seedbible.org/b/claude_fix-discover-back-tests/1a4cfe43d354064ea6ba56845c0887200bf593e7 . If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If you have no phone, make a computer's browser window very narrow (under 500 pixels) and say so in a note. Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check. The app emails you a code."
+    },
+    {
+      "title": "Sign in as a second person",
+      "body": "You need a second account with its own email inbox. On a computer, open the same preview address in a private/incognito window and sign in there. This is your **friend**."
+    },
+    {
+      "title": "Become friends",
+      "body": "Skip this if you already are. In your friend's window open **Profile**, then **Friends**, and send a request to your email under **Add a friend**. On your phone tap **You**, then **Friends**, and choose **Accept**."
+    },
+    {
+      "title": "Give your friend two playlists",
+      "body": "In your friend's window open **Profile**, then **Your content**. Choose **Create**, then **Playlist**, and title it `Back test one`. Choose **Add a step**, pick the option described as **A passage from the Bible**, and add `John 3`. Add a second step the same way with `Psalm 23`. Wait until it says **Saved**. Then make another playlist called `Back test two` with one step, `Romans 8`."
+    },
+    {
+      "title": "Check that you can see them",
+      "body": "Reload the page on your phone. Open **John 1**, then tap **Discover** in the bottom bar. Scroll to **Playlists from your friends**: both playlists should be listed. If they aren't, wait a minute and reload."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Going Back to Discover on a phone",
+      "intro": "The main point of the change. Do these on your phone.",
+      "tests": [
+        {
+          "title": "The playlist page's Back button returns to Discover",
+          "why": "This is what issue 2360 asks for.",
+          "before": "You're reading **John 1** with Discover closed.",
+          "steps": [
+            "Tap **Discover** in the bottom bar.",
+            "Under **Playlists from your friends**, tap **Back test one**. Its page opens, with a **Start Reading** button.",
+            "Tap the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "Discover is open again, filling the screen.",
+            "You don't land on the Bible chapter with Discover closed."
+          ]
+        },
+        {
+          "title": "The phone's own Back returns to Discover too",
+          "why": "Issue 2360 asks for both ways of going back to work.",
+          "steps": [
+            "Tap **Discover**, unless it's already open.",
+            "Tap **Back test one**.",
+            "Go back with your phone or browser: the Back button, or a swipe from the edge of the screen."
+          ],
+          "expected": [
+            "Discover is open again, filling the screen."
+          ]
+        },
+        {
+          "title": "Back returns to Discover after you start the playlist and come back",
+          "why": "Changed since commit `3cdef80`: the code behind this was rewritten. This is the main bug the pull request fixes. Before it, Back closed the playlist's page and Discover stayed closed.",
+          "steps": [
+            "Tap **Discover**, unless it's already open.",
+            "Tap **Back test one**, then tap **Start Reading**. **John 3** opens.",
+            "Go back once with your phone or browser. The playlist's page shows again.",
+            "Tap the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "Discover is open again, filling the screen."
+          ]
+        },
+        {
+          "title": "Back returns to Discover when another playlist was playing",
+          "steps": [
+            "Tap **Discover**, tap **Back test one**, then tap **Start Reading** (or **Continue Reading**).",
+            "While it's playing, tap **Discover** in the bottom bar.",
+            "Tap **Back test two**. Its page opens.",
+            "Tap the **Back** arrow at the top of the page."
+          ],
+          "expected": [
+            "Discover is open again, filling the screen.",
+            "**Back test one** is no longer playing."
+          ]
+        },
+        {
+          "title": "Discover stays closed once you close it",
+          "why": "Going back reopens Discover, so this checks it doesn't come back when you've finished with it.",
+          "steps": [
+            "Tap **Discover**, unless it's already open.",
+            "Tap **Back test one**, then the **Back** arrow, so Discover is open again.",
+            "Close Discover with the **X** at the top.",
+            "Wait a few seconds."
+          ],
+          "expected": [
+            "You see the Bible chapter, and Discover doesn't open again by itself."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Playlists opened from other places use the same Back button. Use a phone or a computer, unless a test says which.",
+      "tests": [
+        {
+          "title": "Back after editing a playlist doesn't reopen the editor",
+          "why": "Changed since commit `3cdef80`: the code behind this was rewritten. An earlier commit (`9bf077b`) opened the editor again here.",
+          "before": "Do this on your phone, signed in to your own account.",
+          "steps": [
+            "Tap **You**, then **Your content**. Choose **Create**, then **Playlist**, title it `My back test`, add one step with `John 3`, and wait until it says **Saved**. Close the editor with the arrow at the top.",
+            "Open **Your content** again and tap **My back test**. Its page opens.",
+            "Tap the **Playlist options** menu at the top, then **Edit**.",
+            "Without changing anything, close the editor with the arrow at the top. The playlist's page shows again.",
+            "Tap the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "The playlist's page closes, and you see another screen, such as a Bible chapter.",
+            "The playlist editor doesn't open again."
+          ]
+        },
+        {
+          "title": "Back from a playlist on a friend's profile returns to that profile",
+          "steps": [
+            "Open **Profile** (**You** on a phone), then **Friends**, and choose your friend to open their profile.",
+            "Choose **Back test one** in their list.",
+            "Choose the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "You're back on your friend's profile. Discover doesn't open."
+          ]
+        },
+        {
+          "title": "Back from one of your own playlists returns to Your content",
+          "before": "You need a playlist of your own. You can do this test in your friend's window, where the two test playlists are.",
+          "steps": [
+            "Open **Profile**, then **Your content**.",
+            "Choose **Back test one**.",
+            "Choose the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "You're back in **Your content**. Discover doesn't open."
+          ]
+        },
+        {
+          "title": "Back from a playlist opened by its link leaves the playlist",
+          "steps": [
+            "Open **Back test one** and copy its address from the browser's address bar.",
+            "Open a new browser tab, paste the address, and go to it. The playlist's page opens.",
+            "Choose the **Back** arrow at the top of the page."
+          ],
+          "expected": [
+            "The playlist's page closes and you see Today or a Bible chapter.",
+            "Discover doesn't open."
+          ]
+        },
+        {
+          "title": "Back returns to Discover after the window gets wider",
+          "why": "Changed since commit `3cdef80`: the code behind this was rewritten. An earlier commit (`9bf077b`) left Discover closed here.",
+          "before": "Do this on a computer, signed in to **your own** account (the one with the friend).",
+          "steps": [
+            "Make the browser window very narrow (under 480 pixels) until buttons such as **Today** and **Discover** show along the bottom.",
+            "Choose **Discover**, then **Back test one** under **Playlists from your friends**.",
+            "Make the window wide again.",
+            "Choose the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "Discover is open again, as a popup over the Bible chapter."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Going back to Your content after reading",
+      "intro": "The same fix also helps playlists opened from Your content. Use a phone or a computer.",
+      "tests": [
+        {
+          "title": "Back returns to Your content after you start the playlist and come back",
+          "why": "Changed since commit `3cdef80`: the code behind this was rewritten. Before this pull request, Back closed the playlist's page and left you on a Bible chapter.",
+          "before": "You need a playlist of your own. You can do this test in your friend's window, where the two test playlists are.",
+          "steps": [
+            "Open **Profile** (**You** on a phone), then **Your content**.",
+            "Choose **Back test one**, then choose **Start Reading** (or **Continue Reading**). A Bible chapter opens.",
+            "Go back once with your browser or phone. The playlist's page shows again.",
+            "Choose the **Back** arrow at the top of the playlist's page."
+          ],
+          "expected": [
+            "You're back in **Your content**. Discover doesn't open."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "After closing something over the playlist's page",
+      "intro": "Do these on a computer, where Discover and Settings open without leaving the playlist's page.",
+      "tests": [
+        {
+          "title": "Back leaves the page after Discover was opened and closed over it",
+          "why": "New since commit `3cdef80`. On that commit, Back opened Discover again every time, so the arrow never got you off the page.",
+          "before": "You need a playlist of your own. The easiest place is your friend's window on the computer, where the two test playlists are. Keep the window wide.",
+          "steps": [
+            "Open **Profile**, then **Your content**, and choose **Back test one**. Its page opens.",
+            "Choose **Discover** in the toolbar. It opens as a popup over the page.",
+            "Close the popup with its **X**. The playlist's page is still there.",
+            "Choose the **Back** arrow at the top of the playlist's page, once."
+          ],
+          "expected": [
+            "The playlist's page closes, and you see another screen, such as a Bible chapter.",
+            "Discover doesn't open again."
+          ]
+        },
+        {
+          "title": "Back leaves the page after Settings was opened and closed over it",
+          "why": "New since commit `3cdef80`. Settings had the same problem as Discover.",
+          "before": "You need a playlist of your own. The easiest place is your friend's window on the computer, where the two test playlists are. Keep the window wide.",
+          "steps": [
+            "Open **Profile**, then **Your content**, and choose **Back test one**. Its page opens.",
+            "Choose **Settings** at the bottom of the sidebar.",
+            "Close it with the **X** at the top of the settings. The playlist's page is still there.",
+            "Choose the **Back** arrow at the top of the playlist's page, once."
+          ],
+          "expected": [
+            "The playlist's page closes, and you see another screen, such as a Bible chapter.",
+            "Settings doesn't open again."
+          ]
+        },
+        {
+          "title": "Deleting a playlist leaves its page after Discover was opened and closed over it",
+          "why": "New since commit `3cdef80`. Deleting leaves the page the same way the Back arrow does, so it had the same problem.",
+          "before": "You need a playlist of your own. The easiest place is your friend's window on the computer, where the two test playlists are. Keep the window wide. This deletes **Back test two**, so do it last.",
+          "steps": [
+            "Open **Profile**, then **Your content**, and choose **Back test two**. Its page opens.",
+            "Choose **Discover** in the toolbar, then close the popup with its **X**.",
+            "Open the **Playlist options** menu at the top, choose **Delete**, and confirm."
+          ],
+          "expected": [
+            "The playlist's page closes, and you see another screen, such as a Bible chapter.",
+            "Discover doesn't open again."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Going back to Discover on a computer. There, Discover is a popup that doesn't list friends' playlists (it was already like this before this pull request), so you can't follow the steps from issue 2360. Automated tests cover the popup reopening.",
+    "The repaired automated tests themselves, which run by themselves on every change."
+  ]
+}
