@@ -1,0 +1,214 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: make the main buttons work before the app's JavaScript loads",
+  "summary": "On a slow connection, Seed Bible's page appears a few seconds before the app behind it is ready. Before, tapping the main buttons in that gap did nothing. Now **Read John 1** on Today, **Start Reading** on a playlist's page, and the **Today** and **Discover** buttons at the bottom of a phone are real links, so they work as soon as you can see them. They can also be opened in a new browser tab.",
+  "generatedAt": "2026-12-29T15:39:00Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2539,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2539",
+    "branch": "claude/real-links-before-js",
+    "commit": "0bd2dad1ac37ec27a1b646069dce9bbf1da3c52c"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_real-links-before-js/0bd2dad1ac37ec27a1b646069dce9bbf1da3c52c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Get a phone and a computer ready",
+      "body": "You need a real phone (Chrome on Android, or Safari on iPhone) and a computer with Chrome or Edge. A narrow window on a computer isn't enough for the phone tests. An iPad or other tablet won't do either."
+    },
+    {
+      "title": "Open the preview build on both",
+      "body": "Open the preview link above on each device, or send it to your phone: https://alpha.seedbible.org/b/claude_real-links-before-js/0bd2dad1ac37ec27a1b646069dce9bbf1da3c52c . If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Stay signed out to begin with",
+      "body": "Today shows its **Read John 1** button only to people who are signed out, or who have no reading history yet. If you're signed in, sign out in **Settings** on both devices. If a welcome message offers a tour, choose **No, thanks**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Tapping before the app has loaded (phone)",
+      "intro": "Turning off JavaScript in the phone's browser freezes the page in the state people see while the app is still loading, so you don't have to race a slow connection.",
+      "setup": [
+        {
+          "title": "Save the address of a playlist's page",
+          "body": "With the app working normally on your phone, open **Discover** and look for a playlist. Tap it so its own page opens, with its title and a **Start Reading** button. Copy the address from the address bar and paste it somewhere you can find it, such as a note. If you can't find a playlist, sign in, make one with two or three steps (**Discover**, **Create**, **Playlist**), open its page, copy the address and sign out again."
+        },
+        {
+          "title": "Turn off JavaScript on the phone",
+          "body": "**Android (Chrome):** tap the three dots, then **Settings**, **Site settings**, **JavaScript**, and turn it off. **iPhone (Safari):** open the iPhone's **Settings** app, then **Apps**, **Safari**, **Advanced**, and turn off **JavaScript**. Then close the Seed Bible page and open the preview link again. The page appears, but most buttons do nothing. That's expected."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Read John 1 opens the chapter",
+          "why": "This is the main button a new visitor sees.",
+          "before": "JavaScript is off, and you're on the **Today** page.",
+          "steps": ["Tap **Read John 1**."],
+          "expected": ["The browser loads a new page that shows the text of John 1."]
+        },
+        {
+          "title": "The Today button at the bottom opens Today",
+          "before": "JavaScript is off, and John 1 from the first test is on screen.",
+          "steps": ["Tap **Today** at the bottom of the screen."],
+          "expected": [
+            "The **Today** page loads, with the date, a welcome and **Read John 1**."
+          ]
+        },
+        {
+          "title": "The Discover button opens Discover from a chapter",
+          "before": "JavaScript is off.",
+          "steps": [
+            "Tap **Read John 1** and wait for the chapter.",
+            "Tap **Discover** at the bottom of the screen."
+          ],
+          "expected": [
+            "Discover fills the screen, with a search box that says **Search verses, notes, and more**.",
+            "Its results may stay empty or keep loading. They need the app, so that isn't a failure."
+          ]
+        },
+        {
+          "title": "Start Reading opens the playlist's first step",
+          "before": "JavaScript is off, and you have the playlist address you saved.",
+          "steps": [
+            "Open the playlist address you saved.",
+            "Tap **Start Reading**."
+          ],
+          "expected": [
+            "A new page loads that shows the playlist's first step.",
+            "The address in the address bar now ends in `/1`."
+          ]
+        },
+        {
+          "title": "A place you had saved, after tapping Read John 1 early",
+          "why": "The pull request doesn't say what should happen to a returning reader's saved place, so this checks what this version does. If you think the place should be kept, say so in your notes.",
+          "before": "You're still signed out.",
+          "steps": [
+            "Turn JavaScript back on, and reload the preview.",
+            "Open **Romans 8**. If you have more than one chapter open, tap **More**, then **Tabs**, and close the others so only Romans 8 is left.",
+            "Turn JavaScript off again, and open the preview link again so you're on **Today**.",
+            "Tap **Read John 1** and wait for the chapter.",
+            "Turn JavaScript back on and reload the page.",
+            "Tap **More**, then **Tabs**."
+          ],
+          "expected": [
+            "John 1 is on screen.",
+            "The list has one tab, John 1. Romans 8 is gone, because this version replaces it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Once the app has loaded",
+      "intro": "The same buttons should feel exactly as they did before: quick, with no page reload.",
+      "setup": [
+        {
+          "title": "Turn JavaScript back on",
+          "body": "Turn it back on in the same phone setting, then open the preview link again and wait about ten seconds."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Read John 1 opens in the app without a reload",
+          "before": "JavaScript is on, and you're on the **Today** page, signed out.",
+          "steps": [
+            "Tap **Read John 1** and watch the screen.",
+            "Use the phone's or browser's **Back**."
+          ],
+          "expected": [
+            "John 1 appears without the screen going blank and without the browser's loading bar.",
+            "**Back** returns to **Today**."
+          ]
+        },
+        {
+          "title": "The phone's bottom buttons switch screens without a reload",
+          "before": "You're on a phone with JavaScript on.",
+          "steps": [
+            "Open any chapter.",
+            "Tap **Discover**, then tap **Discover** again.",
+            "Tap **Today**, then **Bible**.",
+            "Tap **Today**, then **Discover**.",
+            "Tap **You**."
+          ],
+          "expected": [
+            "The first tap on **Discover** opens it, and the second closes it and shows your chapter again.",
+            "**Today** opens Today, and **Bible** goes back to the chapter.",
+            "**Discover** also opens from Today.",
+            "**You** opens the profile or sign-in screen.",
+            "The screen never goes blank, and the button for the screen you're on is highlighted each time."
+          ]
+        },
+        {
+          "title": "Continue Reading and Start over go to the right step",
+          "before": "You're signed in, and you have the address of a playlist with at least three steps.",
+          "steps": [
+            "Open the playlist's page and tap **Start Reading**.",
+            "Move on to the third step and wait about ten seconds.",
+            "Open the playlist's page again from its address, and wait for its buttons.",
+            "Tap **Continue Reading**.",
+            "Go **Back** to the playlist's page and tap **Start over**."
+          ],
+          "expected": [
+            "The playlist's page offers both **Start over** and **Continue Reading**.",
+            "**Continue Reading** opens the third step.",
+            "**Start over** opens the first step."
+          ]
+        },
+        {
+          "title": "The buttons can be opened in a new browser tab",
+          "why": "Real links allow this, and plain buttons don't.",
+          "before": "You're on a computer, signed out, on the **Today** page.",
+          "steps": [
+            "Hold Ctrl (Windows) or Cmd (Mac) and click **Read John 1**.",
+            "Look at the first browser tab, then at the new one."
+          ],
+          "expected": [
+            "The first browser tab still shows **Today**.",
+            "The new browser tab shows John 1."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The buttons look the same as before",
+          "why": "Browsers draw links differently from buttons: underlined, and in another color once visited.",
+          "before": "You have already opened John 1, Today and Discover at least once.",
+          "steps": [
+            "On a computer, signed out, open **Today** and look at **Open Bible** and **Read John 1**.",
+            "Look at the same page on the phone, and at the five buttons at the bottom of the screen.",
+            "Turn on a dark theme in **Settings** and look at both again."
+          ],
+          "expected": [
+            "**Read John 1** is a filled button with centered text and an arrow, the same height as **Open Bible**.",
+            "The five bottom buttons are the same size and evenly spaced.",
+            "Nothing is underlined, or in blue or purple link text."
+          ]
+        },
+        {
+          "title": "The buttons still work from the keyboard",
+          "before": "You're on a computer, signed out, on the **Today** page.",
+          "steps": [
+            "Press Tab until **Read John 1** has an outline around it, then press Enter.",
+            "Go back to **Today**, press Tab until it has the outline again, and press the space bar."
+          ],
+          "expected": [
+            "Both keys open John 1.",
+            "The space bar doesn't scroll the page instead."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "That the links keep a ministry's Custom Branding or a shared reading session when they are tapped early. Automated tests check the addresses.",
+    "The iPhone and Android apps from the app stores. They don't show a page before the app is ready, so the early taps can't happen there.",
+    "**You**, **Bible**, and **Discover** on the Today page still don't respond until the app has loaded. The pull request leaves these as they were on purpose."
+  ]
+}
