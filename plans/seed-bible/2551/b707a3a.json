@@ -1,0 +1,248 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: name the page you're on in the browser tab's title",
+  "summary": "The text on the browser's tab now names the page you're on. Before, pages that fill the screen, such as **Profile** and **Extensions**, kept the name of the Bible chapter hidden behind them. The chapter's own title is shorter too: `Genesis 1 BSB | Seed Bible` instead of `Genesis 1 - Berean Standard Bible | Seed Bible`.",
+  "generatedAt": "2026-12-29T22:57:31Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2551,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2551",
+    "branch": "claude/dreamy-shannon-s54d38",
+    "commit": "b707a3a0843c04876cb505e787df382147f39749"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_dreamy-shannon-s54d38/b707a3a0843c04876cb505e787df382147f39749",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use a computer, because phones don't show the tab's title. Open https://alpha.seedbible.org/b/claude_dreamy-shannon-s54d38/b707a3a0843c04876cb505e787df382147f39749 in Chrome, Edge, Firefox or Safari. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Know where to look",
+      "body": "Every test checks the **tab title**: the text on the tab at the top of the browser. If it's cut short, rest your mouse on the tab to see all of it. Make the window wide enough to show the bar on the left side of the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check. The app emails you a code. If you're asked to choose a name, type any name."
+    },
+    {
+      "title": "Use English and the BSB",
+      "body": "Check that the app is in English, and that you're reading the **Berean Standard Bible (BSB)**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Reading and full-screen pages",
+      "intro": "The main point of the change.",
+      "tests": [
+        {
+          "title": "The tab names the chapter and the translation's short name",
+          "steps": [
+            "Close anything covering the reader, and open **Genesis 1**.",
+            "Look at the tab title.",
+            "Go to **Genesis 2** and look again."
+          ],
+          "expected": [
+            "On Genesis 1 the tab title is `Genesis 1 BSB | Seed Bible`.",
+            "On Genesis 2 it's `Genesis 2 BSB | Seed Bible`."
+          ]
+        },
+        {
+          "title": "Profile and the pages inside it each name themselves",
+          "before": "You're signed in.",
+          "steps": [
+            "Open **Settings** (the gear at the bottom of the bar on the left), then **Profile**. Look at the tab title.",
+            "Choose **Edit profile**, look at the tab title, then go back.",
+            "Next to **My playlist history** choose **View all**, look at the tab title, then go back.",
+            "Choose **Your content**, look at the tab title, then go back.",
+            "Choose **Friends** and look at the tab title."
+          ],
+          "expected": [
+            "The titles are, in order: `Profile | Seed Bible`, `Edit profile | Seed Bible`, `Playlist History | Seed Bible`, `Your content | Seed Bible` and `Friends | Seed Bible`.",
+            "Each time you go back to **Profile**, the title is `Profile | Seed Bible` again."
+          ]
+        },
+        {
+          "title": "Closing a page brings the chapter's title back",
+          "steps": [
+            "Open **Settings**, then **Profile**.",
+            "Close the page, or go back until you see the Bible chapter."
+          ],
+          "expected": [
+            "The tab title names the chapter you see, for example `Genesis 1 BSB | Seed Bible`."
+          ]
+        },
+        {
+          "title": "The Extensions page, and one extension's page",
+          "steps": [
+            "Open **Settings**, then **Extensions**. Look at the tab title.",
+            "Choose any extension in the list, so its own page opens. Look at the tab title.",
+            "Choose the back arrow at the top of the page."
+          ],
+          "expected": [
+            "On the list the tab title is `Extensions | Seed Bible`.",
+            "On the extension's page it's that extension's name, then `| Seed Bible`.",
+            "After going back it's `Extensions | Seed Bible` again."
+          ]
+        },
+        {
+          "title": "The About and Today pages",
+          "steps": [
+            "Open **Settings**, then **About Seed Bible**. Look at the tab title.",
+            "Leave that page and open **Today**. Look at the tab title."
+          ],
+          "expected": [
+            "On the About page the tab title is `About | Seed Bible`.",
+            "On Today it's `Today | Seed Bible`."
+          ]
+        },
+        {
+          "title": "The title is right after a reload",
+          "before": "You're signed in.",
+          "steps": [
+            "Open **Settings**, then **Profile**, then **Friends**.",
+            "Reload the page and wait for it to finish loading."
+          ],
+          "expected": [
+            "**Friends** opens again, and the tab title is `Friends | Seed Bible`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists",
+      "intro": "Do these in order: the first test makes the playlist the others use.",
+      "tests": [
+        {
+          "title": "The playlist editor names itself and the playlist",
+          "before": "You're signed in.",
+          "steps": [
+            "Open **Settings**, then **Profile**, then **Your content**.",
+            "Choose **Create**, then **Playlist**. Look at the tab title.",
+            "Choose the playlist's title (**Untitled playlist**), type `Title test`, and choose **Done**. Look at the tab title.",
+            "Choose **Add a step**, then **Scripture**, and pick **John 3**.",
+            "Choose **Add a step**, then **Note**. In its **Title** box type `Welcome note`, and type a few words in the note itself.",
+            "Choose **Add a step**, then **Note** again. Leave its **Title** box empty, and type a few words in the note.",
+            "Choose **Save & Publish**."
+          ],
+          "expected": [
+            "Before you name the playlist, the tab title is `Playlist Editor - Untitled playlist | Seed Bible`.",
+            "After you name it, it's `Playlist Editor - Title test | Seed Bible`."
+          ]
+        },
+        {
+          "title": "The playlist's own page still shows its title and author",
+          "why": "This page's title is meant to stay as it was.",
+          "steps": [
+            "Close the editor if it's still open.",
+            "Open **Settings**, then **Profile**, then **Your content**, and choose **Title test**. Its page opens with a **Start Reading** button."
+          ],
+          "expected": [
+            "The tab title is `Title test by`, then your name, then `| Seed Bible`."
+          ]
+        },
+        {
+          "title": "Playing a playlist names each step",
+          "before": "You're on the page of the **Title test** playlist.",
+          "steps": [
+            "On the playlist's page, choose **Start Reading**. Look at the tab title.",
+            "Move to the next step, **Welcome note**. Look at the tab title.",
+            "Move to the next step, the note without a title. Look at the tab title.",
+            "Go forward once more, so the **Playlist finished** page shows. Look at the tab title."
+          ],
+          "expected": [
+            "On the first step the tab title is `John 3 - Title test | Seed Bible`.",
+            "On the second it's `Welcome note - Title test | Seed Bible`. It no longer says John 3.",
+            "On the note without a title it's only `Title test | Seed Bible`.",
+            "On the finished page it's `Title test | Seed Bible`."
+          ]
+        },
+        {
+          "title": "Stopping the playlist brings the chapter's title back",
+          "steps": [
+            "Start the **Title test** playlist again, and stay on its first step.",
+            "Choose the back arrow or the **Close** button at the top of the playlist's list of steps, beside the reader. This stops the playlist."
+          ],
+          "expected": [
+            "The tab title is `John 3 BSB | Seed Bible`, with no playlist name in it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Custom Branding",
+      "tests": [
+        {
+          "title": "The Custom Branding editor's title follows the name you type",
+          "before": "You're signed in.",
+          "steps": [
+            "Open **Settings**, then **Profile**, then **Your content**.",
+            "Choose **Create**, then **Custom Branding**.",
+            "In the **Name** box type `Grace Test`. Look at the tab title.",
+            "Add ` Two` to the end of the name. Look at the tab title."
+          ],
+          "expected": [
+            "The tab title is `Branding Editor | Grace Test`.",
+            "It changes to `Branding Editor | Grace Test Two` as you type."
+          ]
+        },
+        {
+          "title": "Leaving the editor removes its title",
+          "steps": [
+            "Close the Custom Branding editor and go back to the Bible chapter."
+          ],
+          "expected": [
+            "The tab title names the chapter and no longer says `Branding Editor`."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A friend's profile",
+      "setup": [
+        {
+          "title": "Have a friend on Seed Bible",
+          "body": "If you have no friends in the app yet, open the preview in a private/incognito window and sign in with a second email address. In that window open **Profile**, then **Friends**, and send a request to your first email under **Add a friend**. In your normal window open **Friends** and choose **Accept**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A friend's page shows their name in the tab",
+          "steps": [
+            "Open **Settings**, then **Profile**, then **Friends**.",
+            "Choose your friend, then **View full profile**.",
+            "Look at the tab title once their details have loaded."
+          ],
+          "expected": [
+            "The tab title is your friend's name, then `| Seed Bible`.",
+            "It may say `Profile | Seed Bible` for a moment while their details load."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Reading a day of a reading plan still names the chapter and the plan",
+          "steps": [
+            "Open **Discover** and choose any reading plan.",
+            "Start it, and open the first day's reading. Look at the tab title."
+          ],
+          "expected": [
+            "The tab title is the chapter, then a dash and the plan's name, then `| Seed Bible`. For example, `Genesis 1 - My Plan | Seed Bible`."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Admin page's title, because only some accounts can open that page. Automated tests check it.",
+    "Question, video and compare steps in a playlist. Automated tests check their titles.",
+    "The new titles in other languages. `Playlist History`, `Playlist Editor` and `Branding Editor` show in English everywhere until they're translated.",
+    "The reading plans panel and Discover. The pull request leaves their titles as they were on purpose."
+  ]
+}
