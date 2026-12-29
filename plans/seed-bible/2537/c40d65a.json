@@ -1,0 +1,327 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat(today,profile): settings, notifications and close buttons on both screens",
+  "summary": "Since the last plan, Today and Profile both gained a settings button, Profile's visible title was removed, and Profile's bell no longer shows in the demo frame on showcase pages. Overall, both screens now have the same three round buttons at the top: settings, notifications and close. Profile no longer has a bar across the top, and on a phone Today's greeting has its own line below the buttons. The test about the made-up Today on a showcase page is expected to fail on this commit; that isn't your mistake.",
+  "generatedAt": "2026-12-29T01:53:20Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2537,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2537",
+    "branch": "claude/project-thread-ad0fru",
+    "commit": "c40d65ab6e72f7f0488f3f81e8e682a361bff146"
+  },
+  "links": [
+    {
+      "label": "Pull request 2156: the notifications feature and the bell on Today",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2156"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_project-thread-ad0fru/c40d65ab6e72f7f0488f3f81e8e682a361bff146",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in a private window",
+      "body": "Open the preview link above in a private/incognito window, so you start signed out. Any up-to-date browser works. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "If the top of Profile has a thin bar with a line under it, or shows a large **Profile** heading, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Know how to open Profile and Today",
+      "body": "On a computer, Profile is the round picture at the bottom of the left sidebar, and **Today** is in the toolbar at the bottom. On a phone, tap **You** or **Today** in the bottom bar."
+    },
+    {
+      "title": "Know the three buttons",
+      "body": "The tests call them the gear (Settings), the bell (Notifications) and the X (Close)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Profile, signed out",
+      "intro": "Do these before signing in.",
+      "tests": [
+        {
+          "title": "Profile has a gear, a bell and an X instead of the bar",
+          "why": "Changed since commit `ed81414`: there was a visible heading and no gear.",
+          "steps": [
+            "Open **Profile**.",
+            "Look at the top of the page."
+          ],
+          "expected": [
+            "Three round buttons sit side by side at the top right: gear, bell, X.",
+            "There is no bar across the top, no visible **Profile** title, and only one X.",
+            "Below them, a card asks you to sign in and has a **Log in** button."
+          ]
+        },
+        {
+          "title": "The gear opens Settings, and closing it or going Back once returns to Profile",
+          "why": "New since commit `ed81414`. This is the main addition.",
+          "steps": [
+            "On **Profile**, click the gear.",
+            "Look at where **Settings** opens, then close it with its own X.",
+            "Click the gear again, then use your browser's Back button (or your phone's back gesture) once."
+          ],
+          "expected": [
+            "On a computer, **Settings** opens in the left sidebar and Profile stays visible beside it. On a phone, **Settings** fills the screen above the bottom bar.",
+            "Both times you end up on **Profile**, not in the Bible text or a list of tabs."
+          ]
+        },
+        {
+          "title": "The bell opens the notifications list, and closing it or going Back returns to Profile",
+          "why": "Before, the list could only be opened from Today.",
+          "steps": [
+            "On **Profile**, click the bell.",
+            "Read the window that opens, then close it with its X.",
+            "Click the bell again, then use Back once."
+          ],
+          "expected": [
+            "A window titled **Notifications** opens on top of Profile. It has a **Log in** button.",
+            "Both times you're still on **Profile** afterwards."
+          ]
+        },
+        {
+          "title": "The close button leaves Profile",
+          "steps": [
+            "On **Profile**, click the round X."
+          ],
+          "expected": [
+            "Profile closes and you see the Bible text."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Profile, signed in",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "Open **Profile**, choose **Log in**, and sign in with an email code. You need an inbox you can check. Seed Bible may leave Profile once you're signed in; open it again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The same buttons show when you're signed in, and scroll with the page",
+          "why": "Changed since commit `ed81414`: the heading is gone and there's a gear.",
+          "steps": [
+            "Open **Profile** and look at the top of the page and at the card with your picture.",
+            "Make the window short enough that the page scrolls (or use a phone), scroll to the bottom, then back to the top."
+          ],
+          "expected": [
+            "The gear, bell and X are at the top and don't overlap your card. The card still has its pencil (**Edit profile**) and menu buttons in its corner.",
+            "The buttons move out of view with the rest of the page and come back when you scroll up."
+          ]
+        },
+        {
+          "title": "Pages opened from Profile keep their bar",
+          "why": "Only Profile itself was meant to change.",
+          "steps": [
+            "On **Profile**, click the pencil (**Edit profile**). Look at the top, then use the back arrow there.",
+            "Do the same with **Your content** and with **Friends**."
+          ],
+          "expected": [
+            "Each of those pages has a thin bar with a back arrow, its name and a small X.",
+            "The back arrow returns you to **Profile**, with its gear, bell and X."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Today",
+      "setup": [
+        {
+          "title": "Give your account some reading",
+          "body": "Signed in, open **John 3** and stay on it for about 10 seconds, then open **Today**. You should see a greeting with a card to resume reading. If you see a Welcome screen instead, read a little longer and open Today again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Today has the same three buttons on a computer",
+          "why": "New since commit `ed81414`. Today had a bell and an X before, but no gear.",
+          "steps": [
+            "On a computer with a wide window, open **Today**.",
+            "Look at the top."
+          ],
+          "expected": [
+            "The date and greeting are on the left. The gear, bell and X are on the right, on the same level."
+          ]
+        },
+        {
+          "title": "On a phone, the greeting has its own line, even with a long name",
+          "why": "New since commit `ed81414`. ",
+          "steps": [
+            "On a phone held upright (or a very narrow computer window), open **Today** and look at the top.",
+            "Open **Profile**, choose **Edit profile**, change your name to `Alexandria Bartholomew-Featherstone` and save.",
+            "Open **Today** again. Afterwards, change your name back."
+          ],
+          "expected": [
+            "The date is on the left and the gear, bell and X are on the right, in one row.",
+            "The greeting is on its own line below them. With the long name it wraps onto more lines if it needs to, and doesn't run off the screen."
+          ]
+        },
+        {
+          "title": "The gear on Today opens Settings and comes back",
+          "why": "New since commit `ed81414`. ",
+          "steps": [
+            "On **Today**, click the gear, then close **Settings** with its X.",
+            "Click the gear again, then use Back once.",
+            "Do the same on the other screen size (phone or computer) if you can."
+          ],
+          "expected": [
+            "Both times you end up back on **Today**, not in the Bible text."
+          ]
+        },
+        {
+          "title": "The bell and X on Today still work",
+          "why": "Today and Profile now share the same bell.",
+          "steps": [
+            "On **Today**, click the bell, then close the list.",
+            "Close **Today** with its round X."
+          ],
+          "expected": [
+            "The bell opens the **Notifications** window, and closing it returns you to **Today**.",
+            "The X returns you to the Bible text."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A new friend request",
+      "setup": [
+        {
+          "title": "Sign in to a second account",
+          "body": "In a different browser (for example Firefox if you've been using Chrome), open the preview link and sign in with a second email address. The tests call it **Ada's** browser, and the first one **yours**."
+        },
+        {
+          "title": "Make sure the two accounts aren't friends",
+          "body": "In **your** browser, open **Friends**. If Ada's account is listed, choose **Remove**. If a request from it is waiting, choose **Decline**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The bell on Profile counts unread notifications, then clears",
+          "steps": [
+            "In **your** browser, open **Friends**, choose **Copy your friend link**, then go back to **Profile**.",
+            "In **Ada's** browser, open that link and send the request.",
+            "Wait 30 seconds, click another window or tab, then come back to **your** browser. If a pop-up message appears, don't click it.",
+            "Look at the bell on **Profile**, then click it.",
+            "Close the window and look at the bell again."
+          ],
+          "expected": [
+            "The bell has a small **1** on its corner, easy to read and not cut off.",
+            "The list shows Ada's request, with **Accept** and **Decline**.",
+            "After you close the list, the number is gone."
+          ]
+        },
+        {
+          "title": "Opening the person's profile from the list, then going back",
+          "before": "Ada's request is still in the list. Don't accept or decline it before this test.",
+          "steps": [
+            "In **your** browser, on **Profile**, click the bell, then click Ada's name.",
+            "In the card that opens, choose **View full profile**.",
+            "Use your browser's Back button."
+          ],
+          "expected": [
+            "Ada's full profile page is what you see. The **Notifications** window isn't covering it.",
+            "Back returns you to **Profile** with the **Notifications** window open again."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other screens",
+      "tests": [
+        {
+          "title": "Both screens fit a narrow phone and the dark theme",
+          "why": "Changed since commit `ed81414`: there are now three buttons to fit, and Today is included.",
+          "steps": [
+            "On a phone held upright, or with a computer window made as narrow as it goes, open **Profile**, then **Today**.",
+            "Click the gear, choose **Display & Theme**, and pick the **Dark** theme.",
+            "Look at **Profile** and **Today** again."
+          ],
+          "expected": [
+            "On both screens, the gear, bell and X fit in one row without overlapping or being cut off.",
+            "In the dark theme, all three buttons are easy to see."
+          ]
+        },
+        {
+          "title": "In a right-to-left language, the buttons switch sides",
+          "why": "Changed since commit `ed81414`: there are now three buttons, and Today is included.",
+          "steps": [
+            "In **Settings**, change the language to Arabic (العربية).",
+            "Open **Profile**, then **Today**.",
+            "Change the language back to English."
+          ],
+          "expected": [
+            "On both screens the three buttons are at the top left, with the X nearest the edge. Today's greeting starts from the right."
+          ]
+        },
+        {
+          "title": "The demo frame on showcase pages has no bell",
+          "why": "Changed since commit `ed81414`: the last plan expected this to fail, because the bell showed there and did nothing. The new commits were meant to fix it.",
+          "steps": [
+            "On a computer, open https://alpha.seedbible.org/b/claude_project-thread-ad0fru/c40d65ab6e72f7f0488f3f81e8e682a361bff146?embed=showcase-desktop",
+            "Click the round picture at the bottom of the left sidebar.",
+            "Click the gear."
+          ],
+          "expected": [
+            "**Profile** has a gear and an X, but no bell.",
+            "The gear opens **Settings** in the left sidebar."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Custom Branding",
+      "intro": "Skip a test here if you don't have what it needs.",
+      "tests": [
+        {
+          "title": "The made-up Today on a showcase page has no gear that does nothing",
+          "why": "New since commit `ed81414`. Expected to fail on this commit. A note in the code says a showcase page's Today has no settings button, but at this commit the gear shows there, and clicking it opens nothing.",
+          "before": "You need a showcase page: a sample page made for a ministry, with an address like `/en/showcase/…`, opened on this preview build. Ask the pull request's author for one, or mark this Skip.",
+          "steps": [
+            "Open the showcase page and scroll to the picture of the Today screen that greets a made-up reader (such as Jordan).",
+            "Look at the top right of that Today screen. If there's a gear, click it."
+          ],
+          "expected": [
+            "There is no gear there; or, if there is one, clicking it opens **Settings**."
+          ]
+        },
+        {
+          "title": "On a phone, a branding's logo sits in the row with the date",
+          "why": "New since commit `ed81414`. ",
+          "before": "You need a Custom Branding that has a logo. If you don't have one, mark this Skip.",
+          "steps": [
+            "Signed in, with that Custom Branding active, open **Today** on a phone (or a very narrow window)."
+          ],
+          "expected": [
+            "The logo, the date and the three buttons share the top row. The greeting is on its own line below, starting at the screen's edge rather than after the logo."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Today's Welcome screen has no gear",
+          "why": "The pull request leaves the gear out here to keep the screen clear.",
+          "steps": [
+            "In a new private window, signed out, open the preview link and open **Today**."
+          ],
+          "expected": [
+            "You see the Welcome screen, with no gear and no X."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The update notice (\"Seed Bible was updated to version …\") as a source of the number on the bell. It only appears when moving from one release to a newer one, which can't be done on one preview build.",
+    "That a screen reader still announces \"Profile\" when the page opens. The title is hidden from view on purpose; automated tests check it's still there.",
+    "The bell's code moving to its own folder, and the changes to the project's documentation. Nothing on screen depends on them beyond the tests above."
+  ]
+}
