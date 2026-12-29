@@ -1,0 +1,303 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add live session management for Custom Branding",
+  "summary": "People who edit a Custom Branding can now prepare a shared session with a title, description, stream link and picture, start it for a large group, and have it show as live to everyone using that branding (on its logo and on its Today screen). Four tests are expected to fail on this commit: the one where the host reloads before ending the session, the one where a co-host ends it, the one about pressing Start twice, and the one about keeping your place after Keep editing. Their notes say why, so a failure there isn't your mistake.",
+  "generatedAt": "2026-12-29T20:57:45Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2454,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2454",
+    "branch": "claude/laughing-ritchie-t0vh46",
+    "commit": "a4c1309a9b2be529cc546bd8c2fba693c3188067"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_laughing-ritchie-t0vh46/a4c1309a9b2be529cc546bd8c2fba693c3188067",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build on a computer and sign in",
+      "body": "Use the preview link above in any up-to-date browser. Open **Profile** (the round picture at the bottom of the left sidebar), choose **Log in**, and sign in with an email code. You need an inbox you can check. If the preview shows an error or doesn't load, wait a few minutes and reload. If the page looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac. The tests call this the **host's** browser."
+    },
+    {
+      "title": "Make a Custom Branding with a logo",
+      "body": "In **Profile**, open **Your content**, choose **Create**, then **Custom Branding**. In **General**, name it `Grace Test Church` and use **Upload a logo** to add any picture. Choose **Save** at the top."
+    },
+    {
+      "title": "Add the Live now section to its Today screen",
+      "body": "In the same editor, open **Today screen**, choose **Add a section for your church**, and pick **Live now**. Choose **Save**. It says nothing is live right now, which is correct."
+    },
+    {
+      "title": "Open the branding as a visitor",
+      "body": "In the editor, choose **Share** at the top to copy the branding's link. Paste it into a private/incognito window and stay signed out. The tests call this the **visitor's** window. Check that the link starts with the same address as the preview link; if it starts with `https://seedbible.org` instead, replace that part with the preview address."
+    },
+    {
+      "title": "Know how to get back to the Live page",
+      "body": "In the host's browser: **Profile**, **Your content**, open **Grace Test Church**, then choose **Live** in the list on the left."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Preparing a session",
+      "tests": [
+        {
+          "title": "The Live page explains itself and starts empty",
+          "steps": [
+            "In the host's browser, open the **Live** page of **Grace Test Church**."
+          ],
+          "expected": [
+            "There is a short explanation, a **New session** button, and a **Live now** heading with `No sessions are running.` under it."
+          ]
+        },
+        {
+          "title": "A session can't be saved without a title or with a bad stream link",
+          "steps": [
+            "Choose **New session**.",
+            "Leave everything empty and choose **Save draft**.",
+            "Type `Sunday service` as the **Title** and `not a link` as the **Stream link**, then choose **Save draft** again."
+          ],
+          "expected": [
+            "The first time, `Give the session a title.` appears by the Title field.",
+            "The second time, a message by the Stream link asks for a link to a website.",
+            "You stay on the same page both times, with what you typed still there."
+          ]
+        },
+        {
+          "title": "A draft keeps everything you filled in, and visitors don't see it",
+          "steps": [
+            "Change the **Stream link** to `https://www.youtube.com/watch?v=jfKfPfyJRdk`.",
+            "Type `Reading through John together` as the **Description**.",
+            "Add any picture under **Thumbnail**, then choose **Save draft**.",
+            "Look at the **Live** page, then choose the pencil on the draft and look at the fields. Choose **Cancel**.",
+            "In the visitor's window, open **Today** and wait a minute."
+          ],
+          "expected": [
+            "A **Draft saved** message appears, and the session is listed under **Drafts** with its picture and description.",
+            "The pencil opens the draft with everything you filled in.",
+            "The visitor sees nothing about the session: no **Live now** section, and no **Live** badge on the logo."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Going live",
+      "intro": "These follow on from the draft made above. Do them in order.",
+      "tests": [
+        {
+          "title": "Starting a draft opens the session and moves the draft to Live now",
+          "before": "The `Sunday service` draft from the tests above exists.",
+          "steps": [
+            "In the host's browser, on the **Live** page, choose **Start** on the draft (press it once).",
+            "Wait for the Bible to show, then go back to the **Live** page."
+          ],
+          "expected": [
+            "The editor closes and a shared session opens in a new tab, titled `Sunday service` in the sidebar.",
+            "On the **Live** page, the session is under **Live now**, says when it started, and is no longer under **Drafts**."
+          ]
+        },
+        {
+          "title": "Visitors see that the branding is live",
+          "steps": [
+            "In the visitor's window, open **Today** and wait up to a minute.",
+            "Look at the **Live now** section and at the branding's logo in the sidebar.",
+            "Click the logo."
+          ],
+          "expected": [
+            "**Live now** shows the title, description and picture, with **Join** and **Watch the stream**.",
+            "The logo has a colored ring and a **Live** badge.",
+            "Clicking the logo opens a card that lists the session first, with **Join** and **Watch the stream**."
+          ]
+        },
+        {
+          "title": "A visitor joins and follows the host",
+          "steps": [
+            "In the visitor's window, choose **Join** in the **Live now** section.",
+            "In the host's browser, open **John 3** in the session's tab.",
+            "In the visitor's window, try to go to another chapter."
+          ],
+          "expected": [
+            "The visitor leaves Today and lands in the shared session, still with the branding's look.",
+            "The visitor's page moves to **John 3** when the host does.",
+            "The visitor can't move the group to another chapter; the host stays on **John 3**."
+          ]
+        },
+        {
+          "title": "The stream is featured in Discover and plays there",
+          "steps": [
+            "In the visitor's window, still in the session, open **Discover**.",
+            "Click the picture with the play button at the top."
+          ],
+          "expected": [
+            "The session's picture, a **Live** label and `Sunday service` are at the top of Discover.",
+            "The video starts inside Seed Bible, and the picture shows **Playing**."
+          ]
+        },
+        {
+          "title": "The host can change the details while it's running",
+          "steps": [
+            "In the host's browser, on the **Live** page, choose the pencil on the running session.",
+            "Change the title to `Evening service` and the stream link to `https://example.org/stream`, then choose **Save changes**.",
+            "Look at the visitor's window: first the session's title in the sidebar and the top of **Discover**, then, after a minute, **Today**."
+          ],
+          "expected": [
+            "The host sees **Changes saved** and goes back to the list.",
+            "The visitor in the session sees `Evening service` within a few seconds.",
+            "In Discover, clicking the picture now opens `example.org` in a new browser tab, since that link isn't a video.",
+            "Today shows the new title within about a minute."
+          ]
+        },
+        {
+          "title": "The copied session link takes someone into the session with the branding",
+          "steps": [
+            "In the host's browser, on the **Live** page, choose the copy button on the running session.",
+            "Open the copied link in a different browser (if it starts with `https://seedbible.org`, replace that part with the preview address first)."
+          ],
+          "expected": [
+            "A message says the link was copied.",
+            "The link opens straight into the session, with the `Grace Test Church` logo and look."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Ending a session",
+      "intro": "A session that is over should move to Past sessions and stop showing as live to visitors.",
+      "tests": [
+        {
+          "title": "Ending the session takes it off the branding",
+          "before": "The session from the tests above is still running.",
+          "steps": [
+            "In the host's browser, close the session's tab in the sidebar, and choose **End session** if you're asked.",
+            "Open the **Live** page.",
+            "In the visitor's window, open **Today** and wait a minute."
+          ],
+          "expected": [
+            "The session's tab closes for the visitor too.",
+            "The session is listed under **Past sessions**, not **Live now**.",
+            "The visitor no longer sees a **Live now** section or a **Live** badge."
+          ]
+        },
+        {
+          "title": "It also ends properly when the host reloaded the page during the session",
+          "why": "The pull request says a session goes from draft to live to ended. The code at this commit only watches for the end on the page that started the session, so after a reload nothing marks it as over. Expected to fail.",
+          "steps": [
+            "In the host's browser, on the **Live** page, choose **New session**, type `Reload test` as the title, and choose **Start session**.",
+            "Once the session is open, reload the page in the host's browser and wait for the session to come back.",
+            "Close the session's tab, choosing **End session** if you're asked.",
+            "Open the **Live** page. In the visitor's window, open **Today** and wait a minute."
+          ],
+          "expected": [
+            "`Reload test` is under **Past sessions**, not **Live now**.",
+            "The visitor doesn't see `Reload test` as live, and the logo has no **Live** badge."
+          ]
+        },
+        {
+          "title": "It also ends properly when a co-host ends it",
+          "why": "The app offers to appoint a co-host when the host leaves. The code at this commit stops watching once the person who started the session has left. Expected to fail.",
+          "before": "Remove `Reload test` from the **Live** page first if it's still listed there, using its trash button.",
+          "steps": [
+            "In the host's browser, start a new session titled `Co-host test`.",
+            "In the visitor's window, open **Today**, wait for it to appear, and choose **Join**.",
+            "In the host's browser, close the session's tab. When asked, choose **Appoint a co-host** and pick the visitor.",
+            "In the visitor's window, close the session's tab, choosing **End session** if you're asked.",
+            "In the host's browser, open the **Live** page."
+          ],
+          "expected": [
+            "`Co-host test` is under **Past sessions**, not **Live now**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Edge cases",
+      "tests": [
+        {
+          "title": "Pressing Start twice still starts one session",
+          "why": "The Start button on a draft isn't turned off while the session is being set up. Expected to fail.",
+          "steps": [
+            "On the **Live** page, make a draft titled `Double test`.",
+            "Double-click its **Start** button quickly.",
+            "Look at the tabs in the sidebar, then end every `Double test` session."
+          ],
+          "expected": [
+            "Only one `Double test` session tab opens."
+          ]
+        },
+        {
+          "title": "Keep editing leaves the setup page usable",
+          "why": "If you back out of the unsaved changes question, the buttons stay stuck as if the session were still starting. Expected to fail.",
+          "steps": [
+            "Open the editor's **General** section, then turn off your Wi-Fi (or use airplane mode).",
+            "Change the branding's name to `Grace Test Church 2`.",
+            "Open **Live**, choose **New session**, type `Prompt test` as the title, and choose **Start session**.",
+            "In the **Unsaved changes** question, choose **Keep editing**, then turn your Wi-Fi back on.",
+            "Afterwards, change the branding's name back."
+          ],
+          "expected": [
+            "You're back on the setup page with `Prompt test` still filled in.",
+            "**Save draft** and **Start session** can be pressed again, and neither shows a spinner."
+          ],
+          "before": "Changes to a branding save by themselves after about 5 seconds, so this test goes offline to keep one unsaved."
+        },
+        {
+          "title": "Removing a draft or past session takes it off the list",
+          "steps": [
+            "On the **Live** page, choose the trash button on a draft or a past session.",
+            "Reload the page and open **Live** again."
+          ],
+          "expected": [
+            "The session disappears from the list and is still gone after the reload."
+          ]
+        },
+        {
+          "title": "The new pages fit a phone and the dark theme",
+          "before": "Start a session with a long title, such as `Sunday morning service with communion, baptisms and a visiting choir from across town`, plus a description and a picture. End it afterwards.",
+          "steps": [
+            "In the visitor's window, make the window as narrow as it goes (or open the branding's link on a phone), and look at **Today** and at the logo's card.",
+            "In **Settings**, under **Display & Theme**, choose **Dark** and look again.",
+            "In the host's browser, make the window narrow and look at the **Live** page and the setup page."
+          ],
+          "expected": [
+            "The long title wraps instead of running off the screen, and every button can be reached.",
+            "In the dark theme, the **Live** badge and all text are easy to read."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Ordinary shared sessions work as before",
+          "why": "Both kinds of session are now made by the same code.",
+          "steps": [
+            "In a private window without the branding, open the preview link and start a shared session the usual way.",
+            "Open its link in another browser, then move to another chapter as the host.",
+            "Close the session as the host."
+          ],
+          "expected": [
+            "The second browser joins, and there's no title and no **Watch the stream** button.",
+            "The session ends for both when the host closes it."
+          ]
+        },
+        {
+          "title": "A branding with nothing live looks the same as before",
+          "steps": [
+            "With no session running, open the branding's link in the visitor's window.",
+            "Click the logo, and open **Today**."
+          ],
+          "expected": [
+            "The logo has no ring or badge. It does what it did before: shows the About card, opens the website, or is just a picture, depending on what the branding has filled in.",
+            "Today has no **Live now** section."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A session dropping off Today 12 hours after it started, because it takes 12 hours to see. Automated tests cover it.",
+    "Two people from the same team editing the same draft at once. It needs two accounts sharing a branding and exact timing, so the code review looks at it instead.",
+    "The new Live colors offered to AI assistants that edit brandings, which can't be reached from the app."
+  ]
+}
