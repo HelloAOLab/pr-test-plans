@@ -1,0 +1,541 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "feat: center the desktop reader's title and set scripture in larger Source Serif",
+  "summary": "Since the last plan, five small fixes landed: the playlist editor keeps the chapter title on medium-width windows, a video above the text no longer cuts off the top buttons, the line spacing button is right for people who saved the old spacing, phones and Macs download the new font sooner, and the Twitch icon moved. As a whole, this change centers the book name and chapter number above the Bible text on a computer, on two lines as on a phone. It removes the line under them and moves the translation button to the end of the top buttons. On computers and phones alike, the Bible text is larger, has more space between lines, and uses a font called Source Serif.",
+  "generatedAt": "2026-12-30T22:04:28Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2553,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2553",
+    "branch": "feature/reader-device-match",
+    "commit": "a5ecd902cd71e32c9d52e207bba2dbf50d4daaf9"
+  },
+  "links": [
+    {
+      "label": "Issue 2395: Desktop reader: center the header, remove the rule, move the translation picker, larger text",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2395"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_reader-device-match/a5ecd902cd71e32c9d52e207bba2dbf50d4daaf9",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari in a **private or incognito window**, with the window as wide as your screen. Open https://alpha.seedbible.org/b/feature_reader-device-match/a5ecd902cd71e32c9d52e207bba2dbf50d4daaf9 . If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If the page looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, or Cmd+Shift+R on a Mac."
+    },
+    {
+      "title": "Don't sign in yet",
+      "body": "Stay signed out until a section asks you to sign in. A text size or font saved to your account would hide the new starting look."
+    },
+    {
+      "title": "Close the pop-ups",
+      "body": "Close anything that appears over the page, such as the tour, **Install App** (choose **Maybe later**) or the Christmas theme (choose **Not now**). They can appear a few seconds after the page loads."
+    },
+    {
+      "title": "Open Genesis 1",
+      "body": "Go to **Genesis 1** in the **Berean Standard Bible (BSB)**, with the app in English."
+    },
+    {
+      "title": "Open today's version to compare",
+      "body": "In a second private window, open https://seedbible.org at the same chapter. That's the old look, as long as this change hasn't been released yet. Close its pop-ups too."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The new look on a computer",
+      "intro": "What issue 2395 asked for.",
+      "tests": [
+        {
+          "title": "The book name and chapter number are centered on two lines",
+          "why": "The first two things issue 2395 asks for.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the top of Genesis 1 in the preview."
+              ],
+              "expected": [
+                "**Genesis** is on one line, with a large **1** on the line below it.",
+                "Both are centered over the column of Bible text, not over the whole window (the Discover box beside the text isn't counted).",
+                "No horizontal line is drawn under the title. The old version has one."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The translation button is last in the row at the top",
+          "why": "Issue 2395 asks for the translation picker at the far right of the quick tools, and for the quick tools to stay where they were.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the row of buttons at the top right of the reader."
+              ],
+              "expected": [
+                "The row reads, from left to right: save (star), bookmark, share, then **BSB**. If you have other quick tools, they come before **BSB** too.",
+                "**BSB** is at the far right."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Bible text is larger, more open, and in the new font",
+          "why": "Issue 2395 asks for larger text, more line spacing, and suggests the Source Serif font.",
+          "groups": [
+            {
+              "steps": [
+                "Compare the first few verses in the preview with the same verses in the old version."
+              ],
+              "expected": [
+                "The preview's text is clearly larger, with more space between the lines.",
+                "The preview's letters have small strokes at their ends (a serif font, like a printed book). The old version's letters are plain.",
+                "The text is comfortable to read, with nothing cut off or overlapping."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Clicking the title opens the book list",
+          "groups": [
+            {
+              "steps": [
+                "Click the word **Genesis** above the text."
+              ],
+              "expected": [
+                "The list of books opens."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Psalms**, then chapter **23**."
+              ],
+              "expected": [
+                "Psalm 23 opens, with its name and **23** centered on two lines."
+              ]
+            },
+            {
+              "steps": [
+                "Click the large **23** above the text."
+              ],
+              "expected": [
+                "The list of books opens again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The translation button opens the translation list",
+          "groups": [
+            {
+              "steps": [
+                "Close the book list if it's open.",
+                "Click **BSB** at the far right of the top row."
+              ],
+              "expected": [
+                "The list of translations opens."
+              ]
+            },
+            {
+              "steps": [
+                "Choose another English translation."
+              ],
+              "expected": [
+                "The chapter changes to the translation you chose, and the button shows its short name, still at the far right."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The title stays centered when the space changes",
+          "groups": [
+            {
+              "steps": [
+                "Go back to **Genesis 1** in the **BSB**.",
+                "Hide the Discover box beside the text with its X button."
+              ],
+              "expected": [
+                "The title is still centered over the Bible text."
+              ]
+            },
+            {
+              "steps": [
+                "Drag the edge of the window to make it narrower, a little at a time, until the page switches to its phone layout. Then make it wide again."
+              ],
+              "expected": [
+                "At every width, the title stays centered over the Bible text.",
+                "The buttons at the top never overlap the title or the text, and none are cut off."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A video above the text doesn't cover the top buttons",
+          "why": "New since commit `57c2bb7`. The video's box used to slice off the bottom edge of the buttons.",
+          "groups": [
+            {
+              "steps": [
+                "Make the window about two thirds of its full width, so there's no room for the Discover box beside the text. It moves below the text.",
+                "In **Genesis 1**, scroll down to the Discover box and click the Bible Project item **God Bringing Order and Beauty Out of Darkness and Disorder**.",
+                "Scroll to the top of the page."
+              ],
+              "expected": [
+                "The video plays above the chapter's title.",
+                "The buttons above the video are whole. The gray **BSB** button is rounded at the bottom as well as the top."
+              ]
+            },
+            {
+              "steps": [
+                "Close the video with its X button, then make the window wide again."
+              ],
+              "expected": [
+                "The video is gone, and the title is centered over the text."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "It looks right in dark mode",
+          "groups": [
+            {
+              "steps": [
+                "Click the gear (**Settings**) at the bottom left, then **Display & Theme**.",
+                "Choose a dark theme, then look at the reader."
+              ],
+              "expected": [
+                "The book name, chapter number, text and **BSB** button are all easy to read on the dark background."
+              ]
+            },
+            {
+              "steps": [
+                "Switch back to a light theme."
+              ],
+              "expected": [
+                "The reader has a light background again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A right-to-left Bible is mirrored",
+          "groups": [
+            {
+              "steps": [
+                "Click the translation button and choose an Arabic or Hebrew translation."
+              ],
+              "expected": [
+                "The title is centered over the text on two lines.",
+                "The row of buttons is on the left, with the translation button at the far left.",
+                "The Bible text is clear and easy to read, in a font that suits the language."
+              ]
+            },
+            {
+              "steps": [
+                "Click the translation button and choose the **BSB** again."
+              ],
+              "expected": [
+                "The text is in English and the buttons are back on the right."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Text settings",
+      "setup": [
+        {
+          "title": "Open the text settings",
+          "body": "Click the gear (**Settings**) at the bottom left, then **Display & Theme**. The controls are under **Scripture settings**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The new font is in the list, and the old one can be chosen",
+          "groups": [
+            {
+              "steps": [
+                "Find **Scripture Font** and open its list."
+              ],
+              "expected": [
+                "The list includes both **Source Serif 4** and **Plus Jakarta Sans**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Plus Jakarta Sans**."
+              ],
+              "expected": [
+                "**Plus Jakarta Sans** changes the Bible text and the title to the plain font."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Source Serif 4**."
+              ],
+              "expected": [
+                "**Source Serif 4** changes them to the book-style font."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Default**."
+              ],
+              "expected": [
+                "**Default** gives the new starting look again: Bible text in the book-style font."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Text size and line spacing still work",
+          "why": "The pull request says only one larger size is left; this is on purpose.",
+          "groups": [
+            {
+              "steps": [
+                "Click the larger **A** once."
+              ],
+              "expected": [
+                "The larger **A** makes the text slightly bigger, and then can't be clicked again: only one size is left above the new starting size."
+              ]
+            },
+            {
+              "steps": [
+                "Click the smaller **A** several times."
+              ],
+              "expected": [
+                "The smaller **A** makes the text smaller with each click."
+              ]
+            },
+            {
+              "steps": [
+                "Click the line spacing button (three lines) four times, pausing after each click."
+              ],
+              "expected": [
+                "Each click on the line spacing button changes the space between lines, and the fourth brings back the spacing you began with."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Your own choices are kept after a reload",
+          "before": "Continue from the test above.",
+          "groups": [
+            {
+              "steps": [
+                "Set the font to **Roboto** and click the smaller **A** twice.",
+                "Click the line spacing button once.",
+                "Reload the page."
+              ],
+              "expected": [
+                "The page comes back with the Roboto font, the smaller size and the line spacing you chose, not the new starting look."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The line spacing button is right for someone who saved the old spacing",
+          "why": "New since commit `57c2bb7`. The old standard spacing is no longer a choice, and the button used to show the wrong icon for it.",
+          "before": "This needs an account, and https://seedbible.org must still be the old version. If its Bible text is already in the new book-style font, mark this test **Skip**.",
+          "groups": [
+            {
+              "steps": [
+                "In the window with https://seedbible.org , sign in: click the round profile icon at the bottom of the side panel and enter an email you can check. You'll be sent a code.",
+                "Click the gear (**Settings**), then **Display & Theme**. Under **Scripture settings**, click the line spacing button (three lines) four times, pausing after each click. Then rest the mouse on it."
+              ],
+              "expected": [
+                "A small label says \"Line spacing: 1.7\". That's the old standard spacing, now saved to your account. If it shows another number, keep clicking until it says 1.7."
+              ]
+            },
+            {
+              "steps": [
+                "In the preview's window, sign in with the same email.",
+                "Open **Settings**, then **Display & Theme**, and rest the mouse on the line spacing button."
+              ],
+              "expected": [
+                "The label says \"Line spacing: 1.7\", so your saved choice was kept.",
+                "The three lines in the button have some space between them; they aren't at their closest."
+              ]
+            },
+            {
+              "steps": [
+                "Click the line spacing button once, then rest the mouse on it."
+              ],
+              "expected": [
+                "The label says \"Line spacing: 2\", and the lines in the button and in the Bible text are further apart."
+              ]
+            },
+            {
+              "steps": [
+                "Sign out of the preview."
+              ],
+              "expected": [
+                "The round profile icon is back at the bottom of the side panel, with nobody signed in."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Open the preview on a phone",
+          "body": "Open https://alpha.seedbible.org/b/feature_reader-device-match/a5ecd902cd71e32c9d52e207bba2dbf50d4daaf9 in a private tab on a phone, and close the pop-ups. Go to **Genesis 1** in the **BSB**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The phone gets the new text, and its header is unchanged",
+          "why": "The pull request says the text changes apply to phones on purpose.",
+          "groups": [
+            {
+              "steps": [
+                "Compare the preview with https://seedbible.org in another private tab on the phone."
+              ],
+              "expected": [
+                "The Bible text is larger, more open and in the book-style font.",
+                "The title and the row of buttons at the top look the same as in the old version."
+              ]
+            },
+            {
+              "steps": [
+                "Swipe left to go to Genesis 2, then swipe back."
+              ],
+              "expected": [
+                "While you swipe, the next chapter's title and text already have the new look, and nothing jumps when the page settles."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists, side-by-side reading and the tour",
+      "intro": "Things that share the reader's header. The author said they hadn't checked the playlist and split-view ones by eye.",
+      "setup": [
+        {
+          "title": "Sign in to the preview on the computer",
+          "body": "In the preview's private window, click the round profile icon at the bottom of the side panel and sign in with an email you can check. You'll be sent a code. If your account already has a text size or font saved, the text may look different from the new starting look; that's fine for these tests."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Editing a playlist's passage shows the hint and the translation button",
+          "before": "Make the browser window as wide as your screen.",
+          "groups": [
+            {
+              "steps": [
+                "Next to the Bible text, in the Discover box, click **Create**, then **Playlist**.",
+                "Click **+** (**Add a step**) and add a scripture step for `John 3:16`. Open that step so the chapter shows.",
+                "Scroll the chapter to its top."
+              ],
+              "expected": [
+                "The top row shows \"Tap the first word, then the last, to highlight or comment.\" followed by a small translation button at the far right.",
+                "**John** and **3** are centered on two lines under that row.",
+                "Nothing in the row overlaps or is cut off."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The playlist editor keeps the chapter title on a medium-width window",
+          "why": "New since commit `57c2bb7`. At this width the title was missing, and with it the way to open the book list.",
+          "before": "Continue from the test above, with the `John 3:16` step in the playlist.",
+          "groups": [
+            {
+              "steps": [
+                "Make the browser window about half as wide as a laptop screen, until the editor shows one thing at a time instead of the list beside the chapter.",
+                "Open the `John 3:16` step if the chapter isn't showing, and scroll to the top of it."
+              ],
+              "expected": [
+                "**John** and **3** are centered on two lines above the text."
+              ]
+            },
+            {
+              "steps": [
+                "Click the word **John** above the text."
+              ],
+              "expected": [
+                "The list of books opens."
+              ]
+            },
+            {
+              "steps": [
+                "Close the book list and make the window wide again."
+              ],
+              "expected": [
+                "The list of steps is beside the chapter again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Note and comparison steps keep their titles at the start of the row",
+          "before": "Continue from the tests above.",
+          "groups": [
+            {
+              "steps": [
+                "In the same playlist, add a note step. Give it the title `Welcome` and type a sentence.",
+                "Add a compare step with `Genesis 1:1` and `John 1:1`.",
+                "Save the playlist, then play it and go through the steps."
+              ],
+              "expected": [
+                "The note's title is at the top left, in line with the buttons.",
+                "The comparison's title is also at the top left, with the two passages side by side below it.",
+                "The John 3 step has its book name and number centered over the text."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Two chapters side by side each have their own title",
+          "groups": [
+            {
+              "steps": [
+                "Close the playlist.",
+                "Click **Select pane layout** at the top of the side panel and choose **Two vertical panes**.",
+                "Open a chapter in the second pane."
+              ],
+              "expected": [
+                "Each pane has its own title centered over its own text.",
+                "Each pane has its own row of buttons, with its translation button last, and nothing is cut off."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Select pane layout** and choose **Single pane**."
+              ],
+              "expected": [
+                "One chapter fills the reader again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The tour still opens the book list",
+          "why": "The tour opens the list by clicking the title, which this change moved.",
+          "groups": [
+            {
+              "steps": [
+                "Click the gear (**Settings**), then **Launch tutorial**.",
+                "Click **Next** until you've seen the steps about books and Bible texts."
+              ],
+              "expected": [
+                "The list of books opens by itself for the first steps, and closes when the tour moves on."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Twitch extension's icon: it now sits after the translation button at the top on a computer, instead of on a line of its own. Seeing it needs a live Twitch session. An automated test covers where it goes.",
+    "The first visit after this change is released, for someone who already uses Seed Bible: the text may show at the old size for a moment and then grow. It can happen once on each device, so it's hard to repeat by hand.",
+    "Which font file phones and Macs download early. An automated test covers it.",
+    "The stand-in fonts shown for a moment while Source Serif downloads. They were measured by the author and are checked by automated tests.",
+    "Custom Brandings (a church's or ministry's own version of Seed Bible) that never chose a font for the Bible text also get Source Serif."
+  ]
+}
