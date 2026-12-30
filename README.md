@@ -86,6 +86,8 @@ Each group:
 
 Start a new group whenever there's something to check. A step with nothing to check goes in the same group as the next step that has something. A simple test is just one group.
 
+A last step that only puts things back, like "Turn Wi-Fi back on", gets its own group, with a result that shows things are back to normal. In the group before it, testers would undo what they're meant to look at before reaching "You should see".
+
 Don't number tests or steps yourself. The page numbers tests T1, T2, … in reading order, and steps 1, 2, … through the whole test (the steps above show as 1, 2 and 3).
 
 Text fields are plain text with three extras: `` `code` ``, `**bold**`, and bare `https://` links. HTML is shown as literal text, and every link must be `https://`.
