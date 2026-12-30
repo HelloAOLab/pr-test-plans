@@ -1,0 +1,393 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "Add share sheet to Custom Branding with embed option",
+  "summary": "Choosing **Share** on a Custom Branding now opens the same share window used for passages: copy the link, send it with your device's share menu, show a QR code, or get code that embeds the Custom Branding on a website. Before, **Share** copied the link straight away and offered nothing else. The last test, about Analytics, may well fail: from reading the code, looking at the embed preview seems to count as a visit, so a fail there isn't your mistake.",
+  "generatedAt": "2026-12-30T21:59:38Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2562,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2562",
+    "branch": "claude/youthful-franklin-ym4nba",
+    "commit": "1419c07418b9734ca5a36194145ec53cb207ac4e"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_youthful-franklin-ym4nba/1419c07418b9734ca5a36194145ec53cb207ac4e",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use the **Open the preview build** button above in Chrome, Edge or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Open **Settings** (the gear icon) and sign in with an email address whose inbox you can check. The app emails you a code. You need an account to make a Custom Branding."
+    },
+    {
+      "title": "Use English and the light theme",
+      "body": "Check that the app is in English. Open **Settings**, then **Display & Theme**, and choose **Light**. A new Custom Branding starts from the theme you're using, and the tests expect it to start with a light one."
+    },
+    {
+      "title": "Make a test Custom Branding",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**. Its editor opens. Under **General**, set **Name** to `Grace Test`, and upload any small picture under **Logo**, so you can recognize this Custom Branding later. Choose **Save**. (The editor also saves by itself a few seconds after a change. If **Save** can't be clicked, everything is already saved.) Use a test Custom Branding, not one a real ministry uses."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The share window",
+      "intro": "The main point of the change.",
+      "tests": [
+        {
+          "title": "Share in the editor opens the share window instead of copying",
+          "before": "The `Grace Test` editor is open and saved.",
+          "groups": [
+            {
+              "steps": [
+                "Copy any other text first, for example the word `banana` from a note or search box.",
+                "In the editor's top bar, choose **Share**."
+              ],
+              "expected": [
+                "A window titled **Share** opens over the editor.",
+                "It lists **Copy Custom Branding link** and **Embed** (with **Add this Custom Branding to a website** under it).",
+                "Below the list is **Share via QR** with a QR code.",
+                "Nothing in the list mentions starting or sharing a session.",
+                "No message says a link was copied."
+              ]
+            },
+            {
+              "steps": [
+                "Close the window with its X, then paste into any text box outside the app, such as an empty email."
+              ],
+              "expected": [
+                "`banana` is pasted, not a link."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Copy Custom Branding link copies a link that opens it",
+          "before": "The `Grace Test` editor is open.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Share**, then **Copy Custom Branding link**."
+              ],
+              "expected": [
+                "The window closes.",
+                "A message says **Custom Branding link copied to clipboard**."
+              ]
+            },
+            {
+              "steps": [
+                "Open a new private/incognito window, paste the link into the address bar and press Enter."
+              ],
+              "expected": [
+                "Seed Bible opens with your `Grace Test` logo, without you signing in."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Share works from the list of Custom Brandings too",
+          "groups": [
+            {
+              "steps": [
+                "Close the editor. Go to **Your content** and find `Grace Test` under **Branding**.",
+                "Choose the **⋯** button on its card (**Custom Branding options**), then **Share**."
+              ],
+              "expected": [
+                "The same **Share** window opens, with **Copy Custom Branding link**, **Embed** and a QR code.",
+                "No message says a link was copied."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The QR code opens the Custom Branding",
+          "before": "You have a phone with a camera.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Share** window for `Grace Test` again and look at the QR code area."
+              ],
+              "expected": [
+                "It says **Let others scan to open this Custom Branding.** and **Opens this Custom Branding on their phone.**",
+                "It says **Scan to open**, not \"Scan to join\"."
+              ]
+            },
+            {
+              "steps": [
+                "Click the QR code."
+              ],
+              "expected": [
+                "A larger QR code opens in a window titled **Scan to open**."
+              ]
+            },
+            {
+              "steps": [
+                "Scan it with your phone's camera and open the link."
+              ],
+              "expected": [
+                "Seed Bible opens on the phone with your `Grace Test` logo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Share via… sends the same link",
+          "before": "Not every browser has this. Firefox on a computer doesn't show **Share via…**; if yours doesn't, do this test on a phone or mark it Skip.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Share** window for `Grace Test` and choose **Share via…**."
+              ],
+              "expected": [
+                "The Seed Bible window closes and your device's own share menu opens."
+              ]
+            },
+            {
+              "steps": [
+                "Send it to yourself, for example by email or a message, and open the link you receive."
+              ],
+              "expected": [
+                "Seed Bible opens with your `Grace Test` logo."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Share via…** again, then cancel your device's share menu."
+              ],
+              "expected": [
+                "You're back in Seed Bible, with no error message."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Embedding on a website",
+      "intro": "The new Embed screen for a Custom Branding.",
+      "tests": [
+        {
+          "title": "The preview shows this Custom Branding, and only the themes it has",
+          "before": "`Grace Test` has only the one light theme it started with, and is saved. If you were using a dark theme when you made it, open **Themes** in its editor, open the theme, and choose **Light** under **Based on**.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Share** window for `Grace Test` and choose **Embed**."
+              ],
+              "expected": [
+                "A small working Bible reader appears at the top, with your `Grace Test` logo and light colors.",
+                "Under it are a **Theme** dropdown set to **System**, a box of code, and a **Copy** button."
+              ]
+            },
+            {
+              "steps": [
+                "Open the **Theme** dropdown."
+              ],
+              "expected": [
+                "It offers **System** and **Light** only. **Dark** isn't there, because this Custom Branding has no dark theme."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Back** at the top of the window."
+              ],
+              "expected": [
+                "You're back at the list with **Copy Custom Branding link** and **Embed**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Adding a dark theme adds Dark to the Embed choices",
+          "before": "The test above is done.",
+          "groups": [
+            {
+              "steps": [
+                "Open `Grace Test` in the editor and choose **Themes**, then **Add theme**.",
+                "Under **Based on**, choose **Dark**. Choose **Save**, or wait until **Save** can't be clicked, which means it's saved.",
+                "Choose **Share**, then **Embed**, and open the **Theme** dropdown."
+              ],
+              "expected": [
+                "It now offers **System**, **Light** and **Dark**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Dark**."
+              ],
+              "expected": [
+                "The preview reloads with a dark background and light text."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Light**."
+              ],
+              "expected": [
+                "The preview reloads with a light background and dark text."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The code works on another page",
+          "before": "The Embed screen for `Grace Test` is open, with **Dark** chosen.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Copy**."
+              ],
+              "expected": [
+                "A message says **Copied**. The window stays open."
+              ]
+            },
+            {
+              "steps": [
+                "Paste into a plain text editor (Notepad, or TextEdit on a Mac)."
+              ],
+              "expected": [
+                "The text starts with `<iframe` and contains `title=\"Grace Test\"`."
+              ]
+            },
+            {
+              "steps": [
+                "Go to https://www.w3schools.com/html/tryit.asp?filename=tryhtml_iframe_height_width, which lets you try out website code. Replace everything in the box on the left with the code you copied, and choose **Run**."
+              ],
+              "expected": [
+                "A small Bible reader appears on the right, with your `Grace Test` logo and dark colors."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Embed uses the Custom Branding you're sharing, not the one you're using",
+          "why": "The share window must not pick up the look that's on screen.",
+          "before": "You need the link from \"Copy Custom Branding link copies a link that opens it\".",
+          "groups": [
+            {
+              "steps": [
+                "In **Your content**, choose **Create**, then **Custom Branding**. Name this one `Second Test`, add no logo, and save it. Close the editor.",
+                "In the same signed-in browser, open the link to `Grace Test` that you copied earlier."
+              ],
+              "expected": [
+                "Seed Bible opens with the `Grace Test` logo."
+              ]
+            },
+            {
+              "steps": [
+                "Go to **Your content**, open the **⋯** menu on `Second Test`, choose **Share**, then **Embed**."
+              ],
+              "expected": [
+                "The preview has no `Grace Test` logo.",
+                "The code contains `title=\"Second Test\"`."
+              ]
+            },
+            {
+              "steps": [
+                "Close the window and open the preview build again from the button at the top of this plan."
+              ],
+              "expected": [
+                "Seed Bible opens without the `Grace Test` logo."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Open the preview on your phone",
+          "body": "Open https://alpha.seedbible.org/b/claude_youthful-franklin-ym4nba/1419c07418b9734ca5a36194145ec53cb207ac4e in your phone's browser and sign in with the same account. A very narrow browser window on a computer also works."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Sharing and embedding from a phone",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content** and tap `Grace Test` to open its editor. Scroll to the bottom of the list of sections and tap **Share**."
+              ],
+              "expected": [
+                "The **Share** window slides up from the bottom, with **Copy Custom Branding link** and a QR code.",
+                "**Embed** isn't in the first list; there's a **More options** button under the QR code."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **More options**, then **Embed**."
+              ],
+              "expected": [
+                "The preview, the **Theme** dropdown and the code fit the width of the screen, and **Copy** can be reached."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Copy**."
+              ],
+              "expected": [
+                "A message says **Copied**."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Sharing a passage still works as before",
+          "groups": [
+            {
+              "steps": [
+                "On the computer, open **John 3** in the reader and choose **Share** in the toolbar."
+              ],
+              "expected": [
+                "The **Share** window still offers **Start and share session** and **Embed**, with **Add this passage to a website** under **Embed**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Embed** and open the **Theme** dropdown."
+              ],
+              "expected": [
+                "The preview shows **John 3**.",
+                "The dropdown offers **System** and all of the app's themes, including **Light** and **Dark**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Your own Embed previews don't count as visits in Analytics",
+          "why": "The Analytics screen says \"Your own previews while editing aren't counted.\" The new Embed preview opens the Custom Branding's real link inside the editor, and nothing in the code at this commit seems to leave it out, so this may fail.",
+          "before": "This takes about 25 minutes, mostly waiting. Use a brand-new Custom Branding whose link nobody has opened. If **Analytics** says it isn't available on this server, mark this test Blocked.",
+          "groups": [
+            {
+              "steps": [
+                "Create a Custom Branding named `Count Test` and save it.",
+                "Choose **Share**, then **Embed**. Switch the **Theme** dropdown back and forth four times, letting the preview load each time. Don't open its link anywhere else.",
+                "Close the window and wait 25 minutes, because the numbers take up to 20 minutes to update.",
+                "Reload the page, open the `Count Test` editor and choose **Analytics**."
+              ],
+              "expected": [
+                "Page views and unique users are both 0, or it says **No visits**."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A Custom Branding with its own web address (such as bible.yourchurch.org): sharing should give that address on its own, and the embed code should use it too. Setting one up needs a domain you own, so automated tests cover the code instead.",
+    "The messages for when copying the link is blocked by the browser, or a QR code can't be made. These are hard to cause by hand; automated tests cover the copying one.",
+    "Other languages: only the English wording was added, so the new text shows in English until translators add it."
+  ]
+}
