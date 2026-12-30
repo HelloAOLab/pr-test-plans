@@ -577,6 +577,12 @@ textarea {
   display: grid;
   gap: 4px;
 }
+/* Sits under the steps it belongs to, lined up with their text. */
+.group-expected {
+  margin-left: 1.4em;
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+}
 .before {
   font-size: 14px;
   background: var(--surface-2);
