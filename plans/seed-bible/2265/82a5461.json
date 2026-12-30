@@ -1,0 +1,468 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Improve keyboard accessibility across Discover and content lists",
+  "summary": "Since the last plan (commit `063231e`), the branch was brought up to date with the newest `develop`, so the translation list now takes one Tab press to enter and the arrow keys move inside it, and the ⓘ info icon was fixed. Overall, the PR makes several mouse-only lists work with the keyboard (Tab to move, Enter or Space to press): the translation list, Discover notes and videos, reading plan rows in Your content, the reading history squares and year picker on Today, and chat message times. Four tests are expected to fail at this commit, and that isn't your mistake: \"Home and End jump to the ends of the translation list\", \"A video with a row to itself shows its picture beside the text\", \"On a phone, tapping a day square doesn't leave its date behind\", and \"The whole 'Seed Bible's default' row can be clicked\".",
+  "generatedAt": "2026-12-30T14:52:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2265,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2265",
+    "branch": "feature/2186",
+    "commit": "82a54617d041c4c0cee08e5d09b7728511e6a2c5"
+  },
+  "links": [
+    {
+      "label": "Issue 2186: Translation list, Discover notes and other list rows only respond to a mouse click",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2186"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_2186/82a54617d041c4c0cee08e5d09b7728511e6a2c5",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a keyboard",
+      "body": "These tests are about using the app with the keyboard, so use a desktop or laptop browser (Chrome is best; Firefox too if you have it). Make the browser window wide, not phone-sized."
+    },
+    {
+      "title": "Open the preview",
+      "body": "Open the preview build link above. If it shows an error or doesn't load, wait a few minutes and reload: it may still be deploying. If the app looks like an older version, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac). On a first visit the app shows a few cards (a tour, a Christmas theme, installing the app, saving a translation offline). Close each one with **No, thanks**, **Not now** or **Maybe later** before you start, because they take over the keyboard while they're open."
+    },
+    {
+      "title": "Sign in",
+      "body": "Click the person icon at the bottom of the sidebar and sign in with your email (you'll get a code by email, so have your inbox open). Signing in is needed for reading plans, reading history and Custom Branding."
+    },
+    {
+      "title": "How keyboard testing works",
+      "body": "**Tab** moves to the next thing you can press, **Shift+Tab** moves back one. Whatever has focus shows an outline (usually a coloured ring) around it. **Enter** or **Space** presses it. When a step says \"Tab to X\", press Tab repeatedly until X has the outline. Don't use the mouse during a keyboard test unless the step says so."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Translation list",
+      "intro": "The list that opens from the translation name at the top of the reader (for example **BSB**).",
+      "tests": [
+        {
+          "title": "A language in the translation list can be opened and closed with the keyboard",
+          "why": "Changed since commit `063231e`: the whole list is now one Tab stop, so you reach the languages with the arrow keys. This is issue 2186's most important ask: a keyboard user couldn't change translation at all.",
+          "steps": [
+            "Click the translation name beside the chapter heading at the top of the reader (for example **BSB**). The book picker opens with the translation list on top of it. If a card about saving translations appears, choose **Done**.",
+            "Press **Tab** until a translation or language heading inside the list has an outline (usually the current translation). Then press the **Down arrow** until the heading of a closed language (one with no translations showing under it, for example **Español**) has the outline.",
+            "Press **Enter**, then **Enter** again.",
+            "Press **Space**, then **Space** again."
+          ],
+          "expected": [
+            "The language heading shows a clear outline when it has focus.",
+            "The first Enter opens the language and shows its translations; the second Enter closes it again.",
+            "Space does the same: one press opens it, the next closes it. If you have Firefox, check this there too.",
+            "The list looks the same as before this change: no grey button boxes or borders around the rows."
+          ]
+        },
+        {
+          "title": "Arrow keys move through the translation list without changing chapter",
+          "before": "The translation list is open with one language opened (previous test).",
+          "steps": [
+            "Note the chapter the reader shows (for example **John 3**).",
+            "Tab into the list, so a language heading or a translation has an outline.",
+            "Press the **Down arrow** a few times, then the **Up arrow** a few times."
+          ],
+          "expected": [
+            "The outline moves down and up through the language headings and translations, one row per press.",
+            "The chapter in the reader stays the same, and the Discover search does not open."
+          ],
+          "why": "Changed since commit `063231e`: you now Tab into the list once and move with the arrow keys."
+        },
+        {
+          "title": "A translation can be picked with the keyboard",
+          "before": "The translation list is open with a language opened.",
+          "steps": [
+            "Tab into the list, then use the **Up** and **Down arrow** keys to move to a translation that isn't the current one.",
+            "Press **Enter**.",
+            "Open the translation list again, move to a different translation, and press **Space**."
+          ],
+          "expected": [
+            "After Enter, the reader switches to that translation (the name at the top changes and the text changes).",
+            "Space picks a translation the same way Enter does."
+          ],
+          "why": "Changed since commit `063231e`: you now move to a translation with the arrow keys only."
+        },
+        {
+          "title": "Home and End jump to the ends of the translation list",
+          "why": "These keys already work in this list in the current app (`develop`). The code at this commit no longer handles them, so this test is expected to fail. Please still mark what you see.",
+          "before": "The translation list is open with one language opened.",
+          "steps": [
+            "Tab into the list, then use the arrow keys to move to a translation in the middle.",
+            "Press **End** (on a Mac laptop, **Fn+Right arrow**).",
+            "Press **Home** (on a Mac laptop, **Fn+Left arrow**)."
+          ],
+          "expected": [
+            "End moves the outline to the last row of the list.",
+            "Home moves the outline to the first row of the list."
+          ]
+        },
+        {
+          "title": "The ⓘ info icon and the other buttons on a translation's row work with the keyboard",
+          "why": "Changed since commit `063231e`: you now reach these buttons with the Right arrow, and the code review of that commit found ⓘ did nothing, which this commit is meant to fix. Issue 2186 lists the info icon as unreachable.",
+          "before": "Some translations have a small ⓘ icon after their name. Open a language that has one (English usually does; try another if not).",
+          "steps": [
+            "Note which translation the reader is using.",
+            "Tab into the list, then use the **Down arrow** to move to a translation that isn't the current one and has a ⓘ icon.",
+            "Press the **Right arrow** a few times, then the **Left arrow** until the ⓘ icon has an outline.",
+            "Press **Enter**.",
+            "Press **Escape**, then click a ⓘ icon with the mouse."
+          ],
+          "expected": [
+            "The Right and Left arrows move the outline along that row's own buttons (ⓘ, download, share) and back. The chapter in the reader doesn't change.",
+            "Pressing Enter on ⓘ shows that translation's information or licence notice, and so does clicking it with the mouse.",
+            "Escape closes only that notice; the translation list stays open.",
+            "The reader's translation does **not** change."
+          ]
+        },
+        {
+          "title": "The translation list still works with the mouse",
+          "steps": [
+            "Open the translation list with the mouse.",
+            "Click a language heading to open it, then click a translation."
+          ],
+          "expected": [
+            "The language opens, and clicking a translation switches the reader to it, just as before."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Discover notes",
+      "setup": [
+        {
+          "title": "Make a note",
+          "body": "Go to **John 3** and click verse 20 to select it. In the **Discover** card beside the text, press **Create** (if a menu opens, choose **Annotation**). Type `Keyboard test note`, then press **Save**. The note should appear under **Notes** in Discover. If you don't see the Discover card, press **Discover** in the bar at the bottom of the screen."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A note in Discover can be opened with the keyboard and jumps to its verse",
+          "why": "Issue 2186: a keyboard user couldn't jump to a note's verse. An invisible **Go to verse** button sits behind the note, so Tab stops on the note and the note gets the outline.",
+          "before": "Scroll the reader away from the noted verse first (for example to the end of the chapter), so you can see it jump.",
+          "steps": [
+            "Tab until the note `Keyboard test note` has an outline around all of it.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The note shows a clear outline when it has focus.",
+            "Pressing Enter scrolls the reader to the noted verse and briefly emphasizes it."
+          ]
+        },
+        {
+          "title": "Clicking a note with the mouse still jumps to its verse",
+          "why": "The keyboard button is hidden behind the note, so this checks a plain mouse click on the note still works.",
+          "before": "Scroll the reader away from the noted verse first.",
+          "steps": [
+            "Click on the text of `Keyboard test note` in Discover (not on a link)."
+          ],
+          "expected": [
+            "The reader scrolls to the noted verse and briefly emphasizes it."
+          ]
+        },
+        {
+          "title": "The ⋮ menu on your own note appears and opens with the keyboard",
+          "why": "Issue 2186: the ⋮ Edit/Delete menu only showed on mouse hover, so keyboard users never saw it.",
+          "steps": [
+            "Tab until the note `Keyboard test note` has an outline.",
+            "Look at the right side of the note.",
+            "Keep pressing **Tab** until the ⋮ button has an outline (you may pass a **Reply** button on the way), then press **Enter**."
+          ],
+          "expected": [
+            "The ⋮ button appears as soon as the note has focus (no mouse hover needed).",
+            "Tab reaches the ⋮ button.",
+            "Enter opens a menu with **Edit** and **Delete**. Press **Escape** to close it without choosing."
+          ]
+        },
+        {
+          "title": "A verse reference inside a note can still be clicked, and note text can be selected",
+          "why": "The invisible button sits behind the note's text, so this checks it doesn't get in the way of links or selecting text.",
+          "before": "Edit your note (⋮ → **Edit**) so it also says `See John 3:16`, and save. Skip this test if the reference doesn't show as a link in the note.",
+          "steps": [
+            "In Discover, click the `John 3:16` link inside the note with the mouse.",
+            "Go back to Discover. Press and drag the mouse across a few words of the note text to select them.",
+            "If you have Firefox, repeat both there."
+          ],
+          "expected": [
+            "Clicking the reference goes to John 3:16 (not just to the note's own verse), in every browser you tried.",
+            "The words get highlighted as selected, like normal text."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Discover videos",
+      "intro": "Videos from Bible Project and others that Discover shows for a chapter.",
+      "setup": [
+        {
+          "title": "Find a chapter with a video",
+          "body": "Open **Acts 9** and look for a video card in Discover (under a heading such as **Bible Project**). If there's none, try **Luke 9** or **Exodus 20**. If no chapter shows a video, open **Settings**, check that the **Seed Bible Default Content** extension is installed, and try again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A video in Discover can be opened with the keyboard",
+          "why": "New since commit `063231e`. Issue 2186 lists Discover results that only respond to a mouse click. The last plan left this out because it said no built-in content could be clicked; videos can.",
+          "steps": [
+            "Press **Discover** in the bar at the bottom of the screen, or use the Discover card beside the text.",
+            "Press **Tab** until the video's picture and title have an outline.",
+            "Press **Enter**.",
+            "Close the video. Then click **Read more** on a video card with the mouse, if it has one."
+          ],
+          "expected": [
+            "The picture and title get a clear outline together.",
+            "Enter starts the video beside or above the text, the same as clicking it.",
+            "**Read more** shows the rest of the description and does not start the video."
+          ]
+        },
+        {
+          "title": "A video with a row to itself shows its picture beside the text",
+          "why": "New since commit `063231e`. In the current app (`develop`), a video that has the full width of the Discover popup shows its whole picture on the left and its title on the right. The code at this commit puts the picture on top and cuts off its top and bottom, so this test is expected to fail. Please still mark what you see.",
+          "before": "Use a wide browser window. If Discover shows as a card beside the text, close that card with its **✕** (Hide Discover panel).",
+          "steps": [
+            "Open **Acts 9** and press **Discover** in the bar at the bottom of the screen, so the popup opens over the reader.",
+            "Find a video that is the only card in its section and is as wide as the popup. If you don't see one, try **Luke 9** or **Exodus 20**, or mark this test Blocked."
+          ],
+          "expected": [
+            "The video's picture is on the left, with its title and description to the right of it.",
+            "The whole picture shows, without its top and bottom cut off."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Your content: reading plans",
+      "setup": [
+        {
+          "title": "Make a reading plan",
+          "body": "Click your picture at the bottom of the sidebar to open your profile, then choose **Your content**. If you have no reading plans yet, choose **Create** → **Reading Plan**, give it a name such as `Keyboard plan`, add at least one reading, and save it. Then go back to **Your content** so the plan shows in the list."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A reading plan row opens with the keyboard",
+          "why": "Issue 2186: a keyboard user couldn't open a reading plan from Your content.",
+          "steps": [
+            "In **Your content**, Tab until a reading plan row (its picture and name) has an outline.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The plan's picture and name show an outline when focused, and the row looks the same as before (picture and name side by side, ⋮ on the right).",
+            "Pressing Enter opens the reading plan."
+          ]
+        },
+        {
+          "title": "The reading plan's ⋮ menu is separate from opening the plan",
+          "steps": [
+            "Go back to **Your content**.",
+            "Tab to the reading plan row, then press **Tab** once more.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The outline moves to the ⋮ button on that row.",
+            "Enter opens the ⋮ menu (Share / Edit / Delete) without opening the plan. Press **Escape** to close it."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading history on Today",
+      "setup": [
+        {
+          "title": "Build up some reading history and open it",
+          "body": "While signed in, read a few different chapters for at least a minute each, so there's some history. Then press **Today** in the bar at the bottom of the screen and press the **History** button (clock icon) at the top of the activity list. Small day squares appear, with a year below them."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Day squares can be reached with the keyboard and show their tooltip",
+          "why": "Issue 2186: day squares only showed their tooltip on mouse hover and couldn't be pressed with the keyboard.",
+          "steps": [
+            "Tab until one of the day squares has an outline.",
+            "Press **Tab** a few more times to move across squares.",
+            "On a square for a day you read something, press **Enter**."
+          ],
+          "expected": [
+            "The focused square shows an outline and its tooltip appears (the same one you'd see when hovering with the mouse). The tooltip goes away when focus moves on.",
+            "Pressing Enter selects that day: a date appears under the squares and the activity list changes to that day."
+          ]
+        },
+        {
+          "title": "The year can be changed with the keyboard",
+          "why": "Issue 2186: the year picker under the squares couldn't be used with the keyboard.",
+          "steps": [
+            "Click the word **More** beside the small colour squares under the day squares, then press **Tab** until the year (for example **Year: 2026** with a ⌄ arrow) has an outline.",
+            "Press **Enter**.",
+            "Tab to a different year in the list that opens and press **Enter**."
+          ],
+          "expected": [
+            "The year shows an outline when it has focus.",
+            "Enter opens a list of years.",
+            "Each year in the list shows an outline when focused, and Enter picks it: the squares change to that year.",
+            "The year picker looks the same as before (no grey button boxes)."
+          ],
+          "before": "There are about 368 day squares, and each one is a Tab stop, so tabbing to the year from the first square takes a very long time. The steps start next to the year instead."
+        },
+        {
+          "title": "Reading history still works with the mouse",
+          "steps": [
+            "Hover over a day square, then click it.",
+            "Click the year, then click a year in the list."
+          ],
+          "expected": [
+            "Hovering shows the tooltip, clicking a square selects that day, and the year picker works, just as before."
+          ]
+        },
+        {
+          "title": "On a phone, tapping a day square doesn't leave its date behind",
+          "why": "New since commit `063231e`. In the current app, the date goes away when you lift your finger. The code at this commit keeps it on screen after a tap, so this test is expected to fail. Neither the issue nor the PR mentions phones.",
+          "before": "Open the same preview link on a phone or tablet and sign in with the same account. Skip this test if you don't have one.",
+          "steps": [
+            "Open **Today** and press the **History** button.",
+            "Tap a day square once and lift your finger.",
+            "Wait a few seconds, then scroll the page a little."
+          ],
+          "expected": [
+            "The day is selected and the list changes to that day.",
+            "No small floating date stays on the screen after you lift your finger."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Chat message times",
+      "setup": [
+        {
+          "title": "Start a shared session with a chat",
+          "body": "In the reader, press **Share** at the top right and choose **Start and share session**. Copy the link and open it in a private/incognito window, so there are two people. Back in the first window, press **Chat** in the bar at the bottom of the screen, open the in-session chat, and send `Hello`."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A chat message's time can be shown with the keyboard",
+          "why": "New since commit `d3753da`: issue 2186 asks for a message's time to be reachable with the keyboard, and earlier versions of this PR didn't do it.",
+          "steps": [
+            "In the open chat, press **Tab** or **Shift+Tab** until a small **Show time** button appears on the `Hello` message.",
+            "Press **Enter**.",
+            "Press **Enter** again."
+          ],
+          "expected": [
+            "**Show time** is hidden until the keyboard reaches it, then shows clearly inside the message.",
+            "The first Enter shows when the message was sent, and the button now says **Hide time**.",
+            "The second Enter hides the time again."
+          ]
+        },
+        {
+          "title": "Clicking a chat message still shows its time",
+          "steps": [
+            "Click the `Hello` message with the mouse.",
+            "Click it again."
+          ],
+          "expected": [
+            "The first click shows when the message was sent, and the second hides it. No **Show time** button appears when you use the mouse."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Moving around with Tab and arrow keys",
+      "intro": "The PR also changes when Tab reaches the Discover popup and Chat panel, and which places keep the arrow keys to themselves.",
+      "tests": [
+        {
+          "title": "Arrow keys still change chapter when nothing is focused",
+          "why": "Regression check: chapter navigation with the arrow keys should keep working.",
+          "steps": [
+            "Close any open panes. Click an empty part of the page outside the verse text (for example the margin beside it) so nothing is focused.",
+            "Press the **Right arrow**, then the **Left arrow**.",
+            "Press the **Up arrow**."
+          ],
+          "expected": [
+            "Right goes to the next chapter and Left goes back.",
+            "Up puts the cursor in the Discover search box."
+          ]
+        },
+        {
+          "title": "Arrow keys still change chapter after clicking a verse",
+          "why": "Regression check: an earlier version of this PR stopped the arrow keys after clicking a verse.",
+          "steps": [
+            "Open **John 3** and click a verse. A small bar of verse actions (Highlight and others) appears next to it.",
+            "Press **Escape** to close that bar. Don't click anything else.",
+            "Press the **Right arrow**.",
+            "Press the **Left arrow**."
+          ],
+          "expected": [
+            "Right goes to **John 4**, and Left goes back to **John 3**."
+          ]
+        },
+        {
+          "title": "Tab stays inside the open Discover popup",
+          "why": "Changed since commit `d3753da`: search now lives in the Discover popup, which keeps Tab inside it while it's open. This PR moved where the popup sits in the page, so this checks it still opens, looks and closes the same.",
+          "before": "No side panes are open. If Discover shows as a card beside the text, close that card with its **✕** (Hide Discover panel).",
+          "steps": [
+            "Press **Discover** in the bar at the bottom of the screen. The Discover popup opens over the reader, with the cursor in its search box.",
+            "Press **Tab** several times and watch where the outline goes.",
+            "Press **Escape**."
+          ],
+          "expected": [
+            "The popup looks normal and nothing on the page covers it.",
+            "Tab goes round the popup's own buttons and search box, and never lands on the verse text behind it.",
+            "Escape closes the popup."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Custom Branding default translation",
+      "tests": [
+        {
+          "title": "\"Seed Bible's default\" in a Custom Branding's default translation can be picked with the keyboard",
+          "why": "Changed since commit `063231e`: the **Seed Bible's default** row is reached with Tab, not the arrow keys. Issue 2186 asks for this list to work with the keyboard.",
+          "before": "Open **Your content** (from your profile), choose **Create** → **Custom Branding** (or open one you already have), and open its **Default translation** picker. Pick any translation with the mouse first, so \"Seed Bible's default\" isn't already the choice.",
+          "steps": [
+            "Open the **Default translation** picker again.",
+            "Press **Tab** from the search box until the **Seed Bible's default** row at the top of the list has an outline.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The **Seed Bible's default** row gets an outline.",
+            "Enter picks it: the picker closes and the default translation shows \"Seed Bible's default\"."
+          ]
+        },
+        {
+          "title": "Other translations in the Custom Branding picker work with the keyboard",
+          "why": "Changed since commit `063231e`: you now move inside the list with the arrow keys. This picker uses the same translation list as the reader.",
+          "before": "The Custom Branding's **Default translation** picker is open.",
+          "steps": [
+            "Press **Tab** until a language heading or translation in the list (below **Seed Bible's default**) has an outline.",
+            "Use the **Down arrow** to reach a language heading. If it's closed, press **Enter** to open it.",
+            "Press the **Down arrow** to move to a translation, then press **Enter**."
+          ],
+          "expected": [
+            "The translation is picked and the picker closes, showing that translation as the default."
+          ]
+        },
+        {
+          "title": "The whole \"Seed Bible's default\" row can be clicked",
+          "why": "New since commit `063231e`. In the current app, clicking anywhere on this row picks it. At this commit the row is only as wide as its text, so this test is expected to fail. Please still mark what you see.",
+          "before": "The **Default translation** is set to a translation, not \"Seed Bible's default\", and its picker is open.",
+          "steps": [
+            "Click with the mouse at the far right end of the **Seed Bible's default** row, away from the words."
+          ],
+          "expected": [
+            "\"Seed Bible's default\" is picked and the picker closes."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Screen reader announcements, such as the date on each reading history square or the hidden **Go to verse** button on a note.",
+    "The Compare pane's translation list, which uses the same list as the reader.",
+    "A small change to the order of playlists listed by the AI assistant server (`seed-bible-mcp`), which can't be seen in the app."
+  ]
+}
