@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "feat: add support for attaching a video to playlist scripture items",
+  "summary": "Since the last plan, three things changed: a Discover video comes back to its tab after a playlist's video played in another one, a half-typed video link is still there after a reload, and a playlist starting in a tab you can't see no longer pauses your video. Overall: when you edit a scripture or compare step in a playlist, there's an **Add video** row right under **Add note**. The video you link shows in the reader's own video player while that step plays, waiting for you to press play. No test is expected to fail at this commit.",
+  "generatedAt": "2026-12-30T00:20:33Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2500,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2500",
+    "branch": "feature/playlist-scripture-video",
+    "commit": "2046bc3183631add82b1127a50444f387fb6489c"
+  },
+  "links": [
+    {
+      "label": "Issue 2384: Add a video link to scripture playlist items",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2384"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_playlist-scripture-video/2046bc3183631add82b1127a50444f387fb6489c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use the **Open the preview build** button above, in Chrome, Edge, Firefox or Safari on a computer. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like the old version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so have your inbox open. Making a playlist needs an account."
+    },
+    {
+      "title": "Make a test playlist",
+      "body": "Open **Discover**, choose **Create**, then **Playlist**. Choose the playlist's title (**Untitled playlist**), type `Video test`, and choose **Done**. Choose **Add a step**, then **Scripture**, and pick **Genesis 1**. Add a second step the same way with **Psalm 23**. Leave the editor open: the first test starts here."
+    },
+    {
+      "title": "Know how to play and edit it",
+      "body": "After you save, the playlist's own page opens. **Start Reading** there plays it. To edit it again, open the page's three-dot menu (**Playlist options**) and choose **Edit**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Adding a video in the editor",
+      "tests": [
+        {
+          "title": "A scripture step offers Add video next to Add note",
+          "why": "Issue 2384 asks for the video link in the same place as the note, with the same flow.",
+          "steps": [
+            "In the list of steps, choose the **Genesis 1** step.",
+            "Look at the box just above the toolbar at the bottom of the reader."
+          ],
+          "expected": [
+            "The box has two rows: **Add note**, and **Add video** right under it."
+          ]
+        },
+        {
+          "title": "Pasting a YouTube link adds the video",
+          "before": "The **Genesis 1** step is open in the editor.",
+          "steps": [
+            "Choose **Add video**.",
+            "Paste `https://www.youtube.com/watch?v=jNQXAC9IVRw` into the **Video link** box.",
+            "Wait a few seconds without clicking anything."
+          ],
+          "expected": [
+            "Under the box, a small card shows the video, first as the link and then with its picture and title (**Me at the zoo**).",
+            "The row's heading changes from **Add video** to the video's title.",
+            "A **Remove video** button appears."
+          ]
+        },
+        {
+          "title": "Only one row is open at a time",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "Choose the **Add note** row.",
+            "Choose the video row again."
+          ],
+          "expected": [
+            "Opening the note closes the video's box, and the other way round.",
+            "The video is still there after switching."
+          ]
+        },
+        {
+          "title": "A link pasted just before closing the row is kept",
+          "why": "The link is saved a moment after you stop typing, so closing the row straight away used to lose it.",
+          "before": "The **Genesis 1** step is open in the editor, with the video from the earlier test.",
+          "steps": [
+            "Open the video row and choose **Remove video**, then open **Add video** again.",
+            "Paste `https://www.youtube.com/watch?v=jNQXAC9IVRw` and straight away click the row's heading, once."
+          ],
+          "expected": [
+            "The row closes on that first click.",
+            "Its heading shows the video (the link first, then **Me at the zoo**), not **Add video**."
+          ]
+        },
+        {
+          "title": "A link that isn't a video says so, and stays there to be fixed",
+          "why": "The issue doesn't say what should happen; this checks what the app does now.",
+          "steps": [
+            "Open the **Psalm 23** step and choose **Add video**.",
+            "Type `https://example.com/page`.",
+            "Wait a second, then choose the row's heading to close it."
+          ],
+          "expected": [
+            "While the link is in the box, a message says **That isn't a YouTube or Vimeo link.**",
+            "After closing, the row's heading still shows the link you typed, with **That isn't a YouTube or Vimeo link.** in red under it.",
+            "In the list of steps, **Psalm 23** has no small video icon."
+          ]
+        },
+        {
+          "title": "A link that can't play stops the playlist from saving",
+          "why": "The pull request's discussion settled on blocking the save.",
+          "before": "Continue from the previous test: **Psalm 23** still has `https://example.com/page` as its video.",
+          "steps": [
+            "Open the **Psalm 23** video row, replace the link with `https://vimeo.com/76979871`, and wait until its card shows.",
+            "Replace that with `https://example.com/page` and wait a second.",
+            "Open the **Genesis 1** step, then choose **Save & Publish**.",
+            "In the window that opens, choose the step it names."
+          ],
+          "expected": [
+            "A window titled **Some steps aren't finished** names the **Psalm 23** step. The playlist isn't saved.",
+            "Choosing the step opens it with its video row open, showing the link and **That isn't a YouTube or Vimeo link.**"
+          ]
+        },
+        {
+          "title": "Remove video takes it off and leaves the note",
+          "before": "The **Psalm 23** step is open.",
+          "steps": [
+            "Still on **Psalm 23**, choose **Add note**, set the title to `My note`, and type `Some text`.",
+            "Open the video row, replace what's in its box with `https://vimeo.com/76979871`, and wait until its card shows.",
+            "Choose **Remove video**."
+          ],
+          "expected": [
+            "The row goes back to **Add video**.",
+            "The note **My note** is still there."
+          ]
+        },
+        {
+          "title": "The video is still there after saving and editing again",
+          "before": "The **Genesis 1** step has the YouTube video from the second test.",
+          "steps": [
+            "Choose **Save & Publish**.",
+            "On the playlist's page, open **Playlist options** (three dots), choose **Edit**, and open the **Genesis 1** step."
+          ],
+          "expected": [
+            "The video row shows **Me at the zoo**.",
+            "The **Psalm 23** step has its note and no video.",
+            "In the list of steps, **Genesis 1** has a small video icon before its reading time, and **Psalm 23** doesn't."
+          ]
+        },
+        {
+          "title": "A half-typed video link is still there after a reload",
+          "why": "Changed since commit `994849e`: the half-typed link used to be dropped on a reload. If it was replacing a video you'd already published, saving then published the playlist with no video and no warning.",
+          "before": "The playlist is open in the editor, as the previous test left it.",
+          "steps": [
+            "Open the **Psalm 23** step, open its note, and change the note's title to `My new note`.",
+            "Open the **Genesis 1** step, open its video row, and replace the link with `youtube.com/watch?v=abc`, without `https://`. Wait two seconds.",
+            "Reload the page and wait for the editor to come back.",
+            "Look at both steps, then choose **Save & Publish**.",
+            "In the window that opens, choose the **Genesis 1** step. Replace the link with `https://www.youtube.com/watch?v=jNQXAC9IVRw`, wait until its card shows, and choose **Save & Publish** again."
+          ],
+          "expected": [
+            "After the reload, **Psalm 23**'s note is still titled **My new note**.",
+            "**Genesis 1** still has `youtube.com/watch?v=abc` as its video, with **That isn't a YouTube or Vimeo link.** in red.",
+            "The first **Save & Publish** opens **Some steps aren't finished**, naming **Genesis 1**. The playlist isn't saved without its video.",
+            "With the full link back, the playlist saves."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playing the playlist",
+      "tests": [
+        {
+          "title": "The video shows with the scripture and waits for you",
+          "why": "Issue 2384 asks for the video to show with the scripture, using the player Discover already has.",
+          "before": "The playlist is saved, with the video on **Genesis 1** and none on **Psalm 23**.",
+          "steps": [
+            "Go to the playlist's page and choose **Start Reading**.",
+            "Look at the reader, then press play on the video."
+          ],
+          "expected": [
+            "**Genesis 1** opens with the video in a player beside or above the text, titled **Me at the zoo**.",
+            "It doesn't start by itself. It plays in place when you press play, and you can still scroll the chapter."
+          ]
+        },
+        {
+          "title": "The video closes on a step without one, and comes back",
+          "before": "Continue from the previous test.",
+          "steps": [
+            "While the video plays, choose the **Next** button in the toolbar at the bottom.",
+            "Then choose **Previous**."
+          ],
+          "expected": [
+            "On **Psalm 23** the player is gone and its sound has stopped.",
+            "Back on **Genesis 1** the player is there again, not playing."
+          ]
+        },
+        {
+          "title": "Closing the video keeps it closed on that step, even after reordering",
+          "why": "The issue doesn't say what closing should do; this checks what the app does now.",
+          "steps": [
+            "Choose the **X** (**Close video**) on the player.",
+            "Scroll the chapter and tap around the text.",
+            "In the list of steps beside the reader, point at **Psalm 23** and drag it by its handle (the dots at its start) above **Genesis 1**.",
+            "Go to the other step and back to **Genesis 1**."
+          ],
+          "expected": [
+            "The player closes and stays closed while you're on the step, including after the drag.",
+            "After leaving the step and coming back, it shows again."
+          ]
+        },
+        {
+          "title": "With a note and a video on one step, you can use both",
+          "why": "Issue 2384 asks for the video to show with the scripture as the note does.",
+          "before": "Use a computer-sized window (about 1400 pixels wide, or a normal laptop screen).",
+          "steps": [
+            "Edit the playlist. On **Genesis 1**, use the reader to choose verse 3 (tap its first word, then its last, then **Apply**), and add a note titled `Light` with the text `God speaks.` Keep the video.",
+            "Save, then choose **Start Reading**.",
+            "Look at the video and the note box without moving or closing anything.",
+            "Make the window narrower and wider, and scroll the chapter a little."
+          ],
+          "expected": [
+            "Both the video and the note **Light** are on screen.",
+            "The note box never covers the video or its play controls, at any window size."
+          ]
+        },
+        {
+          "title": "A compare step can have a video too",
+          "why": "The issue's comments confirm compare steps should get this too.",
+          "steps": [
+            "Edit the playlist, choose **Add a step**, then **Compare**. Leave its passages as they are.",
+            "In the box at the bottom choose **Add video**, paste `https://vimeo.com/76979871`, and wait until its card shows.",
+            "Save, choose **Start Reading**, and go to the compare step."
+          ],
+          "expected": [
+            "The compare editor has the same **Add note** and **Add video** rows.",
+            "When it plays, the passages show with the Vimeo video beside or above them, waiting for a press."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists in more than one tab",
+      "setup": [
+        {
+          "title": "Use a computer",
+          "body": "These tests need the tabs at the side of the page, so use a computer-sized window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Playlists in two tabs keep their own videos",
+          "why": "The app has one video player, which the tabs share.",
+          "before": "Use a computer. Make and save a second playlist called `Second test` with two scripture steps: **John 3** with the video `https://vimeo.com/76979871`, then **Psalm 1** with no video.",
+          "steps": [
+            "Play `Video test` and go to **Genesis 1**. Press play on its video, let it run about 8 seconds, then pause it.",
+            "In the tabs at the side of the page, choose **Create new tab** (the plus sign) and pick any chapter.",
+            "In that new tab, open `Second test` and choose **Start Reading**.",
+            "Go back to the first tab and press play on its video."
+          ],
+          "expected": [
+            "The second tab shows the Vimeo video.",
+            "Back in the first tab, **Me at the zoo** is there again, waiting for a press.",
+            "It carries on from about where you paused it, not from the beginning."
+          ]
+        },
+        {
+          "title": "Closing the second tab's video keeps it closed",
+          "why": "The video used to come straight back, however often you closed it.",
+          "before": "Both playlists are still playing in their own tabs, from the previous test.",
+          "steps": [
+            "Go to the second tab, where `Second test` shows the Vimeo video.",
+            "Choose the **X** (**Close video**) on the player, once.",
+            "Go to the first tab, then back to the second."
+          ],
+          "expected": [
+            "The player goes away on the first press.",
+            "The first tab still shows **Me at the zoo**.",
+            "Back in the second tab, the Vimeo video is still closed."
+          ]
+        },
+        {
+          "title": "A Discover video and a step's video each come back in their own tab",
+          "why": "Changed since commit `994849e`: now goes back to the Discover video's tab too. That video used to be gone after a visit to the playlist's tab.",
+          "before": "Continue with the two tabs. If Discover lists no video for the chapters you try, mark this Skip.",
+          "steps": [
+            "In the second tab, stop the playlist or go to its **Psalm 1** step.",
+            "Open **Discover** there and play any video it lists. Let it run about 8 seconds.",
+            "Go back to the first tab, where `Video test` is on **Genesis 1**.",
+            "Go to the second tab again."
+          ],
+          "expected": [
+            "The first tab shows **Me at the zoo** again, waiting for a press.",
+            "The second tab shows the Discover video again, also waiting for a press. When you press play, it carries on from about where it was."
+          ]
+        },
+        {
+          "title": "The same playlist in two tabs doesn't lose its video",
+          "why": "When both tabs were on the same video and one moved on to a different video, the other tab once lost its own.",
+          "before": "`Video test` is still playing in the first tab, on **Genesis 1**. Its steps are **Genesis 1** (**Me at the zoo**), **Psalm 23** (no video), then the compare step (the Vimeo video), as the earlier tests left them.",
+          "steps": [
+            "Go to the second tab. Open `Video test` there and choose **Start Reading**.",
+            "Choose **Next** until you reach the compare step, so the Vimeo video shows.",
+            "Go back to the first tab without pressing anything else there.",
+            "Choose the **X** (**Close video**) on the player, then go to the second tab."
+          ],
+          "expected": [
+            "In the first tab, **Me at the zoo** is there again, waiting for a press.",
+            "After you close it, the second tab still shows its Vimeo video."
+          ]
+        },
+        {
+          "title": "In a split view, a step's video shows when you reach it",
+          "why": "No video used to show on the second side while the first side's was open. Issue 2384 asks for the video to show with the scripture.",
+          "before": "Use a wide computer window. Close the second tab from the earlier tests. In `Second test`, drag **Psalm 1** above **John 3**, so the step with a video comes second, and save.",
+          "steps": [
+            "Play `Video test` and go to **Genesis 1**, so its video shows.",
+            "In the tabs at the side of the page, point at this tab, open its three-dot menu and choose **Open in new panel** (widen the list first if it only shows short names). The reader splits in two.",
+            "Click into the new side, open `Second test` there and choose **Start Reading**.",
+            "Choose **Next** to reach **John 3**."
+          ],
+          "expected": [
+            "The Vimeo video shows beside or above **John 3**, on the side you're using. There is one player in the app, so the other side's video may go away."
+          ]
+        },
+        {
+          "title": "In a split view, clicking between the sides doesn't stop the video",
+          "why": "Clicking back into the playlist's side used to pause its video every time.",
+          "before": "Continue from the previous test, with the Vimeo video showing beside or above **John 3**.",
+          "steps": [
+            "Press play on the video.",
+            "While it plays, click the text on the other side.",
+            "Click the text on the video's side again."
+          ],
+          "expected": [
+            "The video keeps playing the whole time, and stays on its own side."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A playlist starting in a shared session",
+      "setup": [
+        {
+          "title": "Join your own session as a guest",
+          "body": "Keep your signed-in window as the host. In it, stop any playlist, open **John 3** in a tab, choose **Share**, then **Start and share session**. A link is copied to your clipboard. Open that link in a private/incognito window (or on a second computer): that's the guest. Keep both windows wide enough to show the tabs at the side."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The host starting a playlist doesn't pause a video you're watching in another tab",
+          "why": "New since commit `994849e`. The guest's video used to stop for no reason they could see.",
+          "before": "If Discover lists no video for the chapters you try, mark this Skip.",
+          "steps": [
+            "As the guest, choose **Create new tab** and pick any chapter. Open **Discover** there and play any video it lists.",
+            "While it plays, go to the host's window. In the session's **John 3** tab, open `Video test` and choose **Start Reading**.",
+            "Look at the guest's window without choosing another tab.",
+            "As the guest, go to the session's tab."
+          ],
+          "expected": [
+            "The guest's video keeps playing when the host starts the playlist.",
+            "In the session's tab, the guest sees the playlist's step with **Me at the zoo**, waiting for a press."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone and dark mode",
+      "setup": [
+        {
+          "title": "Open it on a phone",
+          "body": "Open the preview link on a phone and sign in with the same account. Without a phone, make your browser window as narrow as it goes."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Adding a video works on a phone",
+          "steps": [
+            "Open the `Video test` playlist, choose **Playlist options** (three dots), then **Edit**, and open the **Psalm 23** step.",
+            "In the sheet above the chapter buttons, choose **Add video**.",
+            "Paste `https://vimeo.com/76979871` and wait until its card shows."
+          ],
+          "expected": [
+            "The note and video rows are both visible, with the open one's box fully reachable by scrolling.",
+            "The keyboard doesn't hide the box you're typing in."
+          ]
+        },
+        {
+          "title": "The video plays above the text on a phone",
+          "before": "The first step has the video and the **Light** note.",
+          "steps": [
+            "Save, choose **Start Reading**, and look at the first step.",
+            "Press play, then scroll the chapter.",
+            "Turn the phone sideways."
+          ],
+          "expected": [
+            "The video is above the chapter, and the note is in a sheet at the bottom. Neither covers the other.",
+            "The text scrolls under the video.",
+            "Sideways, the video moves beside the text."
+          ]
+        },
+        {
+          "title": "The step's verse stays in view under the video",
+          "before": "Edit the playlist and add two more scripture steps: **John 3** verse 1 with no video, then **John 3** verse 16 with the video `https://vimeo.com/76979871`. Save. Hold the phone upright.",
+          "steps": [
+            "Choose **Start Reading** and go to the **John 3:1** step.",
+            "Go to the next step, **John 3:16**, without touching the text."
+          ],
+          "expected": [
+            "Verse 16 is fully visible, between the video and the buttons at the bottom."
+          ]
+        },
+        {
+          "title": "A long verse starts below the video, not behind it",
+          "why": "The bar at the top of the phone screen comes back when the page scrolls up and pushes the video down, which used to hide the first line of a long verse.",
+          "before": "Edit the playlist and add two more scripture steps at the end: **Esther 8** verse 17, then **Esther 8** verse 9 (a very long verse), both with the video `https://vimeo.com/76979871`. Save. Hold the phone upright.",
+          "steps": [
+            "Choose **Start Reading** and go to the **Esther 8:17** step.",
+            "Go to the next step, **Esther 8:9**, without touching the text."
+          ],
+          "expected": [
+            "The first line of verse 9 is fully visible, right under the video."
+          ]
+        },
+        {
+          "title": "After a reload, the app can still pause a YouTube video",
+          "why": "After a reload the app once couldn't control the video, so it kept playing under other screens.",
+          "before": "On a phone, or a window as narrow as it goes. **Genesis 1** has the video **Me at the zoo**.",
+          "steps": [
+            "Play `Video test` and go to **Genesis 1**, so its video shows.",
+            "Reload the page and wait for the video to appear.",
+            "Press play, and while it plays choose **Books** in the toolbar at the bottom.",
+            "Close the book list."
+          ],
+          "expected": [
+            "After the reload the video is there again, waiting for a press.",
+            "Its sound stops when the book list opens.",
+            "Back in the reader, the video is paused."
+          ]
+        },
+        {
+          "title": "The new rows are readable in dark mode",
+          "steps": [
+            "Open **Settings** and switch to the dark theme.",
+            "Edit the playlist and open a step with a video. Open its video row."
+          ],
+          "expected": [
+            "The row headings, the **Video link** box, the card and **Remove video** are all easy to read."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "A plain Video step still works, and survives a reload while unfinished",
+          "why": "Changed since commit `994849e`: now reloads with the link unfinished, which used to lose every unsaved change. The link box in this step was also moved into shared code.",
+          "steps": [
+            "Edit the playlist, choose **Add a step**, then **Video**.",
+            "Type `not a link`, and look at the message. Wait two seconds.",
+            "Reload the page and wait for the editor to come back.",
+            "Replace `not a link` with `https://www.youtube.com/watch?v=jNQXAC9IVRw` and wait for its card. Save and play that step."
+          ],
+          "expected": [
+            "While the text isn't a link, a message under the box says so in red. It can start as **That isn't a YouTube or Vimeo link.**, and settles on **That isn't a web address.** (It did this before too.)",
+            "After the reload, the new Video step is still there, with `not a link` in its box.",
+            "The card shows the video's picture and title.",
+            "The step plays the video on its own page, as before."
+          ]
+        },
+        {
+          "title": "A Discover video still plays, and isn't closed by the playlist",
+          "why": "The playlist now shares Discover's player.",
+          "before": "If Discover lists no video for this chapter, choose another chapter for the step, such as **John 3**, or mark this Skip.",
+          "steps": [
+            "Play the playlist and go to **Genesis 1**.",
+            "Open **Discover** and play any video listed there.",
+            "Go to a step without a video."
+          ],
+          "expected": [
+            "The Discover video replaces the playlist's video and starts playing.",
+            "It stays open when you move to the next step."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Playlists shown inside another website's page (an embed): the player shows there too, which needs a partner site to see. A unit test covers it.",
+    "What a video does for the others in a shared session: each person gets the step's video in their own reader and presses play for themselves. Nothing in the issue says it should play together, so there's no test for that.",
+    "A passage that runs over several chapters shows its video on the first chapter only, as notes do. Unit tests cover it.",
+    "Asking an AI assistant to edit a step (it should now keep the step's video): it depends on an AI service answering in a particular way. Unit tests cover it.",
+    "A video whose title can't be looked up is no longer looked up again on every change to the note. Nothing shows on screen; unit tests cover it.",
+    "A link typed in the half second before the AI assistant removes or moves its step now stays with that step. It's too quick to do by hand; unit tests cover it.",
+    "A video used by two steps in a row carries on where it was after another tab's playlist used the player. It's a rare mix of conditions; a unit test covers it.",
+    "When a replaced Discover video shouldn't come back (you closed it, closed its tab, or played it in another tab since). Unit tests cover these."
+  ]
+}
