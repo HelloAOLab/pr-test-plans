@@ -22,6 +22,8 @@ import {
 
 const examplePath = fileURLToPath(new URL("../plans/examples/note-shortcut/example.json", import.meta.url));
 const example = () => JSON.parse(readFileSync(examplePath, "utf8"));
+const groupedPath = fileURLToPath(new URL("../plans/examples/note-shortcut/example-3.json", import.meta.url));
+const groupedExample = () => JSON.parse(readFileSync(groupedPath, "utf8"));
 const cli = fileURLToPath(new URL("../tools/plan.mjs", import.meta.url));
 
 const prPlan = (number, commit, generatedAt) => ({
@@ -36,8 +38,11 @@ const prPlan = (number, commit, generatedAt) => ({
   },
 });
 
-test("the example plan is valid", () => {
+test("the example plans are valid, in the old format and the current one", () => {
+  assert.equal(example().version, 1);
   assert.deepEqual(validatePlan(example()), []);
+  assert.equal(groupedExample().version, PLAN_FORMAT_VERSION);
+  assert.deepEqual(validatePlan(groupedExample()), []);
 });
 
 test("missing required fields are each reported", () => {
@@ -69,6 +74,49 @@ test("a test without steps or expected results is invalid", () => {
   const errors = validatePlan(plan);
   assert.ok(errors.includes("sections[0].tests[0].steps: needs at least one step"));
   assert.ok(errors.includes("sections[0].tests[0].expected: needs at least one expected result"));
+});
+
+test("in version 2, every group needs steps and expected results", () => {
+  const plan = groupedExample();
+  const [first, second, third] = plan.sections[0].tests;
+  first.groups = [{ steps: ["Tap verse 16."] }, { steps: [], expected: ["It opens."] }, null];
+  second.groups = [];
+  delete third.groups;
+  assert.deepEqual(validatePlan(plan), [
+    "sections[0].tests[0].groups[0].expected: needs at least one expected result",
+    "sections[0].tests[0].groups[1].steps: needs at least one step",
+    "sections[0].tests[0].groups[2].steps: needs at least one step",
+    "sections[0].tests[0].groups[2].expected: needs at least one expected result",
+    "sections[0].tests[1].groups: needs at least one group of steps and expected results",
+    "sections[0].tests[2].groups: needs at least one group of steps and expected results",
+  ]);
+});
+
+test("mixing the version 1 and version 2 ways to write a test is an error", () => {
+  const plan = groupedExample();
+  Object.assign(plan.sections[0].tests[0], { steps: ["Tap verse 16."], expected: ["It opens."] });
+  assert.deepEqual(validatePlan(plan), [
+    "sections[0].tests[0].steps: belongs inside groups in format version 2",
+    "sections[0].tests[0].expected: belongs inside groups in format version 2",
+  ]);
+  const errors = validatePlan({ ...groupedExample(), version: 1 });
+  assert.equal(errors[0], "sections[0].tests[0].groups: needs format version 2");
+});
+
+test("steps are numbered through the whole test, across its groups", () => {
+  const plan = groupedExample();
+  const group = (...steps) => ({ steps, expected: ["ok"] });
+  plan.sections[0].tests[0].groups = [group("a", "b"), group("c"), group("d")];
+  assert.deepEqual(
+    normalizePlan(plan).tests[0].groups.map((g) => g.firstStep),
+    [1, 3, 4]
+  );
+});
+
+test("a version 1 test is kept together as one group", () => {
+  const { steps, expected } = example().sections[0].tests[0];
+  const [normalized] = normalizePlan(example()).tests;
+  assert.deepEqual(normalized.groups, [{ steps, expected, firstStep: 1 }]);
 });
 
 test("sections can have their own setup, checked like the plan's", () => {
@@ -262,6 +310,24 @@ test("the checklist lists every test as a task", () => {
     md,
     /\*\*Saving with the keyboard\*\*\n\n_Before these tests:_\n\n1\. \*\*Use a computer with a keyboard\*\* These tests need a physical keyboard\..*\n\n- \[ \] \*\*T1 /
   );
+});
+
+test("the checklist puts each expected result under its own steps", () => {
+  const plan = groupedExample();
+  plan.sections[0].tests[0].groups = [
+    { steps: ["Tap.", "Type."], expected: ["Save turns on."] },
+    { steps: ["Click **Save**."], expected: ["The box closes.", "An icon appears."] },
+  ];
+  assert.match(
+    toChecklistMarkdown(normalizePlan(plan)),
+    /\*\*T1 .*\n  1\. Tap\.\n  2\. Type\.\n  - You should see: Save turns on\.\n  3\. Click \*\*Save\*\*\.\n  - You should see: The box closes\. An icon appears\.\n- \[ \] \*\*T2 /
+  );
+});
+
+test("the checklist for a version 1 plan lists all steps, then all results", () => {
+  const { steps, expected } = example().sections[0].tests[0];
+  const lines = [...steps.map((s, i) => `  ${i + 1}. ${s}`), `  - You should see: ${expected.join(" ")}`];
+  assert.ok(toChecklistMarkdown(normalizePlan(example())).includes(`\n${lines.join("\n")}\n`));
 });
 
 test("CLI validate fails on a bad plan and passes on a good one", () => {

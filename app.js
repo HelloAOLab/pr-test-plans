@@ -598,19 +598,22 @@ function renderPlan(id, plan, revisions) {
     if (t.why) art.appendChild(el("p", { class: "why" }, fmt(t.why)));
     if (t.before) art.appendChild(el("p", { class: "before" }, `<strong>First:</strong> ${fmt(t.before)}`));
 
-    const steps = el("div");
-    steps.appendChild(el("p", { class: "label" }, "Steps"));
-    const ol = el("ol");
-    for (const s of t.steps) ol.appendChild(el("li", null, fmt(s)));
-    steps.appendChild(ol);
-    art.appendChild(steps);
+    for (const g of t.groups) {
+      const steps = el("div");
+      if (g.firstStep === 1) steps.appendChild(el("p", { class: "label" }, "Steps"));
+      const ol = el("ol", { start: g.firstStep });
+      for (const s of g.steps) ol.appendChild(el("li", null, fmt(s)));
+      steps.appendChild(ol);
+      art.appendChild(steps);
 
-    const exp = el("div");
-    exp.appendChild(el("p", { class: "label" }, "You should see"));
-    const ul = el("ul");
-    for (const s of t.expected) ul.appendChild(el("li", null, fmt(s)));
-    exp.appendChild(ul);
-    art.appendChild(exp);
+      // Version 1 plans keep the flat layout: their results aren't tied to steps.
+      const exp = el("div", plan.version >= 2 ? { class: "group-expected" } : null);
+      exp.appendChild(el("p", { class: "label" }, "You should see"));
+      const ul = el("ul");
+      for (const s of g.expected) ul.appendChild(el("li", null, fmt(s)));
+      exp.appendChild(ul);
+      art.appendChild(exp);
+    }
 
     const fs = el("fieldset", { class: "status" });
     fs.appendChild(

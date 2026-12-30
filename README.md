@@ -37,13 +37,13 @@ Plans that aren't about a single pull request (a release check, say) use the sam
 
 ## Plan format
 
-Format version **1**. The rules live in [`lib/plan-format.js`](lib/plan-format.js), which both the page and the command-line tool use. [`plans/examples/note-shortcut/example.json`](plans/examples/note-shortcut/example.json) is a complete example.
+Format version **2**. The rules live in [`lib/plan-format.js`](lib/plan-format.js), which both the page and the command-line tool use. [`plans/examples/note-shortcut/example-3.json`](plans/examples/note-shortcut/example-3.json) is a complete example.
 
 Plans under `plans/examples/` are examples for trying out the page. The home page hides them unless the address ends in `?dev=true` (for example https://helloaolab.github.io/pr-test-plans/?dev=true). A direct link to an example always works.
 
 | Field | Required | What it is |
 |---|---|---|
-| `version` | yes | Format version. Currently `1`. |
+| `version` | yes | Format version. Use `2` for new plans. |
 | `project` | yes | Project name shown at the top, e.g. `"Seed Bible"`. |
 | `title` | yes | What's being tested, usually the pull request title. |
 | `summary` | yes | Two or three plain sentences: what changed for the user and why. |
@@ -60,16 +60,39 @@ Each test:
 | Field | Required | What it is |
 |---|---|---|
 | `title` | yes | What the test checks, as a short sentence. |
-| `steps` | yes | Exact actions, in order. |
-| `expected` | yes | What the tester should see on screen. |
+| `groups` | yes | The steps, split up so each expected result sits right under the steps it belongs to: `[{ "steps": [ … ], "expected": [ … ] }]`, at least one. See below. |
 | `why` | no | Why the test matters. |
 | `before` | no | Anything that must be true first, e.g. "You need the note from the first test." |
 
-Don't number tests yourself. The page numbers them T1, T2, … in reading order.
+Each group:
+
+| Field | Required | What it is |
+|---|---|---|
+| `steps` | yes | Exact actions, in order. At least one. |
+| `expected` | yes | What the tester should see on screen after those steps. At least one. |
+
+```json
+"groups": [
+  {
+    "steps": ["Tap verse 16 and choose **Note**.", "Type `Testing`."],
+    "expected": ["The **Save** button turns on."]
+  },
+  {
+    "steps": ["Click **Save**."],
+    "expected": ["The note box closes.", "A note icon appears next to verse 16."]
+  }
+]
+```
+
+Start a new group whenever there's something to check. A step with nothing to check goes in the same group as the next step that has something. A simple test is just one group.
+
+Don't number tests or steps yourself. The page numbers tests T1, T2, … in reading order, and steps 1, 2, … through the whole test (the steps above show as 1, 2 and 3).
 
 Text fields are plain text with three extras: `` `code` ``, `**bold**`, and bare `https://` links. HTML is shown as literal text, and every link must be `https://`.
 
-**Changing the format.** Adding an optional field is fine within version 1. Anything an older viewer couldn't read (a renamed or newly required field) needs a version bump, and the viewer must keep reading every older version, because published plans are never rewritten.
+**Version 1 plans** have no `groups`. Each test has one `steps` list and one `expected` list instead, and the page shows all the steps followed by all the results. They still work and never need converting.
+
+**Changing the format.** Adding an optional field is fine within a version. Anything an older viewer couldn't read (a renamed or newly required field) needs a version bump, and the viewer must keep reading every older version, because published plans are never rewritten.
 
 ## Command-line tool
 
@@ -92,7 +115,7 @@ npm run preview
 
 To use a different port: `PORT=3000 npm run preview` (macOS, Linux, Git Bash) or `$env:PORT=3000; npm run preview` (PowerShell).
 
-Then open http://localhost:8080/?dev=true to see the list with the example plans included, or open one directly at http://localhost:8080/?plan=examples/note-shortcut/example. Stop it with Ctrl+C.
+Then open http://localhost:8080/?dev=true to see the list with the example plans included, or open one directly at http://localhost:8080/?plan=examples/note-shortcut/example-3. Stop it with Ctrl+C.
 
 The preview server ([`tools/serve.mjs`](tools/serve.mjs)) needs no install. It turns caching off, so edits show on a normal reload, and it rebuilds the plan list and each pull request's `revisions.json` whenever the page asks for them, so adding or editing a plan file only needs a reload. Plans that would be left out on deploy are reported in the terminal.
 

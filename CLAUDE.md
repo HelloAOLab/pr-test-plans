@@ -46,6 +46,7 @@ The page uses `fetch` and ES modules, so it must be served over HTTP; opening `i
 ## Invariants (don't break these)
 
 - **Published plans are never rewritten, and the viewer renders all of them.** Every viewer change must keep reading every older plan. Adding an optional field is fine within a version. Anything an older viewer couldn't read (renamed or newly required field, changed meaning) needs a `PLAN_FORMAT_VERSION` bump plus code that still handles the older versions. Update the README format table too.
+- **Never guess which result goes with which step.** Version 2 tests pair them in `groups`; version 1 tests don't say, so `normalizePlan` turns each into a single group and the page keeps its original layout (all steps, then all results). Code after `normalizePlan` only ever sees `groups`.
 - **Plan text is untrusted.** Plans come from automated routines, so render text only through `esc()`/`fmt()` in `app.js` (plain text plus `` `code` ``, `**bold**`, bare `https://` links). Never insert plan strings as raw HTML, and keep every link `https://`-only (the format rejects anything else).
 - **Revisions are append-only.** A new commit gets a new file; existing files are edited only to fix a broken plan. Everything below relies on that.
 - **Plan links are parsed by `parsePlanRef`** before any fetch (two or three segments, each starting with a letter or digit), so a link can't load anything outside `plans/`.
