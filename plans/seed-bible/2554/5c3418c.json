@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Keep Next and Back focused across tutorial steps in the book picker",
+  "summary": "Since the last plan (commit `2877421`), the pull request only gained an automated test, so the app behaves the same and the tests below haven't changed. The install steps are corrected. The introduction tour can be clicked through with the keyboard. Before, when the tour moved between the book picker and the rest of the page, the Next button lost focus and pressing Enter did nothing until you pressed Tab again. Now Next (or Back) should stay focused the whole way, and a screen reader should read each new step.",
+  "generatedAt": "2026-12-30T04:06:03Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2554,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2554",
+    "branch": "fix/tutorial-keyboard-focus-2545",
+    "commit": "5c3418cf657251c3872eebaac5a884a62b665d66"
+  },
+  "links": [
+    {
+      "label": "Issue 2545: Tutorial: Next loses keyboard focus when the tip moves out of the book picker",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2545"
+    }
+  ],
+  "setup": [
+    {
+      "title": "Why this runs on your own computer",
+      "body": "This pull request comes from an outside contributor's copy of the project, and those don't get a preview link. You'll run the app on your own computer instead. You need a computer with a keyboard and an internet connection. You only do this setup once."
+    },
+    {
+      "title": "Install Git and Node.js",
+      "body": "Install **Git** from https://git-scm.com/downloads and **nvm**, which installs Node.js (on Mac or Linux use https://github.com/nvm-sh/nvm, on Windows use https://github.com/coreybutler/nvm-windows). Then open the Terminal app on Mac, or PowerShell on Windows, and run the two commands below one at a time.",
+      "code": "nvm install 24\nnvm use 24"
+    },
+    {
+      "title": "Install pnpm and Bun",
+      "body": "These are two more tools the app needs to start. Run this in the same window.",
+      "code": "npm install -g pnpm@11.7.0 bun"
+    },
+    {
+      "title": "Download this pull request's code",
+      "body": "Run these commands one at a time. They copy the project into a `seed-bible` folder, switch it to this pull request, and install what it needs. The last one can take several minutes. If you already did this for the earlier plan, open the `seed-bible` folder in the terminal and run `git pull origin pull/2554/head` and then `pnpm install` instead.",
+      "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2554/head:pr-2554\ngit checkout pr-2554\npnpm install"
+    },
+    {
+      "title": "Start the app",
+      "body": "Run this command. It's ready when it prints **Seed Bible dev server running at http://localhost:3002**. Leave this window open while you test, and press Ctrl+C in it when you're done.",
+      "code": "pnpm dev"
+    },
+    {
+      "title": "Open the app in Chrome or Edge",
+      "body": "Use Chrome or Edge, in a private window (Ctrl+Shift+N on Windows, Cmd+Shift+N on Mac). Safari on a Mac skips buttons when you press Tab unless you change a setting, so don't use it here. The first load can take up to a minute. If a page looks broken, do a hard refresh: Ctrl+Shift+R, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "How to start the tour",
+      "body": "Every test starts the introduction tour from this address. Paste it into the address bar and press Enter: `http://localhost:3002/en/AAB/genesis/1?tutorial=introduction`. Wait for a small card with a title, **Skip** and **Next** to appear. To start over, paste the same address again."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Keyboard on a computer-sized window",
+      "setup": [
+        {
+          "title": "Use a wide window",
+          "body": "Make the browser window fill the screen, with zoom at 100%."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Pressing Enter on Next goes through the whole tour",
+          "why": "This is the bug from issue 2545: Enter used to stop working at \"Tabs and saves\".",
+          "steps": [
+            "Start the tour. The first card says **Select books and chapters**.",
+            "Press **Tab** twice, so **Next** has an outline around it.",
+            "Press **Enter** once. Look at the card's title and at which button has the outline.",
+            "Keep pressing **Enter**, one press at a time, checking each card. Don't press Tab or use the mouse."
+          ],
+          "expected": [
+            "The cards appear in this order: **Select books and chapters**, **Select a Bible text**, **Filter book options**, **Tabs and saves**, **Toolbar**, **Settings**.",
+            "The **Next** button has a visible outline around it. That outline is the \"focus\": it shows which button Enter or Space will press. It stays there on every card, including when the book picker closes and **Tabs and saves** appears.",
+            "On **Settings** the button says **Done**. Pressing Enter closes the tour. Another card, such as an offer to install the app, may open afterwards. That's normal."
+          ]
+        },
+        {
+          "title": "Pressing Enter on Back goes all the way back",
+          "why": "Issue 2545 asks for Back to work the same way as Next.",
+          "steps": [
+            "Start the tour, press **Tab** twice, then press **Enter** five times to reach **Settings**.",
+            "Press **Shift+Tab** once, so **Back** has the outline.",
+            "Press **Enter** one press at a time until you're back at **Select books and chapters**. Don't press Tab or use the mouse.",
+            "On **Select books and chapters**, press **Enter** once more."
+          ],
+          "expected": [
+            "The cards appear in reverse order, and the book picker opens again when **Filter book options** appears.",
+            "**Back** keeps the outline on every card except the first one.",
+            "The first card has no **Back** button, so the outline moves to **Next**.",
+            "The last Enter press goes forward to **Select a Bible text**."
+          ]
+        },
+        {
+          "title": "The Space bar works too",
+          "steps": [
+            "Start the tour and press **Tab** twice, so **Next** has the outline.",
+            "Press **Space** five times, one press at a time.",
+            "Press **Shift+Tab** to move to **Back**, then press **Space** three times."
+          ],
+          "expected": [
+            "Five presses take you to **Settings**, with **Next** (now **Done**) still outlined.",
+            "Three presses on **Back** take you to **Filter book options**, inside the book picker, with **Back** still outlined."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Keyboard in the phone layout",
+      "intro": "Phones get a shorter tour that goes into the book picker and out again.",
+      "setup": [
+        {
+          "title": "Switch to the phone layout",
+          "body": "Drag the browser window as narrow as it goes, then zoom in to 150% (Ctrl and + on Windows, Cmd and + on Mac). Start the tour again. You have the phone layout if the first card says **Your current translation**. If it says **Select books and chapters**, zoom in more and start again."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Pressing Enter on Next goes through the phone tour",
+          "why": "Issue 2545 says the phone tour should have the same problem going into and out of the picker.",
+          "steps": [
+            "Start the tour. The first card says **Your current translation**.",
+            "Press **Tab** twice, so **Next** has the outline.",
+            "Press **Enter** one press at a time until the button says **Done**. Don't press Tab or use the mouse."
+          ],
+          "expected": [
+            "The cards appear in this order: **Your current translation**, **Your book/chapter selection**, **Select books and chapters**, **Toolbar**.",
+            "**Next** keeps the outline when the book picker opens and when it closes."
+          ]
+        },
+        {
+          "title": "Pressing Enter on Back goes back through the phone tour",
+          "steps": [
+            "Start the tour, press **Tab** twice, then press **Enter** three times to reach **Toolbar**.",
+            "Press **Shift+Tab** once, so **Back** has the outline.",
+            "Press **Enter** three times, one press at a time."
+          ],
+          "expected": [
+            "The cards go back to **Select books and chapters**, then **Your book/chapter selection**, then **Your current translation**.",
+            "**Back** keeps the outline until the first card, where it moves to **Next**."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Screen reader",
+      "intro": "A screen reader is the computer's built-in voice for people who can't see the screen. Automated checks can't hear it, so this test matters.",
+      "setup": [
+        {
+          "title": "Get ready",
+          "body": "Go back to a wide window at 100% zoom and turn your sound on. Know how to turn the voice off first: it's the same keys as turning it on. Windows: **Ctrl+Windows+Enter** (Narrator). Mac: **Cmd+F5** (VoiceOver)."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Each new step's title and text are read out",
+          "why": "Issue 2545 asks for this, because moving straight to a button can make a screen reader read only the button.",
+          "steps": [
+            "Start the tour, then turn the screen reader on.",
+            "Press **Tab** until you hear **Next**.",
+            "Press **Enter** and listen until it stops talking. Do this for every card up to **Settings**.",
+            "Turn the screen reader off."
+          ],
+          "expected": [
+            "On every card you hear the new title and the sentence under it, for example \"Tabs and saves\" and \"Your open passages and saves live here.\"",
+            "This includes **Tabs and saves**, where the book picker closes.",
+            "If you hear something twice, or only \"Next, button\", write down which card and which screen reader."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "setup": [
+        {
+          "title": "Use a wide window",
+          "body": "Use a wide window at 100% zoom, with the screen reader off."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The tour still works with the mouse",
+          "steps": [
+            "Start the tour.",
+            "Click **Next** until you reach **Settings**.",
+            "Click **Back** until you reach the first card."
+          ],
+          "expected": [
+            "Each click moves one card, and the card sits next to the thing it describes.",
+            "No outline appears around the buttons while you only use the mouse."
+          ]
+        },
+        {
+          "title": "Skip still works from the keyboard",
+          "steps": [
+            "Start the tour, press **Tab** twice, then press **Enter** three times to reach **Tabs and saves**.",
+            "Press **Tab** once, so **Skip** has the outline, and press **Enter**.",
+            "Press **Enter** on **Just this one**."
+          ],
+          "expected": [
+            "The tour closes and a window asks **Turn off tutorials?**",
+            "**Just this one** closes that window and you're back on Genesis 1."
+          ]
+        },
+        {
+          "title": "A single tip in the book picker still opens and closes",
+          "steps": [
+            "Paste this address: `http://localhost:3002/en/AAB/genesis/1?tutorial=search`",
+            "Wait for the card **Search by**, then press **Tab** until **Done** has the outline.",
+            "Press **Enter**."
+          ],
+          "expected": [
+            "The card appears over the open book picker, with **Skip** and **Done** and no **Back** button.",
+            "Pressing Enter on **Done** closes the card."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Real phones with an attached keyboard. The phone tests here use a narrow browser window, which shows the same layout.",
+    "Safari and Firefox.",
+    "How the buttons remember which one you pressed. The pull request's automated tests check that part."
+  ]
+}
