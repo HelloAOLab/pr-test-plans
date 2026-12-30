@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "Add reading plan support to showcase pages alongside playlists",
+  "summary": "A **showcase page** (the private page a ministry is sent to preview its sample Bible) could already feature one of the ministry's sermon series as a playlist, to go through all at once. Now it can also feature a **reading plan**, the same kind of series read one day at a time, either under the playlist or on its own. A playlist or plan that's still a draft, or that can't be opened, is left off the page.",
+  "generatedAt": "2026-12-30T17:52:23Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2559,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2559",
+    "branch": "claude/brave-gauss-5x101o",
+    "commit": "12f0915fdbf6b18a1bc115ea0d56c9fcc37730f9"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_brave-gauss-5x101o/12f0915fdbf6b18a1bc115ea0d56c9fcc37730f9",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Which tests can be run now, and which wait for the merge",
+      "body": "Only the first section can be tested right away. The featured reading plan is saved by two servers (the **MCP server**, which AI assistants talk to, and the **import server**), and the alpha copies of both only run code that's been merged into `develop`. Until this pull request is merged, mark every test in the other sections **Blocked** with the note \"waiting for merge\". Once it's merged, wait about 10 minutes. Quick check: when you click `updateBrandingShowcase` in the Inspector's tool list (below), it should have a box named `readingPlan`. If it doesn't, alpha isn't updated yet."
+    },
+    {
+      "title": "What you need",
+      "body": "A desktop browser (Chrome, Edge, Firefox or Safari), a phone with a browser (or a desktop window you can make narrow), and an email inbox you can check, to sign in."
+    },
+    {
+      "title": "Open the MCP Inspector",
+      "body": "The MCP Inspector is a test page for running the MCP server's tools by hand. It needs Node.js: if you don't have it, install it from https://nodejs.org (the LTS version). Then open a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows), run this command, and type `y` if it asks to install a package. A web page opens in your browser (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Leave the terminal open.",
+      "code": "npx @modelcontextprotocol/inspector"
+    },
+    {
+      "title": "Connect to the alpha MCP server",
+      "body": "On the Inspector page set **Transport Type** to **Streamable HTTP**, set **URL** to `https://free-use-bible-mcp-alpha.ao-lab.workers.dev/account/mcp`, and choose **Connect**. Sign in on the Seed Bible page it sends you to, with your email and the code it sends. You come back to the Inspector, connected. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.)"
+    },
+    {
+      "title": "How to run a tool",
+      "body": "Open the **Tools** tab and choose **List Tools**. Click a tool's name and its boxes appear on the right. Fill in only the boxes a test mentions, leave the rest empty, and choose **Run Tool**. The answer appears underneath as text in curly brackets. A red box or `\"isError\": true` means the server answered with an error. Boxes that take a list (**sessions**, **paces**, **changes**) are text boxes: copy the test's text into them exactly, including the square brackets. Before each test, clear the boxes you filled in for the previous one."
+    },
+    {
+      "title": "Make a test sample with a content library",
+      "body": "Run **createCustomBranding** with **name** `Plan Showcase 2559`, **kind** `sample`, **preparedFor** `Plan Showcase Ministry`, and **domain** `example.org`. Copy the `id` from the answer (it starts with `customization_`). The tests call it the **sample id**. Then run **createContentLibrary** with **branding** set to the sample id."
+    },
+    {
+      "title": "Make a published playlist",
+      "body": "Run **createPlaylist** with **brandingId** set to the sample id, **title** `Series Playlist`, **description** `The whole series in one go.`, and **steps** set to the text below. Copy the `playlist` value and the `shareLink` from the answer: the **playlist id** and the **playlist link**. Then run **publishPlaylist** with **playlist** set to the playlist id.",
+      "code": "[{\"type\":\"passage\",\"passage\":\"John 3:16-21\",\"note\":\"God so loved the world.\"}]"
+    },
+    {
+      "title": "Make its showcase page",
+      "body": "Run **createBrandingShowcase** with **brandingId** set to the sample id, **note** `Thanks for taking a look.`, and **contactName** `Tester`. Leave **playlist** and **readingPlan** empty. Copy the `showcaseLink` from the answer. Its last part, after `/showcase/`, is the **showcase code**."
+    },
+    {
+      "title": "Open the showcase page on the preview",
+      "body": "Put your showcase code at the end of this address and open it in a **private/incognito window**, so you see the page signed out, as the ministry would: `https://alpha.seedbible.org/b/claude_brave-gauss-5x101o/12f0915fdbf6b18a1bc115ea0d56c9fcc37730f9/en/showcase/<showcase code>`. The tests call this the **showcase page**. Don't use the link from the Inspector as it is: it opens a different version of the app. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Playlists on the page should not have changed",
+      "intro": "These can be tested before the merge. They all look at the section **Read together, on Sunday and all week**, partway down the showcase page.",
+      "tests": [
+        {
+          "title": "With nothing featured, there's no series card",
+          "before": "The showcase must not have a playlist yet.",
+          "steps": [
+            "Open the showcase page and scroll to **Read together, on Sunday and all week**.",
+            "Look under the two cards **Live session** and **Shared playlist**."
+          ],
+          "expected": [
+            "The section ends after those two cards. There's no card for a series and no large empty gap."
+          ]
+        },
+        {
+          "title": "A featured playlist still shows its card",
+          "why": "The playlist card was rebuilt so the reading plan can share it.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **playlist** set to the playlist link.",
+            "Reload the showcase page and scroll to the same section."
+          ],
+          "expected": [
+            "Under the two cards, centered, it says **This series is already a playlist**.",
+            "Below that is a card with a playlist icon, the title **Series Playlist**, `The whole series in one go.`, and **Open the playlist** with an arrow.",
+            "There's no reading plan card."
+          ]
+        },
+        {
+          "title": "The playlist card opens the playlist in the sample's look",
+          "steps": [
+            "On the showcase page, click the **Series Playlist** card."
+          ],
+          "expected": [
+            "A new tab opens with the playlist **Series Playlist**, in the Plan Showcase 2559 branding (its name shows as the Bible's name). The showcase page stays open in its own tab."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A featured reading plan",
+      "intro": "Blocked until the merge (see the first setup step). Do these in order.",
+      "setup": [
+        {
+          "title": "Make a published reading plan",
+          "body": "Run **createReadingPlan** with **brandingId** set to the sample id, **title** `Series Plan`, **description** `One message a day for a week.`, **coverImage** `https://github.com/HelloAOLab.png`, and **sessions** set to the text below. Copy the `readingPlan` value and the `shareLink` from the answer: the **plan id** and the **plan link**. Then run **publishReadingPlan** with **readingPlan** set to the plan id.",
+          "code": "[{\"note\":\"What stands out to you?\",\"readings\":[{\"type\":\"passage\",\"passage\":\"John 3:16-21\"}]},{\"readings\":[{\"type\":\"passage\",\"passage\":\"John 4:1-26\"}]}]"
+        }
+      ],
+      "tests": [
+        {
+          "title": "A playlist and a reading plan show together, playlist first",
+          "before": "The showcase already features **Series Playlist**, from the first section.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **readingPlan** set to the plan link.",
+            "Reload the showcase page and scroll to **Read together, on Sunday and all week**."
+          ],
+          "expected": [
+            "The answer has no error, and shows both a `playlistLink` and a `readingPlanLink`.",
+            "The playlist card is there as before. Under it is a second heading, **Follow this series a day at a time**, and a card with the GitHub logo as its cover, the title **Series Plan**, `One message a day for a week.`, and **Open the reading plan** with an arrow.",
+            "The two cards are the same width, lined up, with clear space between them."
+          ]
+        },
+        {
+          "title": "The reading plan card opens the plan in the sample's look",
+          "steps": [
+            "On the showcase page, click the **Series Plan** card."
+          ],
+          "expected": [
+            "A new tab opens with **Series Plan**, its cover and description, **2 sessions**, and a **Start Reading Plan** button, without asking you to sign in first.",
+            "It's in the Plan Showcase 2559 branding, and the showcase page stays open in its own tab."
+          ]
+        },
+        {
+          "title": "The cards fit on a phone",
+          "steps": [
+            "Open the showcase page on a phone, or in a window as narrow as it will go, and scroll to the two cards.",
+            "Try to scroll sideways."
+          ],
+          "expected": [
+            "Both cards fit the screen, one above the other, with nothing cut off or overlapping. The text moves under the cover when there's no room beside it.",
+            "The cards don't make the page scroll sideways."
+          ]
+        },
+        {
+          "title": "A reading plan can be featured on its own",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **playlist** set to `null`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The answer shows `playlistLink` `null` and still has a `readingPlanLink`.",
+            "Only the **Follow this series a day at a time** card is there, with the same space above it as the playlist card had. **This series is already a playlist** is gone."
+          ]
+        },
+        {
+          "title": "A plan with no cover or description still gets a full card",
+          "steps": [
+            "Run **updateReadingPlan** with **readingPlan** set to the plan id, **description** set to `null`, and **coverImage** set to `null`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The card shows a calendar icon in place of the cover, **Series Plan**, and `A reading plan of your messages, with a little for each day`."
+          ]
+        },
+        {
+          "title": "Unpublishing the plan takes its card off the page",
+          "why": "The ministry opens the page signed out, so a draft would lead to a page that says the plan can't be found.",
+          "steps": [
+            "Run **publishReadingPlan** with **readingPlan** set to the plan id and **unpublish** ticked (`true`). Reload the showcase page.",
+            "Run **publishReadingPlan** again with only **readingPlan** set to the plan id. Reload the showcase page once more."
+          ],
+          "expected": [
+            "After the first reload there's no reading plan card, no gap where it was, and the rest of the page is fine.",
+            "After the second reload the card is back."
+          ]
+        },
+        {
+          "title": "The reading plan can be taken off without touching the playlist",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **playlist** set to the playlist link.",
+            "Run it again with **playlist** empty and **readingPlan** set to `null`.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The last answer shows `readingPlanLink` `null` and still has a `playlistLink`.",
+            "Only the **Series Playlist** card is on the page."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading plans that should be refused",
+      "intro": "Blocked until the merge.",
+      "tests": [
+        {
+          "title": "A draft reading plan is refused",
+          "steps": [
+            "Run **createReadingPlan** with **brandingId** set to the sample id, **title** `Draft Plan`, and **sessions** set to `[{\"readings\":[{\"type\":\"passage\",\"passage\":\"Psalm 23\"}]}]`. Don't publish it. Copy its `shareLink`.",
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **readingPlan** set to that link.",
+            "Reload the showcase page."
+          ],
+          "expected": [
+            "The second answer is an error saying `\"Draft Plan\" is a draft, so the ministry couldn’t open it. Publish it first.`",
+            "The showcase page hasn't changed."
+          ]
+        },
+        {
+          "title": "A playlist's link isn't accepted as a reading plan",
+          "before": "Do the clean-up step last, when you're finished with every test.",
+          "steps": [
+            "Run **updateBrandingShowcase** with **brandingId** set to the sample id and **readingPlan** set to the **playlist link**.",
+            "To clean up, run **deleteCustomBranding** with **brandingId** set to the sample id and **confirm** ticked (`true`)."
+          ],
+          "expected": [
+            "The first answer is an error saying the link isn't a Seed Bible reading plan, and to give the reading plan's link from its Share button."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The updated instructions for AI assistants that build a whole sample Bible: opening the showcase at a chapter that goes with the series, featuring one or two of its items, keeping the playlist to about two hours, and asking before making a reading plan. Checking them means having an assistant build a full sample, and what it does can differ each time.",
+    "The new wording in other languages. It shows in English until translators add it.",
+    "The database change that stores the featured reading plan.",
+    "That the page is sent from the server without the plan's daily readings, to keep it small. Automated tests cover it."
+  ]
+}
