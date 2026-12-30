@@ -1,0 +1,340 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "fix: update desktop toolbar to accommodate six tools",
+  "summary": "On a computer, the toolbar at the bottom of the reader now has room for six buttons between the chapter arrows, counting More. Before, it had room for four. Discover and Chat now always come right after Books, and only the tools that don't fit go into More. One test is expected to fail at this commit, and that isn't your mistake: \"The chapter arrows stay on screen in a narrow window\".",
+  "generatedAt": "2026-12-30T23:04:40Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2565,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2565",
+    "branch": "feature/issue-2376",
+    "commit": "f5e943c938b20becb43b252f4bda42f6ef0ac9c8"
+  },
+  "links": [
+    {
+      "label": "Issue 2376: Show 6 buttons in the desktop app toolbar",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2376"
+    },
+    {
+      "label": "Issue 2357: Build the combined discover + search panel and window",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2357"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2376/f5e943c938b20becb43b252f4bda42f6ef0ac9c8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window on a computer",
+      "body": "In Chrome or Edge, open a private (incognito) window, so no extensions are left over from earlier use, and go to https://alpha.seedbible.org/b/feature_issue-2376/f5e943c938b20becb43b252f4bda42f6ef0ac9c8 with the window wide. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac)."
+    },
+    {
+      "title": "Get to a Bible chapter",
+      "body": "Close any pop-ups offering a tour or installing the app. If the Today screen is showing, choose **Open Bible**. You don't need to sign in. Keep the app in English until a test says otherwise."
+    },
+    {
+      "title": "Find the toolbar",
+      "body": "It's the rounded bar at the bottom of the page. It has an arrow at each end for the previous and next chapter. These tests are about the buttons between the two arrows."
+    },
+    {
+      "title": "Learn how to add and remove an extension",
+      "body": "Extensions are how you add buttons to the toolbar. Click **Settings** (the gear at the bottom left), then **Extensions**. Click an extension's card, then **Install** or **Uninstall**. If you're asked to agree to what it can do, agree. The back arrow at the top returns to the list. The toolbar stays visible while you do this, so you can watch it change."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Filling the toolbar",
+      "intro": "Do these in order. Each one carries on from the last.",
+      "tests": [
+        {
+          "title": "With no added extensions, the toolbar shows Today, Books, Discover and Chat",
+          "why": "Issue 2376 asks for six buttons. The app only has four toolbar tools until you add extensions, so a new visitor sees the same four as before this change. The issue doesn't say whether that's enough; if you think it isn't, say so in the notes.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the buttons between the two arrows, from left to right."
+              ],
+              "expected": [
+                "They are **Today**, **Books**, **Discover**, **Chat**, in that order.",
+                "There is no **More** button."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A fifth and sixth tool get their own buttons",
+          "why": "Before this change, the toolbar held four, so adding one extension already moved Chat into More.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Extensions**, and install **Find the Verse**."
+              ],
+              "expected": [
+                "The toolbar shows **Today**, **Books**, **Discover**, **Chat**, **Find the Verse**, in that order.",
+                "There is no **More** button."
+              ]
+            },
+            {
+              "steps": [
+                "Go back to the list and install **Word Study**. Its toolbar button is called **Interlinear**."
+              ],
+              "expected": [
+                "The toolbar shows **Today**, **Books**, **Discover**, **Chat**, **Find the Verse**, **Interlinear**, in that order.",
+                "There is still no **More** button, because exactly six fit."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A seventh tool brings in More as the sixth and last button",
+          "before": "You need Find the Verse and Word Study installed, from the test before.",
+          "groups": [
+            {
+              "steps": [
+                "In **Extensions**, install **AI Transcript**."
+              ],
+              "expected": [
+                "The toolbar shows **Today**, **Books**, **Discover**, **Chat**, **Find the Verse**, **More**, in that order. That's six, counting More.",
+                "**More** is the last button before the next-chapter arrow."
+              ]
+            },
+            {
+              "steps": [
+                "Click **More**."
+              ],
+              "expected": [
+                "A menu opens above the button with **AI Transcript** and **Interlinear** in it, and nothing else."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "More tools go into the menu, and the toolbar stays at six",
+          "before": "You need the three extensions from the tests before.",
+          "groups": [
+            {
+              "steps": [
+                "Close the More menu if it's open.",
+                "In **Extensions**, install **Twitch Host Extension**. Its toolbar button is called **Twitch Panel**."
+              ],
+              "expected": [
+                "The toolbar still shows **Today**, **Books**, **Discover**, **Chat**, **Find the Verse**, **More**."
+              ]
+            },
+            {
+              "steps": [
+                "Click **More**."
+              ],
+              "expected": [
+                "The menu lists **Twitch Panel**, **AI Transcript** and **Interlinear**."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Using the buttons",
+      "intro": "Keep the four extensions installed.",
+      "setup": [
+        {
+          "title": "Close the Extensions page",
+          "body": "Close **Extensions** and **Settings** with the X at the top of each, so you can see the Bible chapter."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Each button on the toolbar opens its own thing",
+          "groups": [
+            {
+              "steps": [
+                "Click **Find the Verse**."
+              ],
+              "expected": [
+                "A panel titled **Find the Verse** opens at the side."
+              ]
+            },
+            {
+              "steps": [
+                "Close the panel, then click **Chat**."
+              ],
+              "expected": [
+                "The chat panel opens."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Chat** again."
+              ],
+              "expected": [
+                "The chat panel closes."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Discover**."
+              ],
+              "expected": [
+                "Discover opens, ready for you to type in its search box."
+              ]
+            },
+            {
+              "steps": [
+                "Close Discover, then click **Books**."
+              ],
+              "expected": [
+                "The list of Bible books opens."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A tool inside More opens from the menu",
+          "groups": [
+            {
+              "steps": [
+                "Close anything that's open, click **More**, then **AI Transcript**."
+              ],
+              "expected": [
+                "The More menu closes.",
+                "A panel titled **AI Transcript** opens at the side. If you're signed out, a login box appears over it, which is normal."
+              ]
+            },
+            {
+              "steps": [
+                "Close the login box if there is one, then close the panel."
+              ],
+              "expected": [
+                "You're back at the Bible chapter, with the same toolbar as before."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Removing extensions brings tools back out of More",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Extensions**, and uninstall **Twitch Host Extension**."
+              ],
+              "expected": [
+                "The toolbar still ends with **More**."
+              ]
+            },
+            {
+              "steps": [
+                "Uninstall **AI Transcript**."
+              ],
+              "expected": [
+                "**More** disappears and **Interlinear** takes its place on the toolbar."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The chapter arrows stay on screen in a narrow window",
+          "why": "Six buttons make the toolbar wider than before. Neither the issue nor the pull request says what should happen in a narrow window, but before this change both arrows stayed on screen. At this commit the toolbar is wider than the window, so the arrows are partly cut off. A tablet showing two apps side by side has a window about this size.",
+          "before": "You need Find the Verse and Word Study installed, and AI Transcript and Twitch Host Extension uninstalled. The toolbar should end with Interlinear.",
+          "groups": [
+            {
+              "steps": [
+                "In **Settings**, under **Language**, change English to **Français**.",
+                "Close Settings.",
+                "Drag the side of the browser window inwards to make it as narrow as it will go. If the toolbar changes to a phone-style bar across the whole bottom of the page, widen the window a little until the rounded bar comes back."
+              ],
+              "expected": [
+                "Both chapter arrows, at the left and right ends of the toolbar, can be seen in full.",
+                "No toolbar button is cut off by the edge of the window."
+              ]
+            },
+            {
+              "steps": [
+                "Make the window wide again and change the language back to English, in the same place."
+              ],
+              "expected": [
+                "The toolbar is in English again, with an arrow at each end."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The chapter arrows still move between chapters",
+          "groups": [
+            {
+              "steps": [
+                "Click **Books** and open **John**, chapter **3**.",
+                "Click the arrow at the right end of the toolbar."
+              ],
+              "expected": [
+                "John 4 opens."
+              ]
+            },
+            {
+              "steps": [
+                "Click the arrow at the left end of the toolbar."
+              ],
+              "expected": [
+                "John 3 opens again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The phone toolbar still has its five buttons",
+          "before": "You need Find the Verse and Word Study installed.",
+          "groups": [
+            {
+              "steps": [
+                "In Chrome or Edge, press F12 (Cmd+Option+I on a Mac) to open the developer tools, then press Ctrl+Shift+M (Cmd+Shift+M on a Mac) and pick a phone, such as an iPhone, from the list at the top of the page. Reload the page."
+              ],
+              "expected": [
+                "The bar at the bottom shows **Today**, **You**, **Bible**, **Discover**, **More**."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **More**."
+              ],
+              "expected": [
+                "The menu holds **Tabs**, **Bookmarks**, **Saves**, **Interlinear**, **Find the Verse** and **Chat**."
+              ]
+            },
+            {
+              "steps": [
+                "Press Ctrl+Shift+M (Cmd+Shift+M on a Mac) again, close the developer tools and reload."
+              ],
+              "expected": [
+                "The rounded computer toolbar is back."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The chat-first link still puts Chat before Discover",
+          "why": "Some partner sites open Seed Bible with this setting. Issue 2376 lists Discover before Chat and doesn't mention chat-first links. The code keeps Chat first for them, as it did before.",
+          "groups": [
+            {
+              "steps": [
+                "Open https://alpha.seedbible.org/b/feature_issue-2376/f5e943c938b20becb43b252f4bda42f6ef0ac9c8?chatFirst=true in the same private window. Open a Bible chapter if the Today screen shows."
+              ],
+              "expected": [
+                "The first four buttons are **Today**, **Books**, **Chat**, **Discover**, in that order."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The number that appears on Chat when there are unread messages. It's hard to make a message arrive on demand; automated tests cover it on the computer toolbar.",
+    "The same number on the phone's More button. This pull request removed the only automated test for it, and the code review covers that."
+  ]
+}
