@@ -1,0 +1,522 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "Consolidate automated pop-ups into PromptsManager",
+  "summary": "Seed Bible shows some pop-ups without being asked: an offer to take the tour, install the app, save a translation or try the Christmas theme. Before, answering one could bring up the next. Now there is never more than one on screen, and at most one of these suggestions a day on each device. Finishing the tour can still be followed by one offer to install the app or save a translation, and signing in asks one question at most.",
+  "generatedAt": "2026-12-30T22:18:48Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2540,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2540",
+    "branch": "claude/brave-shannon-ht2krh",
+    "commit": "118488b675c181d63296ac85fb1f563bfb06154c"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_brave-shannon-ht2krh/118488b675c181d63296ac85fb1f563bfb06154c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use Chrome or Edge on a computer",
+      "body": "The install offer is easiest to check there. If the preview shows an error or doesn't load, wait a few minutes and reload. If the page looks like the old version, do a hard refresh: Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Start fresh",
+      "body": "Many tests need Seed Bible to think you're new. To start fresh, close **every** private/incognito window, open a new one, and paste the preview link into it. On the Welcome screen, choose the **Read … 1** button (for example **Read John 1**). Keep your hands off for about 5 seconds. A card appears at the top right: **Welcome to Seed Bible. Would you like a tutorial?** The tests call this the **tour card**. Stay signed out unless a test says otherwise."
+    },
+    {
+      "title": "Know what counts as a pop-up",
+      "body": "Several tests say to wait 10 seconds and check that nothing pops up. That means no card at the top right and no box in the middle of the screen. The page itself, menus you opened and short messages at the edge that fade by themselves don't count."
+    }
+  ],
+  "sections": [
+    {
+      "title": "One suggestion a day",
+      "intro": "These follow on from each other in one private window. Do them in order and don't close the window in between.",
+      "tests": [
+        {
+          "title": "A new visitor is offered the tour once they're reading, not before",
+          "groups": [
+            {
+              "steps": [
+                "Close every private window, open a new one, and open the preview link.",
+                "Wait 10 seconds on the Welcome screen without choosing anything."
+              ],
+              "expected": [
+                "No card or box pops up over the Welcome screen."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the **Read … 1** button and wait about 5 seconds."
+              ],
+              "expected": [
+                "The chapter opens first. A moment later, one card slides in at the top right: **Welcome to Seed Bible. Would you like a tutorial?**",
+                "You can still scroll and read with the card there."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Declining the tour brings up nothing else that day",
+          "why": "Reloading used to bring up the next pop-up. The limit is now one a day, not one per reload.",
+          "before": "The tour card from the test before is on screen.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **No, thanks** on the card, then wait 10 seconds."
+              ],
+              "expected": [
+                "The card goes away.",
+                "Nothing else pops up."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and wait 10 seconds on the chapter."
+              ],
+              "expected": [
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Each following day brings one suggestion, not several",
+          "why": "Changing the date stands in for coming back on another day.",
+          "before": "You did the test before in this same private window, and you're signed out.",
+          "groups": [
+            {
+              "steps": [
+                "In your computer's date settings, turn off the automatic date and set it **one day ahead**. Leave the time as it is.",
+                "Go back to the private window, reload the page, and wait about 5 seconds on the chapter."
+              ],
+              "expected": [
+                "One box appears, starting **Add Seed Bible to your desktop**, with **Install App** and **Maybe later**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Maybe later**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The box closes.",
+                "Nothing else pops up."
+              ]
+            },
+            {
+              "steps": [
+                "Set the computer's date **one more day ahead**, reload the page, and wait about 5 seconds."
+              ],
+              "expected": [
+                "One box appears asking to save the translation you're reading for offline reading, with **Save offline** and **Not now**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Not now**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The box closes.",
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Christmas card comes on its own day, and can be undone",
+          "before": "You did the test before in this same private window. This card only shows from December 1 to January 6, so mark this Skip if the computer's date is outside that. In that case, still turn your computer's automatic date back on.",
+          "groups": [
+            {
+              "steps": [
+                "Set the computer's date **one more day ahead**, reload the page, and wait about 5 seconds."
+              ],
+              "expected": [
+                "A dark green card with small colored lights appears at the top right: **Celebrate the season**.",
+                "The text and both buttons on it are easy to read."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Try it**."
+              ],
+              "expected": [
+                "The page changes to the Christmas theme, and a message says **Merry Christmas! The Christmas theme is on.** with **Tap to undo**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose that message before it fades. If you miss it, pick your old theme under **Settings**, **Display & Theme**."
+              ],
+              "expected": [
+                "The page goes back to the theme you had."
+              ]
+            },
+            {
+              "steps": [
+                "Turn your computer's automatic date back on, and check that it shows today's date."
+              ],
+              "expected": [
+                "Your computer shows the right date again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "After the tour",
+      "tests": [
+        {
+          "title": "Finishing the tour leads to one offer, then stops",
+          "why": "This is the one time a suggestion may follow another on the same day.",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup).",
+          "groups": [
+            {
+              "steps": [
+                "On the tour card, choose **Take the tour**."
+              ],
+              "expected": [
+                "The card goes away and the tour starts, pointing at parts of the screen."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Next** until the last step, then **Done**. Wait about 5 seconds."
+              ],
+              "expected": [
+                "One box appears, starting **Add Seed Bible to your desktop**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Maybe later**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The box closes.",
+                "Nothing else pops up. In particular, there is no offer to save the translation."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Skipping the tour leads to no offers",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup).",
+          "groups": [
+            {
+              "steps": [
+                "On the tour card, choose **Take the tour**, then choose **Skip** on any step."
+              ],
+              "expected": [
+                "A box asks **Turn off tutorials?**"
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Just this one**, then wait 10 seconds."
+              ],
+              "expected": [
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Taking the tour again from Settings leads to no offers",
+          "before": "Carry on in the same private window as the test before.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings** (the gear at the bottom of the left sidebar) and choose **Launch tutorial**."
+              ],
+              "expected": [
+                "Settings closes and the tour starts."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Next** until the last step, then **Done**. Wait 10 seconds."
+              ],
+              "expected": [
+                "The tour ends.",
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Pop-ups that answer something you did",
+      "intro": "These should take the tour card's place, never appear next to it.",
+      "tests": [
+        {
+          "title": "A tip takes the place of the tour card",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup).",
+          "groups": [
+            {
+              "steps": [
+                "Choose the translation button beside the chapter title (for example **AAB**)."
+              ],
+              "expected": [
+                "The tour card is gone.",
+                "The list of translations opens with one tip on it: **Tap to keep it on your device**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Done** on the tip."
+              ],
+              "expected": [
+                "The tip closes, and the tour card doesn't come back."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Picking a Spanish translation asks one question",
+          "before": "Carry on in the same private window as the test before, with the list of translations open.",
+          "groups": [
+            {
+              "steps": [
+                "In the list of translations, open the Spanish group (search for `Spanish` if you don't see it) and pick any translation in it."
+              ],
+              "expected": [
+                "One box appears: **Switch language?**, asking about **Español**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Don't Switch**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The menus stay in English and the Bible text is in Spanish.",
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The card about a lost connection takes the place of the tour card",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup). If the chapter comes back by itself before you choose **Reload**, turn Wi-Fi off and try again with another chapter.",
+          "groups": [
+            {
+              "steps": [
+                "Turn off your computer's Wi-Fi (and unplug any network cable).",
+                "Choose the **next chapter** arrow at the bottom until a chapter doesn't load."
+              ],
+              "expected": [
+                "The page says **Chapter unavailable** and has a **Reload** button."
+              ]
+            },
+            {
+              "steps": [
+                "Turn Wi-Fi back on, wait until you're connected, then choose **Reload**."
+              ],
+              "expected": [
+                "The chapter loads.",
+                "There is one card at the top right, asking to save the translation for offline reading. It says **That chapter didn't load the first time.**",
+                "The tour card is gone, not hidden behind or next to it."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Not now**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The card closes.",
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Cards step aside while a box is open",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup).",
+          "groups": [
+            {
+              "steps": [
+                "Open **Profile** (the round picture at the bottom of the left sidebar) and choose **Log in**."
+              ],
+              "expected": [
+                "The **Login to your account** box is open and the tour card isn't on screen."
+              ]
+            },
+            {
+              "steps": [
+                "Close the login box without signing in."
+              ],
+              "expected": [
+                "The tour card is back, still unanswered."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Signing in",
+      "intro": "Each test needs an account that has never been used.",
+      "setup": [
+        {
+          "title": "Have two email addresses that have never signed in to Seed Bible",
+          "body": "You need to be able to read their inboxes. With Gmail and many other services you can add `+` and a word before the `@` to make a new address that reaches your normal inbox, for example `you+seedtest1@gmail.com` and `you+seedtest2@gmail.com`."
+        }
+      ],
+      "tests": [
+        {
+          "title": "With a bookmark on the device, signing in asks one thing",
+          "why": "Before, the name question came straight after the first one.",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup). Your first new email address is ready.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **No, thanks** on the tour card.",
+                "Choose the bookmark icon at the top of the chapter, then **Save**."
+              ],
+              "expected": [
+                "The bookmark icon shows that this chapter has a bookmark."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Profile**, choose **Log in**, and sign in with your first new email address and the code you get."
+              ],
+              "expected": [
+                "Once the login box has closed, one box asks **Sync device content?** and mentions bookmarks.",
+                "There is no **Choose a display name** box with it."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Add to account**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The box closes.",
+                "Nothing else pops up."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and wait about 5 seconds."
+              ],
+              "expected": [
+                "The question that was held back is asked now: **Choose a display name**."
+              ]
+            },
+            {
+              "steps": [
+                "Type `Test Person` and choose **Save name**. Wait 10 seconds."
+              ],
+              "expected": [
+                "The box closes.",
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "With nothing on the device, signing in asks for a name",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup). Your second new email address is ready.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **No, thanks** on the tour card.",
+                "Open **Profile**, choose **Log in**, and sign in with your second new email address."
+              ],
+              "expected": [
+                "**Choose a display name** appears only after the login box has closed, never on top of it.",
+                "It is the only pop-up."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Keep default**, then wait 10 seconds."
+              ],
+              "expected": [
+                "The box closes.",
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "setup": [
+        {
+          "title": "Open the preview on a phone",
+          "body": "Use a private tab, open the preview link, choose the **Read … 1** button, and wait about 5 seconds. A computer window made as narrow as it goes also works, in a fresh private window."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The tour card fits, and a tip replaces it",
+          "before": "The tour card is on screen.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the tour card."
+              ],
+              "expected": [
+                "The whole card is on screen, with both buttons readable and nothing cut off."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the **Settings** icon at the top of the chapter (two small sliders)."
+              ],
+              "expected": [
+                "The tour card is gone.",
+                "The settings sheet opens with one tip titled **Settings** pointing at it."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Done** on the tip, close the sheet, and wait 10 seconds."
+              ],
+              "expected": [
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "You can still open the install box yourself",
+          "before": "Start in a brand-new private window with the tour card on screen (see \"Start fresh\" in the setup).",
+          "groups": [
+            {
+              "steps": [
+                "Choose **No, thanks** on the tour card.",
+                "Open **Settings** and choose **Install App**."
+              ],
+              "expected": [
+                "The **Add Seed Bible to your desktop** box opens right away, even though today's suggestion has been used."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Maybe later**, close Settings, and wait 10 seconds."
+              ],
+              "expected": [
+                "Nothing else pops up."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The References extension's offer to save cross-references. It now waits its turn behind every other suggestion, so it takes many days of changing the date to reach. Automated tests cover it.",
+    "The offer to update a saved translation. It needs a device set to save data and a translation that was updated after it was saved. Automated tests cover it.",
+    "Visits from a partner site's embedded reader, shared links and friend links, where no suggestion should show. Automated tests cover these.",
+    "The new code that decides which pop-up comes first, and the guide for developers about it."
+  ]
+}
