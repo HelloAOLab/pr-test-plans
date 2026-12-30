@@ -1,0 +1,459 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "Add extension settings support to Custom Brandings",
+  "summary": "The Apologist chat assistant has a new **Agent icon** setting, so its picture in chats can be changed next to its name. A Custom Branding (a ministry's own look for Seed Bible) can already set extension settings for its readers in the Customize panel; now an AI assistant connected through the MCP server (the connector that lets apps like Claude manage a branding) can do it too, for example naming the assistant \"Ask Grace\" and giving it an icon. The first two sections use the preview build only. The last one needs a one-time setup on your own computer, because the MCP server isn't put online until a change is merged.",
+  "generatedAt": "2026-12-30T22:09:34Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2530,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2530",
+    "branch": "claude/affectionate-shannon-embox2",
+    "commit": "ffe174e662a92180a4d14e572126cb5fe99b6557"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_affectionate-shannon-embox2/ffe174e662a92180a4d14e572126cb5fe99b6557",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "What you need",
+      "body": "A computer with Chrome, Edge, Firefox or Safari, a phone for one test (or a browser window you can make very narrow), and an email inbox you can check. Extension settings are saved to an account, so you have to sign in."
+    },
+    {
+      "title": "Open the preview with Apologist installed",
+      "body": "Paste the address below into your browser. It opens the preview build and installs the **Apologist** chat assistant. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh (Ctrl+Shift+R on Windows, Cmd+Shift+R on Mac). Close any welcome or tour message.",
+      "code": "https://alpha.seedbible.org/b/claude_affectionate-shannon-embox2/ffe174e662a92180a4d14e572126cb5fe99b6557?autoinstall-ext_Apologist=true"
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email address and the code Seed Bible emails you. If you've used Apologist's settings before, the tests will change your saved **Agent name** and **Agent icon**, so note them down first."
+    },
+    {
+      "title": "How to open Apologist's settings",
+      "body": "Open **Settings** (the gear icon), then **Extensions**, then **Apologist**. If you see an **Install** button, choose it first. Then look for **Settings** on that page, where **Agent name** and **Agent icon** are."
+    },
+    {
+      "title": "How to look at the assistant's picture in a chat",
+      "body": "Open **John 3** and choose the chat button (speech bubble icon) in the bar at the bottom. In the chat window, use the **+** button and choose the assistant's name. The chat's heading then shows the assistant's round picture beside its name. You don't need to send a message. The tests call this **a chat with the assistant**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The Agent icon setting",
+      "intro": "In the preview build, signed in, with Apologist installed.",
+      "tests": [
+        {
+          "title": "Saving an icon address changes the picture in chats",
+          "why": "This is the main change in the app.",
+          "groups": [
+            {
+              "steps": [
+                "Open Apologist's settings and find **Agent icon**, next to **Agent name**."
+              ],
+              "expected": [
+                "**Agent icon** is a text box. Its description says to enter the web address of a square image starting with https://, and that leaving it blank uses the Apologist icon."
+              ]
+            },
+            {
+              "steps": [
+                "Paste `https://github.com/HelloAOLab.png` into **Agent icon**.",
+                "Wait two seconds, then open a chat with the assistant."
+              ],
+              "expected": [
+                "The assistant's picture is the HelloAO logo from that address, not the Apologist icon.",
+                "The picture is round, fills its circle and isn't stretched."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and open the chat with the assistant again."
+              ],
+              "expected": [
+                "The HelloAO logo is still the assistant's picture."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Clearing the icon brings the Apologist icon back in an open chat",
+          "before": "**Agent icon** is set, from the test before this one.",
+          "groups": [
+            {
+              "steps": [
+                "Open a chat with the assistant and leave it open.",
+                "Open Apologist's settings, delete everything in **Agent icon**, and wait two seconds.",
+                "Look at the chat with the assistant again. Reopen the chat window if it closed, but don't reload the page."
+              ],
+              "expected": [
+                "The picture is the Apologist icon again.",
+                "The chat is still there, and the assistant is still in it."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An address that doesn't start with https:// keeps the Apologist icon",
+          "groups": [
+            {
+              "steps": [
+                "In **Agent icon**, enter `http://github.com/HelloAOLab.png` (no \"s\" in http). Wait two seconds, then look at a chat with the assistant."
+              ],
+              "expected": [
+                "The picture is the Apologist icon, not a broken image."
+              ]
+            },
+            {
+              "steps": [
+                "Change **Agent icon** to `bot.png`, wait two seconds, and look again."
+              ],
+              "expected": [
+                "The picture is still the Apologist icon."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An https address that isn't a picture doesn't show a broken image",
+          "why": "The pull request doesn't say what should show here, so this checks what the code does. Add a note if you think it should be the Apologist icon.",
+          "groups": [
+            {
+              "steps": [
+                "In **Agent icon**, enter `https://example.com/nothing.png`. Wait two seconds, then look at a chat with the assistant."
+              ],
+              "expected": [
+                "There's no broken-image symbol or empty circle. At this commit the picture is a coloured circle with a small icon in it, not the Apologist icon."
+              ]
+            },
+            {
+              "steps": [
+                "Clear **Agent icon** and wait two seconds."
+              ],
+              "expected": [
+                "The picture is the Apologist icon again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An icon in the link wins over the saved one",
+          "why": "Links that already set an icon must keep working.",
+          "groups": [
+            {
+              "steps": [
+                "Set **Agent icon** to `https://github.com/HelloAOLab.png`.",
+                "Open this address: `https://alpha.seedbible.org/b/claude_affectionate-shannon-embox2/ffe174e662a92180a4d14e572126cb5fe99b6557?autoinstall-ext_Apologist=true&apologistIconUrl=https%3A%2F%2Fgithub.com%2Fgithub.png`",
+                "Open a chat with the assistant."
+              ],
+              "expected": [
+                "The picture is the GitHub logo (a cat's outline), not the HelloAO logo."
+              ]
+            },
+            {
+              "steps": [
+                "Open the address from the setup steps again and open a chat with the assistant."
+              ],
+              "expected": [
+                "The picture is the HelloAO logo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The icon looks right on a phone",
+          "before": "**Agent icon** is set to the HelloAO logo, from the test before this one.",
+          "groups": [
+            {
+              "steps": [
+                "On a phone, open the address from the setup steps and sign in with the same account.",
+                "Open a chat with the assistant. On a phone the chat button may be under **More**."
+              ],
+              "expected": [
+                "The assistant's picture is the HelloAO logo, round and not cut off, with the name beside it."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Changing the name still works",
+          "why": "The name and icon are now applied together, so this checks one doesn't undo the other.",
+          "groups": [
+            {
+              "steps": [
+                "In Apologist's settings, type `Pastor Pat` in **Agent name** and wait two seconds.",
+                "Look at a chat with the assistant."
+              ],
+              "expected": [
+                "The name is **Pastor Pat**, and the picture is still the HelloAO logo."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the **Reset to default** button (circular arrow) beside **Agent name**, then the one beside **Agent icon**. Don't just delete the text: an empty box still counts as your own choice, and would hide a branding's value in later tests."
+              ],
+              "expected": [
+                "Both boxes are empty and the **Reset to default** buttons are gone.",
+                "The assistant is called **Apologist** and has the Apologist icon."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Setting the icon for a Custom Branding",
+      "intro": "The Customize panel lists an extension's settings by itself, so the new icon setting shows up there too.",
+      "setup": [
+        {
+          "title": "Make a test Custom Branding",
+          "body": "In the preview build, signed in, open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**, and name it `Test plan 2530`. Don't use a real branding: these tests change what its readers see."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Readers of a branding see its icon without signing in",
+          "groups": [
+            {
+              "steps": [
+                "In the branding's editor, choose **Extensions**.",
+                "On the **Apologist** row, set the dropdown to **Auto-installed**.",
+                "On the same row, choose the **Configure default overrides** button (sliders icon)."
+              ],
+              "expected": [
+                "A window titled **Apologist default overrides** opens, with **Agent icon** in its list. Its **Override** box isn't ticked."
+              ]
+            },
+            {
+              "steps": [
+                "Under **Agent icon**, tick **Override** and paste `https://github.com/HelloAOLab.png` into the box that appears. Close the window and wait a few seconds for it to save.",
+                "On the branding's main page in the editor, choose **Share** to copy its link.",
+                "Open a private or incognito window and paste the link. If it doesn't start with `https://alpha.seedbible.org/b/claude_affectionate-shannon-embox2/`, replace everything before the `?` with `https://alpha.seedbible.org/b/claude_affectionate-shannon-embox2/ffe174e662a92180a4d14e572126cb5fe99b6557`.",
+                "Open a chat with the assistant, without signing in."
+              ],
+              "expected": [
+                "Apologist is already installed, and its picture is the HelloAO logo."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changing a branding's settings through the MCP server",
+      "intro": "You run the tools yourself from a test page, then check the result in the app.",
+      "setup": [
+        {
+          "title": "Why this section runs on your own computer",
+          "body": "The MCP server is only put online after a change is merged, so to test it first you run it yourself. Setup takes about 20 minutes the first time and uses a terminal (the **Terminal** app on Mac, or **PowerShell** on Windows). Copy each command exactly, press Enter, and wait for it to finish before the next one."
+        },
+        {
+          "title": "Install Git and Node.js",
+          "body": "Install Git from https://git-scm.com/downloads if you don't have it. Then install Node.js: on Mac or Linux install nvm from https://github.com/nvm-sh/nvm, on Windows install nvm-windows from https://github.com/coreybutler/nvm-windows. Close and reopen the terminal, then run this command.",
+          "code": "nvm install 24\nnvm use 24"
+        },
+        {
+          "title": "Install pnpm",
+          "body": "pnpm is the tool Seed Bible uses to install its parts.",
+          "code": "corepack enable\ncorepack prepare pnpm@latest-10 --activate"
+        },
+        {
+          "title": "Download this pull request's code",
+          "body": "This makes a `seed-bible` folder and switches it to this pull request's code. If you already have that folder from an earlier test, run `cd seed-bible` and then only the last two commands.",
+          "code": "git clone https://github.com/HelloAOLab/seed-bible.git\ncd seed-bible\ngit fetch origin pull/2530/head:pr-2530\ngit checkout pr-2530"
+        },
+        {
+          "title": "Install and start the MCP server",
+          "body": "The first command takes a few minutes. The second starts the server and keeps running, so leave this terminal window open. It's ready when it shows a line with `http://localhost:8787`. If it asks to install `wrangler`, answer **y**.",
+          "code": "pnpm install\npnpm mcp:dev"
+        },
+        {
+          "title": "Open the MCP Inspector and sign in",
+          "body": "The MCP Inspector is a test page for running the tools by hand. Open a **second** terminal window and run this command; type `y` if it asks to install a package. A web page opens (if not, open the address the terminal prints, including the long `?MCP_PROXY_AUTH_TOKEN=…` part). Set **Transport Type** to **Streamable HTTP**, set **URL** to `http://localhost:8787/account/mcp`, and choose **Connect**. Sign in with the **same email** as in the preview build. (If it doesn't send you to sign in, choose **Open Auth Settings**, then **Quick OAuth Flow**.) Back in the Inspector, open the **Tools** tab and choose **List Tools**.",
+          "code": "npx @modelcontextprotocol/inspector"
+        },
+        {
+          "title": "How to run a tool",
+          "body": "Click a tool's name, fill in only the boxes a test mentions, and choose **Run Tool**. The answer appears underneath. **extensions** takes a list: paste exactly the text the test gives, starting with `[`. Before each test, clear the boxes from the one before."
+        },
+        {
+          "title": "Make a branding for these tests",
+          "body": "Run **createCustomBranding** with **name** `Test plan 2530 MCP`. Copy the `id` and the `link` from the answer. The tests call them the **branding id** and the **branding link**. To open the branding in the preview build, replace everything before the `?` in the branding link with `https://alpha.seedbible.org/b/claude_affectionate-shannon-embox2/ffe174e662a92180a4d14e572126cb5fe99b6557`."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The list of extensions shows each one's settings, but not secret ones",
+          "groups": [
+            {
+              "steps": [
+                "Run **listAvailableExtensions** with **brandingId** set to the branding id.",
+                "Find `ext_Apologist` in the answer."
+              ],
+              "expected": [
+                "It has a `settings` list that includes `name` (titled **Agent name**) and `iconUrl` (titled **Agent icon**), each with a description.",
+                "There's no `apiKey` in that list."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Setting the assistant's name and icon changes what readers see",
+          "why": "This is the main change to the MCP server.",
+          "groups": [
+            {
+              "steps": [
+                "Run **setCustomBrandingExtensions** with **brandingId** = the branding id and **extensions** = `[{\"id\":\"ext_Apologist\",\"mode\":\"auto\",\"settings\":{\"name\":\"Ask Grace\",\"iconUrl\":\"https://github.com/HelloAOLab.png\"}}]`"
+              ],
+              "expected": [
+                "No error. In the answer, `ext_Apologist` has `\"mode\": \"auto\"`, its `name` setting has `\"value\": \"Ask Grace\"`, and its `iconUrl` setting has the image address as its `value`."
+              ]
+            },
+            {
+              "steps": [
+                "Open the branding in the preview build in a new private or incognito window, without signing in.",
+                "Open a chat with the assistant."
+              ],
+              "expected": [
+                "The assistant is called **Ask Grace** and its picture is the HelloAO logo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Customize panel shows the same values",
+          "before": "The test before this one is done.",
+          "groups": [
+            {
+              "steps": [
+                "In your normal window, signed in to the preview build, reload the page. Open **Settings**, then **Profile**, then **Your content**, and open `Test plan 2530 MCP`.",
+                "Choose **Extensions**, then the **Configure default overrides** button (sliders icon) on the **Apologist** row."
+              ],
+              "expected": [
+                "**Override** is ticked for **Agent name**, with `Ask Grace` in its box, and for **Agent icon**, with the image address in its box.",
+                "The Apologist row is set to **Auto-installed**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Changing or clearing one setting leaves the rest alone",
+          "before": "The name and icon are set, from the tests before this one.",
+          "groups": [
+            {
+              "steps": [
+                "Run **setCustomBrandingExtensions** with the branding id and **extensions** = `[{\"id\":\"ext_Apologist\",\"settings\":{\"name\":null}}]`"
+              ],
+              "expected": [
+                "In the answer, the `name` setting has no `value` any more. `iconUrl` still has its `value`, and `mode` is still `auto`."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the branding in the private window and open a chat with the assistant."
+              ],
+              "expected": [
+                "The assistant is called **Apologist** again, and its picture is still the HelloAO logo."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Secret, unknown and wrong values are refused, and nothing is saved",
+          "groups": [
+            {
+              "steps": [
+                "Run **setCustomBrandingExtensions** with the branding id and **extensions** = `[{\"id\":\"ext_Apologist\",\"settings\":{\"apiKey\":\"test\"}}]`"
+              ],
+              "expected": [
+                "An error says `apiKey` is a secret and can't be set here, and that it can be entered in Seed Bible under Customize → Extensions."
+              ]
+            },
+            {
+              "steps": [
+                "Run it again with **extensions** = `[{\"id\":\"ext_Apologist\",\"settings\":{\"nickname\":\"Grace\"}}]`"
+              ],
+              "expected": [
+                "An error says there's no setting `nickname`, and lists the settings there are. `apiKey` isn't in that list."
+              ]
+            },
+            {
+              "steps": [
+                "Run it again with **extensions** = `[{\"id\":\"ext_Apologist\",\"settings\":{\"name\":\"Should not save\",\"teamId\":0}}]`"
+              ],
+              "expected": [
+                "An error says `0 is less than minimum 1`."
+              ]
+            },
+            {
+              "steps": [
+                "Run **getCustomBranding** with the branding id, and find `settingValues`."
+              ],
+              "expected": [
+                "Only `iconUrl` is listed under `ext_Apologist`. `Should not save` isn't there."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A reader's own choice wins over the branding's",
+          "before": "Your own **Agent name** and **Agent icon** aren't set. If either has a **Reset to default** button (circular arrow) beside it in Apologist's settings, choose it first.",
+          "groups": [
+            {
+              "steps": [
+                "In your normal window, signed in, open the branding in the preview build.",
+                "Open Apologist's settings and type `My Helper` in **Agent name**. Wait two seconds, then open a chat with the assistant."
+              ],
+              "expected": [
+                "The assistant is called **My Helper**. Its picture is still the branding's (the HelloAO logo)."
+              ]
+            },
+            {
+              "steps": [
+                "Run **setCustomBrandingExtensions** with the branding id and **extensions** = `[{\"id\":\"ext_Apologist\",\"settings\":{\"name\":\"Ask Grace\"}}]`",
+                "Reload the page in your normal window and open a chat with the assistant."
+              ],
+              "expected": [
+                "The assistant is still called **My Helper**."
+              ]
+            },
+            {
+              "steps": [
+                "In Apologist's settings, choose the **Reset to default** button (circular arrow) beside **Agent name**."
+              ],
+              "expected": [
+                "**Agent name** and the chat now show **Ask Grace**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Changing only how an extension is offered keeps its settings",
+          "why": "This tool could already change how an extension is offered. That shouldn't be affected by the new settings.",
+          "groups": [
+            {
+              "steps": [
+                "Run **setCustomBrandingExtensions** with the branding id and **extensions** = `[{\"id\":\"ext_Apologist\",\"mode\":\"available\"}]`"
+              ],
+              "expected": [
+                "`ext_Apologist` now has `\"mode\": \"available\"`, and its `name` and `iconUrl` settings still have their values."
+              ]
+            },
+            {
+              "steps": [
+                "When you've finished every test, open each of the two test brandings in **Your content** and delete it."
+              ],
+              "expected": [
+                "Both are gone from **Your content**."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Settings of an extension that comes from a link, including what happens when that link stops working. It needs a published extension set, so it's left to the automated tests.",
+    "The setup page the MCP server shows in a browser, and the text AI apps read to know what the tools do. Only their wording changed.",
+    "Translations of the new Agent icon setting, which come later. Other languages show the English text until then."
+  ]
+}
