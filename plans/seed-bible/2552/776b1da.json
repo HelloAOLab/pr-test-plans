@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "project": "Seed Bible",
+  "title": "the bottom sheet is fully draggable now",
+  "summary": "On a touch screen, a bottom sheet (the panel that slides up from the bottom) can now be dragged from anywhere on it. Before, most sheets only moved from the small handle or title at the top, and a swipe up on the verse sheet did nothing if it started on a button. The test **Licensed translations can still be read** is expected to fail at this commit: the change also points the app at a different source of Bible text. If it fails, that isn't your mistake; mark it **Fail**.",
+  "generatedAt": "2026-12-30T01:09:26Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2552,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2552",
+    "branch": "feature/issue-2371",
+    "commit": "776b1da81163355f30a94e89dd103337f0c41a0c"
+  },
+  "links": [
+    {
+      "label": "Issue 2371: Make the whole bottom sheet draggable",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2371"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2371/776b1da81163355f30a94e89dd103337f0c41a0c",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a real phone",
+      "body": "You need a phone with a touch screen. A computer can't stand in for it, because a mouse works differently on purpose. If you can, do the tests on both an iPhone (Safari) and an Android phone (Chrome), and say in your notes which one you used."
+    },
+    {
+      "title": "Open the preview on the phone",
+      "body": "Open https://alpha.seedbible.org/b/feature_issue-2371/776b1da81163355f30a94e89dd103337f0c41a0c on the phone. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. A private or incognito tab makes sure you don't get an older saved version. Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Open John 3",
+      "body": "Go to **John 3** in the **Berean Standard Bible (BSB)**, with the app in English."
+    },
+    {
+      "title": "Know the words used here",
+      "body": "The **handle** is the short grey bar at the top of a sheet. The **verse sheet** is the one that slides up when you tap a verse. **Drag** means put a finger down, move it, then lift it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The verse sheet",
+      "intro": "The main point of the change.",
+      "tests": [
+        {
+          "title": "Swiping up opens the sheet wherever the swipe starts",
+          "why": "Issue 2371 says the swipe up from the verse sheet behaves inconsistently.",
+          "before": "If **Swipe up to see more** doesn't show, mark this test **Blocked** and say so.",
+          "steps": [
+            "Tap verse 16. The verse sheet slides up, with **Swipe up to see more** at the bottom.",
+            "Swipe up starting on the **Note** button.",
+            "Drag the handle down a little way so only the first row of buttons shows again.",
+            "Do the same again starting on **Highlight**, then on the verse reference at the top, then on **Swipe up to see more**."
+          ],
+          "expected": [
+            "Every swipe opens the sheet to show more buttons, following your finger.",
+            "None of the swipes presses the button it started on."
+          ]
+        },
+        {
+          "title": "Dragging down from a button closes the sheet",
+          "steps": [
+            "Tap verse 16 so the verse sheet shows.",
+            "Put a finger on **Share** and drag down to the bottom of the screen, then lift."
+          ],
+          "expected": [
+            "The sheet follows your finger down and closes, and verse 16 is no longer selected.",
+            "The Share options don't open."
+          ]
+        },
+        {
+          "title": "A small drag springs back, and buttons still work with a tap",
+          "steps": [
+            "Tap verse 16.",
+            "Put a finger on **Share**, drag down only about the width of your finger, then lift.",
+            "Now tap **Share** normally."
+          ],
+          "expected": [
+            "After the small drag the sheet slides back into place and nothing is pressed.",
+            "After the tap, the **Share** sheet opens."
+          ]
+        },
+        {
+          "title": "The highlight colors scroll sideways and drag down",
+          "steps": [
+            "Tap verse 16, then tap **Highlight**.",
+            "Swipe left across the row of colors.",
+            "Drag down a little on the row of colors, then lift.",
+            "Tap the back arrow in the corner.",
+            "Tap **Highlight** again, then drag down from the row of colors to the bottom of the screen."
+          ],
+          "expected": [
+            "Swiping left scrolls the colors and doesn't move the sheet.",
+            "The small drag moves the sheet and it springs back, still showing the colors.",
+            "The back arrow returns to the verse's buttons.",
+            "The long drag closes the sheet. No highlight is added to the verse."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A sheet with more than fits",
+      "intro": "Scrolling has to keep working inside a sheet that can be dragged.",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "Sign in with an email address whose inbox you can check. The app emails you a code."
+        },
+        {
+          "title": "Add a long note",
+          "body": "Tap verse 16 in **John 3**, tap **Note**, and paste or type at least 40 short lines. Save it, then go back to **John 3**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A long note scrolls, then pulls the sheet shut from the top",
+          "before": "Your long note is on verse 16.",
+          "steps": [
+            "Tap verse 16 and swipe up, so the sheet opens and shows your long note.",
+            "Swipe up on the note a few times to read further down it.",
+            "Swipe down on the note while you're still partway through it.",
+            "Keep going until you're back at the top of the note, lift your finger, then swipe down on it once more."
+          ],
+          "expected": [
+            "Swiping up scrolls the note, and the handle stays on screen.",
+            "Partway through, swiping down scrolls back up the note and doesn't close or shrink the sheet.",
+            "From the top, swiping down pulls the sheet back to its small size."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other sheets",
+      "tests": [
+        {
+          "title": "The Theme & text sheet drags down from anywhere",
+          "why": "Issue 2371 asks for this to be the default for every sheet.",
+          "steps": [
+            "Tap the **Settings** button at the top of the reader. The **Theme & text** sheet slides up.",
+            "Drag down starting on an empty part in the middle of the sheet.",
+            "Open it again, and drag down starting on one of the **UI size** buttons."
+          ],
+          "expected": [
+            "Both times the sheet follows your finger and closes.",
+            "The text and button sizes don't change."
+          ]
+        },
+        {
+          "title": "The Share sheet drags down from one of its options",
+          "steps": [
+            "Tap verse 16, then **Share**.",
+            "Drag down starting on **Copy**."
+          ],
+          "expected": [
+            "The **Share** sheet closes, and no **Copied** message appears."
+          ]
+        },
+        {
+          "title": "Dragging in a text box doesn't move the sheet",
+          "before": "You're signed in.",
+          "steps": [
+            "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Playlist**.",
+            "Tap the title **Untitled playlist**. The **Playlist details** sheet slides up.",
+            "Type a long sentence in **Title**.",
+            "Put a finger in the **Title** box and drag down. Do the same in the **Description** box."
+          ],
+          "expected": [
+            "The sheet doesn't move or close when the drag starts in a text box, and your text stays."
+          ]
+        },
+        {
+          "title": "A map in a sheet moves without moving the sheet",
+          "why": "Issue 2371 asks that things in a sheet that are draggable themselves keep their own drag.",
+          "before": "If you can't find **Theographic Data** or a place with a map, mark this test **Skip**.",
+          "steps": [
+            "In **Extensions**, install **Theographic Data** if it isn't already installed.",
+            "Open **John 3**, open **Discover**, and open a place, such as Jerusalem.",
+            "Tap **Open in map** on its small map. The map opens in a sheet.",
+            "Drag the map up, down and sideways.",
+            "Drag down from the sheet's title."
+          ],
+          "expected": [
+            "Dragging on the map moves the map, and the sheet stays still.",
+            "Dragging down from the title closes the sheet."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The handle still opens and closes the verse sheet with a tap",
+          "steps": [
+            "Tap verse 16.",
+            "Tap the handle.",
+            "Tap the handle again.",
+            "Tap the **X** in the corner."
+          ],
+          "expected": [
+            "The first tap on the handle shows more buttons, and the second hides them.",
+            "The **X** closes the sheet."
+          ]
+        },
+        {
+          "title": "With a mouse, only the top of a sheet drags",
+          "why": "Neither the issue nor the pull request description mentions a mouse. This is what the release notes in this change say.",
+          "steps": [
+            "On a computer, open the preview and make the window as narrow as it goes (about 480 pixels or less), then reload.",
+            "Tap the **Settings** button at the top of the reader to open **Theme & text**.",
+            "Press the mouse button on the words **UI size** and move down.",
+            "Press the mouse button on the title **Theme & text** and drag down."
+          ],
+          "expected": [
+            "Dragging from **UI size** doesn't move the sheet.",
+            "Dragging from the title moves the sheet and closes it."
+          ]
+        },
+        {
+          "title": "Licensed translations can still be read",
+          "why": "Neither the pull request nor the issue mentions changing where Bible text comes from, but the code at this commit switches the app to the free source, which doesn't carry the NASB, AMP or NBLA.",
+          "steps": [
+            "Tap the translation's short name (**BSB**) at the top of the reader.",
+            "Search for `NASB`.",
+            "Choose the **New American Standard Bible 1995**, and read a few verses of **John 3**.",
+            "Compare with https://seedbible.org, where the same steps should work."
+          ],
+          "expected": [
+            "The **New American Standard Bible 1995** is in the list, and John 3 opens in it, the same as on https://seedbible.org."
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The note panel above the chapter name while a playlist plays on a phone. It opens and closes with a tap, and this change doesn't make it draggable. The issue doesn't say whether it counts as one of the sheets.",
+    "The updated extension documentation. It's for people who write extensions.",
+    "The label that shows when you hold a button going away as a drag starts. Automated tests cover this."
+  ]
+}
