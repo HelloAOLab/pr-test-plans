@@ -83,7 +83,7 @@ test("in version 2, every group needs steps and expected results", () => {
   second.groups = [];
   delete third.groups;
   assert.deepEqual(validatePlan(plan), [
-    "sections[0].tests[0].groups[0].expected: needs at least one expected result. If there's nothing to check after these steps, move them into a group that has a result, or remove them",
+    "sections[0].tests[0].groups[0].expected: needs at least one expected result. If there's nothing to check after these steps, move them to the start of the next group. If they only put things back at the end of a test, say what shows things are back to normal",
     "sections[0].tests[0].groups[1].steps: needs at least one step",
     "sections[0].tests[1].groups: needs at least one group of steps and expected results",
     "sections[0].tests[2].groups: needs at least one group of steps and expected results",
