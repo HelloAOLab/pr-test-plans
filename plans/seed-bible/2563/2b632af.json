@@ -1,0 +1,651 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "feat: enhance reading plan and playlist editor functionality",
+  "summary": "Reading plans are now made and edited in the same editor as playlists. Before, a plan was built in a form inside the reading plans panel; now the reader shows the reading you're working on, with the plan's sessions in a list beside it (or as a page of its own on a phone). Unsaved changes to a published plan are now kept in the browser, and each editor screen has its own web address. Three tests are expected to fail at this commit, and that isn't your mistake: \"The browser's Back button returns to Your content\", \"Saving a draft without an internet connection doesn't lose it\" and \"On a phone, Create works while a plan is already open\".",
+  "generatedAt": "2026-12-30T22:38:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2563,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2563",
+    "branch": "readingplans-redo",
+    "commit": "2b632af82abb36e2cbfecd6d0a07d5f1348b809b"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/readingplans-redo/2b632af82abb36e2cbfecd6d0a07d5f1348b809b",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Open https://alpha.seedbible.org/b/readingplans-redo/2b632af82abb36e2cbfecd6d0a07d5f1348b809b in Chrome, Edge, Firefox or Safari, in a wide window. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check. The app emails you a code. Plans can only be made while signed in. If you're asked to choose a name, type any name."
+    },
+    {
+      "title": "Use English",
+      "body": "Check that the app is in English, so the names in these tests match what you see."
+    },
+    {
+      "title": "Find Your content and My reading plans",
+      "body": "Both are on your **Profile** page. On a computer, click your round account picture at the bottom of the bar on the left (it's called **Open profile**). On a phone, tap **You** in the bottom bar. From there, **Your content** lists everything you've made, and the **My reading plans** card opens the reading plans panel."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Making a plan",
+      "intro": "Do these in order, on a computer. Each one carries on from the plan the last one left open.",
+      "tests": [
+        {
+          "title": "A new plan opens in the editor beside the reader and saves itself as you go",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**."
+              ],
+              "expected": [
+                "A panel opens at the side, titled **Untitled plan**.",
+                "The panel says **This plan is empty**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Add a step** in the panel, then **Scripture**.",
+                "In the book list that opens, choose **John**, then chapter **3**."
+              ],
+              "expected": [
+                "The panel lists **Session 1** with **John 3** under it.",
+                "The reader shows John 3."
+              ]
+            },
+            {
+              "steps": [
+                "Wait about three seconds and look at the small text under the plan's name."
+              ],
+              "expected": [
+                "It says **Draft saved**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Notes and questions can be added, and a reading's time can be set",
+          "groups": [
+            {
+              "steps": [
+                "Choose the **+** button at the top of the panel, then **Note**.",
+                "In **Title** type `Before you read`. In the **Note** box type `Take a slow breath`."
+              ],
+              "expected": [
+                "The note's boxes show where the Bible text was.",
+                "The list shows **Before you read** below John 3."
+              ]
+            },
+            {
+              "steps": [
+                "Above the note, choose **+** next to **Reading time** twice."
+              ],
+              "expected": [
+                "The minutes go up by 2, both there and next to the note in the list."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the **+** button at the top of the panel again, then **Question**.",
+                "In **Title** type `Think about it`. In the **Question** box type `What stood out?`"
+              ],
+              "expected": [
+                "The list shows **Think about it** below the note."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Sessions can be added and filled, and readings dragged between them",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Add session** under the list."
+              ],
+              "expected": [
+                "A **Session 2** heading appears, saying **No readings yet in this session**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the **+** on the **Session 2** heading."
+              ],
+              "expected": [
+                "The menu that opens says **Added to session 2**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Scripture**, then **Psalms**, chapter **23**."
+              ],
+              "expected": [
+                "The Psalm 23 reading is listed under **Session 2**."
+              ]
+            },
+            {
+              "steps": [
+                "Drag **Think about it** by the dotted handle at its start, down past the **Session 2** heading, and let go."
+              ],
+              "expected": [
+                "**Think about it** is now under **Session 2**, and the other readings are still in the same order."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A reading's passage can be changed from the reader",
+          "groups": [
+            {
+              "steps": [
+                "Click **John 3** in the list.",
+                "In the reader, tap verse **16**, then verse **17**."
+              ],
+              "expected": [
+                "A bar appears that says **Highlight verses 16-17**, with an **Apply** button."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Apply**."
+              ],
+              "expected": [
+                "The reading in the list is now John 3:16-17.",
+                "Those two verses stand out in the reader and the rest of the chapter is faded."
+              ]
+            },
+            {
+              "steps": [
+                "Go to the next chapter with the arrow in the reader's toolbar."
+              ],
+              "expected": [
+                "A bar asks whether to use **John 4** for step 1."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Apply**."
+              ],
+              "expected": [
+                "The reading in the list is now John 4."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The plan's name, description, cover and paces open from its name",
+          "groups": [
+            {
+              "steps": [
+                "Click the plan's name at the top of the panel."
+              ],
+              "expected": [
+                "A window called **Plan details** opens, with **Title**, **Description**, **Cover image** and **Reading cadences**."
+              ]
+            },
+            {
+              "steps": [
+                "Type `My test plan` as the title and `Two short sessions` as the description.",
+                "Under **Reading cadences**, tick one more pace."
+              ],
+              "expected": [
+                "The extra pace is ticked.",
+                "Each pace says how many days the plan takes at that pace."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Done**."
+              ],
+              "expected": [
+                "The window closes and the panel's title is **My test plan**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A plan with an unfinished reading can't be published",
+          "groups": [
+            {
+              "steps": [
+                "Choose the **+** button at the top of the panel, then **Video**. Leave **Video link** empty.",
+                "Choose **Save & Publish** at the bottom of the panel."
+              ],
+              "expected": [
+                "A window says **Some steps aren't finished** and names the empty video.",
+                "The plan isn't published."
+              ]
+            },
+            {
+              "steps": [
+                "Click the video's name in that window."
+              ],
+              "expected": [
+                "The window closes and the empty video opens."
+              ]
+            },
+            {
+              "steps": [
+                "Type `hello` as the link and wait a second."
+              ],
+              "expected": [
+                "A message says the link isn't right."
+              ]
+            },
+            {
+              "steps": [
+                "Replace it with `https://www.youtube.com/watch?v=GQI72THyO5I` and wait a few seconds."
+              ],
+              "expected": [
+                "The message goes away and the link shows as a video."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Publishing the plan returns you to where you started",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Save & Publish**."
+              ],
+              "expected": [
+                "The editor closes and **Your content** opens.",
+                "**My test plan** is listed under your reading plans as **Not started**."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Leaving and coming back",
+      "intro": "How unsaved work is kept. Still on a computer.",
+      "tests": [
+        {
+          "title": "Changes to a published plan stay private until you publish them",
+          "before": "You need the published plan from the first section.",
+          "groups": [
+            {
+              "steps": [
+                "In **Your content**, open the menu (three dots) next to **My test plan** and choose **Edit**."
+              ],
+              "expected": [
+                "The editor opens, and the text under the plan's name says **Saved**."
+              ]
+            },
+            {
+              "steps": [
+                "Click the plan's name, change the title to `My changed plan`, and choose **Done**."
+              ],
+              "expected": [
+                "The text under the name says **Draft - Unsaved changes**."
+              ]
+            },
+            {
+              "steps": [
+                "Press the back arrow at the top of the panel."
+              ],
+              "expected": [
+                "A window called **Unsaved changes** offers **Discard Changes**, **Save Draft** and **Save & Publish**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Save Draft**."
+              ],
+              "expected": [
+                "The editor closes and **Your content** opens.",
+                "The plan is still listed as **My test plan**."
+              ]
+            },
+            {
+              "steps": [
+                "Edit the plan again from the same menu."
+              ],
+              "expected": [
+                "A window asks **Continue your draft?** and says when you last edited it."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Continue from Draft**."
+              ],
+              "expected": [
+                "The editor opens with the title **My changed plan**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Reloading the page keeps your changes and your place",
+          "before": "Carry on from the test above, with **My changed plan** open in the editor.",
+          "groups": [
+            {
+              "steps": [
+                "Click the second reading in the list.",
+                "Reload the page."
+              ],
+              "expected": [
+                "The same plan opens in the editor again, on the same reading.",
+                "Its title is still **My changed plan**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Discard Changes puts a published plan back",
+          "before": "Carry on from the test above.",
+          "groups": [
+            {
+              "steps": [
+                "Press the back arrow until the **Unsaved changes** window opens, then choose **Discard Changes**."
+              ],
+              "expected": [
+                "The editor closes."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Your content** if it isn't open, and edit **My test plan**."
+              ],
+              "expected": [
+                "The editor opens straight away, with no question about a draft.",
+                "The title is **My test plan**."
+              ]
+            },
+            {
+              "steps": [
+                "Press the back arrow."
+              ],
+              "expected": [
+                "The editor closes without asking anything."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Save Draft keeps a new plan to finish later",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**.",
+                "Click **Untitled plan**, type `Draft to keep`, and choose **Done**.",
+                "Press the back arrow, then choose **Save Draft**."
+              ],
+              "expected": [
+                "**Your content** opens and lists **Draft to keep** as **Draft**."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Draft to keep**."
+              ],
+              "expected": [
+                "It opens in the editor."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Discard Changes deletes a plan you only just started",
+          "why": "Neither the PR nor an issue says whether this should delete the plan. This checks what the code does. If the choice wasn't clear about deleting the whole plan, please say so in your notes.",
+          "groups": [
+            {
+              "steps": [
+                "Close the editor. If it asks, choose **Save Draft**.",
+                "Open **Your content**, choose **Create**, then **Reading Plan**.",
+                "Name it `Draft to throw away`, choose **Done**, and wait until it says **Draft saved**.",
+                "Press the back arrow and choose **Discard Changes**."
+              ],
+              "expected": [
+                "**Your content** opens. **Draft to throw away** isn't listed, now or after reloading the page.",
+                "**Draft to keep** is still listed."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The browser's Back button returns to Your content",
+          "why": "The PR says backing out of a new reading plan returns to Your content. At this commit the editor's own back arrow does, but the browser's Back button shows the Bible chapter with nothing open instead.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**.",
+                "Without adding anything, press the browser's own **Back** button once."
+              ],
+              "expected": [
+                "The editor closes and **Your content** is showing."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Saving a draft without an internet connection doesn't lose it",
+          "why": "The PR adds drafts so unsaved work isn't lost. At this commit, a new plan's draft that can't be sent is dropped when the editor closes, with no message.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**.",
+                "Turn off Wi-Fi (and unplug any network cable).",
+                "Name the plan `Made offline`, choose **Done**, and add a **Note** with the text `Keep me`.",
+                "Press the back arrow until the **Unsaved changes** window opens, then choose **Save Draft**."
+              ],
+              "expected": [
+                "Either the app says the draft couldn't be saved and stays in the editor, or it closes and the plan is kept."
+              ]
+            },
+            {
+              "steps": [
+                "Turn Wi-Fi back on and wait until the app is online.",
+                "Look for **Made offline** in **Your content**, reloading the page once if it isn't there."
+              ],
+              "expected": [
+                "**Made offline** is listed, or you were told that it couldn't be saved."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Verses can still be added to a plan from the reader",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**.",
+                "Add a **Note** with the text `First`.",
+                "Press the browser's **Back** button until the editor is gone. Close **Your content** if it's showing, so you see a Bible chapter.",
+                "Select a verse in the chapter and choose **Add to plan** from the options that appear (it may be under a **More** button)."
+              ],
+              "expected": [
+                "A message says **Added to session 1**."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**."
+              ],
+              "expected": [
+                "The plan you were making opens again, with your note and the verse you just added."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone",
+      "intro": "The editor has no side panel on a phone.",
+      "setup": [
+        {
+          "title": "Use a phone, or a phone-sized window",
+          "body": "Open the preview on a phone and sign in with the same email address. Or, in Chrome on a computer, press F12, then Ctrl+Shift+M (Cmd+Shift+M on a Mac), choose a phone at the top, and reload."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The list and each reading are pages of their own",
+          "before": "You need the published plan from the first section.",
+          "groups": [
+            {
+              "steps": [
+                "Tap **You**, then **Your content**. Edit **My test plan** from its menu."
+              ],
+              "expected": [
+                "The plan's sessions fill the screen, with **Save & Publish** at the bottom.",
+                "Under the plan's name it says how many sessions and readings it has."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Before you read**."
+              ],
+              "expected": [
+                "The note opens on its own page. Under its name is its place in the plan, like **Step 2 of 5 · Note**."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the back arrow at the top."
+              ],
+              "expected": [
+                "The list of sessions is back."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the plan's name."
+              ],
+              "expected": [
+                "A sheet slides up with the title, description, cover image and reading cadences. Nothing is cut off, and you can scroll to the last pace."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "On a phone, Create works while a plan is already open",
+          "why": "Neither the PR nor an issue describes this case, but a button that seems to do nothing can't be intended. At this commit the new plan opens behind the list, so nothing seems to happen.",
+          "before": "Carry on from the test above.",
+          "groups": [
+            {
+              "steps": [
+                "Close the sheet, and leave the plan open in the editor.",
+                "Tap **You**, then the **My reading plans** card."
+              ],
+              "expected": [
+                "The reading plans list opens."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Create** at the top."
+              ],
+              "expected": [
+                "The editor opens on a new plan."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "Playlists now share their editor with plans, so check they still work. Back on a computer.",
+      "tests": [
+        {
+          "title": "Making, leaving and publishing a playlist still works",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Playlist**.",
+                "Click its name, type `My test playlist`, and choose **Done**.",
+                "Add a **Scripture** step for **Genesis 1** and a **Note** that says `Hello`."
+              ],
+              "expected": [
+                "Both steps are listed in the panel, with no session headings."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Genesis 1**, tap a verse in the reader, and choose **Apply**."
+              ],
+              "expected": [
+                "The step now names that verse."
+              ]
+            },
+            {
+              "steps": [
+                "Drag the note above the Genesis step."
+              ],
+              "expected": [
+                "The note is first in the list."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Save & Publish**."
+              ],
+              "expected": [
+                "The playlist's own page opens, with both steps in the new order."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A published plan can still be read",
+          "before": "You need the published plan from the first section.",
+          "groups": [
+            {
+              "steps": [
+                "Open your **Profile** page, then the **My reading plans** card, and choose **My test plan**."
+              ],
+              "expected": [
+                "It asks **How do you want to read it?** and lists the paces you ticked, plus **At my own pace**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **At my own pace**, then **Start plan**, then **Read**."
+              ],
+              "expected": [
+                "The plan plays in the reader, starting with the first reading of session 1."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The editor is readable in dark mode",
+          "groups": [
+            {
+              "steps": [
+                "Switch the app to the **Dark** theme in **Settings** (the gear in the bar on the left), then edit **My test plan**.",
+                "Look at the list, open the note, then open the plan's details."
+              ],
+              "expected": [
+                "All text, boxes, buttons and paces are easy to read against the dark background."
+              ]
+            },
+            {
+              "steps": [
+                "Switch the theme back to what it was."
+              ],
+              "expected": [
+                "The app looks as it did before."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The internal move of shared editor code out of the playlist code, which automated tests cover.",
+    "Uploading a cover image. The upload itself wasn't changed.",
+    "Languages other than English. The new texts were only added in English, and translators fill in the rest."
+  ]
+}
