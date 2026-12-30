@@ -1,0 +1,308 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "Refactor settings icon usage across components",
+  "summary": "Settings buttons used to show different pictures in different places: one gear on a computer, a sliders picture on a phone, and another gear in the playlist editor and the Twitch panel. Now they should all show the same gear. The playlist and Twitch tests need an account; the rest work signed out.",
+  "generatedAt": "2026-12-30T23:04:01Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2566,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2566",
+    "branch": "feature/issue-2374",
+    "commit": "ad1332b525603a24d72befaa9434e6e62afe0353"
+  },
+  "links": [
+    {
+      "label": "Issue 2374: Use the same icons for settings buttons everywhere",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2374"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2374/ad1332b525603a24d72befaa9434e6e62afe0353",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Open https://alpha.seedbible.org/b/feature_issue-2374/ad1332b525603a24d72befaa9434e6e62afe0353 in Chrome, Edge, Firefox or Safari, in a wide window. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Open the preview on a phone",
+      "body": "Open the same link on a phone. If you don't have one handy, make a computer browser window as narrow as a phone and reload the page."
+    },
+    {
+      "title": "Use English",
+      "body": "Check that the app is in English, so the names in these tests match what you see."
+    },
+    {
+      "title": "Know the gear to look for",
+      "body": "The gear is an outlined cog wheel with a small circle in the middle. The first test shows you the one every other settings button should match. Size and color may differ from place to place; the shape should not."
+    }
+  ],
+  "sections": [
+    {
+      "title": "The settings gear in the main app",
+      "tests": [
+        {
+          "title": "The Settings button on a computer shows the gear",
+          "groups": [
+            {
+              "steps": [
+                "On the computer, open **John 3**.",
+                "Look at the bottom of the bar on the left, just above the round account picture."
+              ],
+              "expected": [
+                "The **Settings** button shows a gear. It's clear and not cut off, and about as large as the other icons in that bar."
+              ]
+            },
+            {
+              "steps": [
+                "Click the gear."
+              ],
+              "expected": [
+                "Settings opens in the left bar.",
+                "The gear turns to the theme's main color, on a light circle of that color."
+              ]
+            },
+            {
+              "steps": [
+                "Click the gear again."
+              ],
+              "expected": [
+                "Settings closes and the gear goes back to its normal color."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Settings button on a phone shows the same gear",
+          "why": "This button used to show sliders instead of a gear, and was smaller than the icons beside it.",
+          "groups": [
+            {
+              "steps": [
+                "On the phone, open **John 3**.",
+                "Look at the row of icons at the top of the page."
+              ],
+              "expected": [
+                "The **Settings** button, next to the translation name (such as **BSB**), shows the same gear as on the computer, not sliders.",
+                "It's about as large as the **Share** icon beside it, and nothing in the row overlaps or is cut off."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the gear."
+              ],
+              "expected": [
+                "A sheet titled **Theme & text** slides up."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Go to all settings shows the same gear",
+          "before": "Have the **Theme & text** sheet open on the phone, from the test before.",
+          "groups": [
+            {
+              "steps": [
+                "Look at **Go to all settings** at the bottom of the sheet."
+              ],
+              "expected": [
+                "It starts with the same gear, in the same color as its text and lined up with it."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Go to all settings**."
+              ],
+              "expected": [
+                "The full settings page opens."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The gear is easy to see in a dark theme",
+          "groups": [
+            {
+              "steps": [
+                "On the phone, in the full settings page, open **Display & Theme** and choose a dark theme.",
+                "Close settings and look at the top of **John 3**."
+              ],
+              "expected": [
+                "The gear is light on the dark background and as easy to see as the icons beside it."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the gear and look at **Go to all settings**."
+              ],
+              "expected": [
+                "Its gear is easy to see and matches the color of its text."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Display & Theme** again and go back to the theme you had."
+              ],
+              "expected": [
+                "The page is back to its earlier colors."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The gear is there while the page is loading",
+          "why": "The app draws a few icons from a small built-in set until the full icon set has downloaded. The gear is newly added to it.",
+          "groups": [
+            {
+              "steps": [
+                "On the phone, open a new private window, so nothing is saved from before.",
+                "Open the preview link and watch the top of the page as it loads."
+              ],
+              "expected": [
+                "Once the top row appears, the gear is there. You never see the word \"settings\" in its place."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The small embedded reader shows the same gear",
+          "groups": [
+            {
+              "steps": [
+                "On the phone, open https://alpha.seedbible.org/b/feature_issue-2374/ad1332b525603a24d72befaa9434e6e62afe0353/en/BSB/john/3?embed=minimal"
+              ],
+              "expected": [
+                "The top row shows an **Open in New Tab** button and the same gear, both fully visible."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the gear."
+              ],
+              "expected": [
+                "The **Theme & text** sheet opens."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In the playlist editor",
+      "setup": [
+        {
+          "title": "Sign in on the phone",
+          "body": "Sign in with an email address whose inbox you can check. The app emails you a code. If you're asked to choose a name, type any name."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Item settings in a playlist step shows the same gear",
+          "groups": [
+            {
+              "steps": [
+                "On the phone, tap **Discover**, then **Create**, then **Playlist**.",
+                "Choose **Add a step**, pick the option described as **A passage from the Bible**, and add **John 3**.",
+                "If the step isn't already open, tap it in the list.",
+                "Tap the three dots (**More**) at the top right."
+              ],
+              "expected": [
+                "A menu shows **Item settings** and **Delete**.",
+                "**Item settings** has the same gear, about the same size as the bin beside **Delete**, and the two lines of text start at the same place."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Item settings**."
+              ],
+              "expected": [
+                "A sheet with the step's settings opens."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In the Twitch panel",
+      "setup": [
+        {
+          "title": "Install the Twitch extension",
+          "body": "On the computer, open Settings, choose **Extensions**, open **Twitch Host Extension** and choose **Install**. You need a Twitch account to get past its login page. Mark this test **Skip** if you don't have one."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The Twitch panel's settings button shows the same gear",
+          "groups": [
+            {
+              "steps": [
+                "In the toolbar at the bottom, open **Twitch Panel** (it may be under **More**).",
+                "Choose **Login with Twitch** and finish logging in on Twitch.",
+                "When the QR code shows, click it so the panel's top bar appears."
+              ],
+              "expected": [
+                "The top bar shows the same gear, and it fits in the bar without being cut off."
+              ]
+            },
+            {
+              "steps": [
+                "Click the gear."
+              ],
+              "expected": [
+                "The **Twitch Settings** page opens, with a back arrow about as large as the gear was."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "intro": "These already used the gear. Check that they still match.",
+      "tests": [
+        {
+          "title": "Compare settings still shows the same gear",
+          "groups": [
+            {
+              "steps": [
+                "On the computer, open **John 3**, click verse 16, and choose **Compare** in the toolbar that appears.",
+                "Look at the top of the Compare panel."
+              ],
+              "expected": [
+                "The **Compare settings** button shows the same gear as the Settings button in the left bar."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Session settings still shows the same gear",
+          "groups": [
+            {
+              "steps": [
+                "On the phone, open **John 3** and tap **Share**, then **Start and share session**. Close the sheet it leaves open.",
+                "Tap your picture in the row at the top of the page."
+              ],
+              "expected": [
+                "A **Participants** sheet opens, and **Session settings** in it shows the same gear."
+              ]
+            },
+            {
+              "steps": [
+                "Tap **Session settings**, then **End Session**, and confirm if asked."
+              ],
+              "expected": [
+                "The session ends and your picture is gone from the top row."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The **Configure default overrides** button beside an extension in the Custom Branding editor. It still shows sliders, not the gear. The issue doesn't say whether it counts as a settings button, so the code review asks about it.",
+    "Extensions made by other people that use Seed Bible's own settings icon. They only pick up the new gear when their makers rebuild them."
+  ]
+}
