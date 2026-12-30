@@ -20,7 +20,10 @@ import {
   storageKey,
   toResultsMarkdown,
   validatePlan,
-} from "./lib/plan-format.js";
+  // Browsers save each file separately, so right after a deploy a new app.js could
+  // be paired with an older plan-format.js. Raise this number whenever app.js
+  // needs something the older file doesn't provide.
+} from "./lib/plan-format.js?v=2";
 
 const app = document.getElementById("app");
 

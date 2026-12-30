@@ -73,22 +73,45 @@ test("a test without steps or expected results is invalid", () => {
   plan.sections[0].tests[0].expected = [""];
   const errors = validatePlan(plan);
   assert.ok(errors.includes("sections[0].tests[0].steps: needs at least one step"));
-  assert.ok(errors.includes("sections[0].tests[0].expected: needs at least one expected result"));
+  assert.ok(errors.includes("sections[0].tests[0].expected[0]: must be non-empty text"));
 });
 
 test("in version 2, every group needs steps and expected results", () => {
   const plan = groupedExample();
   const [first, second, third] = plan.sections[0].tests;
-  first.groups = [{ steps: ["Tap verse 16."] }, { steps: [], expected: ["It opens."] }, null];
+  first.groups = [{ steps: ["Tap verse 16."] }, { steps: [], expected: ["It opens."] }];
   second.groups = [];
   delete third.groups;
   assert.deepEqual(validatePlan(plan), [
-    "sections[0].tests[0].groups[0].expected: needs at least one expected result",
+    "sections[0].tests[0].groups[0].expected: needs at least one expected result. If there's nothing to check after these steps, move them into a group that has a result, or remove them",
     "sections[0].tests[0].groups[1].steps: needs at least one step",
-    "sections[0].tests[0].groups[2].steps: needs at least one step",
-    "sections[0].tests[0].groups[2].expected: needs at least one expected result",
     "sections[0].tests[1].groups: needs at least one group of steps and expected results",
     "sections[0].tests[2].groups: needs at least one group of steps and expected results",
+  ]);
+});
+
+test("steps, results and groups written in the wrong shape each say what's wrong", () => {
+  const errorsFor = (groups) => {
+    const plan = groupedExample();
+    plan.sections[0].tests[0].groups = groups;
+    return validatePlan(plan).map((e) => e.replace("sections[0].tests[0].", ""));
+  };
+  const steps = ["Click **Save**."];
+  const expected = ["The box closes."];
+  assert.deepEqual(errorsFor([{ steps, expected: "The box closes." }]), [
+    'groups[0].expected: must be a list of text, like ["The note box closes."]',
+  ]);
+  assert.deepEqual(errorsFor([{ steps: "Click **Save**.", expected }]), [
+    'groups[0].steps: must be a list of text, like ["Click **Save**."]',
+  ]);
+  assert.deepEqual(errorsFor([{ steps: ["Click **Save**.", " "], expected: [{ text: "It closes." }] }]), [
+    "groups[0].steps[1]: must be non-empty text",
+    "groups[0].expected[0]: must be non-empty text",
+  ]);
+  assert.deepEqual(errorsFor({ steps, expected }), ['groups: must be a list, like [{ "steps": [ … ], "expected": [ … ] }]']);
+  assert.deepEqual(errorsFor([{ steps, expected }, null, "Click **Save**."]), [
+    "groups[1]: must be an object with steps and expected",
+    "groups[2]: must be an object with steps and expected",
   ]);
 });
 
@@ -117,6 +140,8 @@ test("a version 1 test is kept together as one group", () => {
   const { steps, expected } = example().sections[0].tests[0];
   const [normalized] = normalizePlan(example()).tests;
   assert.deepEqual(normalized.groups, [{ steps, expected, firstStep: 1 }]);
+  // An older app.js still saved in a browser reads these.
+  assert.deepEqual([normalized.steps, normalized.expected], [steps, expected]);
 });
 
 test("sections can have their own setup, checked like the plan's", () => {
