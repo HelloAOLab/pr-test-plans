@@ -1,0 +1,443 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "Track what visitors read: top book and favorite translation",
+  "summary": "A Custom Branding's **Analytics** screen now also shows what its visitors read and open: the book they spent the most time in, the translation the most people read, and a **Top content** list of the content library items the most people opened, with how long their videos were watched. (Top content came from PR 2487, which has been merged into this one.) New numbers can take about 20 minutes to show, so you visit as a reader first and check the numbers later. The test **The favorite translation counts only people who read** will probably fail on this build: the app currently also counts visitors who never leave the Today screen. That's not your mistake.",
+  "generatedAt": "2026-12-30T22:04:48Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2486,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2486",
+    "branch": "claude/fervent-einstein-tm5jij",
+    "commit": "4ca5cd15e3218e88b51ec735377a8c00bb2a3aa8"
+  },
+  "links": [
+    {
+      "label": "PR 2487 (Top content, merged into this one)",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2487"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_fervent-einstein-tm5jij/4ca5cd15e3218e88b51ec735377a8c00bb2a3aa8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use Chrome, Edge, Firefox or Safari on a laptop or desktop, with the window at full width. Open the preview build with the button above. If it shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it still looks like an older version, do a hard refresh: **Ctrl+Shift+R** on Windows, or **Cmd+Shift+R** on Mac."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with your email. You'll get a code by email, so use an inbox you can check. This is the branding owner's account, and this window is your **editor window**."
+    },
+    {
+      "title": "Make a new Custom Branding with a content library",
+      "body": "Open **Settings**, then **Profile**, then **Your content**. Under **Branding**, choose **Create**, then **Custom Branding**, name it `Analytics Test` and save it. A brand-new branding is best: its analytics start empty, so you can tell exactly what your visits added. In its editor, open **Content library** and choose **Create content library**."
+    },
+    {
+      "title": "Add four items to the library",
+      "body": "For each one, choose **Add content**, then **Add a link**, fill in the boxes, and choose **Publish**. Leave the feature boxes unticked unless it says otherwise. (1) **Link**: any short public YouTube video (copy its address from youtube.com, it contains `watch?v=`), **Title** `YouTube test video`, **Passages it covers** `John 3`. (2) **Link**: any public Vimeo video, for example `https://vimeo.com/76979871`, **Title** `Vimeo test video`, **Passages it covers** `John 3`. (3) **Link** `https://example.org/john-3-notes`, **Title** `John 3 article`, **Passages it covers** `John 3`. (4) **Link**: a second YouTube video, **Title** `Featured test video`, **Passages it covers** `Psalm 23`, and tick both **Feature it at the top of the reader** and **Feature it on the Today screen**."
+    },
+    {
+      "title": "Add Today screen sections",
+      "body": "In the branding's editor open **Today screen**. Click **Add a section for your church** and choose **Featured content**; then do it again and choose **Recent content**. Keep any changes the editor asks you to save or publish."
+    },
+    {
+      "title": "Open the branding as a visitor",
+      "body": "Go back to the branding's main page in the editor and choose **Share** (a message says the link was copied). Close every private/incognito window you have open, then open a new one (**Ctrl+Shift+N** in Chrome or Edge, **Cmd+Shift+N** on Mac; **Ctrl+Shift+P** / **Cmd+Shift+P** in Firefox or Safari), paste the link and press Enter. Check the address starts with `https://alpha.seedbible.org/b/claude_fervent-einstein-tm5jij/`. If it starts with something else (like `https://seedbible.org/`), replace everything before the `?` with the preview link above. Don't sign in. This is the **visitor window**. Turn off any ad or tracker blocker for this page, or your visits won't be counted. Your own previews in the editor aren't counted, so every visit in this plan must happen in a visitor window."
+    },
+    {
+      "title": "If the numbers never appear",
+      "body": "The numbers come from a separate analytics service that has to be connected on the server. If the Analytics screen says **Analytics aren't available on this server yet.**, or never shows the **Most time spent in** box or the **Top content** heading, the preview isn't fully connected to it: mark the tests that need them **Blocked** and say so in your notes. That's not your mistake."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Before anyone visits",
+      "tests": [
+        {
+          "title": "A branding nobody has visited shows dashes and an empty list",
+          "before": "Do this before any of the visits below.",
+          "groups": [
+            {
+              "steps": [
+                "In the editor window, open the `Analytics Test` branding's **Analytics** and wait for the numbers to load.",
+                "Look below **Average session**."
+              ],
+              "expected": [
+                "There's a box **Most time spent in** and a box **Favorite translation**, each showing a dash (—)."
+              ]
+            },
+            {
+              "steps": [
+                "Scroll to the bottom of the screen."
+              ],
+              "expected": [
+                "There's a heading **Top content**, and under it: **Nothing from your content library has been opened in this time.**"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Visiting as a reader",
+      "intro": "These tests make the visits that the next section checks. Do them in order.",
+      "tests": [
+        {
+          "title": "First visitor: reading John, with a break in another tab",
+          "why": "Time with the page out of sight shouldn't count as reading. The break makes that easy to see in the numbers later.",
+          "before": "Use a fresh visitor window, as in setup.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3** and leave it on screen for **3 minutes**.",
+                "In the same window, open a new empty tab and stay there for **10 minutes**.",
+                "Go back to the Seed Bible tab."
+              ],
+              "expected": [
+                "**John 3** is still open, as you left it."
+              ]
+            },
+            {
+              "steps": [
+                "Go to **John 4** and stay for **1 minute**.",
+                "Go to **Genesis 1** and stay for **1 minute**."
+              ],
+              "expected": [
+                "Each chapter opens normally, with no error messages."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "First visitor: watching a YouTube video from Discover",
+          "before": "Keep using the first visitor's window.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**.",
+                "In Discover beside the text, click `YouTube test video`."
+              ],
+              "expected": [
+                "The video plays beside or above the text."
+              ]
+            },
+            {
+              "steps": [
+                "Let it play for about **1 minute**, without skipping ahead.",
+                "Close the player."
+              ],
+              "expected": [
+                "The player closes and John 3 is still there."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "First visitor: watching a Vimeo video, with a pause",
+          "why": "Watch time is worked out from how far the video moves forward, so a pause shouldn't add time.",
+          "before": "Keep using the first visitor's window.",
+          "groups": [
+            {
+              "steps": [
+                "Still on **John 3**, click `Vimeo test video` in Discover and let it play for about **1 minute**.",
+                "Pause it with the player's own pause button."
+              ],
+              "expected": [
+                "The video stops where it is."
+              ]
+            },
+            {
+              "steps": [
+                "Leave it paused for **1 minute**.",
+                "Close the player."
+              ],
+              "expected": [
+                "The player closes normally."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "First visitor: opening an article twice, and a featured video",
+          "why": "Top content counts people, not opens, so opening the article twice should still count as one person.",
+          "before": "Keep using the first visitor's window.",
+          "groups": [
+            {
+              "steps": [
+                "Still on **John 3**, click `John 3 article` in Discover."
+              ],
+              "expected": [
+                "It opens in a pop-up."
+              ]
+            },
+            {
+              "steps": [
+                "Close the pop-up, click `John 3 article` again, then close it again."
+              ],
+              "expected": [
+                "It opens again, and John 3 is back when you close it."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Psalm 23**. In the **From Analytics Test** block above or beside the chapter, click `Featured test video`."
+              ],
+              "expected": [
+                "The video plays."
+              ]
+            },
+            {
+              "steps": [
+                "Let it play about **30 seconds**, close the player, then close the visitor window."
+              ],
+              "expected": [
+                "The player closes normally before you close the window."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Second visitor: opening a featured video from the Today screen",
+          "before": "Make sure all private windows are closed, then open the visitor link in a new one. This is a second visitor.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Today**, if it isn't already showing.",
+                "In the **Featured** section, click `Featured test video`."
+              ],
+              "expected": [
+                "**Psalm 23** opens and the video plays there."
+              ]
+            },
+            {
+              "steps": [
+                "Let it play about **30 seconds**, then close the player.",
+                "Stay on **Psalm 23** for another **40 seconds**, then close the private window."
+              ],
+              "expected": [
+                "Psalm 23 stays on screen after the player closes."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Third visitor: looking only at the Today screen",
+          "why": "Sets up the favorite translation test: this visitor never reads a chapter.",
+          "before": "Make sure all private windows are closed, then open the visitor link in a new one. This is a third visitor.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Today**, if it isn't already showing.",
+                "Stay there for **1 minute** without clicking anything, then close the private window. Note the time."
+              ],
+              "expected": [
+                "The Today screen stays up the whole time. No chapter opens."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Checking the numbers",
+      "intro": "Wait at least 20 minutes after the last visit, then open the branding's Analytics in the editor window. If nothing has changed yet, wait another 5–10 minutes and look again.",
+      "tests": [
+        {
+          "title": "The book visitors spent the most time in",
+          "groups": [
+            {
+              "steps": [
+                "In the editor window, open `Analytics Test`'s **Analytics** and choose **Last 7 days**.",
+                "Look at the **Most time spent in** box."
+              ],
+              "expected": [
+                "It says **John** (or John's name in the Bible you're reading), not a code like `JHN`.",
+                "Under it is a line like **8m 10s of reading**: roughly the time John 3 and John 4 were on screen, including while videos played beside the text. It's well below 15 minutes, because the 10 minutes in another tab aren't counted."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The favorite translation counts only people who read",
+          "why": "The PR describes this as the translation the most people read from, and its notes say reading a chapter for 30 seconds or more. The code at this commit also counts a visitor who stays on the Today screen for 30 seconds, because a chapter is loaded underneath it.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the **Favorite translation** box."
+              ],
+              "expected": [
+                "It shows the full name of the Bible your visitors read in, not only its short code.",
+                "Under it: **Read by 2 people** (the first and second visitors). The third visitor only looked at Today, so they aren't counted. If it says 3 people, mark this test **Fail**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Top content lists what visitors opened, most people first",
+          "groups": [
+            {
+              "steps": [
+                "Scroll to **Top content**."
+              ],
+              "expected": [
+                "Four items are listed. `Featured test video` is first and says **Opened by 2 people**.",
+                "`YouTube test video`, `Vimeo test video` and `John 3 article` each say **Opened by 1 person**, even though the article was opened twice.",
+                "The three videos have a play icon beside them; the article has a page icon."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Last 30 days**, then **Last 90 days**, then **Last 7 days** again."
+              ],
+              "expected": [
+                "Each range shows the same book, translation and four items, since all the visits were recent. No error appears."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Videos show how long they were really watched",
+          "groups": [
+            {
+              "steps": [
+                "Look at the lines under each item in **Top content**."
+              ],
+              "expected": [
+                "`YouTube test video` has a line like **Watched for 1m 0s by 1 person**.",
+                "`Vimeo test video` also says about **1m**, not 2m: the minute it sat paused isn't counted.",
+                "`Featured test video` says about **1m** in total, **by 2 people**.",
+                "`John 3 article` has no **Watched for** line."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The top book is named in your own Bible's language",
+          "groups": [
+            {
+              "steps": [
+                "In the editor window, close the editor and switch the reader to a Spanish Bible.",
+                "Open `Analytics Test`'s **Analytics** again and look at **Most time spent in**."
+              ],
+              "expected": [
+                "The book's name is in Spanish (**Juan**), even though the visitors read in another language."
+              ]
+            },
+            {
+              "steps": [
+                "Switch the reader back to the Bible you had before, and open **Analytics** again."
+              ],
+              "expected": [
+                "The book's name is **John** again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Phone width and dark mode",
+      "tests": [
+        {
+          "title": "The new boxes and list fit a narrow screen and read well in dark mode",
+          "before": "The numbers from the visits above should be showing.",
+          "groups": [
+            {
+              "steps": [
+                "Make the editor window as narrow as it goes (or open the editor on a phone) and open **Analytics**."
+              ],
+              "expected": [
+                "The **Most time spent in** and **Favorite translation** boxes and every **Top content** item fit the screen. Long names wrap instead of running off the side."
+              ]
+            },
+            {
+              "steps": [
+                "Switch to the dark theme in **Settings** and open **Analytics** again."
+              ],
+              "expected": [
+                "The box labels, names, detail lines and list are all easy to read. There's no dark text on a dark background."
+              ]
+            },
+            {
+              "steps": [
+                "Switch back to the theme you had before."
+              ],
+              "expected": [
+                "The screen looks as it did before."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Vimeo video keeps its place when a phone is turned sideways",
+          "why": "The description of PR 2487 says a Vimeo video should now keep its place when this happens. Before, it started over.",
+          "before": "You need a phone. Do this after checking the numbers, because it adds another visitor. Open the visitor link on the phone in a private tab.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**, tap `Vimeo test video` in Discover, and let it play about **30 seconds**.",
+                "Turn the phone sideways."
+              ],
+              "expected": [
+                "The video carries on from about where it was, not from the start."
+              ]
+            },
+            {
+              "steps": [
+                "Turn the phone back upright."
+              ],
+              "expected": [
+                "The video again carries on from about where it was."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Videos and links from Discover work as before outside a branding",
+          "groups": [
+            {
+              "steps": [
+                "In the editor window, open the plain preview link (not the branding link) and open **John 3**.",
+                "Click a video in Discover and play it for a few seconds."
+              ],
+              "expected": [
+                "The video plays, with no error messages."
+              ]
+            },
+            {
+              "steps": [
+                "Close the video, then click an article in Discover."
+              ],
+              "expected": [
+                "The article opens in a pop-up."
+              ]
+            },
+            {
+              "steps": [
+                "Close the pop-up."
+              ],
+              "expected": [
+                "John 3 is still there."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Playlists and reading plans in Top content: they count when opened from Discover or Today, and show a collection icon. Publish a playlist with passages in the library and open it as a visitor if you'd like to check this too.",
+    "A chapter left open for hours counting as at most one hour at a time: that rule is part of the analytics service's own query, not the app.",
+    "A video playing on in a tab that's hidden or closed: its watch time is sent as the tab hides or closes, which can't be checked reliably by hand.",
+    "Library videos played as a step inside a playlist aren't counted as watched (a known limit).",
+    "The new boxes and list being left out, with the visitor numbers still showing, when the analytics service can't answer: covered by automated tests.",
+    "Other languages: only the English text was added, so other languages show English for the new labels until translators update them."
+  ]
+}
