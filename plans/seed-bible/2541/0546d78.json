@@ -1,0 +1,502 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "feat(notifications): invite friends to a shared session",
+  "summary": "Since the last plan, invites can be sent: the Share sheet of a shared session now lists your friends with an Invite button, so invites can be tested from start to finish. A friend you invite gets a message and an entry under Notifications with a Join button. These tests cover sending, joining, sessions that have ended or lost their host, and the friend requests and session links that already existed.",
+  "generatedAt": "2026-12-30T18:10:26Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2541,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2541",
+    "branch": "claude/project-thread-ucome9",
+    "commit": "0546d784d23bb974cb377e73e20544c37041a5ce"
+  },
+  "links": [
+    {
+      "label": "Issue 2394: Rework shared-session notifications to use service worker push",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2394"
+    },
+    {
+      "label": "Issue 1965: Add the ability to invite your friends to a shared session",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/1965"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_project-thread-ucome9/0546d784d23bb974cb377e73e20544c37041a5ce",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build in two browsers",
+      "body": "You need two accounts, so use two different browsers side by side, for example Chrome and Firefox. Keep both windows visible the whole time: Seed Bible only looks for new invites while its window is on screen. Open the preview build link in both. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload."
+    },
+    {
+      "title": "Make sure you're seeing the new version",
+      "body": "Do a hard refresh in both browsers: Ctrl+Shift+R on Windows, or Cmd+Shift+R on Mac. The app saves a copy of itself, so it can show an older version."
+    },
+    {
+      "title": "Sign in with a different account in each browser",
+      "body": "In each browser, click your profile picture in the left sidebar (on a narrow screen, tap **You** in the bottom bar), choose **Log in**, and sign in with an email code. Use a different email address in each browser, and give each account a name you'll recognize. The tests call the first browser **yours** and the second one **Ada's**."
+    },
+    {
+      "title": "Read a chapter in your browser",
+      "body": "In **your** browser, open **John 3**, stay on it for about 10 seconds, then open **Today**. There should be a bell at the top right. An account that hasn't read anything only gets the bell when something is waiting."
+    },
+    {
+      "title": "Make sure the two accounts are not friends yet",
+      "body": "Open **Friends** in both browsers. If the accounts list each other, choose **Remove**. If a request is waiting under **Friend requests** or **Sent requests**, decline or cancel it."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Friend requests in the Notifications window",
+      "intro": "Session invites use the same window and the same kind of message between accounts, so friend requests need checking.",
+      "tests": [
+        {
+          "title": "A friend request is still announced and listed",
+          "why": "Friend requests and session invites now come from the same list on the server, and the app has to tell them apart.",
+          "before": "Leave **your** browser on **Today**, with the **Notifications** window closed.",
+          "groups": [
+            {
+              "steps": [
+                "In **your** browser, open **Friends**, click **Copy your friend link**, then go back to **Today**.",
+                "In **Ada's** browser, open that link and send the request.",
+                "Wait 30 seconds, then click another window and come back to **your** browser."
+              ],
+              "expected": [
+                "A message at the bottom says **<Ada's name> sent you a friend request**, with Ada's real name."
+              ]
+            },
+            {
+              "steps": [
+                "Click the bell at the top right of **Today**."
+              ],
+              "expected": [
+                "The **Notifications** window lists Ada once, with **Sent you a friend request**, a time, and **Accept** and **Decline** buttons.",
+                "Nothing in the window mentions a shared session."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The full profile still opens in plain view",
+          "why": "The code behind clicking a person's name in this window was moved so invites can use it too.",
+          "before": "Ada's request from the test above is still in the list.",
+          "groups": [
+            {
+              "steps": [
+                "In **your** browser, with the **Notifications** window open, click Ada's name.",
+                "In the profile card that opens, click **View full profile**."
+              ],
+              "expected": [
+                "Ada's full profile page is what you see. The **Notifications** window isn't covering it."
+              ]
+            },
+            {
+              "steps": [
+                "Press the browser's Back button."
+              ],
+              "expected": [
+                "You're back at the **Notifications** window."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Accepting from the list makes you friends",
+          "before": "Ada's request is still in the list.",
+          "groups": [
+            {
+              "steps": [
+                "In **your** browser, click **Accept** on Ada's row in the **Notifications** window."
+              ],
+              "expected": [
+                "The row disappears and a message says **You're now friends with <Ada's name>.**"
+              ]
+            },
+            {
+              "steps": [
+                "Close the window and open **Friends**."
+              ],
+              "expected": [
+                "Ada is listed as a friend."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Inviting a friend and joining from the invite",
+      "intro": "The main new feature. Ada starts sessions and invites you.",
+      "setup": [
+        {
+          "title": "The two accounts must be friends",
+          "body": "The section above ends with you and Ada as friends. If you skipped it, use **Add a friend** in **Friends** first. Then reload both browsers."
+        },
+        {
+          "title": "Ignore the card that offers to join",
+          "body": "When Ada starts a session, **your** browser may also show a card saying Ada **is sharing — click to join**. That card existed before this change. Leave it alone unless a test tells you to click it."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Starting a session from Share lets you invite friends straight away",
+          "why": "New since commit `22114c6`. Issue 1965 asks for a list of friends with an invite button for each. Before, the Share window closed as soon as a session started.",
+          "before": "**Your** browser is on **Today**, on screen, with the **Notifications** window closed.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open **Genesis 1**, then open **Share** and choose **Start and share session**."
+              ],
+              "expected": [
+                "The **Share** window stays open.",
+                "A message says a link to join the shared session was copied.",
+                "Under **Invite friends**, your name is listed with an **Invite** button.",
+                "A QR code for the session is shown."
+              ]
+            },
+            {
+              "steps": [
+                "In **Ada's** browser, click **Invite** next to your name.",
+                "Look at **your** browser for the next minute."
+              ],
+              "expected": [
+                "In **Ada's** browser, the button changes to **Invited** with a check mark.",
+                "In **your** browser, within about a minute, a message at the bottom says **<Ada's name> invited you to a shared session**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Join opens the session from the notification",
+          "why": "New since commit `22114c6`. This is the main thing the change delivers.",
+          "before": "Ada's invite from the test above is waiting. If not, do that test again.",
+          "groups": [
+            {
+              "steps": [
+                "In **your** browser, click the bell on **Today**."
+              ],
+              "expected": [
+                "The list shows Ada with **Invited you to a shared session**, a time, and a **Join** button."
+              ]
+            },
+            {
+              "steps": [
+                "Click **Join** on that row."
+              ],
+              "expected": [
+                "The shared session opens on **Genesis 1**. Neither **Today** nor the **Notifications** window covers it."
+              ]
+            },
+            {
+              "steps": [
+                "In **Ada's** browser, close the **Share** window if it's open, then open **Share** again."
+              ],
+              "expected": [
+                "Your name says **In this session**, and has no **Invite** button."
+              ]
+            },
+            {
+              "steps": [
+                "In **your** browser, open **Today** and click the bell."
+              ],
+              "expected": [
+                "Ada's invite is no longer in the list."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An invite doesn't come back after you leave the session",
+          "why": "New since commit `22114c6`. Whether Ada should be able to invite you a second time after you leave isn't stated in the pull request or the issues, so the last result is simply what the app does today. Add a note if it gets in your way.",
+          "before": "You're in Ada's session from the test above.",
+          "groups": [
+            {
+              "steps": [
+                "In **your** browser, open the menu (three dots) on the shared session's tab in the sidebar and choose **Close**.",
+                "Open **Today** and wait 2 minutes with the window on screen.",
+                "Click the bell."
+              ],
+              "expected": [
+                "No message about an invite appeared while you waited.",
+                "Ada's invite isn't in the list."
+              ]
+            },
+            {
+              "steps": [
+                "In **Ada's** browser, close and reopen **Share**."
+              ],
+              "expected": [
+                "Your name no longer says **In this session**. The button says **Invited** and can't be clicked."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Invites are taken back when the host ends the session",
+          "why": "New since commit `22114c6`. An invite to a session that's over is no use to anyone.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, end any session that's still running: open the menu (three dots) on its tab and choose **Close**.",
+                "In **Ada's** browser, open **Share**, choose **Start and share session** and click **Invite** next to your name.",
+                "In **your** browser, wait on **Today** for the message, then click the bell."
+              ],
+              "expected": [
+                "Ada's invite is in the list."
+              ]
+            },
+            {
+              "steps": [
+                "Leave the list open in **your** browser. In **Ada's** browser, close the **Share** window, then close the shared session's tab.",
+                "Wait up to a minute and a half without clicking **Join**."
+              ],
+              "expected": [
+                "The invite disappears from **your** list by itself."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Joining a session that has just ended says so",
+          "why": "New since commit `22114c6`.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open **Share**, choose **Start and share session** and click **Invite** next to your name.",
+                "In **your** browser, wait on **Today** for the message, then click the bell and leave the list open.",
+                "In **Ada's** browser, close the **Share** window, then close the shared session's tab.",
+                "Within a few seconds, click **Join** in **your** browser. If the invite disappears before you can click it, start this test again."
+              ],
+              "expected": [
+                "A message says **This session has ended**.",
+                "No new tab opens in **your** browser.",
+                "The invite is gone from the list."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Joining when the host closed their browser says the host isn't there",
+          "why": "New since commit `22114c6`. Before, this opened an empty session with nobody in it.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open **Share**, choose **Start and share session** and click **Invite** next to your name.",
+                "In **your** browser, wait on **Today** for the message.",
+                "Close **Ada's** whole browser window. Don't close the tab inside Seed Bible.",
+                "Wait 1 minute, then click the bell in **your** browser and click **Join**."
+              ],
+              "expected": [
+                "The **Join** button shows a spinner for up to about 5 seconds.",
+                "Then a message says **The host isn't in this session right now. Try again later.**",
+                "No new tab opens in **your** browser, and the invite is still in the list."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Ada's** browser again and open the preview build. If Ada is signed out, sign in again."
+              ],
+              "expected": [
+                "Ada is signed in and you're still listed under **Friends**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An invite that can't be sent says so",
+          "why": "New since commit `22114c6`.",
+          "before": "No shared session is running. Close any that is.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open **Share** and choose **Start and share session**.",
+                "Turn off Wi-Fi (or unplug the network cable) on this computer.",
+                "Click **Invite** next to your name and wait up to a minute."
+              ],
+              "expected": [
+                "A message says **Couldn't invite <your name>. Try again.**",
+                "The button says **Invite** again."
+              ]
+            },
+            {
+              "steps": [
+                "Turn Wi-Fi back on and wait 15 seconds.",
+                "Click **Invite** again."
+              ],
+              "expected": [
+                "The button changes to **Invited**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The friends list in Share fits a phone-sized screen and dark mode",
+          "why": "New since commit `22114c6`.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, make the window as narrow as a phone, or use a phone signed in as Ada.",
+                "Start a shared session if none is running, then open **Share** on it."
+              ],
+              "expected": [
+                "The friends list fits the width: the name and its button sit side by side, and nothing is cut off.",
+                "You can scroll to the QR code."
+              ]
+            },
+            {
+              "steps": [
+                "Close **Share**. Open **Settings**, choose **Display & Theme** and pick **Dark**.",
+                "Open **Share** on the session again."
+              ],
+              "expected": [
+                "The **Invite friends** heading, the name and the button are easy to read on the dark background."
+              ]
+            },
+            {
+              "steps": [
+                "Close **Share** and set the theme back to what it was. Make the window wide again."
+              ],
+              "expected": [
+                "The app looks the way it did before this test."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Without friends, starting a session works as it did before",
+          "why": "New since commit `22114c6`. People without friends in the app should see no difference.",
+          "groups": [
+            {
+              "steps": [
+                "Open the preview build in a private or incognito window and don't sign in.",
+                "Open **John 3**, then open **Share** and choose **Start and share session**."
+              ],
+              "expected": [
+                "The **Share** window closes by itself and a message says a link to join the shared session was copied."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Share** again."
+              ],
+              "expected": [
+                "There's no **Invite friends** list. The QR code and **Share current session** are there."
+              ]
+            },
+            {
+              "steps": [
+                "Close the private window."
+              ],
+              "expected": [
+                "Your other two browsers are still signed in."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other ways to join a friend's shared session",
+      "intro": "Joining from an invite reuses the code for joining in the ways that already existed.",
+      "setup": [
+        {
+          "title": "Start with no session running",
+          "body": "You and Ada are friends and both signed in. Close any shared session that's still open in either browser."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The card for a friend's live session still joins it",
+          "why": "Changed since commit `22114c6`: Ada now also sends an invite, so the later tests can check that joining this way answers it.",
+          "before": "**Your** browser is on a chapter, such as **John 3**, with no window or page open over it.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open **Genesis 1**, open **Share**, choose **Start and share session** and click **Invite** next to your name. Then close the **Share** window.",
+                "In **your** browser, wait for the card that says Ada **is sharing — click to join**.",
+                "Click the card, not the invite."
+              ],
+              "expected": [
+                "The shared session opens in a new tab in **your** browser and shows **Genesis 1**.",
+                "The card goes away."
+              ]
+            },
+            {
+              "steps": [
+                "In **Ada's** browser, go to **Genesis 2**."
+              ],
+              "expected": [
+                "Your tab follows to **Genesis 2**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Staying in a session for a few minutes brings no surprises",
+          "why": "Anyone signed in with at least one friend, or a friend request waiting, now has the app check for invites every minute while it's on screen.",
+          "before": "You're in Ada's session from the test above.",
+          "groups": [
+            {
+              "steps": [
+                "Keep **your** browser on screen for 3 minutes and read or scroll in the session."
+              ],
+              "expected": [
+                "No message about notifications appears, and no error.",
+                "The page doesn't jump, flicker or reload, and you stay in the session."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "When the friend ends the session, your tab closes",
+          "why": "Changed since commit `22114c6`: now also checks that an invite you never answered doesn't show up once the session is over.",
+          "before": "You're still in Ada's session.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open the menu (three dots) on the shared session's tab in the sidebar and choose **Close**. If it asks, choose **End session**.",
+                "Watch **your** browser."
+              ],
+              "expected": [
+                "The shared session's tab closes by itself in **your** browser, and you see your other tab.",
+                "The card inviting you to join doesn't come back."
+              ]
+            },
+            {
+              "steps": [
+                "In **your** browser, open **Today** and click the bell."
+              ],
+              "expected": [
+                "Ada's invite isn't in the list, and no message announced it."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A session link still joins the session",
+          "before": "No shared session is running.",
+          "groups": [
+            {
+              "steps": [
+                "In **Ada's** browser, open **Share** and choose **Start and share session**. This copies a link.",
+                "Paste the link into the address bar of a new tab in **your** browser and press Enter."
+              ],
+              "expected": [
+                "Seed Bible opens in the shared session, on the chapter Ada is reading.",
+                "Ada and you are both shown as being in the session."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Invites as push notifications (a notification from the phone or computer while Seed Bible is closed), which issues 2394 and 1965 both ask for. The pull request says this comes in a later step, so for now an invite is only seen with Seed Bible open.",
+    "No longer keeping one shared list of everyone's live sessions, the privacy problem issue 2394 describes. The pull request says that list is removed in a later step, so it still exists in this build.",
+    "An invite running out by itself after 3 hours. It takes too long to test by hand, and automated tests cover it.",
+    "Two friends inviting you to the same session, which needs a third account. Only the newest invite should be listed, and answering it should answer both."
+  ]
+}
