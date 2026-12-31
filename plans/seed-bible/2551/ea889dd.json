@@ -1,0 +1,682 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "feat: name the page you're on in the browser tab's title",
+  "summary": "Since the last plan, **Share via…** names where a live session's group is, even when a guest who has turned to another chapter shares it, and the shared title no longer changes if the reader moves on while the share window is open. Overall, the text on the browser's tab now names the page you're on. Before, pages that fill the screen, such as **Profile** and **Extensions**, kept the name of the Bible chapter hidden behind them. The chapter's own title is shorter too: `Genesis 1 BSB | Seed Bible` instead of `Genesis 1 - Berean Standard Bible | Seed Bible`.",
+  "generatedAt": "2026-12-31T16:04:16Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2551,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2551",
+    "branch": "claude/dreamy-shannon-s54d38",
+    "commit": "ea889dd477953f96e8377b2732cebc851544dda1"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_dreamy-shannon-s54d38/ea889dd477953f96e8377b2732cebc851544dda1",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Use a computer, because phones don't show the tab's title. Open https://alpha.seedbible.org/b/claude_dreamy-shannon-s54d38/ea889dd477953f96e8377b2732cebc851544dda1 in Chrome, Edge, Firefox or Safari. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Know where to look",
+      "body": "Most tests check the **tab title**: the text on the tab at the top of the browser. If it's cut short, rest your mouse on the tab to see all of it. Make the window wide enough to show the bar on the left side of the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check. The app emails you a code. If you're asked to choose a name, type any name."
+    },
+    {
+      "title": "Use English and the BSB",
+      "body": "Check that the app is in English, and that you're reading the **Berean Standard Bible (BSB)**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Reading and full-screen pages",
+      "intro": "The main point of the change.",
+      "tests": [
+        {
+          "title": "The tab names the chapter and the translation's short name",
+          "groups": [
+            {
+              "steps": [
+                "Close anything covering the reader, and open **Genesis 1**.",
+                "Look at the tab title."
+              ],
+              "expected": [
+                "The tab title is `Genesis 1 BSB | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Go to **Genesis 2** and look again."
+              ],
+              "expected": [
+                "The tab title is `Genesis 2 BSB | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Profile and the pages inside it each name themselves",
+          "before": "You're signed in.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings** (the gear at the bottom of the bar on the left), then **Profile**."
+              ],
+              "expected": [
+                "The tab title is `Profile | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Edit profile**."
+              ],
+              "expected": [
+                "The tab title is `Edit profile | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Go back."
+              ],
+              "expected": [
+                "The tab title is `Profile | Seed Bible` again."
+              ]
+            },
+            {
+              "steps": [
+                "Next to **My playlist history** choose **View all**."
+              ],
+              "expected": [
+                "The tab title is `Playlist History | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Go back, then choose **Your content**."
+              ],
+              "expected": [
+                "The tab title is `Your content | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Go back, then choose **Friends**."
+              ],
+              "expected": [
+                "The tab title is `Friends | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Closing a page brings the chapter's title back",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Profile**.",
+                "Close the page, or go back until you see the Bible chapter."
+              ],
+              "expected": [
+                "The tab title names the chapter you see, for example `Genesis 1 BSB | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Extensions page, and one extension's page",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Extensions**."
+              ],
+              "expected": [
+                "The tab title is `Extensions | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose any extension in the list, so its own page opens."
+              ],
+              "expected": [
+                "The tab title is that extension's name, then `| Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the back arrow at the top of the page."
+              ],
+              "expected": [
+                "The tab title is `Extensions | Seed Bible` again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The About and Today pages",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **About Seed Bible**."
+              ],
+              "expected": [
+                "The tab title is `About | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Leave that page and open **Today**."
+              ],
+              "expected": [
+                "The tab title is `Today | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The title is right after a reload",
+          "before": "You're signed in.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Profile**, then **Friends**.",
+                "Reload the page and wait for it to finish loading."
+              ],
+              "expected": [
+                "**Friends** opens again, and the tab title is `Friends | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The About page isn't called by a wrong word in another language",
+          "why": "In German the title once began with `Um`, which means \"around\". The title shows in English until it's translated.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings** and set **Language** to **Deutsch**. If the app offers to change the Bible's translation too, say no.",
+                "Still in **Settings** (now **Einstellungen**), choose **Über die Saat-Bibel**."
+              ],
+              "expected": [
+                "The tab title is `About | Saat-Bibel`. It doesn't start with `Um`."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Einstellungen** again and set **Sprache** back to **English**."
+              ],
+              "expected": [
+                "The menus are in English again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists",
+      "intro": "Do these in order: the first test makes the playlist the others use.",
+      "tests": [
+        {
+          "title": "The playlist editor names itself and the playlist",
+          "before": "You're signed in.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Profile**, then **Your content**.",
+                "Choose **Create**, then **Playlist**."
+              ],
+              "expected": [
+                "The tab title is `Playlist Editor - Untitled playlist | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the playlist's title (**Untitled playlist**), type `Title test`, and choose **Done**."
+              ],
+              "expected": [
+                "The tab title is `Playlist Editor - Title test | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Add a step**, then **Scripture**, and pick **John 3**.",
+                "Choose **Add a step**, then **Note**. In its **Title** box type `Welcome note`.",
+                "In the note itself type a few words. Then choose **Embed verse** under the note, type `Exodus 2:3`, and choose **Insert**.",
+                "Choose **Add a step**, then **Note** again. Leave its **Title** box empty, and type a few words in the note.",
+                "Choose **Save & Publish**."
+              ],
+              "expected": [
+                "The playlist is saved with its three steps. The next tests use it."
+              ]
+            }
+          ],
+          "why": "The **Welcome note** has a Bible reference in it, which a later test uses."
+        },
+        {
+          "title": "The playlist's own page still shows its title and author",
+          "why": "This page's title is meant to stay as it was.",
+          "groups": [
+            {
+              "steps": [
+                "Close the editor if it's still open.",
+                "Open **Settings**, then **Profile**, then **Your content**, and choose **Title test**. Its page opens with a **Start Reading** button."
+              ],
+              "expected": [
+                "The tab title is `Title test by`, then your name, then `| Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Playing a playlist names each step",
+          "before": "You're on the page of the **Title test** playlist.",
+          "groups": [
+            {
+              "steps": [
+                "On the playlist's page, choose **Start Reading**."
+              ],
+              "expected": [
+                "The tab title is `John 3 - Title test | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Move to the next step, **Welcome note**."
+              ],
+              "expected": [
+                "The tab title is `Welcome note - Title test | Seed Bible`. It no longer says John 3."
+              ]
+            },
+            {
+              "steps": [
+                "Move to the next step, the note without a title."
+              ],
+              "expected": [
+                "The tab title is only `Title test | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Go forward once more, so the **Playlist finished** page shows."
+              ],
+              "expected": [
+                "The tab title is `Title test | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stopping the playlist brings the chapter's title back",
+          "groups": [
+            {
+              "steps": [
+                "Start the **Title test** playlist again, and stay on its first step.",
+                "Choose the back arrow or the **Close** button at the top of the playlist's list of steps, beside the reader. This stops the playlist."
+              ],
+              "expected": [
+                "The tab title is `John 3 BSB | Seed Bible`, with no playlist name in it."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Share via…",
+      "intro": "Sharing should name what the link opens, not the page you have open.",
+      "setup": [
+        {
+          "title": "Use a browser that can share",
+          "body": "Use Safari on a Mac, or Chrome or Edge on Windows. **Share via…** only appears in browsers that can open the computer's own share window, so if it's missing, mark these tests **Skip**. When the share window opens, pick an email app if you can. The shared title usually shows as the email's subject, or at the top of the share window. Don't send anything. If no title shows anywhere, mark the test **Skip** and say which browser and app you used."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Sharing the chapter while a page is open names the chapter",
+          "why": "The shared title was once `Profile | Seed Bible`, with a link to Genesis 1.",
+          "before": "You're signed in, and no playlist is playing.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Genesis 1**, then **Settings**, then **Profile**.",
+                "In the bar on the left, open the **More** menu at the top and choose **Share**, then **Share via…**.",
+                "Look at the title and the link being shared."
+              ],
+              "expected": [
+                "The title is `Genesis 1 BSB | Seed Bible`. It doesn't say `Profile`.",
+                "The link opens Genesis 1."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Sharing while you edit a playlist doesn't give away its name",
+          "why": "The shared title once included the name of the playlist being edited, even one nobody else had seen.",
+          "before": "You're signed in.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Genesis 1**.",
+                "Open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Playlist**.",
+                "Choose the playlist's title, type `Secret draft`, and choose **Done**.",
+                "In the bar on the left, open the **More** menu and choose **Share**, then **Share via…**."
+              ],
+              "expected": [
+                "The shared title names a Bible chapter, like `Genesis 1 BSB | Seed Bible`. `Secret draft` doesn't appear in it."
+              ]
+            },
+            {
+              "steps": [
+                "Close the playlist editor without saving."
+              ],
+              "expected": [
+                "The editor is closed and you're reading the Bible chapter."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Sharing while a playlist plays names the playlist and its step",
+          "before": "You have the published **Title test** playlist from the Playlists section.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Title test** playlist from **Your content**, choose **Start Reading**, and move to **Welcome note**.",
+                "In the bar on the left, open the **More** menu and choose **Share**, then **Share via…**."
+              ],
+              "expected": [
+                "The title is `Welcome note - Title test | Seed Bible`.",
+                "The link opens the playlist at that step."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Following a verse link in a playlist's note still shares the note's step",
+          "why": "The shared title used to name the passage on screen, but the link opened the note.",
+          "before": "The **Title test** playlist is playing, and you're on its **Welcome note** step.",
+          "groups": [
+            {
+              "steps": [
+                "In the note, choose the **Exodus 2:3** link."
+              ],
+              "expected": [
+                "The reader shows Exodus 2.",
+                "The tab title is `Exodus 2 - Title test | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "In the bar on the left, open the **More** menu and choose **Share**, then **Share via…**."
+              ],
+              "expected": [
+                "The shared title is `Welcome note - Title test | Seed Bible`. It doesn't say Exodus 2.",
+                "The link is the playlist's, and opens it at the **Welcome note** step."
+              ]
+            },
+            {
+              "steps": [
+                "Close the share window, then choose **Back to playlist**."
+              ],
+              "expected": [
+                "The note is back, and the tab title is `Welcome note - Title test | Seed Bible`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Turning to another chapter during a playlist still shares the playlist's step",
+          "why": "The link opens the playlist's step, so the shared title should name that step.",
+          "before": "The **Title test** playlist is playing.",
+          "groups": [
+            {
+              "steps": [
+                "Go to the playlist's first step, **John 3**.",
+                "Use the reader's book and chapter picker to open **Genesis 1**, without stopping the playlist."
+              ],
+              "expected": [
+                "The tab title is `Genesis 1 - Title test | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "In the bar on the left, open the **More** menu and choose **Share**, then **Share via…**."
+              ],
+              "expected": [
+                "The shared title is `John 3 - Title test | Seed Bible`.",
+                "The link is the playlist's, and opens it at its first step."
+              ]
+            },
+            {
+              "steps": [
+                "Close the share window, then stop the playlist with the **Close** button at the top of its list of steps."
+              ],
+              "expected": [
+                "The playlist's list of steps is gone, and the tab title has no playlist name in it."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Sharing a live session from another tab names what the session is reading",
+          "why": "The shared title used to name the chapter in the tab you were on.",
+          "before": "You're signed in, and no playlist is playing.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**.",
+                "In the bar on the left, open the **More** menu and choose **Share**, then **Start and share session**."
+              ],
+              "expected": [
+                "The live session opens as its own tab in the list on the left, on John 3."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Create new tab** (the plus button by the list of tabs), and open **Genesis 1** in it."
+              ],
+              "expected": [
+                "The browser's tab title is `Genesis 1 BSB | Seed Bible`."
+              ]
+            },
+            {
+              "steps": [
+                "Stay on Genesis 1. In the list on the left, open the live session's own menu (the button on its row). It's the tab whose menu has **Share session**.",
+                "Choose **Share session**, then **Share via…**."
+              ],
+              "expected": [
+                "The shared title is `John 3 BSB | Seed Bible`. It doesn't say Genesis 1."
+              ]
+            },
+            {
+              "steps": [
+                "Close the share window, then close the live session's tab. If you're asked to end the session, say yes."
+              ],
+              "expected": [
+                "The live session is gone from the list on the left."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A guest who turns to another chapter still shares the group's passage",
+          "why": "New since commit `5cca3fe`. The shared title used to name the chapter the guest had turned to, but the link opens where the group is.",
+          "before": "You're signed in, and no playlist is playing. You need two browser windows side by side: your normal window (the **host**) and a private/incognito window (the **guest**, who doesn't need to sign in).",
+          "groups": [
+            {
+              "steps": [
+                "In the host window, open **John 3**.",
+                "In the bar on the left, open the **More** menu and choose **Share**, then **Start and share session**. This copies a link.",
+                "Paste the link into the guest window and open it. Close any pop-ups."
+              ],
+              "expected": [
+                "The guest window joins the live session and shows John 3."
+              ]
+            },
+            {
+              "steps": [
+                "In the guest window, use the book and chapter picker to open **Genesis 1**."
+              ],
+              "expected": [
+                "The guest window shows Genesis 1, with a bar that says **Group is on John 3** and a **Rejoin** button.",
+                "The host window still shows John 3."
+              ]
+            },
+            {
+              "steps": [
+                "In the guest window, open the live session's own menu in the list on the left (the button on its row).",
+                "Choose **Share session**, then **Share via…**."
+              ],
+              "expected": [
+                "The shared title starts with `John 3` and ends with `| Seed Bible`. It doesn't say Genesis 1."
+              ]
+            },
+            {
+              "steps": [
+                "Close the share window. In the guest window, choose **Rejoin**."
+              ],
+              "expected": [
+                "The guest window shows John 3 again, and the **Group is on** bar is gone."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The shared title matches the link when the page turns while the share window is open",
+          "why": "New since commit `5cca3fe`. The title used to be read at the last moment, so it could name the new chapter while the link opened the old one.",
+          "before": "The live session from the test above is still running, and both windows show John 3.",
+          "groups": [
+            {
+              "steps": [
+                "In the guest window, open the **More** menu in the bar on the left and choose **Share**. Leave the list of sharing choices open.",
+                "In the host window, go to **John 4**."
+              ],
+              "expected": [
+                "Behind the sharing choices, the guest window has moved to John 4. Its tab title starts with `John 4`."
+              ]
+            },
+            {
+              "steps": [
+                "In the guest window, choose **Share via…**.",
+                "Look at the title and the link being shared."
+              ],
+              "expected": [
+                "The shared title starts with `John 3`, the chapter that was open when you chose **Share**.",
+                "The link is for John 3 too. The title and the link name the same chapter."
+              ]
+            },
+            {
+              "steps": [
+                "Close the share window. In the host window, close the live session's tab. If you're asked to end the session, say yes."
+              ],
+              "expected": [
+                "The live session is gone from the host window's list on the left."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Custom Branding",
+      "tests": [
+        {
+          "title": "The Custom Branding editor's title follows the name you type",
+          "before": "You're signed in.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Profile**, then **Your content**.",
+                "Choose **Create**, then **Custom Branding**.",
+                "In the **Name** box type `Grace Test`."
+              ],
+              "expected": [
+                "The tab title is `Branding Editor | Grace Test`."
+              ]
+            },
+            {
+              "steps": [
+                "Add ` Two` to the end of the name."
+              ],
+              "expected": [
+                "The tab title changes to `Branding Editor | Grace Test Two` as you type."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Leaving the editor removes its title",
+          "groups": [
+            {
+              "steps": [
+                "Close the Custom Branding editor and go back to the Bible chapter."
+              ],
+              "expected": [
+                "The tab title names the chapter and no longer says `Branding Editor`."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "A friend's profile",
+      "setup": [
+        {
+          "title": "Have a friend on Seed Bible",
+          "body": "If you have no friends in the app yet, open the preview in a private/incognito window and sign in with a second email address. In that window open **Profile**, then **Friends**, and send a request to your first email under **Add a friend**. In your normal window open **Friends** and choose **Accept**."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A friend's page shows their name in the tab",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Profile**, then **Friends**.",
+                "Choose your friend, then **View full profile**.",
+                "Look at the tab title once their details have loaded."
+              ],
+              "expected": [
+                "The tab title is your friend's name, then `| Seed Bible`.",
+                "It may say `Profile | Seed Bible` for a moment while their details load."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Reading a day of a reading plan still names the chapter and the plan",
+          "groups": [
+            {
+              "steps": [
+                "Open **Discover** and choose any reading plan.",
+                "Start it, and open the first day's reading. Look at the tab title."
+              ],
+              "expected": [
+                "The tab title is the chapter, then a dash and the plan's name, then `| Seed Bible`. For example, `Genesis 1 - My Plan | Seed Bible`."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Admin page's title, because only some accounts can open that page. Automated tests check it.",
+    "Question, video and compare steps in a playlist. Automated tests check their titles.",
+    "The other new titles in other languages. `Playlist History`, `Playlist Editor` and `Branding Editor` show in English everywhere until they're translated.",
+    "The titles recorded for usage statistics, which you can't see in the app. They should name the page being opened, and leave out friends' names and the names of playlists being edited. Automated tests check part of this.",
+    "The reading plans panel and Discover. The pull request leaves their titles as they were on purpose."
+  ]
+}
