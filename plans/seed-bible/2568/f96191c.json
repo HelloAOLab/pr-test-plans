@@ -1,0 +1,542 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "feat: add passages, playlists and plans to a website from Share",
+  "summary": "**Share** used to offer **Embed**, which could only put a chapter's reader on a web page. It's now **Add to a website**, which can also make a card, badge, icon or text link, shows it on a sample page and copies the code. It works for passages, playlists, reading plans and your own profile, and in a Custom Branding it uses that branding's name, logo and colors.",
+  "generatedAt": "2026-12-31T02:20:23Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2568,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2568",
+    "branch": "claude/vibrant-hopper-o5f9pb",
+    "commit": "f96191c9360bd7f5836573562f4ff45e50bc1961"
+  },
+  "links": [
+    {
+      "label": "Pull request 2464: the website widget this builds on",
+      "url": "https://github.com/HelloAOLab/seed-bible/pull/2464"
+    },
+    {
+      "label": "Issue 2284: Embeddable \"Add to Seed Bible\" widget for websites (background)",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2284"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/claude_vibrant-hopper-o5f9pb/f96191c9360bd7f5836573562f4ff45e50bc1961",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview build",
+      "body": "Use Chrome, Edge, Firefox or Safari on a computer, with the window at full size. Open the preview link at the top of this page. If it shows an error or doesn't load, it may still be deploying: wait a few minutes and reload. If it looks like an older version, do a hard refresh: **Ctrl+Shift+R** (Windows) or **Cmd+Shift+R** (Mac). If a tutorial is offered, choose **No, thanks**."
+    },
+    {
+      "title": "Use light mode and English",
+      "body": "Open **Settings** and pick **Light** under **Themes**, and make sure **Language** is English."
+    },
+    {
+      "title": "Know about missing pictures",
+      "body": "With **Plain HTML**, Seed Bible's own icon and badge pictures come from another site that may not have them yet. If you see a broken-picture symbol where the Seed Bible icon or badge should be, that's expected until the companion change to that site is live. It isn't a failure. Pictures you add yourself (a logo or cover) should still show."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Adding a passage",
+      "intro": "What anyone can do from the reader. You don't need to be signed in.",
+      "tests": [
+        {
+          "title": "Share opens Add to a website, and Back returns to Share",
+          "why": "The new screen replaces Embed.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**.",
+                "Choose **Share** in the reader's toolbar."
+              ],
+              "expected": [
+                "The list has **Add to a website**, described as **A reader, card, badge or link**. There's no **Embed**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Add to a website**."
+              ],
+              "expected": [
+                "The window's title is **Add John 3 to a website**, with a back arrow before it.",
+                "There are five choices: **Reader**, **Card**, **Badge**, **Icon** and **Text link**. **Card** is chosen.",
+                "A sample page called `your-website.org` shows a card in its bottom corner that says **Read John 3** and **Open in Seed Bible**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the back arrow."
+              ],
+              "expected": [
+                "The window is titled **Share** again and lists **Copy chapter link** and the other choices."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Each kind changes the sample page and the code together",
+          "before": "Open **John 3**, then **Share**, then **Add to a website**.",
+          "groups": [
+            {
+              "steps": [
+                "Under **Where it sits**, choose **In the page**."
+              ],
+              "expected": [
+                "The card moves up between the gray lines of the sample page.",
+                "**How it's added** disappears, and the code box still has code in it."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Badge**."
+              ],
+              "expected": [
+                "The sample page shows a badge (or a broken picture, see setup) between the gray lines.",
+                "**Where it sits** is gone and **How it's added** is back."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Icon**, then **In the corner**."
+              ],
+              "expected": [
+                "The sample page shows a round icon (or a broken picture) in its bottom corner."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Text link**."
+              ],
+              "expected": [
+                "The sample page shows a plain link that says **Read John 3 in Seed Bible**.",
+                "The code box has one short line, starting with `<a href=`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Reader**."
+              ],
+              "expected": [
+                "The sample page shows John 3 in a small Seed Bible reader.",
+                "There's a **Theme** list, and the code starts with `<iframe`."
+              ]
+            },
+            {
+              "steps": [
+                "Change **Theme** to **Dark**."
+              ],
+              "expected": [
+                "The reader in the sample page turns dark."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The script version works in the sample page",
+          "why": "The script version is made by a separate file, `widget.js`, so it can fail on its own.",
+          "before": "Open **John 3**, then **Share**, then **Add to a website**, with **Card** chosen.",
+          "groups": [
+            {
+              "steps": [
+                "Under **How it's added**, choose **Script**."
+              ],
+              "expected": [
+                "After a moment a card appears in the corner of the sample page. It says **Read John 3** and has the Seed Bible icon.",
+                "**Your page's background** now has a third choice, **Automatic**, and it's the one chosen.",
+                "The code starts with `<script`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Dark** under **Your page's background**."
+              ],
+              "expected": [
+                "The sample page and the card both turn dark."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Automatic**, then choose **Plain HTML**."
+              ],
+              "expected": [
+                "**Automatic** is gone and **Light** is chosen."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the **i** button beside **How it's added**."
+              ],
+              "expected": [
+                "A small panel compares **Plain HTML** and **Script**."
+              ]
+            },
+            {
+              "steps": [
+                "Press **Esc** once."
+              ],
+              "expected": [
+                "Only the small panel closes. **Add John 3 to a website** stays open."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Animation can be turned off",
+          "before": "Open **John 3**, then **Share**, then **Add to a website**, with **Card** chosen. If your computer is set to reduce motion, skip this test.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Script**, and watch the sample page."
+              ],
+              "expected": [
+                "The card grows out of the corner."
+              ]
+            },
+            {
+              "steps": [
+                "Untick **Animate when it appears**."
+              ],
+              "expected": [
+                "The card appears again, this time all at once with no movement."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Selected verses are named and highlighted",
+          "groups": [
+            {
+              "steps": [
+                "In **John 3**, choose verse 16.",
+                "In the bar that appears, choose **Share**, then **Add to a website**."
+              ],
+              "expected": [
+                "The title is **Add John 3:16 to a website**.",
+                "The card says **Read John 3:16**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the card's **Open in Seed Bible** in the sample page."
+              ],
+              "expected": [
+                "A new tab opens Seed Bible at John 3 with verse 16 picked out."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Copy code copies exactly what's in the box",
+          "before": "Open **John 3**, then **Share**, then **Add to a website**.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Text link**, then **Copy code**."
+              ],
+              "expected": [
+                "A message says **Copied**, and the window stays open."
+              ]
+            },
+            {
+              "steps": [
+                "Paste into a note or an email."
+              ],
+              "expected": [
+                "The text you pasted is the same as the code in the box."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Playlists, reading plans and your profile",
+      "intro": "The pull request's author hasn't looked at these on screen, so please check how they look as well as what they say.",
+      "setup": [
+        {
+          "title": "Sign in",
+          "body": "Open **Settings**, then **Profile**, and sign in with your email. You'll be emailed a code to type in, so use an address whose inbox you can check. Add a profile picture with **Edit profile** if you don't have one."
+        },
+        {
+          "title": "Make a playlist",
+          "body": "In **Profile**, open **Your content**. Choose **Create**, then **Playlist**. Name it `Hope in hard times`, give it the description `Seven short readings.`, add a **Cover image** and at least one passage, then choose **Save & Publish**."
+        },
+        {
+          "title": "Make a reading plan",
+          "body": "In **Your content**, choose **Create**, then **Reading Plan**. Name it `Two day test plan`, leave the description empty, add a passage to each day, and publish it."
+        }
+      ],
+      "tests": [
+        {
+          "title": "A playlist's card has its title, description and cover",
+          "groups": [
+            {
+              "steps": [
+                "Find **Hope in hard times** in **Your content**, open its menu (**⋮**) and choose **Share**, then **Add to a website**."
+              ],
+              "expected": [
+                "The title is **Add this playlist to a website**.",
+                "The choices are **Card**, **Badge**, **Icon** and **Text link**. There's no **Reader**.",
+                "The card shows **Hope in hard times**, **Seven short readings.** and your cover picture."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Script**."
+              ],
+              "expected": [
+                "The card still shows the same title, description and cover picture."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the card's **Open in Seed Bible** in the sample page."
+              ],
+              "expected": [
+                "A new tab opens the playlist."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A reading plan without a description still gets a sensible card",
+          "groups": [
+            {
+              "steps": [
+                "Find **Two day test plan** in **Your content**, open its menu (**⋮**) and choose **Share**, then **Add to a website**."
+              ],
+              "expected": [
+                "The title is **Add this plan to a website**, and there's no **Reader**.",
+                "The card shows **Two day test plan** and **A Bible reading plan on Seed Bible.**"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Your own profile can be added, but someone else's can't",
+          "why": "Someone else's profile is theirs to publish.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings**, then **Profile**. Open the menu (**⋮**, **Profile options**) and choose **Share profile**, then **Add to a website**."
+              ],
+              "expected": [
+                "The title is **Add your profile to a website**, and there's no **Reader**.",
+                "The card shows your name, and your picture in a circle."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the back arrow, then **Copy profile link**.",
+                "Open a private window (**Ctrl+Shift+N** on Windows, **Cmd+Shift+N** on Mac; **P** instead of **N** in Firefox) and open the link there. You're signed out in that window, so this is how someone else sees your profile."
+              ],
+              "expected": [
+                "Your profile opens."
+              ]
+            },
+            {
+              "steps": [
+                "Open the profile's menu (**⋮**) and choose **Share profile**."
+              ],
+              "expected": [
+                "The list has **Copy profile link** but no **Add to a website**."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "In a Custom Branding",
+      "setup": [
+        {
+          "title": "Make a Custom Branding",
+          "body": "Signed in, open **Settings**, then **Profile**, then **Your content**. Choose **Create**, then **Custom Branding**. Name it `Grace Church`, upload any picture as its **Logo**, change its main color to something easy to notice, and choose **Save**. Keep it in use: the sidebar should show its logo."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The code uses the branding's name, logo and colors",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**, choose **Share**, then **Add to a website**."
+              ],
+              "expected": [
+                "**Script** is already chosen under **How it's added**.",
+                "The card in the sample page has your logo and your color, and says **Open in** **Grace Church Bible**. It doesn't say **Open in Seed Bible**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Plain HTML**."
+              ],
+              "expected": [
+                "The card looks nearly the same: same name, logo and color."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the card's **Open in Grace Church Bible** in the sample page."
+              ],
+              "expected": [
+                "A new tab opens John 3 in your Custom Branding, with its logo and colors."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The script keeps up when the branding changes",
+          "why": "This is the difference the info button describes.",
+          "before": "Open a blank note, and use the Custom Branding from the test before.",
+          "groups": [
+            {
+              "steps": [
+                "Go to the Custom Branding's editor, change its name to `Hope Church`, and save.",
+                "Open **John 3**, choose **Share**, then **Add to a website**."
+              ],
+              "expected": [
+                "The card says **Open in** **Hope Church Bible**."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "On a phone, and in other settings",
+      "tests": [
+        {
+          "title": "On a phone it's under More options and can be sent",
+          "before": "Open the preview link on a phone, in its normal browser. In **Settings**, choose light mode and English.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3** and choose **Share**."
+              ],
+              "expected": [
+                "**Add to a website** isn't in the list yet. There's a **More options** button at the bottom."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **More options**, then **Add to a website**."
+              ],
+              "expected": [
+                "All five choices fit across the screen, and nothing is cut off at the sides.",
+                "The card on the sample page is a slim bar along the bottom with an **Open** button.",
+                "**Send code…** and **Copy code** stay at the bottom of the screen while you scroll."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Send code…**."
+              ],
+              "expected": [
+                "The phone's own share sheet opens. (Some browsers have none, and then there's no **Send code…** button.)"
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Dark mode is readable",
+          "groups": [
+            {
+              "steps": [
+                "In **Settings**, pick **Dark** under **Themes**.",
+                "Open **John 3**, choose **Share**, then **Add to a website**, and look through each kind."
+              ],
+              "expected": [
+                "All words, small pictures and the chosen option are easy to see on the dark window."
+              ]
+            },
+            {
+              "steps": [
+                "In **Settings**, pick **Light** again."
+              ],
+              "expected": [
+                "Seed Bible is light again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "In Arabic, the website's words aren't a mix of languages",
+          "why": "The badge's words aren't translated yet, so everything that goes on the website should be English. The new screen's own words are also English until they're translated.",
+          "groups": [
+            {
+              "steps": [
+                "In **Settings**, change **Language** to Arabic (**العربية**).",
+                "Open **John 3**, choose the share button, then **Add to a website**."
+              ],
+              "expected": [
+                "The window is laid out from right to left, with the back arrow on the right and pointing right.",
+                "The card on the sample page is all in English, including the book's name: **Read John 3**."
+              ]
+            },
+            {
+              "steps": [
+                "Change the language back to English."
+              ],
+              "expected": [
+                "The menus are in English again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The other ways to share still work",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**, choose **Share**, then **Copy chapter link**, and paste it into a new tab."
+              ],
+              "expected": [
+                "John 3 opens."
+              ]
+            },
+            {
+              "steps": [
+                "Go back, choose **Share**, then **Start and share session**."
+              ],
+              "expected": [
+                "A reading session starts and you're shown a way to invite others."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A playing playlist doesn't offer the chapter for websites",
+          "why": "While a playlist plays, Share gives a link to that step, which isn't a passage.",
+          "before": "Do this on a phone, signed in, with the playlist you made earlier. On a computer the playlist's own share button takes this one's place.",
+          "groups": [
+            {
+              "steps": [
+                "Play **Hope in hard times**.",
+                "Choose **Share** at the top of the reader, then **More options** if it's there."
+              ],
+              "expected": [
+                "The list has **Copy link** and no **Add to a website**."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Pasting the code into a real website: it loads files from `seedbible.org` and the docs site that only exist once this and two related changes are live.",
+    "That previews aren't counted as real views. This happens behind the scenes.",
+    "The iPhone and Android apps, which need their own build.",
+    "Opening the badges with search engines or screen readers."
+  ]
+}
