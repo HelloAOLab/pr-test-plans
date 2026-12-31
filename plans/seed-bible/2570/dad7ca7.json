@@ -1,0 +1,427 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "fix: keep load errors from covering a playlist that's already playing",
+  "summary": "Since the last plan, starting a reading plan keeps the browser's **Back** button in step with what's playing, including when a playlist was playing just before. The pull request as a whole stops **Couldn't load playlist** and **Playlist not found** windows from covering a playlist that's already playing, for example when you return to a tab that was playing it while offline. It also makes **Try again** play a playlist whose address asked for that, and stops a playlist you've already left from starting late. Playlists that really can't be loaded should still show those windows.",
+  "generatedAt": "2026-12-31T22:58:48Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2570,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2570",
+    "branch": "ryan-claude/awesome-euler-d5wgef",
+    "commit": "dad7ca7c40ce924a2e6d3f3d9d793a2efd76eeb8"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/ryan-claude_awesome-euler-d5wgef/dad7ca7c40ce924a2e6d3f3d9d793a2efd76eeb8",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Open https://alpha.seedbible.org/b/ryan-claude_awesome-euler-d5wgef/dad7ca7c40ce924a2e6d3f3d9d793a2efd76eeb8 in Chrome, Edge, Firefox or Safari. Make the window wide enough to show the list of tabs on the left. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check. The app emails you a code. If you're asked to choose a name, type any name."
+    },
+    {
+      "title": "Make two playlists",
+      "body": "Open **Settings** (the gear), then **Account**, then **Your content**. Choose **Create**, then **Playlist**. Name it `First list`, use **Add a step** to add the scripture **John 3**, and choose **Save & Publish**. Then make a second one the same way, named `Second list`, with **Mark 1**."
+    },
+    {
+      "title": "Know the two kinds of tab",
+      "body": "Steps that say **app tab** mean the tabs listed inside Seed Bible, on the left. Stay in one browser tab unless a step says otherwise."
+    },
+    {
+      "title": "Play both playlists, each in its own app tab",
+      "body": "Open **First list** from **Your content** and choose **Start Reading**. Then choose **Create new tab** (the plus by the list of app tabs) and open **Genesis 1** in it. In that new app tab, open **Second list** from **Your content** and choose **Start Reading**. This matters: the app only looks a playlist up again when you come back to it after opening a different one. If a test asks you to set this up again, reload the page, close the extra app tabs and repeat this step."
+    }
+  ],
+  "sections": [
+    {
+      "title": "A playing playlist isn't interrupted",
+      "intro": "The main point of the change. Do these in order.",
+      "tests": [
+        {
+          "title": "Going back to a playing playlist while offline shows no error",
+          "why": "Before this change, **Couldn't load playlist** opened over the playlist here, and the browser tab's title changed to match.",
+          "before": "**First list** and **Second list** are each playing in their own app tab, and **Second list** is showing.",
+          "groups": [
+            {
+              "steps": [
+                "Turn off the computer's internet: switch off Wi-Fi, and unplug the network cable if there is one.",
+                "In the list of app tabs, choose the one playing **First list** (John 3).",
+                "Wait about ten seconds."
+              ],
+              "expected": [
+                "John 3 stays on screen, and no **Couldn't load playlist** window opens.",
+                "The browser tab's title names John 3 and doesn't say `Couldn't load playlist`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Stopping the playlist while offline shows no error",
+          "why": "The window could also flash up in the moment between the playlist stopping and the address changing.",
+          "before": "Carry on from the test before: still offline, with **First list** showing.",
+          "groups": [
+            {
+              "steps": [
+                "Watch the middle of the screen, and choose **Close playlist** (the back arrow at the top of the playlist's list of steps)."
+              ],
+              "expected": [
+                "The playlist stops and you're still reading John 3.",
+                "No **Couldn't load playlist** window appears, not even for a moment.",
+                "The address no longer contains `/playlist/`."
+              ]
+            },
+            {
+              "steps": [
+                "Turn the internet back on, and reload the page."
+              ],
+              "expected": [
+                "The page loads normally."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A playlist deleted somewhere else keeps playing",
+          "why": "This is the **Playlist not found** version of the same problem.",
+          "before": "Play both playlists again, each in its own app tab, as in the last setup step. **Second list** is showing. You're online.",
+          "groups": [
+            {
+              "steps": [
+                "Go to the app tab playing **First list**, copy the address from the browser's address bar and keep it for a later test. Then go back to the app tab playing **Second list**.",
+                "In a private/incognito window, open the preview and sign in with the same email address.",
+                "There, open **Your content**, find **First list**, open its **Playlist options** menu and choose **Delete**, then confirm."
+              ],
+              "expected": [
+                "**First list** is gone from **Your content** in the private window."
+              ]
+            },
+            {
+              "steps": [
+                "Back in your first window, choose the app tab playing **First list**.",
+                "Wait about ten seconds."
+              ],
+              "expected": [
+                "John 3 stays on screen, and no **Playlist not found** window opens.",
+                "The browser tab's title names John 3 and doesn't say `Playlist not found`."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Real problems still show a message",
+      "intro": "The change shouldn't hide errors that people need to see.",
+      "tests": [
+        {
+          "title": "A link to a deleted playlist says it wasn't found",
+          "before": "You have the address you copied in the test about the deleted playlist. It ends in `/1`.",
+          "groups": [
+            {
+              "steps": [
+                "Open a new browser tab, paste the address and press Enter."
+              ],
+              "expected": [
+                "A window titled **Playlist not found** opens.",
+                "The browser tab's title starts with `Playlist not found`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Close**."
+              ],
+              "expected": [
+                "The window closes and the address no longer contains `/playlist/`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A saved playlist that can't be loaded offers to try again",
+          "before": "You're online, and you still have **Second list**. Close any extra browser tabs.",
+          "groups": [
+            {
+              "steps": [
+                "Make one more playlist named `Third list` with two scriptures, **Luke 1** and then **Acts 1**, and choose **Save & Publish**.",
+                "Open **Third list** from **Your content**. At the top of its page, press the star (**Save playlist**) and save it.",
+                "Go back, then open **Second list** from **Your content**, so it's the last playlist you opened.",
+                "Go back to the reader, and choose **Saves** (the star at the top of the list of app tabs)."
+              ],
+              "expected": [
+                "**Third list** is in your saves."
+              ]
+            },
+            {
+              "steps": [
+                "Turn off the computer's internet: switch off Wi-Fi, and unplug the network cable if there is one.",
+                "In your saves, choose **Third list**."
+              ],
+              "expected": [
+                "A window titled **Couldn't load playlist** opens, with **Close** and **Try again** buttons."
+              ]
+            },
+            {
+              "steps": [
+                "Turn the internet back on, wait a few seconds, and choose **Try again**."
+              ],
+              "expected": [
+                "The window closes and the page for **Third list** opens, with a **Start Reading** button."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Try again starts a playlist that was meant to be playing",
+          "why": "Before this pull request, **Try again** closed the window here but nothing played. Reloading makes the app forget the playlist, so going forward to its address is much like opening a link to it.",
+          "before": "You're online, and you have **Third list** from the test before. **Back** and **Forward** in this test are the browser's own buttons. Don't choose anything else in the app between them, or **Forward** stops working and you need to start this test again.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, and open **Third list** from it.",
+                "Choose **Start Reading**, then choose **Acts 1** in the playlist's list of steps."
+              ],
+              "expected": [
+                "Acts 1 is on screen, and the address ends in `/2`."
+              ]
+            },
+            {
+              "steps": [
+                "Press the browser's **Back** button, one press at a time, until **Your content** shows again.",
+                "Reload the page, and wait until it has finished loading."
+              ],
+              "expected": [
+                "The page loads normally, with no error window."
+              ]
+            },
+            {
+              "steps": [
+                "Turn off the computer's internet: switch off Wi-Fi, and unplug the network cable if there is one.",
+                "Press the browser's **Forward** button, one press at a time, until the address ends in `/2`. A window opens on the way: leave it open and keep pressing **Forward**."
+              ],
+              "expected": [
+                "A window titled **Couldn't load playlist** is open, with **Close** and **Try again** buttons."
+              ]
+            },
+            {
+              "steps": [
+                "Still offline, choose **Try again** and wait about ten seconds."
+              ],
+              "expected": [
+                "The **Couldn't load playlist** window is still there, and nothing plays."
+              ]
+            },
+            {
+              "steps": [
+                "Turn the internet back on, wait a few seconds, and choose **Try again**."
+              ],
+              "expected": [
+                "The window closes and **Third list** plays at its second step: Acts 1 is on screen, with the playlist's steps listed beside it.",
+                "The address still ends in `/2`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Luke 1** in the playlist's list of steps, and wait about ten seconds."
+              ],
+              "expected": [
+                "Luke 1 opens and stays on screen. The playlist doesn't jump back to Acts 1.",
+                "The address ends in `/1`."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Leaving a playlist early",
+      "tests": [
+        {
+          "title": "A playlist you leave before it loads doesn't start later",
+          "why": "Before this pull request, a playlist that was still loading when you left it could start playing on its own a few seconds later.",
+          "before": "You're online, and you have **Third list** from the tests above. A slow connection, such as a phone's hotspot, makes this test more useful, but isn't required. **Back** and **Forward** are the browser's own buttons. Don't choose anything else in the app between them, or **Forward** stops working.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, and open **Third list** from it.",
+                "Choose **Start Reading** (or **Start over**, if it shows that), then choose **Acts 1** in the playlist's list of steps."
+              ],
+              "expected": [
+                "Acts 1 is on screen, and the address ends in `/2`."
+              ]
+            },
+            {
+              "steps": [
+                "Press the browser's **Back** button, one press at a time, until **Your content** shows again.",
+                "Reload the page, and wait until it has finished loading."
+              ],
+              "expected": [
+                "The page loads normally, and nothing is playing."
+              ]
+            },
+            {
+              "steps": [
+                "Press the browser's **Forward** button quickly until the address ends in `/2`, then straight away press **Back** quickly until **Your content** shows again.",
+                "Wait about ten seconds without touching anything."
+              ],
+              "expected": [
+                "**Your content** stays on screen. **Third list** doesn't start by itself, and its list of steps doesn't open.",
+                "The address doesn't contain `/playlist/`.",
+                "No error window opens."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading plans and the Back button",
+      "intro": "The newest commit changed these. Do them in order.",
+      "tests": [
+        {
+          "title": "Going back in a reading plan returns to the reading before",
+          "why": "Changed since commit `e35a7b1`: this was expected to fail on that build, and the newest commit is meant to fix it. Choosing **Read** again left an extra stop for the **Back** button, where the page showed one reading and the player was on another.",
+          "before": "You're online, and no playlist is playing (choose **Close playlist** if one is). **Back** is the browser's own button.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, choose **Create**, then **Reading Plan**. Name it `Back test plan`.",
+                "In **Session 1**, add two scripture readings, `John 3` and then `Acts 1`, and choose **Create plan**.",
+                "Open **Back test plan**, choose **At my own pace**, then **Start plan**.",
+                "Choose **Read**."
+              ],
+              "expected": [
+                "John 3 opens. The plan's readings are listed beside the reader, with John 3 highlighted."
+              ]
+            },
+            {
+              "steps": [
+                "Go back to the plan. If it isn't showing any more, open it again from **Your content**.",
+                "Tick the circle beside John 3, unless it's already ticked, and choose **Read** again."
+              ],
+              "expected": [
+                "Acts 1 opens, and Acts 1 is now the highlighted reading in the list."
+              ]
+            },
+            {
+              "steps": [
+                "Press the browser's **Back** button, one press at a time, until John 3 is on screen. Stop as soon as it is."
+              ],
+              "expected": [
+                "John 3 is the highlighted reading in the list too, not Acts 1."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A reading plan started over a playlist takes its place, and Back returns to the playlist",
+          "why": "New since commit `e35a7b1`. Before, the address stayed on the playlist's link while the plan played, so reloading would have opened the playlist instead, and an error about that playlist could cover the plan.",
+          "before": "You're online, and you have **Second list** and **Back test plan** from the tests above, with John 3 ticked in the plan and Acts 1 not ticked. **Back** is the browser's own button.",
+          "groups": [
+            {
+              "steps": [
+                "If anything is still playing, choose **Close playlist**.",
+                "Open **Second list** from **Your content** and choose **Start Reading**."
+              ],
+              "expected": [
+                "Mark 1 opens, and the address contains `/playlist/`."
+              ]
+            },
+            {
+              "steps": [
+                "Leave the playlist playing. Open **Back test plan** from **Your content** and choose **Read**.",
+                "Wait about ten seconds."
+              ],
+              "expected": [
+                "Acts 1 opens, with the plan's readings listed beside the reader and Acts 1 highlighted.",
+                "The address no longer contains `/playlist/`.",
+                "No **Couldn't load playlist** window opens."
+              ]
+            },
+            {
+              "steps": [
+                "Press the browser's **Back** button, one press at a time, until Mark 1 is on screen. If **Your content** shows first, keep going."
+              ],
+              "expected": [
+                "**Second list** is playing again: its name shows beside Mark 1 in the list of app tabs on the left.",
+                "The address contains `/playlist/` again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Playing, stopping and reloading a playlist work as usual",
+          "before": "You're online.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Second list** from **Your content** and choose **Start Reading**."
+              ],
+              "expected": [
+                "Mark 1 opens and the playlist's step is listed beside it. No error window opens."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page."
+              ],
+              "expected": [
+                "**Second list** is still playing at Mark 1."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Close playlist**."
+              ],
+              "expected": [
+                "The playlist stops, and you're reading Mark 1."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Links to a playlist and a reading plan still open their pages",
+          "why": "Playlist pages and reading plan pages are loaded by the same code, and this pull request changed it.",
+          "before": "You're online, and you have **Third list** and **Back test plan** from the tests above.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Third list** from **Your content**. At the top of its page, choose **Share**, then **Copy link**.",
+                "Open a new browser tab, paste the link and press Enter."
+              ],
+              "expected": [
+                "The page for **Third list** opens and lists Luke 1 and Acts 1, with a **Start Reading** or **Continue Reading** button.",
+                "It says `By` and the name on your account."
+              ]
+            },
+            {
+              "steps": [
+                "Go back to the first browser tab. In **Your content**, find **Back test plan**, open its ⋮ menu and choose **Share**, then **Copy link**.",
+                "Open a new browser tab, paste the link and press Enter."
+              ],
+              "expected": [
+                "A window titled **Back test plan** opens. It says `By` and the name on your account. No **Couldn't load reading plan** or **Reading plan not found** window opens."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "Opening a link straight to a playing playlist while the server can't be reached. Turning off Wi-Fi stops the preview page itself from loading, so it takes developer tools. Automated tests check it, and the **Try again** test above reaches the same window another way.",
+    "Pressing **Try again** while an earlier attempt to load the same playlist is still waiting for an answer. It needs one request to fail and another to hang at the same moment. Automated tests check it.",
+    "Starting a playlist or a reading plan, or going back to one that's playing, while another playlist's link is still loading. The second one has to be started within the moment the first takes to load. Automated tests check it.",
+    "The error window coming back when a playlist stops by itself and can't be started again. It depends on the connection failing at one exact moment while the page loads. Automated tests check it.",
+    "Joining someone's shared session while a playlist plays and the playlist can't be loaded. It uses the same check as the tests above."
+  ]
+}
