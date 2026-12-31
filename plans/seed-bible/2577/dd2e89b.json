@@ -1,0 +1,389 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "sidebar is collapsed by default, a pin icon replaces the sidebar icon…",
+  "summary": "On a computer, the sidebar now starts as a narrow strip on the left, so the Bible text gets more room. Moving the mouse onto the strip opens the full sidebar on top of the text, moving away closes it again, and a pin button keeps it open. A one-time tip points out the pin. The test \"Clicking a tab in the strip opens that tab\" is expected to fail at this commit, so a failure there isn't your mistake.",
+  "generatedAt": "2026-12-31T20:12:57Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2577,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2577",
+    "branch": "task/issue-2372",
+    "commit": "dd2e89b9c72e8e444c5b37d5203c257214970982"
+  },
+  "links": [
+    {
+      "label": "Issue 2372: Collapse the sidebar by default and expand it on hover",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2372"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2372/dd2e89b9c72e8e444c5b37d5203c257214970982",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Use a computer with a mouse or trackpad",
+      "body": "The new behavior is for computers. One test near the end also needs a phone. Use Chrome, Edge, Firefox or Safari, with the window filling the screen."
+    },
+    {
+      "title": "Open the preview in a private window",
+      "body": "Open a new private (incognito) window, so the app treats you as a new visitor, and go to https://alpha.seedbible.org/b/task_issue-2372/dd2e89b9c72e8e444c5b37d5203c257214970982 there. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). You don't need to sign in."
+    },
+    {
+      "title": "Know the names used here",
+      "body": "The **strip** is the narrow column at the left edge of the window, with a few icons in it. The **full sidebar** is the wide version, with the heading **Tabs** and a list of open chapters."
+    },
+    {
+      "title": "Close pop-ups",
+      "body": "The app may offer a tour, a holiday theme, installing the app or saving a Bible offline. Close each one (**No, thanks**, **Not now** or **Maybe later**) unless a test says otherwise. Don't choose **Turn off tutorials**, because that hides a tip you need to see later."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Opening and closing the sidebar",
+      "intro": "Do these in order, in the same private window.",
+      "tests": [
+        {
+          "title": "The sidebar starts collapsed",
+          "why": "The main change: scripture gets more space by default.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Open Bible** if you see it, or open any chapter with **Books** in the toolbar at the bottom.",
+                "Look at the left edge of the window, without moving the mouse there."
+              ],
+              "expected": [
+                "Only the narrow strip shows on the left. The full sidebar with the heading **Tabs** is not open.",
+                "The Bible text uses the rest of the window."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Hovering opens the full sidebar over the text",
+          "groups": [
+            {
+              "steps": [
+                "Move the mouse onto the strip, to an empty part around the middle, and leave it there for a second."
+              ],
+              "expected": [
+                "The full sidebar slides open, with the heading **Tabs** and your open chapter in the list.",
+                "It covers part of the text. The Bible text behind it doesn't move or re-wrap."
+              ]
+            },
+            {
+              "steps": [
+                "Move the mouse to the right, off the sidebar, and wait a second."
+              ],
+              "expected": [
+                "The sidebar closes back to the strip.",
+                "The Bible text is exactly where it was."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Passing over the strip quickly doesn't open it",
+          "groups": [
+            {
+              "steps": [
+                "Sweep the mouse quickly across the strip and back onto the text, without stopping."
+              ],
+              "expected": [
+                "The sidebar stays a strip."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The pin keeps the sidebar open, and the choice is remembered",
+          "groups": [
+            {
+              "steps": [
+                "Move the mouse onto the strip and wait for the full sidebar.",
+                "Hover over the pin icon at the top left."
+              ],
+              "expected": [
+                "The hint **Keep sidebar open** appears."
+              ]
+            },
+            {
+              "steps": [
+                "Click the pin.",
+                "Move the mouse over the Bible text and wait two seconds."
+              ],
+              "expected": [
+                "The full sidebar stays open.",
+                "The Bible text now sits beside the sidebar, not underneath it.",
+                "The pin has changed to a different icon, whose hint is **Collapse sidebar**."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and wait for the text to load."
+              ],
+              "expected": [
+                "The full sidebar is still open."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Collapse sidebar puts it back, and that's remembered too",
+          "before": "The sidebar is pinned open, from the test before this one.",
+          "groups": [
+            {
+              "steps": [
+                "Click **Collapse sidebar** at the top left, and keep the mouse where it is."
+              ],
+              "expected": [
+                "The sidebar closes to the strip right away, and doesn't pop open again under the mouse."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and wait for the text to load."
+              ],
+              "expected": [
+                "The sidebar is a strip."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The sidebar stays open while you use a menu in it",
+          "groups": [
+            {
+              "steps": [
+                "Move the mouse onto the strip and wait for the full sidebar.",
+                "Click the three dots (**More**) at the top of it.",
+                "Move the mouse onto the menu, then over the Bible text, and wait two seconds."
+              ],
+              "expected": [
+                "The menu and the full sidebar both stay open."
+              ]
+            },
+            {
+              "steps": [
+                "Press Escape and keep the mouse over the text."
+              ],
+              "expected": [
+                "The menu closes, and the sidebar closes to the strip about a second later."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The tour and the one-time tip",
+      "intro": "Do these in order.",
+      "setup": [
+        {
+          "title": "Start again as a new visitor",
+          "body": "Close every private window, then open a new one and go to the preview link again. The tip only shows to someone who hasn't used the pin, so an old window won't work."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The tour opens the sidebar, then puts it back",
+          "why": "Before this change, taking the tour left the sidebar open for good.",
+          "groups": [
+            {
+              "steps": [
+                "On the welcome screen, choose **Take a tour**. If you don't see it, open a chapter, wait a few seconds and choose **Take the tour** on the card that appears."
+              ],
+              "expected": [
+                "The tour starts, and the full sidebar is open beside the text."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Next** until the last step, then **Done**.",
+                "Move the mouse over the Bible text."
+              ],
+              "expected": [
+                "The sidebar goes back to the strip."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A tip about the pin appears on the third hover, and only once",
+          "before": "Stay in the window from the tour test, close any pop-ups, and don't click the pin.",
+          "groups": [
+            {
+              "steps": [
+                "Move the mouse onto the strip, wait for the full sidebar, then move away and wait for it to close. Do this twice."
+              ],
+              "expected": [
+                "No tip appears either time."
+              ]
+            },
+            {
+              "steps": [
+                "Move the mouse onto the strip a third time."
+              ],
+              "expected": [
+                "A tip titled **Want this to stay open?** points at the pin.",
+                "The full sidebar stays open while the tip shows."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Done**, then leave the mouse over the Bible text for five seconds."
+              ],
+              "expected": [
+                "The sidebar stays open for a few seconds, giving you time to reach the pin, then closes."
+              ]
+            },
+            {
+              "steps": [
+                "Hover over the strip again."
+              ],
+              "expected": [
+                "The full sidebar opens, with no tip."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other languages and dark mode",
+      "tests": [
+        {
+          "title": "It works on the right side in Arabic, and in the dark theme",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings** (the gear in the sidebar) and set **Language** to Arabic (`العربية`). If you're asked about the Bible text, either answer is fine.",
+                "Close Settings, then move the mouse onto the strip, which is now on the right."
+              ],
+              "expected": [
+                "The full sidebar opens from the right edge, over the text."
+              ]
+            },
+            {
+              "steps": [
+                "Move the mouse away, then change the language back to English."
+              ],
+              "expected": [
+                "The menus are in English and the strip is on the left again."
+              ]
+            },
+            {
+              "steps": [
+                "In **Settings**, open **Display & Theme** and choose **Dark**, close Settings, then hover over the strip."
+              ],
+              "expected": [
+                "The full sidebar is dark and easy to read. The Bible text doesn't show through it."
+              ]
+            },
+            {
+              "steps": [
+                "Change the theme back to **Light**."
+              ],
+              "expected": [
+                "The app is light again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Clicking a tab in the strip opens that tab",
+          "why": "Expected to fail at this commit. These buttons have always done what they show, and neither the issue nor the PR says that should change. Now the full sidebar opens under the mouse before the click, and puts a different button there.",
+          "before": "Open three different chapters in three tabs, using the plus (**Create new tab**) in the sidebar.",
+          "groups": [
+            {
+              "steps": [
+                "Move the mouse off the strip and wait until it's collapsed.",
+                "Move straight to the third chapter in the strip, pause for about half a second, and click without moving the mouse again."
+              ],
+              "expected": [
+                "The third chapter opens, not the second."
+              ]
+            },
+            {
+              "steps": [
+                "Move the mouse off and wait for the strip.",
+                "Move straight to the round profile picture at the bottom of the strip, pause for about half a second, and click."
+              ],
+              "expected": [
+                "Your profile or a sign-in screen opens, not Settings."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The strip's button works from the keyboard",
+          "before": "The sidebar is a strip.",
+          "groups": [
+            {
+              "steps": [
+                "Click an empty part of the Bible text, then press Tab (or Shift+Tab) until the button at the very top of the strip has an outline. In Safari, use Option+Tab.",
+                "Press Enter."
+              ],
+              "expected": [
+                "The full sidebar opens beside the text and stays open."
+              ]
+            },
+            {
+              "steps": [
+                "Press Enter again."
+              ],
+              "expected": [
+                "The sidebar goes back to the strip."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Settings stay open in the sidebar",
+          "groups": [
+            {
+              "steps": [
+                "Hover over the strip, click the gear (**Settings**), then move the mouse over the text and wait two seconds."
+              ],
+              "expected": [
+                "Settings fill the sidebar and stay open."
+              ]
+            },
+            {
+              "steps": [
+                "Click the X (**Close Settings**), then move the mouse over the text."
+              ],
+              "expected": [
+                "The sidebar goes back to the strip."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Phones look the same as before",
+          "groups": [
+            {
+              "steps": [
+                "Open the preview link on a phone, held upright, and open a chapter."
+              ],
+              "expected": [
+                "There is no strip at the side. The text fills the width, with the toolbar at the bottom."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "People who took the desktop tour on an earlier version may still see the sidebar open, because that version saved \"open\" for them. A private window can't show this.",
+    "The collapsed strip fading out with the rest of the screen when you're idle. The issue leaves that to a separate one.",
+    "The page not jumping sideways while it first loads is mostly covered by automated tests; it's over too quickly to judge by eye."
+  ]
+}
