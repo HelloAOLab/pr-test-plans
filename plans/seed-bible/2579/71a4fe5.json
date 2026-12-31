@@ -1,0 +1,339 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "fix: keep translation search working when a translation has no short name",
+  "summary": "Since the last plan, places with only room for a code (the button beside the chapter title, sidebar tabs, Compare) show the Dutch translation as nld_ instead of its long full name, and copied verses and the page title now name it. As a whole, this pull request makes typing in the translation list's search box filter the list again. That had stopped working because one Dutch translation, De Heilige Schrift 1917, no longer has a short name (like BSB or KJV), which broke searches for every other translation too.",
+  "generatedAt": "2026-12-31T22:44:44Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2579,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2579",
+    "branch": "fix/translation-search-missing-short-name",
+    "commit": "71a4fe503e1866d947392fd69968240985263498"
+  },
+  "links": [
+    {
+      "label": "Issue 2578: Translation search stops filtering when a translation has no short name",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2578"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/fix_translation-search-missing-short-name/71a4fe503e1866d947392fd69968240985263498",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a new private window",
+      "body": "Close any private (incognito) windows first, then open a new one and go to https://alpha.seedbible.org/b/fix_translation-search-missing-short-name/71a4fe503e1866d947392fd69968240985263498 there. This matters: a browser that has used Seed Bible before can have an older translation list saved, which hides the bug. If the page shows an error or doesn't load, the build may still be deploying, so wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac)."
+    },
+    {
+      "title": "Close pop-ups",
+      "body": "The app may offer a tour, a holiday theme, installing the app or saving a Bible offline. Close each one unless a test says otherwise. You only need to sign in for the Custom Branding test."
+    },
+    {
+      "title": "Know the translation used here",
+      "body": "**The Dutch translation** means **De Heilige Schrift 1917**, the one with no short name. Where there's only room for a code, the app shows `nld_` for it. If a search for it finds nothing, choose **Filters** (the icon beside the search box), then **All translations**, and search again."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Searching the translation list",
+      "intro": "Do these in order, on a computer, in the same private window.",
+      "tests": [
+        {
+          "title": "Searching for \"king\" lists only the King James translations",
+          "why": "The bug in issue 2578: before, the list didn't change as you typed.",
+          "groups": [
+            {
+              "steps": [
+                "Open any chapter, then choose **Books** in the toolbar.",
+                "Click the translation button (it says something like **BSB**) at the top left of the Books window.",
+                "In **Search translations...**, type `king`."
+              ],
+              "expected": [
+                "The list gets shorter as you type.",
+                "English shows only King James translations. Berean Standard Bible (BSB) and American Standard Version (ASV) are gone."
+              ]
+            },
+            {
+              "steps": [
+                "Clear the search box."
+              ],
+              "expected": [
+                "The full list of languages is back."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The Dutch translation can be found, and doesn't say \"undefined\"",
+          "before": "The translation list is open.",
+          "groups": [
+            {
+              "steps": [
+                "Type `heilige` in the search box."
+              ],
+              "expected": [
+                "**De Heilige Schrift 1917** is listed under Dutch, with nothing in brackets after it. The word \"undefined\" isn't shown."
+              ]
+            },
+            {
+              "steps": [
+                "Replace the search with `berean`."
+              ],
+              "expected": [
+                "Berean Standard Bible is listed with its short name in brackets: **(BSB)**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A search with no matches says so",
+          "before": "The translation list is open.",
+          "groups": [
+            {
+              "steps": [
+                "Replace the search with `zzzzz`."
+              ],
+              "expected": [
+                "No translations are listed, and a message says no results were found."
+              ]
+            },
+            {
+              "steps": [
+                "Replace the search with `undefined`."
+              ],
+              "expected": [
+                "The Dutch translation isn't listed."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Reading the Dutch translation",
+      "intro": "Where there's only room for a code, it's shown as `nld_`. In sentences, its full name is used.",
+      "tests": [
+        {
+          "title": "The reader and the tab show nld_, and the tab keeps its chapter number",
+          "why": "Changed since commit `bae8371`: these showed the full name, which hid the chapter number in tabs. The issue only asks that \"undefined\" isn't shown; using the code here is the pull request's choice.",
+          "before": "The translation list is open, on a computer.",
+          "groups": [
+            {
+              "steps": [
+                "Search for `heilige`, choose **De Heilige Schrift 1917**, then open **1 Thessalonicenzen** (1 Thessalonians) chapter **5**."
+              ],
+              "expected": [
+                "Beside the chapter title, the translation button reads `nld_`, not \"undefined\" and not blank."
+              ]
+            },
+            {
+              "steps": [
+                "Open the sidebar on the left so you can see the list of tabs."
+              ],
+              "expected": [
+                "This chapter's tab shows the whole title **1 Thessalonicenzen 5**, including the 5.",
+                "After the title, the tab shows the code in capitals: `NLD_`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Copied verses and the page title name the translation",
+          "why": "New since commit `bae8371`. Both used to leave this translation out.",
+          "before": "On a computer, open **Johannes 3** (John 3) in the Dutch translation.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the title on the browser's own tab, at the top of the window. Hover over it if it's cut off."
+              ],
+              "expected": [
+                "It includes **De Heilige Schrift 1917** after the chapter, not \"undefined\" or `nld_`."
+              ]
+            },
+            {
+              "steps": [
+                "Click verse 16, choose **Share** in the toolbar that appears, then **Copy verse**.",
+                "Paste into any text box or note."
+              ],
+              "expected": [
+                "The pasted verse ends with a reference in brackets that includes **3:16 De Heilige Schrift 1917**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Saving it for offline reading uses its full name",
+          "groups": [
+            {
+              "steps": [
+                "Open the translation list, search for `heilige`, and choose the download button (**Download for offline use**) on its row.",
+                "Wait for the download to finish."
+              ],
+              "expected": [
+                "A message says **De Heilige Schrift 1917 is now available offline**."
+              ]
+            },
+            {
+              "steps": [
+                "Choose the same button again (it now says **Available offline**)."
+              ],
+              "expected": [
+                "You're asked **Remove download?**, and the question names \"De Heilige Schrift 1917\" with no \"(undefined)\" after it."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Remove**."
+              ],
+              "expected": [
+                "A message says **De Heilige Schrift 1917 was removed from this device**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The translation button fits at the top of the screen on a phone",
+          "why": "Changed since commit `bae8371`: it showed the full name, which ran off narrow phones.",
+          "before": "Use a phone held upright, with the preview link open in a private window.",
+          "groups": [
+            {
+              "steps": [
+                "Open any chapter, tap the translation button at the top right, search for `heilige`, choose **De Heilige Schrift 1917**, and open a chapter.",
+                "Look at the bar at the top of the chapter."
+              ],
+              "expected": [
+                "The button at the top right reads `nld_`, with a small gap before the edge of the screen. Neither it nor the icons beside it are cut off."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other places that use the same search",
+      "tests": [
+        {
+          "title": "Compare: search works and the Dutch translation can be added",
+          "why": "Changed since commit `bae8371`: Compare shows the code `nld_` for this translation. Issue 2578 lists Compare as likely affected.",
+          "before": "On a computer, in the same window where you searched the translation list earlier (Compare needs that list to have been opened once). Open **John 3** in the Berean Standard Bible (BSB).",
+          "groups": [
+            {
+              "steps": [
+                "Click verse 16, then choose **Compare** in the toolbar that appears."
+              ],
+              "expected": [
+                "The Compare panel opens and shows the verse in other English translations."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Add translation** and type `king` in the search box."
+              ],
+              "expected": [
+                "Only King James translations are listed."
+              ]
+            },
+            {
+              "steps": [
+                "Replace the search with `heilige` and choose **De Heilige Schrift 1917**."
+              ],
+              "expected": [
+                "It's added under **Selected** at the top as `nld_`, not blank or \"undefined\"."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Done**."
+              ],
+              "expected": [
+                "The Dutch translation is one of the translations being compared. Its heading shows `nld_` and **De Heilige Schrift 1917**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Custom Branding: the default translation can be searched and set",
+          "why": "Issue 2578 lists Custom Branding as likely affected.",
+          "before": "Sign in. You need an email address whose inbox you can check. If you'd rather not sign in, mark this test Skip.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Your content**, then choose **Create**, then **Custom Branding**.",
+                "Open **Default translation** and search for `king`."
+              ],
+              "expected": [
+                "Only King James translations are listed."
+              ]
+            },
+            {
+              "steps": [
+                "Replace the search with `heilige` and choose **De Heilige Schrift 1917**."
+              ],
+              "expected": [
+                "**Default translation** now shows **De Heilige Schrift 1917**, with no \"(undefined)\" after it."
+              ]
+            },
+            {
+              "steps": [
+                "Delete this Custom Branding, or leave the editor without saving it."
+              ],
+              "expected": [
+                "You're out of the Custom Branding editor."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Other translations still show their short names",
+          "groups": [
+            {
+              "steps": [
+                "Go back to any chapter and choose **Berean Standard Bible (BSB)** in the translation list."
+              ],
+              "expected": [
+                "The translation button beside the chapter title says **BSB**.",
+                "The tab in the sidebar says **BSB** too."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Searching by language and by short name still works",
+          "groups": [
+            {
+              "steps": [
+                "Open the translation list and type `spanish`."
+              ],
+              "expected": [
+                "Spanish translations are listed."
+              ]
+            },
+            {
+              "steps": [
+                "Replace the search with `asv`."
+              ],
+              "expected": [
+                "American Standard Version (ASV) is listed."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The AI chat: its translation search, and the banner that suggests a translation. Its answers vary each time, so automated tests cover them instead.",
+    "Matching a translation by its short name when importing a spreadsheet (CSV) of Custom Branding content. Automated tests cover it.",
+    "What sandboxed extensions (add-ons that run separately from the app) receive for a translation with no short name. Nothing on screen shows it.",
+    "The short page description that search engines and link previews show.",
+    "The translation code on saved chapters and on the Today page's verse of the day. They follow the same rule as the sidebar tab.",
+    "What a screen reader announces for the translation button in the Books window, which is now the full name. Automated tests cover it."
+  ]
+}
