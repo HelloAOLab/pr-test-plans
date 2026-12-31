@@ -1,0 +1,162 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "fix: stop CI failing when no code is broken (Vitest 5 and three flaky causes)",
+  "summary": "Most of this pull request updates the tool that runs the automated tests, which nobody can see in the app. Two small changes do touch the app: how built-in extensions start up (one that fails to download no longer stops the rest from loading), and when the reader stops following the web address. Neither should look any different in normal use, so these tests check that extensions still load and that addresses, Back and Forward still open the right passage.",
+  "generatedAt": "2026-12-31T19:39:49Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2571,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2571",
+    "branch": "ryan-claude/dreamy-hamilton-8v2f9n",
+    "commit": "d59e7fe51b46c059f8ff2a0501a3f81cfa849d8a"
+  },
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/ryan-claude_dreamy-hamilton-8v2f9n/d59e7fe51b46c059f8ff2a0501a3f81cfa849d8a",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a private window",
+      "body": "On a computer, open a private or incognito window (Ctrl+Shift+N in Chrome or Edge, Ctrl+Shift+P in Firefox; use Cmd instead of Ctrl on a Mac) and open the preview link in it. A private window gives you a clean start, like a first-time visitor. If the preview shows an error or doesn't load, wait a few minutes and reload: the build may still be deploying. If the page looks like the old version, do a hard refresh: Ctrl+Shift+R, or Cmd+Shift+R on Mac."
+    },
+    {
+      "title": "Close any welcome messages",
+      "body": "Close the welcome screen or tips if they appear. You don't need to sign in for any of these tests. Keep the same private window open from start to finish, because closing it erases what you installed."
+    },
+    {
+      "title": "Know where things are",
+      "body": "At the top of the reader is the name of the book and chapter (for example **John 3**), with a short translation name next to it (for example **BSB**). Click the **book and chapter name** to open the book list, and the **translation name** to open the translation list. Extensions are in **Settings** › **Extensions**."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Extensions still load",
+      "tests": [
+        {
+          "title": "The extensions that come with Seed Bible are there on a first visit",
+          "why": "This pull request changes how the starting set of extensions loads.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings** › **Extensions** and look at the installed ones."
+              ],
+              "expected": [
+                "**Apologist**, **Audio Reader** and **Compare** are all marked as installed. You didn't have to install them."
+              ]
+            },
+            {
+              "steps": [
+                "Go back to the reader, open **John 3** and click verse 16 to select it."
+              ],
+              "expected": ["The verse toolbar has a **Compare** button."]
+            }
+          ]
+        },
+        {
+          "title": "An extension you installed comes back after a reload",
+          "why": "Your own extensions load after the starting set. Before this change, one failed download in the starting set meant they never loaded.",
+          "groups": [
+            {
+              "steps": [
+                "Open **Settings** › **Extensions**, open **Word Study** and click **Install**."
+              ],
+              "expected": [
+                "**Word Study** changes to **Installed**, and the **Install** button is replaced by an **Uninstall** button."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page.",
+                "Go to **John 3** if you're not there, and click verse 16 to select it."
+              ],
+              "expected": [
+                "The verse toolbar has both a **Compare** button and a **Word Study** button."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Extension names follow the app's language",
+          "why": "The changed code is the step that loads each extension's translated text.",
+          "before": "**Word Study** is installed (previous test).",
+          "groups": [
+            {
+              "steps": [
+                "In **Settings**, change **Language** to Spanish (**Español**).",
+                "Go back to the reader and click a verse to select it."
+              ],
+              "expected": [
+                "The buttons in the verse toolbar now say **Comparar** and **Estudio de palabras**."
+              ]
+            },
+            {
+              "steps": [
+                "Open **Ajustes** (Settings) and change **Idioma** back to **English**."
+              ],
+              "expected": ["The menus are in English again."]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "The reader still follows the address",
+      "intro": "This pull request adds a way to switch this off when a page is finished with. It should never switch off while you're reading.",
+      "tests": [
+        {
+          "title": "Back and Forward move between passages, including across translations",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3** in the **BSB**.",
+                "Click the translation name and choose a different English translation, such as **KJV** or **WEB**.",
+                "Open the book list and go to **Psalm 23**."
+              ],
+              "expected": ["Psalm 23 shows in the translation you chose."]
+            },
+            {
+              "steps": [
+                "Click the browser's **Back** button, one click at a time, until the top of the reader says **John 3** and **BSB**. Wait for the text to load after each click."
+              ],
+              "expected": [
+                "After each click, the text on the page matches the book, chapter and translation named at the top of the reader.",
+                "You get back to John 3 in the BSB."
+              ]
+            },
+            {
+              "steps": [
+                "Click the browser's **Forward** button, one click at a time, until you can't go further."
+              ],
+              "expected": [
+                "You end up back at Psalm 23 in the translation you chose, with the right text."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Opening a passage's address in a new tab shows that passage",
+          "why": "The server builds the first view of the page, and this change affects the clean-up it does afterwards.",
+          "before": "You're on Psalm 23 in the translation you chose (previous test).",
+          "groups": [
+            {
+              "steps": [
+                "Copy the whole address from the address bar.",
+                "Open a new tab in the same private window, paste the address and press Enter."
+              ],
+              "expected": [
+                "Psalm 23 opens in the same translation, and stays there once the page has finished loading."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "The Vitest upgrade itself, and the automated test runs that used to fail for no reason. Only repeated automated runs can show that.",
+    "What happens when an extension's text fails to download while the others succeed. That is hard to cause by hand without developer tools; an automated test covers it.",
+    "The server no longer doing leftover work after it has built a page. Nothing on screen shows this; an automated test covers it.",
+    "The reading plan order fix, which only changes an automated test."
+  ]
+}
