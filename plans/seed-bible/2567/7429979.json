@@ -1,0 +1,368 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "refactor: remove UI size setting and add mobile theme picker",
+  "summary": "Since the last plan, the branch picked up the new **Font** choice, so the phone's quick settings (the **Theme & text** sheet) now have everything issue 2364 asks for, and the button that opens them is now a gear. The change as a whole removes the UI size setting, so menus and buttons have one fixed size, and lets you pick a theme in the quick settings without opening the full settings.",
+  "generatedAt": "2026-12-31T17:51:32Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2567,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2567",
+    "branch": "feature/issue-2364",
+    "commit": "74299798b4471f17dab55845614ccb3bcff22372"
+  },
+  "links": [
+    {
+      "label": "Issue 2364: Quick settings: text size, line spacing, font, theme and keep screen awake",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2364"
+    },
+    {
+      "label": "Issue 2363: Let users choose one font that overrides all reader fonts",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2363"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/feature_issue-2364/74299798b4471f17dab55845614ccb3bcff22372",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview",
+      "body": "Open the preview link in a private/incognito window of Chrome, Edge, Firefox or Safari, so you start with no saved settings. If it shows an error or doesn't load, wait a few minutes and reload, because the build may still be deploying. If the page looks like the old version, do a hard refresh (Ctrl+Shift+R, or Cmd+Shift+R on Mac)."
+    },
+    {
+      "title": "Close any tips and pop-ups",
+      "body": "Close any welcome message. The first time you open a screen, a small tip card may appear on top of it: choose **Done**, or **Skip** and then **Just this one**. If a **Celebrate the season** card offers the Christmas theme, choose **Not now**."
+    },
+    {
+      "title": "Open John 3",
+      "body": "Choose **Bible** and open **John 3** in any English translation."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Quick settings on a phone",
+      "setup": [
+        {
+          "title": "Use a phone-sized screen",
+          "body": "Open the preview on a phone, or make the browser window as narrow as a phone until a bar with **Today**, **Bible** and **Discover** shows at the bottom. The **Settings** button (a gear) is at the top right of the chapter. It opens the **Theme & text** sheet."
+        }
+      ],
+      "tests": [
+        {
+          "title": "The sheet has every quick setting and no UI size",
+          "why": "Changed since commit `addbd9f`: the sheet now has a **Font** choice, and the button that opens it is a gear. Issue 2364 asks for all of these settings and for UI size to be removed.",
+          "groups": [
+            {
+              "steps": [
+                "Select the **Settings** gear at the top right of the chapter."
+              ],
+              "expected": [
+                "The **Theme & text** sheet slides up.",
+                "From top to bottom it has: two **A** buttons and a line spacing button under **Scripture settings**, a **Font** choice, a **Themes** picker, **Keep screen awake**, and **Go to all settings**. On a small phone, scroll the sheet to see them all.",
+                "There is no **UI size** anywhere in the sheet.",
+                "**Themes** shows cards for **Light**, **Dark**, **Christmas** and **System**, three to a row, with a check mark on one of them."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Choosing a theme changes the app and keeps the sheet open",
+          "before": "The **Theme & text** sheet is open.",
+          "groups": [
+            {
+              "steps": [
+                "Select **Dark**."
+              ],
+              "expected": [
+                "The sheet and the chapter behind it turn dark straight away.",
+                "The check mark and the highlighted border move to **Dark**.",
+                "The sheet stays open."
+              ]
+            },
+            {
+              "steps": [
+                "Select **Christmas**."
+              ],
+              "expected": [
+                "The app turns pine green, and the check mark moves to **Christmas**."
+              ]
+            },
+            {
+              "steps": [
+                "Select **System**."
+              ],
+              "expected": [
+                "The app follows your device: light if your device is in light mode, dark if it's in dark mode.",
+                "The check mark moves to **System**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The theme is remembered and matches the full settings",
+          "groups": [
+            {
+              "steps": [
+                "In the **Theme & text** sheet, select **Dark**, then close the sheet with the ✕.",
+                "Reload the page."
+              ],
+              "expected": [
+                "The app is still dark after the reload."
+              ]
+            },
+            {
+              "steps": [
+                "Open the **Theme & text** sheet, choose **Go to all settings**, then **Display & Theme**."
+              ],
+              "expected": [
+                "**Themes** has its check mark on **Dark**, the same as the sheet."
+              ]
+            },
+            {
+              "steps": [
+                "Select **Light** here, go back to the chapter, and open the **Theme & text** sheet again."
+              ],
+              "expected": [
+                "The app is light, and the sheet's check mark is on **Light**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "You can choose the font in the quick settings",
+          "why": "Changed since commit `addbd9f`: the sheet had no font choice before, so this test was expected to fail. It should pass now.",
+          "before": "A chapter with its Bible text is open.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Theme & text** sheet and set **Font** to **Playfair Display**.",
+                "Close the sheet with the ✕."
+              ],
+              "expected": [
+                "The book name, chapter number and Bible text all use the new font, which has noticeably thick and thin strokes.",
+                "Menus and buttons keep their usual font."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and open the **Theme & text** sheet."
+              ],
+              "expected": [
+                "**Font** still says **Playfair Display**, and the chapter still uses it."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Go to all settings**, then **Display & Theme**, and find **Font**."
+              ],
+              "expected": [
+                "It says **Playfair Display**, the same as the sheet."
+              ]
+            },
+            {
+              "steps": [
+                "Go back to the chapter, open the sheet, and set **Font** to **Default**."
+              ],
+              "expected": [
+                "The chapter goes back to the fonts it had before."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Everything in the sheet can be reached on a small screen",
+          "why": "Changed since commit `addbd9f`: the new **Font** choice makes the sheet taller, so on smaller phones it now scrolls even when held upright.",
+          "groups": [
+            {
+              "steps": [
+                "Turn the phone sideways, or make the browser window short, and open the **Theme & text** sheet.",
+                "Scroll inside the sheet to the bottom."
+              ],
+              "expected": [
+                "You can reach **Keep screen awake** and **Go to all settings**.",
+                "The theme cards and their names aren't cut off.",
+                "The sheet scrolls up and down only, not sideways."
+              ]
+            },
+            {
+              "steps": [
+                "Turn the phone upright again, or make the window its normal height."
+              ],
+              "expected": [
+                "You can still reach everything in the sheet. On a small phone you may have to scroll it a little."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "UI size is gone everywhere",
+      "tests": [
+        {
+          "title": "Display & Theme on a computer has no UI size",
+          "before": "Use a normal computer-sized window.",
+          "groups": [
+            {
+              "steps": [
+                "Select the gear icon (**Settings**) in the sidebar, then **Display & Theme**."
+              ],
+              "expected": [
+                "**Themes** is at the top with **Light**, **Dark**, **Christmas** and **System**, two cards to a row."
+              ]
+            },
+            {
+              "steps": [
+                "Scroll down to **Display** and read every setting to the end of the page."
+              ],
+              "expected": [
+                "There is no **UI size** setting. The rest, such as book order and **Keep screen awake**, are still there."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An old link that sets a UI size opens normally",
+          "why": "Links could set the UI size before. Those links are still out there, and should open without changing the size of anything.",
+          "groups": [
+            {
+              "steps": [
+                "In the same window, open https://alpha.seedbible.org/b/feature_issue-2364/74299798b4471f17dab55845614ccb3bcff22372?book=JHN&chapter=3&app.uiSize=XL and compare the menus and buttons with the preview you had open."
+              ],
+              "expected": [
+                "John 3 opens with no error.",
+                "Menus and buttons are the same size as without the link's UI size."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Themes in a Custom Branding",
+      "intro": "When a Custom Branding is in use, the picker shows the branding's own themes.",
+      "setup": [
+        {
+          "title": "Sign in and make a Custom Branding",
+          "body": "On a computer, sign in with an email address whose inbox you can check. Open **Your content**, choose **Create**, then **Custom Branding**, and name it `Theme test`. Under **Themes**, name the first theme `Morning`. Choose **Add theme**, name the new one `Evening Worship`, and set **Based on** to **Dark**. Then save. You can delete this branding when you're done."
+        },
+        {
+          "title": "Open it as a visitor",
+          "body": "Select **Share** in the editor to copy the branding's link. Open the link in a new private/incognito window, or on a phone, then make the window phone-sized and open a chapter."
+        }
+      ],
+      "tests": [
+        {
+          "title": "Quick settings show the branding's own themes",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Theme & text** sheet."
+              ],
+              "expected": [
+                "**Themes** shows **Morning** and **Evening Worship** instead of the app's own **Light**, **Dark** and **Christmas**. A **System** card may be there too.",
+                "The longer name fits its card, on two lines if it needs them."
+              ]
+            },
+            {
+              "steps": [
+                "Select **Evening Worship**."
+              ],
+              "expected": [
+                "The app turns dark, and the check mark moves to **Evening Worship**."
+              ]
+            },
+            {
+              "steps": [
+                "Reload the page and open the sheet again."
+              ],
+              "expected": [
+                "**Evening Worship** is still the chosen theme."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "The other quick settings still work",
+          "before": "Use a phone-sized screen.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Theme & text** sheet and select the larger **A** twice."
+              ],
+              "expected": [
+                "The Bible text gets bigger each time. Menus and buttons stay the same size."
+              ]
+            },
+            {
+              "steps": [
+                "Select the line spacing button a few times."
+              ],
+              "expected": [
+                "The space between lines of Bible text changes each time."
+              ]
+            },
+            {
+              "steps": [
+                "Switch **Keep screen awake** on, close the sheet, and open it again."
+              ],
+              "expected": [
+                "**Keep screen awake** is still on."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The verse toolbar stays on the screen",
+          "why": "Its position used to depend on the UI size.",
+          "before": "Use a normal computer-sized window with John 3 open.",
+          "groups": [
+            {
+              "steps": [
+                "Select the first verse you can see at the top of the window."
+              ],
+              "expected": [
+                "A small toolbar appears by the verse, and all of it is on the screen."
+              ]
+            },
+            {
+              "steps": [
+                "Open the highlight colors in that toolbar."
+              ],
+              "expected": [
+                "The colors appear, and the toolbar is still completely on the screen."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Seed Bible embedded in another site has no theme picker",
+          "why": "Changed since commit `addbd9f`: the sheet now also has a **Font** choice here. An embedded reader's theme is up to the site it's on.",
+          "before": "Use a phone-sized screen.",
+          "groups": [
+            {
+              "steps": [
+                "Open https://alpha.seedbible.org/b/feature_issue-2364/74299798b4471f17dab55845614ccb3bcff22372?book=JHN&chapter=3&embed=minimal, then select the **Settings** gear at the top right."
+              ],
+              "expected": [
+                "The **Theme & text** sheet has the text size and line spacing buttons, **Font** and **Keep screen awake**.",
+                "It has no **Themes**, no **UI size** and no **Go to all settings**."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A person who had chosen a UI size before the update goes back to the standard size. This needs an account with an old saved size, so it's checked by an automated test instead.",
+    "Dragging a side panel or floating window to its smallest size. The smallest sizes are the same as before at the standard UI size, and automated tests cover them.",
+    "The `uiSize` option of the AI assistant connection (the MCP server) was removed too. It can't be checked in the app."
+  ]
+}
