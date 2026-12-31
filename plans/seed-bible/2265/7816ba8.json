@@ -544,7 +544,15 @@
                 "Press **Tab** until the outline leaves that box."
               ],
               "expected": [
-                "The outline goes to something outside Discover's list, such as a button in the bar at the bottom of the screen. If it goes back to the first box in Discover instead, please say so in the notes."
+                "The outline leaves Discover's list. It may go to the browser's own toolbar or address bar, or to a button elsewhere in the app. It does not go back to the first box in Discover."
+              ]
+            },
+            {
+              "steps": [
+                "Keep pressing **Tab** until something in the app has the outline again."
+              ],
+              "expected": [
+                "The outline is on something outside Discover, such as a button in the sidebar on the left."
               ]
             }
           ]
@@ -560,12 +568,12 @@
                 "Press **Tab** until the outline has just left Discover's list."
               ],
               "expected": [
-                "The outline is on something outside the list."
+                "The outline is on something outside the list, or in the browser's own toolbar or address bar."
               ]
             },
             {
               "steps": [
-                "Press **Shift+Tab** once."
+                "Press **Shift+Tab** until the outline is back in Discover's list (usually one press; a few if it went to the browser's toolbar)."
               ],
               "expected": [
                 "The outline goes back into the **last** box, where you just were, not to the first box."
