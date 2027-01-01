@@ -1,0 +1,408 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "added the note icon on the right side of the reader",
+  "summary": "On a computer, a verse with a note used to be marked only by a small box around its verse number, which was easy to miss. Now a note icon also shows in the blank space to the right of the text, level with that verse, and clicking it opens the note in Discover. Phones already had these icons, so their tests check that nothing changed there. The issue is marked as an idea that isn't decided yet, so please also say whether the icons feel helpful.",
+  "generatedAt": "2027-01-01T22:04:30Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2581,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2581",
+    "branch": "task/issue-2402",
+    "commit": "1c50c7cc18be477435367f4e035de42f8af88f66"
+  },
+  "links": [
+    {
+      "label": "Issue 2402: Bring back note icons on the right side of the desktop reader",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2402"
+    },
+    {
+      "label": "Issue 1691: Implement side display for notes on mobile",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/1691"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2402/1c50c7cc18be477435367f4e035de42f8af88f66",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview in a new private window",
+      "body": "On a computer, open a private (incognito) window, make it as wide as your screen, and go to https://alpha.seedbible.org/b/task_issue-2402/1c50c7cc18be477435367f4e035de42f8af88f66 there. If the page shows an error or doesn't load, the build may still be deploying, so wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac)."
+    },
+    {
+      "title": "Close pop-ups",
+      "body": "The app may offer a tour, a holiday theme or installing the app. Close each one. You don't need to sign in: notes you write are kept in this private window."
+    },
+    {
+      "title": "Open John 3 with Discover beside the text",
+      "body": "Choose **Books** at the bottom of the screen and open **John 3**. A card titled **Discover** should show to the right of the text. If it doesn't, choose **Discover** at the bottom of the screen, then **Show Discover beside the text** at the top of the popup."
+    },
+    {
+      "title": "How to write a note",
+      "body": "Several tests ask you to add a note. Click the words of a verse, choose **Note** in the row of buttons that appears, type the text, and choose **Save**. Then press Esc if the verse is still underlined."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Note icons on a computer",
+      "intro": "Do these in order, in the same private window.",
+      "tests": [
+        {
+          "title": "Saving a note adds an icon to the right of the text",
+          "why": "This is the main thing issue 2402 asks for.",
+          "before": "John 3 is open and has no notes yet.",
+          "groups": [
+            {
+              "steps": [
+                "Look at the blank space just to the right of the text."
+              ],
+              "expected": [
+                "There are no note icons."
+              ]
+            },
+            {
+              "steps": [
+                "Remember which word each line near verse 16 ends with.",
+                "Add a note to verse **16** that says `First note`."
+              ],
+              "expected": [
+                "An orange note icon appears to the right of the text, level with the line where verse 16 starts.",
+                "The number 16 has a small box around it.",
+                "The lines of text still end with the same words. Nothing moved to make room for the icon."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Clicking an icon shows its note in Discover",
+          "before": "Verse 16 has a note from the test before.",
+          "groups": [
+            {
+              "steps": [
+                "Add a note to verse **3** that says `Second note`.",
+                "Click the icon beside verse 16."
+              ],
+              "expected": [
+                "Discover shows **John 3:16** with `First note`, briefly highlighted.",
+                "Verse 16 isn't selected: its words aren't underlined, and no row of buttons opens."
+              ]
+            },
+            {
+              "steps": [
+                "Click the words of verse **10** to select it.",
+                "Click the icon beside verse 3."
+              ],
+              "expected": [
+                "Discover highlights **John 3:3** with `Second note`.",
+                "Verse 10 is still selected."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A note on several verses gets one icon, at its first verse",
+          "why": "Phones work this way (issue 1691), and issue 2402 asks for the computer to match them.",
+          "before": "John 3 is open and no verse is selected.",
+          "groups": [
+            {
+              "steps": [
+                "Click the words of verse **19**, then verse **20**, then verse **21**, so all three are underlined.",
+                "Choose **Note**, type `Three verses`, and choose **Save**."
+              ],
+              "expected": [
+                "One new icon appears, level with the start of verse 19.",
+                "There's no icon for verse 20 or 21, but all three numbers have a box around them."
+              ]
+            },
+            {
+              "steps": [
+                "Add another note, to verse **16**, that says `Another on 16`."
+              ],
+              "expected": [
+                "Verse 16 still has just one icon."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Icons for short verses close together don't cover each other",
+          "groups": [
+            {
+              "steps": [
+                "Open **1 Thessalonians 5**.",
+                "Add a note to verse **16**, one to verse **17** and one to verse **18**, each on its own."
+              ],
+              "expected": [
+                "There are three separate icons. If the verses share a line, the icons are stacked one under another without overlapping."
+              ]
+            },
+            {
+              "steps": [
+                "Click each of the three icons in turn."
+              ],
+              "expected": [
+                "Each one highlights its own note in Discover: 5:16, then 5:17, then 5:18."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "With Discover hidden, an icon opens Discover",
+          "before": "John 3 is open, with the notes from the tests above.",
+          "groups": [
+            {
+              "steps": [
+                "Close the **Discover** card beside the text with the **X** in its corner."
+              ],
+              "expected": [
+                "The text moves to the middle of the page, and the note icons are still just to the right of it."
+              ]
+            },
+            {
+              "steps": [
+                "Click the icon beside verse 16."
+              ],
+              "expected": [
+                "Discover opens with the note on **John 3:16** highlighted."
+              ]
+            },
+            {
+              "steps": [
+                "If Discover opened as a popup, choose **Show Discover beside the text** at the top of it."
+              ],
+              "expected": [
+                "The Discover card is beside the text again."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Icons still show notes when verse numbers are turned off",
+          "why": "Before, a small note icon appeared inside the text in this case. Now the icon to the right replaces it.",
+          "before": "John 3 is open, with the notes from the tests above.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Settings** (the gear at the bottom left), then **Display & Theme**, and turn off **Show verse numbers**."
+              ],
+              "expected": [
+                "The verse numbers are gone.",
+                "The icons to the right of the text are still there, level with the same verses.",
+                "There are no note icons inside the text itself."
+              ]
+            },
+            {
+              "steps": [
+                "Click the topmost icon, press the Up arrow key, then the Down arrow key."
+              ],
+              "expected": [
+                "Up puts an outline on the verse the icon belongs to. Down moves the outline back to the icon."
+              ]
+            },
+            {
+              "steps": [
+                "Press Enter."
+              ],
+              "expected": [
+                "That verse's note is highlighted in Discover."
+              ]
+            },
+            {
+              "steps": [
+                "Turn **Show verse numbers** back on."
+              ],
+              "expected": [
+                "The verse numbers are back."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Deleting a verse's only note removes its icon",
+          "before": "John 3 is open. Verse 3 has the note `Second note`.",
+          "groups": [
+            {
+              "steps": [
+                "In Discover, find `Second note` under **John 3:3**, point at it, and open its menu (three dots, or right-click the note).",
+                "Choose **Delete**, then confirm."
+              ],
+              "expected": [
+                "The note is gone from Discover, and so are the icon beside verse 3 and the box around its number.",
+                "The other icons haven't moved."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Icons are easy to see in the dark theme",
+          "why": "The issue came from people not noticing where their notes are.",
+          "groups": [
+            {
+              "steps": [
+                "In **Settings**, choose **Display & Theme** and pick **Dark**."
+              ],
+              "expected": [
+                "The note icons stand out clearly against the dark page."
+              ]
+            },
+            {
+              "steps": [
+                "Pick **Light** again."
+              ],
+              "expected": [
+                "The page is light again."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Window sizes, video and shared sessions",
+      "tests": [
+        {
+          "title": "Icons stay on the page in a narrow window",
+          "before": "John 3 is open on a computer, with a note on verse 16.",
+          "groups": [
+            {
+              "steps": [
+                "Slowly make the browser window narrower, to about half your screen."
+              ],
+              "expected": [
+                "The icon stays level with the start of verse 16 as the text moves to new lines.",
+                "The whole icon can be seen, and the page doesn't scroll sideways."
+              ]
+            },
+            {
+              "steps": [
+                "Make the window wide again."
+              ],
+              "expected": [
+                "The icon is still beside verse 16."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Icons slide under a playing video instead of over it",
+          "why": "The strip behind the video player was widened so the icons can't show beside it.",
+          "before": "Open **John 1** and add a note to verses 1, 5, 14 and 18, each on its own.",
+          "groups": [
+            {
+              "steps": [
+                "In Discover, under **Bible Project**, play a video.",
+                "Make the window narrower until the video sits above the text."
+              ],
+              "expected": [
+                "The video is as wide as the text and nothing is cut off at either side."
+              ]
+            },
+            {
+              "steps": [
+                "Scroll down through the chapter slowly."
+              ],
+              "expected": [
+                "The video stays at the top. The text and the note icons both disappear under it, and no icon shows beside or on top of the video."
+              ]
+            },
+            {
+              "steps": [
+                "Make the window wide again and close the video."
+              ],
+              "expected": [
+                "The text, the icons and Discover are back to normal."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Icons sit beside the text in a shared session",
+          "why": "A shared session also shows other people's places in the chapter, on the other side of the text.",
+          "before": "You're signed in. Choose the profile button at the bottom left to sign in with an email code. John 3 needs a note on verse 16; add one if it's missing.",
+          "groups": [
+            {
+              "steps": [
+                "Open **John 3**, open **Share**, and choose **Start and share session**.",
+                "Close the **Share** window."
+              ],
+              "expected": [
+                "The note icon shows to the right of the text, level with verse 16, and doesn't cover any words."
+              ]
+            },
+            {
+              "steps": [
+                "Click the icon."
+              ],
+              "expected": [
+                "Discover shows the note on **John 3:16**."
+              ]
+            },
+            {
+              "steps": [
+                "Open the menu (three dots) on the shared session's tab in the sidebar, choose **Close**, and choose **End session** if it asks."
+              ],
+              "expected": [
+                "The shared session's tab is gone."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Things that should not have changed",
+      "tests": [
+        {
+          "title": "Clicking a boxed verse number still opens the note",
+          "before": "John 3 is open on a computer, with a note on verse 16.",
+          "groups": [
+            {
+              "steps": [
+                "Click the boxed number **16** in the text."
+              ],
+              "expected": [
+                "Discover highlights the note on **John 3:16**, the same as clicking the icon."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "On a phone, tapping an icon still selects the verse and shows the note",
+          "before": "Open the preview link on a phone, close any pop-ups, and open **John 3**.",
+          "groups": [
+            {
+              "steps": [
+                "Tap the words of verse **3**, tap **Note**, type `Phone note`, and save it."
+              ],
+              "expected": [
+                "A note icon shows at the right edge of the screen, level with the start of verse 3, and doesn't cover any words."
+              ]
+            },
+            {
+              "steps": [
+                "Close the panel at the bottom if it's open, then tap the icon."
+              ],
+              "expected": [
+                "Verse 3 is selected, and the panel that opens at the bottom shows `Phone note`."
+              ]
+            },
+            {
+              "steps": [
+                "Close the panel, then swipe sideways to the next chapter and back."
+              ],
+              "expected": [
+                "The text keeps the same width on both chapters, and the icon is back beside verse 3."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A playlist's own note on a passage, which opens in a small box beside the text, now keeps clear of these icons. An automated test covers it.",
+    "Where the icons come for a screen reader (after the chapter's text). An automated test covers it.",
+    "Whether the icons should wait for other work on matching the computer to the phone, or be a Notes button instead. The issue leaves both open, and that's a decision for the team."
+  ]
+}
