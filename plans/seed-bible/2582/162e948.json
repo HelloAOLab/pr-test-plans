@@ -1,0 +1,413 @@
+{
+  "version": 2,
+  "project": "Seed Bible",
+  "title": "playlist items defaults to realistic time estimates",
+  "summary": "Every playlist step used to say **1 min** until its author changed it by hand. Now a step with no time set shows an estimate based on what it is: the words in a passage or note, a video's real length, or a fixed guess for questions and links. Estimates have a `~` in front; times an author set don't. The test **A passage's estimate matches what a reading plan shows** is expected to fail on this build: issue 2289 asks for that, and the code does something else, so it isn't a mistake of yours.",
+  "generatedAt": "2027-01-02T01:41:07Z",
+  "pr": {
+    "repo": "HelloAOLab/seed-bible",
+    "number": 2582,
+    "url": "https://github.com/HelloAOLab/seed-bible/pull/2582",
+    "branch": "task/issue-2289",
+    "commit": "162e948e4dc1a89ff5eff2f57b399b11309b871e"
+  },
+  "links": [
+    {
+      "label": "Issue 2289: Playlist items should default to a realistic time estimate instead of 1 minute",
+      "url": "https://github.com/HelloAOLab/seed-bible/issues/2289"
+    }
+  ],
+  "preview": {
+    "url": "https://alpha.seedbible.org/b/task_issue-2289/162e948e4dc1a89ff5eff2f57b399b11309b871e",
+    "label": "Open the preview build"
+  },
+  "setup": [
+    {
+      "title": "Open the preview on a computer",
+      "body": "Open https://alpha.seedbible.org/b/task_issue-2289/162e948e4dc1a89ff5eff2f57b399b11309b871e in Chrome, Edge, Firefox or Safari, in a wide window. If the page shows an error or doesn't load, the build may still be deploying: wait a few minutes and reload. If it looks like an old version, press Ctrl+Shift+R (Cmd+Shift+R on a Mac). Close any pop-ups offering a tour or installing the app."
+    },
+    {
+      "title": "Sign in",
+      "body": "Sign in with an email address whose inbox you can check. The app emails you a code. If you're asked to choose a name, type any name."
+    },
+    {
+      "title": "Use English and the BSB",
+      "body": "Check that the app is in English and that you're reading the **Berean Standard Bible (BSB)**. Other translations have different numbers of words, so the minutes would differ a little."
+    },
+    {
+      "title": "Start a playlist",
+      "body": "Open **Settings** (the gear), then **Account**, then **Your content**. Choose **Create**, then **Playlist**. Choose the playlist's title, type `Time test`, and choose **Done**. Leave the editor open. The first tests build this playlist step by step."
+    },
+    {
+      "title": "Know where the times are",
+      "body": "In the editor, each step's time is at the end of its row in the list of steps. The total is beside the list, like `3 steps · ~10 min`. When a step is open, its time is also at the top, next to **Reading time**, between a **−** and a **+** button."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Each kind of step gets a sensible time",
+      "intro": "These tests build one playlist. Do them in order.",
+      "tests": [
+        {
+          "title": "A long passage shows a long time",
+          "why": "This is the main example in the issue: Psalm 119 has 176 verses and used to say 1 min.",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Add a step**, then **Scripture**, then pick **Psalms**, chapter **119**.",
+                "Wait a few seconds for the chapter to load."
+              ],
+              "expected": [
+                "The step's row shows a time between `~10 min` and `~14 min`. It may show a smaller number for a moment first.",
+                "The time next to **Reading time** is the same as in the row."
+              ]
+            },
+            {
+              "steps": [
+                "Add another **Scripture** step: **Psalms**, chapter **117** (two verses)."
+              ],
+              "expected": [
+                "Its row shows `~1 min`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A compare step counts every passage",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Add a step**, then **Compare**. Two passages show side by side.",
+                "Choose the first passage's name (the button above its verses) and pick **Psalms 119**. Then choose the second passage's name and pick **Psalms 119** too.",
+                "Wait a few seconds."
+              ],
+              "expected": [
+                "The compare step's row shows about twice the time of the single **Psalms 119** step, give or take a minute."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A note's time follows how much is written",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Add a step**, then **Note**. Don't type anything yet."
+              ],
+              "expected": [
+                "Its row shows `~1 min`."
+              ]
+            },
+            {
+              "steps": [
+                "Get about 600 words of any text. For example, https://www.lipsum.com can make exactly 600 words.",
+                "Paste them into the note."
+              ],
+              "expected": [
+                "The note's time goes up to `~3 min`."
+              ]
+            },
+            {
+              "steps": [
+                "Delete most of the text, leaving one short sentence."
+              ],
+              "expected": [
+                "The time goes back down to `~1 min`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A question and a web link get a fixed guess",
+          "groups": [
+            {
+              "steps": [
+                "Choose **Add a step**, then **Question**, and type `What stood out to you?` as the question."
+              ],
+              "expected": [
+                "Its row shows `~4 min`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Add a step**, then **Link**, and type `https://example.com` in the link box. Wait a few seconds."
+              ],
+              "expected": [
+                "Its row shows `~3 min`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A YouTube video shows its real length",
+          "why": "The length comes from YouTube itself and takes a few seconds. If it can't be found, the step shows a 5 minute guess, so pick a video that isn't about 5 minutes long.",
+          "groups": [
+            {
+              "steps": [
+                "On https://www.youtube.com find any video between 10 and 20 minutes long, and note its length. Copy its address.",
+                "In the editor, choose **Add a step**, then **Video**, and paste the address.",
+                "Wait about ten seconds."
+              ],
+              "expected": [
+                "The card shows the video's picture and title.",
+                "The step's time changes from `~5 min` to the video's length, rounded to the nearest minute (12:40 shows as `~13 min`).",
+                "No video starts playing, and you hear nothing."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A Vimeo video and an audio file show their real length",
+          "groups": [
+            {
+              "steps": [
+                "Open https://vimeo.com/22439234 in another browser tab and note how long the video is. (If it's gone, use any other Vimeo video that isn't about 5 minutes long.)",
+                "In the editor, add a **Video** step with that address, and wait about ten seconds."
+              ],
+              "expected": [
+                "The step's time is the video's length, rounded to the nearest minute."
+              ]
+            },
+            {
+              "steps": [
+                "Open https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3 in another browser tab and note how long the song is.",
+                "In the editor, add a **Link** step with that address, and wait about ten seconds."
+              ],
+              "expected": [
+                "The step's row has a headphones icon.",
+                "Its time is the song's length, rounded to the nearest minute."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A passage's estimate matches what a reading plan shows",
+          "why": "Issue 2289 asks for a playlist's passage to show the same time as a reading plan does for the same passage; the code at this commit counts the passage's words instead, while reading plans still go by the average chapter length in the book. Expect this to fail.",
+          "before": "You know the time your **Psalms 119** step shows. Use a second browser tab for this test so the editor stays open. If you can't find **Reading Plan** in the menu, mark this test **Blocked**.",
+          "groups": [
+            {
+              "steps": [
+                "In a second browser tab, open the preview. Open **Your content**, choose **Create**, then **Reading Plan**.",
+                "Name it `Time plan`. Under **Select readings**, add the scripture `Psalm 119`.",
+                "Choose **Create plan**, open the plan from **Your content** and choose the button to start it. Pick **At my own pace** if asked.",
+                "Find the time under the Psalm 119 reading, like `~5 min`."
+              ],
+              "expected": [
+                "It's the same number of minutes as the **Psalms 119** step in the playlist. (Issue 2289 asks for this. If it isn't, mark this test Fail and note both numbers.)"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Changing a step's time yourself",
+      "intro": "Carry on in the same playlist.",
+      "tests": [
+        {
+          "title": "The + and − buttons start from the estimate",
+          "why": "Before, the first press went from 1 to 2, whatever the step was.",
+          "groups": [
+            {
+              "steps": [
+                "Open the `https://example.com` link step. **Reading time** shows `~3 min`.",
+                "Press **+** once."
+              ],
+              "expected": [
+                "The time is now `4 min`, with no `~`, next to **Reading time** and in the step's row.",
+                "The total beside the list goes up by 1."
+              ]
+            },
+            {
+              "steps": [
+                "Open the question step (`~4 min`) and press **−** once."
+              ],
+              "expected": [
+                "The time is now `3 min`, with no `~`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "A time you set isn't replaced by an estimate",
+          "before": "The link step is set to `4 min` from the test before.",
+          "groups": [
+            {
+              "steps": [
+                "Open the **Psalms 117** step and press **+** until it says `3 min`.",
+                "In the reader, go to **Psalms 119** using the chapter heading."
+              ],
+              "expected": [
+                "A bar asks **Use Psalms 119 for step …?**, with an **Apply** button.",
+                "**Reading time** still says `3 min`."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Apply**, and wait a few seconds."
+              ],
+              "expected": [
+                "The step is now Psalms 119, and its time is still `3 min`."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "The time follows the chapter you've moved to, before you choose Apply",
+          "why": "Neither the issue nor the pull request says what should happen here. This checks what the code does.",
+          "before": "The first step, **Psalms 119**, still shows its estimate with a `~`.",
+          "groups": [
+            {
+              "steps": [
+                "Open the first **Psalms 119** step.",
+                "In the reader, go to **Psalms 117** using the chapter heading. Don't choose **Apply**."
+              ],
+              "expected": [
+                "**Reading time** changes to `~1 min`.",
+                "The **−** and **+** buttons are greyed out.",
+                "In the list, the step is still called Psalms 119 and keeps its longer time."
+              ]
+            },
+            {
+              "steps": [
+                "Go back to **Psalms 119** in the reader."
+              ],
+              "expected": [
+                "**Reading time** shows the longer time again, and **+** and **−** work."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "What readers see",
+      "tests": [
+        {
+          "title": "The playlist's page and the playing list show the same times",
+          "before": "The `Time test` playlist has all the steps from the tests above, and none is unfinished.",
+          "groups": [
+            {
+              "steps": [
+                "Write down the total beside the list of steps, then choose **Save & Publish**."
+              ],
+              "expected": [
+                "The playlist is saved and its page opens. If not, open `Time test` from **Your content**.",
+                "The line under the title shows the number of items and the same total you wrote down. It may take a few seconds to settle.",
+                "Steps you changed by hand have no `~`. All the others have one."
+              ]
+            },
+            {
+              "steps": [
+                "Choose **Start Reading**."
+              ],
+              "expected": [
+                "The list of steps beside the reader shows the same total, and the same time on each step."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Someone who isn't signed in sees the same times",
+          "groups": [
+            {
+              "steps": [
+                "Open the playlist's page again, choose **Share** and copy the link.",
+                "Open a private/incognito window and paste the link.",
+                "Wait a few seconds."
+              ],
+              "expected": [
+                "The playlist's page shows the same total and the same time on each step as in your own window, if it opens in the BSB."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "On a phone, the editor shows the estimates too",
+          "before": "Use a phone signed in to the same account, or make the browser window as narrow as a phone and reload.",
+          "groups": [
+            {
+              "steps": [
+                "Open `Time test` from **Your content**, open its **Playlist options** menu and choose **Edit**."
+              ],
+              "expected": [
+                "The line under the playlist's title gives the same total as on the computer, and each step's row shows its time without being cut off."
+              ]
+            },
+            {
+              "steps": [
+                "Tap the first **Psalms 119** step, then the three dots (**More**) at the top right, then **Item settings**."
+              ],
+              "expected": [
+                "A sheet opens with **Reading time** and the same estimate, with a `~`."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "When things go wrong, and things that should not have changed",
+      "intro": "On the computer again.",
+      "tests": [
+        {
+          "title": "With no internet, a passage still gets a time",
+          "groups": [
+            {
+              "steps": [
+                "Open `Time test` for editing.",
+                "Turn off the computer's internet: switch off Wi-Fi, and unplug the network cable if there is one.",
+                "Add a **Scripture** step for a chapter you haven't opened today, such as **Esther 9**. Wait about 30 seconds."
+              ],
+              "expected": [
+                "The new step's row shows a time with a `~`, of 1 minute or more. It isn't blank or `0 min`.",
+                "The times of the other steps haven't changed."
+              ]
+            },
+            {
+              "steps": [
+                "Turn the internet back on, and reload the page."
+              ],
+              "expected": [
+                "The editor or the app loads normally."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Opening a playlist without changing it doesn't count as an edit",
+          "why": "Opening the editor can look up missing video lengths in the background. That shouldn't look like something you changed.",
+          "groups": [
+            {
+              "steps": [
+                "If you were asked about a draft after the last test, choose **Discard Draft**. Close the editor.",
+                "Open `Time test` for editing, and wait about ten seconds without changing anything."
+              ],
+              "expected": [
+                "The status by the playlist's title doesn't say **Unsaved changes**."
+              ]
+            }
+          ]
+        },
+        {
+          "title": "An audio link still plays as a plain link, with no empty card",
+          "groups": [
+            {
+              "steps": [
+                "Play `Time test` and go to the SoundHelix step."
+              ],
+              "expected": [
+                "The step shows the link with a button to open it. There's no empty preview box."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notCovered": [
+    "A step that covers several chapters, such as Genesis 1–3, can't be made in the playlist editor. Automated tests cover how its time is counted.",
+    "Very long playlists: after the first 30 chapters, steps are estimated from the number of verses instead of the words, to save downloads. Automated tests cover this.",
+    "Private reorganizing of the code that limits how many things load at once has no visible effect."
+  ]
+}
